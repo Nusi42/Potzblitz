@@ -220,6 +220,40 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
     .toBe(110);
 });
 
+test("parts are looked at together, side by side, or the pot alone", async ({ page }) => {
+  await open(page);
+  const views = page.getByRole("radiogroup", { name: "View" });
+  await expect(views).toBeHidden();
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await ready(page);
+  const seen = () => page.locator("#view").screenshot();
+  const pictures = [await seen()];
+  for (const name of ["All parts", "Pot alone"]) {
+    await views.getByRole("radio", { name }).check();
+    pictures.push(await seen());
+  }
+  const [together = Buffer.of(), parts = Buffer.of(), pot = Buffer.of()] = pictures;
+  expect(alike(together, parts)).toBe(false);
+  expect(alike(parts, pot)).toBe(false);
+  await page.reload();
+  await expect(views.getByRole("radio", { name: "Pot alone" })).toBeChecked();
+});
+
+test("a surprise keeps the watering, and is undone", async ({ page }) => {
+  await open(page);
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  const before = await facts(page).textContent();
+  await page.getByRole("button", { name: "Surprise me" }).click();
+  await expect(page.locator('.card[aria-pressed="true"]')).toHaveCount(0);
+  await ready(page);
+  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await page.keyboard.press("Control+z");
+  await ready(page);
+  await expect(facts(page)).toHaveText(before ?? "");
+});
+
 test("a narrow vase says why it has no reservoir", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");

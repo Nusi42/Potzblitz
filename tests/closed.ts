@@ -5,11 +5,11 @@ import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
 
 export const SHARES = 14;
 export function closed(share: number): void {
-  void test(`share ${share}: every part is one closed solid, however it is watered`, async () => {
+  void test(`share ${share}: every part is one closed solid that fits the others`, async () => {
     const problems = [
       "The opening is too narrow for an insert.",
       "The foot is too narrow for a reservoir.",
@@ -42,6 +42,13 @@ export function closed(share: number): void {
           const pieces = part.name === "legs" ? design.legCount : 1;
           assert.equal(solid.decompose().length, pieces, `${what} is in pieces`);
         }
+        const placed = parts.map((p) => ({ part: p.name, solid: solidOf(k, fitted(p)) }));
+        for (const [i, a] of placed.entries())
+          for (const b of placed.slice(i + 1)) {
+            const both = a.solid.intersect(b.solid).volume();
+            const what = `${name}, ${over.water}: ${a.part} and ${b.part}`;
+            assert.ok(both < 1, `${what} share ${both.toFixed(1)} mm³`);
+          }
       }
     }
   });

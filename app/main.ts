@@ -2,7 +2,9 @@
 import type { Built } from "../engine/build.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import { FORMATS, type Format } from "../engine/files.ts";
+import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
+import { radios } from "../kit/ui/controls.ts";
 import { button, byId, h } from "../kit/ui/dom.ts";
 import { openFile, saveFile } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
@@ -16,18 +18,22 @@ import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts"
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { messageOf } from "../kit/work/message.ts";
+import { arranged, VIEWS, type View } from "./arranged.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { outlineEditor } from "./outline.ts";
-import { inARow } from "./row.ts";
 import { State } from "./state.ts";
 import type { Answers, Request } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 
 setDirection(language);
 const box = (id: string) => byId(id, HTMLElement);
-const { icon, does } = iconSet({});
+const { icon, does } = iconSet({
+  dice: {
+    d: "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01",
+  },
+});
 const toast = page.announcer(box("toast"), 5000);
 const busy = page.busyLine(box("working"), { after: 1000 });
 const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "at once" });
@@ -109,18 +115,24 @@ languages.addEventListener("change", () => {
   changeLanguage(languages.value);
 });
 
+/** Another look: what the pot is for and how it is printed stays as it was chosen. */
+const wear = (design: Design) => {
+  const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.design;
+  const { tubes, tubeWidth, legs, legCount, legHeight } = state.design;
+  state.open({
+    ...design,
+    ...{ water, reservoir, overflow, use, wall, floor, solid, picture, text },
+    ...{ tubes, tubeWidth, legs, legCount, legHeight },
+  });
+};
 const designs = gallery({
   chosen: () => state.design.style,
   choose: ({ design }) => {
-    // What it is for and how it is printed stays as it was chosen.
-    const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.design;
-    const { tubes, tubeWidth, legs, legCount, legHeight } = state.design;
-    state.open({
-      ...design,
-      ...{ water, reservoir, overflow, use, wall, floor, solid, picture, text },
-      ...{ tubes, tubeWidth, legs, legCount, legHeight },
-    });
+    wear(design);
   },
+  beside: does("dice", t("Surprise me"), () => {
+    wear(surprise(Math.random));
+  }),
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
 });
 
@@ -537,8 +549,6 @@ document.querySelector(".export")?.append(formats, save3d);
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
-/** More of the outside leaning out than this is worth a word. */
-const STEEP = 0.12;
 function describe({ parts, holds, water, steep, problems }: Built): void {
   const [pot] = parts;
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
@@ -562,6 +572,32 @@ function describe({ parts, holds, water, steep, problems }: Built): void {
   );
 }
 
+let built: Built | undefined;
+const look = () => {
+  if (built) viewer?.show(arranged(built.parts, state.view));
+};
+const views = h(
+  "div",
+  { class: "segments words", id: "views", role: "radiogroup", "aria-label": t("View") },
+  ...radios(
+    "view-of",
+    VIEWS.map((value) => ({
+      value,
+      label: names.VIEW[value],
+      inside: h("span", {}, names.VIEW[value]),
+    })),
+    (view: View) => {
+      state.view = view;
+      look();
+    },
+  ).map(({ element, input, value }) => {
+    input.checked = value === state.view;
+    return element;
+  }),
+);
+views.hidden = true;
+box("stage").append(views);
+
 const still = page.steady(settings);
 function show(): void {
   still(() => {
@@ -573,8 +609,10 @@ function show(): void {
   act(async () => {
     const done = busy(() => t("Building the parts…"));
     try {
-      const built = await desk.ask({ do: "build", design: state.design });
-      viewer?.show(inARow(built.parts));
+      built = await desk.ask({ do: "build", design: state.design });
+      // One part alone looks the same in every way.
+      views.hidden = built.parts.every((p, i) => i === 0 || p.inPot);
+      look();
       describe(built);
       document.body.dataset.ready = "true";
     } finally {

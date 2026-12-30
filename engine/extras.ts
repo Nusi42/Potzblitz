@@ -156,8 +156,11 @@ export function wrapped(kernel: Kernel, d: Design, floor: number): { tray: Manif
   // The pot comes from above, so nothing may be narrower than what is below.
   let widest = 0;
   const wide = Array.from({ length: steps + 1 }, (_, j) => {
-    const v = ((low + rise) * 1.1 * j) / steps / d.height;
-    for (let i = 0; i < 180; i++) widest = Math.max(widest, s.outer(i / 180, Math.min(1, v)));
+    // Close enough together to meet the peaks of a fine pattern.
+    for (let n = 0; n < 3; n++) {
+      const v = ((low + rise) * 1.1 * (j + n / 3)) / steps / d.height;
+      for (let i = 0; i < 720; i++) widest = Math.max(widest, s.outer(i / 720, Math.min(1, v)));
+    }
     return widest + 0.6;
   });
   const z = (j: number) => floor + ((low + rise) * 1.1 * j) / steps;
@@ -187,15 +190,16 @@ export function wrapped(kernel: Kernel, d: Design, floor: number): { tray: Manif
 /** The floor that legs go into, and the square peg on each. */
 export const LEG_FLOOR = 8;
 const PEG = 7;
-/** Legs for a plate with this radius at each angle, and the sockets to cut into it. */
+/** Legs for a plate with this radius at each angle, to print and in place, and their sockets. */
 export function legs(
   { Manifold }: Kernel,
   d: Design,
   radius: (a: number) => number,
-): { legs: Manifold; sockets: Manifold } {
+): { legs: Manifold; fitted: Manifold; sockets: Manifold } {
   const n = d.legCount;
   const out = d.legs === "splayed" ? 0.25 * d.legHeight : 0;
   const all: Manifold[] = [];
+  const fitted: Manifold[] = [];
   const sockets: Manifold[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i + 0.5) / n;
@@ -210,13 +214,19 @@ export function legs(
     );
     const disc = (r: number, y: number, z: number) =>
       Manifold.cylinder(0.2, r, r, 40).translate([0, y, z]);
-    all.push(
-      Manifold.hull([disc(5, -out, 0), disc(8, 0, d.legHeight - 0.2)])
-        .add(Manifold.cube([PEG, PEG, 6.4], true).translate([0, 0, d.legHeight + 2.2]))
-        .translate([20 * i, 0, 0]),
+    const leg = Manifold.hull([disc(5, -out, 0), disc(8, 0, d.legHeight - 0.2)]).add(
+      Manifold.cube([PEG, PEG, 6.4], true).translate([0, 0, d.legHeight + 2.2]),
+    );
+    all.push(leg.translate([20 * i, 0, 0]));
+    fitted.push(
+      leg.rotate([0, 0, (180 * w) / Math.PI]).translate([r * Math.sin(w), -r * Math.cos(w), 0]),
     );
   }
-  return { legs: Manifold.union(all), sockets: Manifold.union(sockets) };
+  return {
+    legs: Manifold.union(all),
+    fitted: Manifold.union(fitted),
+    sockets: Manifold.union(sockets),
+  };
 }
 
 /** The heights of the grooves for filament, in mm. */

@@ -1,7 +1,7 @@
 # Potzblitz
 
 Plant pots and vases for your 3D printer: a hundred and ten designs to begin with, and every one can
-be changed. One HTML file, nothing to install, works without a network.
+be changed or mixed by chance. One HTML file, nothing to install, works without a network.
 
 - **Designs**: classic vessels, grooves, geometric, woven, openwork, nature, wild ones, and faces
 - **Shape**: pull the outline, choose how it looks from above, twist it, cut the rim

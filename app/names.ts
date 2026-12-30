@@ -3,6 +3,7 @@ import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Mark } from "../engine/marks.ts";
+import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
 
 type Names<K extends string> = Record<K, string>;
@@ -122,6 +123,11 @@ export const CONVERT: Names<Mark["convert"]> = {
   dots: t("Dots"),
   steps: t("Relief"),
   colours: t("Colours"),
+};
+export const VIEW: Names<View> = {
+  together: t("Assembled"),
+  parts: t("All parts"),
+  pot: t("Pot alone"),
 };
 export const PART: Names<PartName> = {
   pot: t("Pot"),

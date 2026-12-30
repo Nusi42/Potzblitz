@@ -19,6 +19,8 @@ export interface Part extends Triangles {
   colour?: string;
   /** It lies in the pot, in the place it has there. */
   inPot: boolean;
+  /** How it is put together: moved by so much, or like this where it is turned as well. */
+  fits: readonly [number, number, number] | Triangles;
 }
 export interface Built {
   /** Each as it is printed, its middle at 0, 0. */
@@ -37,9 +39,17 @@ const { PLAY, sides } = extras;
 const INSERT = { wall: 1.6, floor: 2, below: 3 };
 /** The tube to fill in water, which the dipstick stands in: its radius outside and inside. */
 const TUBE = { out: 8, in: 6.6 };
+/** The wall of the ring that the insert stands on, and the dipstick. */
+const RING = 2.4;
+const STICK = { wide: 8, thick: 2.4 };
 /** The hole that a cup of soil hangs in, or the cords. */
 const CUP = { least: 5, most: 14, wall: 1.4, brim: 3 };
 const LEAST_INSERT = CUP.least + 2 * TUBE.out + 7;
+
+const trianglesOf = (solid: Manifold): Triangles => {
+  const mesh = solid.getMesh();
+  return { positions: mesh.vertProperties, triangles: mesh.triVerts };
+};
 
 /** `pixels` are those of the design's picture, if it has one. */
 export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels): Built {
@@ -53,7 +63,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   let pot = solid(made);
   const parts: Part[] = [];
   let place: readonly [number, number, number] = [0, 0, 0];
-  const add = (name: PartName, solid: Manifold, inPot = false, colour?: string) => {
+  /** `fits` is how high it stands in the pot as it is put together, or all of it there. */
+  const add = (
+    name: PartName,
+    solid: Manifold,
+    fits: number | Manifold = 0,
+    inPot = false,
+    colour?: string,
+  ) => {
     const { min, max } = solid.boundingBox();
     const size = [0, 1, 2].map((k) => (max[k] ?? 0) - (min[k] ?? 0)) as Part["size"];
     // What belongs into the pot moves with it.
@@ -65,6 +82,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       positions: at.vertProperties,
       triangles: at.triVerts,
       inPot,
+      fits: typeof fits === "number" ? [-place[0], -place[1], fits - place[2]] : trianglesOf(fits),
       ...(colour === undefined ? {} : { colour }),
     });
   };
@@ -150,7 +168,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     add(name, body);
     for (const { name, solid, colour } of marks) {
       const own = only(solid);
-      if (!own.isEmpty()) add(name, own, true, colour);
+      if (!own.isEmpty()) add(name, own, 0, true, colour);
     }
   };
   if (seam && hollow) {
@@ -165,7 +183,9 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     const floor = legged ? extras.LEG_FLOOR : d.floor;
     const plate: Design = {
       ...DEFAULTS,
-      section: d.section === "polygon" || d.section === "oval" ? d.section : "round",
+      // It is not twisted, so a pot that is has to have room all around.
+      section:
+        d.twist === 0 && (d.section === "polygon" || d.section === "oval") ? d.section : "round",
       sides: d.sides,
       sharp: d.morph === "top" ? 0 : d.sharp,
       diameter: 2 * foot(made, d) + 26,
@@ -176,16 +196,16 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     };
     const around = wrap ? extras.wrapped(kernel, d, floor) : undefined;
     let below = around?.tray ?? solid(shell(plate, Math.max(1.2, step)));
-    let feet: Manifold | undefined;
+    let feet: ReturnType<typeof extras.legs> | undefined;
     if (legged)
       attempt(() => {
         const s = surface(plate);
         const four = extras.legs(kernel, d, (a) => around?.r ?? s.base(a, 0));
         below = below.subtract(four.sockets);
-        feet = four.legs;
+        feet = four;
       });
-    add("saucer", below);
-    if (feet) add("legs", feet);
+    add("saucer", below, -floor);
+    if (feet) add("legs", feet.legs, feet.fitted.translate([0, 0, -floor - d.legHeight]));
   }
   const before = parts.length;
   if (reservoir && !d.solid && !attempt(insert)) {
@@ -196,8 +216,10 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   if (open && (d.water === "none" || tray))
     attempt(() => {
       const low = seam ? seam.h + 1.5 * d.floor : d.floor;
-      const { body, bottom } = liner(low);
-      add("inner", tray ? extras.drained(kernel, body, bottom - 4, -1, 9) : body);
+      // Above the hidden tray the floor rises to the outside, as the seam below it does.
+      const { plug, h } = seam ?? { plug: Infinity, h: 0 };
+      const { body, bottom } = liner(low, (z) => plug + z - h - 1.42 * d.floor - PLAY);
+      add("inner", tray ? extras.drained(kernel, body, bottom - 4, -1, 9) : body, low);
     });
   return {
     parts,
@@ -208,7 +230,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   };
 
   /** A plain pot that goes in from above and stands at this height. */
-  function liner(low: number) {
+  function liner(low: number, room: (z: number) => number = () => Infinity) {
     if (d.use === "wall") throw new Error("An insert does not fit in front of a flat back.");
     const high = made.top - INSERT.below;
     if (high - low < 25) throw new Error("The pot is too low for this much water.");
@@ -222,6 +244,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const [b, a] = [made.hollow[next], made.hollow[Math.max(0, next - 1)]];
       const part = a && b && b.z > a.z ? (z - a.z) / (b.z - a.z) : 1;
       if (b) least = Math.min(least, (a?.r ?? b.r) + (b.r - (a?.r ?? b.r)) * part);
+      least = Math.min(least, room(z));
       if (i === steps) for (const h of made.hollow) if (h.z >= z) least = Math.min(least, h.r);
       wide.unshift(least - PLAY);
     }
@@ -260,8 +283,19 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   function insert(): void {
     const low = d.floor + d.reservoir;
     const { body: plain, bottom, high } = liner(low);
-    const back = bottom - TUBE.out - 0.5;
+    // The ring stands on the pot's floor, inside of whatever narrows below.
+    let room = bottom + PLAY;
+    for (const h of made.hollow) if (h.z <= low) room = Math.min(room, h.r);
+    const out = room - 1.5;
+    // The dipstick has to pass inside of the ring, wherever it leans in its tube.
+    const clear = Math.max(0, out - RING - 0.5);
+    const back = Math.min(
+      bottom - TUBE.out - 0.5,
+      Math.sqrt(Math.max(0, clear ** 2 - (STICK.wide / 2) ** 2)) + STICK.thick,
+    );
     const hole = Math.min(CUP.most, back - TUBE.out - CUP.brim - 1);
+    if (hole < CUP.least || out < hole + 5)
+      throw new Error("The foot is too narrow for a reservoir.");
     let body = plain
       .add(tube(TUBE.out, high - low, 0, back))
       .subtract(tube(TUBE.in, high - low + 2, 0, back, -1));
@@ -274,14 +308,9 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const [x, y] = [r * Math.sin(w), r * Math.cos(w)];
       if (Math.hypot(x, y - back) > TUBE.out + 2.5) body = body.subtract(tube(1.5, 10, x, y, -1));
     }
-    add("insert", body);
+    add("insert", body, low);
 
-    // The ring stands on the pot's floor, inside of whatever narrows below.
-    let room = bottom + PLAY;
-    for (const h of made.hollow) if (h.z <= low) room = Math.min(room, h.r);
-    const out = room - 1.5;
-    if (out < hole + 5) throw new Error("The foot is too narrow for a reservoir.");
-    let stand = tube(out, d.reservoir).subtract(tube(out - 2.4, d.reservoir + 2, 0, 0, -1));
+    let stand = tube(out, d.reservoir).subtract(tube(out - RING, d.reservoir + 2, 0, 0, -1));
     const half = Math.min(d.reservoir * 0.34, out * 0.28);
     for (let i = 0; i < 4; i++)
       stand = stand.subtract(
@@ -290,7 +319,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
           .translate([0, 0, d.reservoir / 2])
           .rotate([0, 0, 45 * i]),
       );
-    add("stand", stand);
+    add("stand", stand, d.floor);
 
     if (d.water === "cup") {
       // Printed on its brim: the closed end is a short bridge.
@@ -305,15 +334,21 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
             .translate([0, 0, 6 + (long - 9) / 2])
             .rotate([0, 0, 45 * i]),
         );
-      add("cup", cup);
+      // It hangs from its brim, the other way up.
+      add("cup", cup, cup.rotate([180, 0, 0]).translate([0, 0, low + INSERT.floor + 1.6]));
     }
     // Lies flat; a notch for every centimetre of water, a hole to hang it up.
     const length = made.top - d.floor + 15;
-    let stick = Manifold.cube([length, 8, 2.4]);
+    let stick = Manifold.cube([length, STICK.wide, STICK.thick]);
     for (let z = 10; z <= d.reservoir + 0.1; z += 10)
       stick = stick.subtract(Manifold.cube([1, 4, 9], true).translate([z, 0, 0]));
     stick = stick.subtract(tube(1.8, 9, length - 5, 4, -1));
-    add("dipstick", stick.rotate([0, 0, 90]));
+    add(
+      "dipstick",
+      stick.rotate([0, 0, 90]),
+      // Flat against the side of the tube that faces the middle, clear of the ring.
+      stick.rotate([0, -90, 90]).translate([STICK.wide / 2, back - STICK.thick, d.floor]),
+    );
   }
 }
 

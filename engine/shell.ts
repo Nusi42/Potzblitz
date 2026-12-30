@@ -88,6 +88,8 @@ export function shell(d: Design, step: number): Shell {
   fan(0, 0, true);
 
   const hollow: Shell["hollow"] = [];
+  /** The inside of each column from the floor up: heights and radii by turns. */
+  const columns: number[][] = Array.from({ length: around }, () => []);
   const areas: number[] = [];
   let top = Infinity;
   let apart: Shell["apart"];
@@ -135,19 +137,18 @@ export function shell(d: Design, step: number): Shell {
     for (let j = upInside; j >= 0; j--) {
       const v = from + ((1 - from) * j) / upInside;
       const start = positions.length / 3;
-      let least = Infinity;
       let area = 0;
       const radius = inner(v);
       for (let i = 0; i < around; i++) {
         const a = i / around;
         const r = radius[i] ?? NARROW;
         const z = s.z(a, v);
-        least = Math.min(least, r);
+        columns[i]?.unshift(z, r);
         area += (Math.PI * r * r) / around;
         if (j === upInside) top = Math.min(top, z);
         put(a, v, r, z);
       }
-      hollow.unshift({ z: v * d.height, r: least });
+      hollow.unshift({ z: v * d.height, r: Infinity });
       areas.unshift(area);
       // Going over the rim and down inside keeps the same side out.
       join(below, start);
@@ -155,6 +156,16 @@ export function shell(d: Design, step: number): Shell {
       if (j === upInside) toRim = triangles.length;
     }
     fan(below, d.floor, false);
+    // A rim that rises takes the wall below it along, so each column is looked at by itself.
+    for (const column of columns) {
+      let k = 2;
+      for (const h of hollow) {
+        while (k < column.length - 2 && (column[k] ?? 0) < h.z) k += 2;
+        const [z0 = 0, r0 = 0, z1 = 0, r1 = 0] = column.slice(k - 2, k + 2);
+        const part = z1 > z0 ? Math.min(1, Math.max(0, (h.z - z0) / (z1 - z0))) : 1;
+        h.r = Math.min(h.r, r0 + (r1 - r0) * part);
+      }
+    }
     // The rim's inner edge, closed below for the one and above for the other.
     const edge = Array.from({ length: around }, (_, i) => [i, (i + 1) % around] as const);
     apart = {

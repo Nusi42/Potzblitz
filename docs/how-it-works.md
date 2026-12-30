@@ -62,7 +62,9 @@ A picture is kept in the design, at most 600 pixels wide or high.
 The insert is round and as wide as the narrowest place above it allows, less 0.4 mm on each
 side. Narrow vases, very low pots and pots with a flat back take none.
 
-**None of these fits, nor how tight the walls are, has been tried in print yet.**
+Every part also knows its place in the finished pot, which the page shows as **Assembled**. The
+tests put all designs together with every watering and make sure that no two parts share space.
+How tight they sit, and whether the walls hold water, **has not been tried in print yet**.
 
 Other ways, in `engine/extras.ts`:
 
@@ -74,6 +76,11 @@ Other ways, in `engine/extras.ts`:
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one.
 - **Glass tubes**: the pot is full, with holes down to the floor.
+
+## Surprise
+
+`engine/surprise.ts` takes body, section, rim, pattern and openings from different designs of the
+catalogue. Of up to twelve such mixes it takes the first that hardly leans out, or else the best.
 
 ## Export
 

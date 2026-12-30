@@ -4,10 +4,12 @@ import { toDesign, type Design } from "../engine/design.ts";
 import { FORMATS, type Format } from "../engine/files.ts";
 import type { Theme } from "../kit/ui/page.ts";
 import { History } from "../kit/work/history.ts";
+import { VIEWS, type View } from "./arranged.ts";
 
 const WORK = "Potzblitz.design";
 const THEME = "Potzblitz.theme";
 const FORMAT = "Potzblitz.format";
+const VIEW = "Potzblitz.view";
 
 /** What a first visit begins with. */
 const FIRST = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
@@ -75,6 +77,12 @@ export class State {
   }
   set format(format: Format) {
     write(FORMAT, format);
+  }
+  get view(): View {
+    return VIEWS.find((v) => v === read(VIEW)) ?? VIEWS[0];
+  }
+  set view(view: View) {
+    write(VIEW, view);
   }
   get theme(): Theme {
     const theme = read(THEME);

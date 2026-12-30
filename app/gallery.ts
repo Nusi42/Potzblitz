@@ -10,6 +10,8 @@ export function gallery(o: {
   chosen: () => string;
   choose: (style: Style) => void;
   thumbs: (from: number, to: number) => Promise<Uint8Array[]>;
+  /** Stands beside the kinds. */
+  beside: HTMLElement;
 }) {
   const kinds = h(
     "select",
@@ -50,7 +52,12 @@ export function gallery(o: {
     for (const { style, card } of cards) card.hidden = kind !== "" && style.kind !== kind;
   });
   const strip = h("div", { class: "cards" }, ...cards.map((c) => c.card));
-  const element = h("div", { class: "gallery" }, kinds, strip);
+  const element = h(
+    "div",
+    { class: "gallery" },
+    h("div", { class: "kinds" }, kinds, o.beside),
+    strip,
+  );
   const load = async () => {
     for (let from = 0; from < CATALOGUE.length; from += 6) {
       const some = await o.thumbs(from, from + 6);
