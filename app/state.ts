@@ -1,10 +1,14 @@
 // The design that is open, its steps, and what the browser keeps for the next visit.
+import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import type { Theme } from "../kit/ui/page.ts";
 import { History } from "../kit/work/history.ts";
 
 const WORK = "Potzblitz.design";
 const THEME = "Potzblitz.theme";
+
+/** What a first visit begins with. */
+const FIRST = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
 
 const read = (key: string): string | null => {
   try {
@@ -29,7 +33,7 @@ const parsed = (text: string | null): unknown => {
 };
 
 export class State {
-  design: Design = toDesign(parsed(read(WORK)));
+  design: Design = read(WORK) === null ? FIRST : toDesign(parsed(read(WORK)));
   private readonly history = new History<Design>({ steps: 100, together: 1000 });
   private readonly changed: () => void;
 

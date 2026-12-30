@@ -1,0 +1,223 @@
+// The patterns: how far the wall stands out at a place, 0 to 1. `a` goes around once
+// from 0 to 1, beginning in front, `v` from the foot to the rim.
+import { cells, chance, noise } from "./chance.ts";
+import type { Design } from "./design.ts";
+
+type Pattern = (a: number, v: number, d: Design) => number;
+
+const fract = (x: number) => x - Math.floor(x);
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+/** From 0 to 1 while x goes from `from` to `to`, which may be the smaller. */
+const step = (from: number, to: number, x: number) => {
+  const t = clamp((x - from) / (to - from));
+  return t * t * (3 - 2 * t);
+};
+/** Up and down once for every 1 of x, in straight lines. */
+const tent = (x: number) => 1 - Math.abs(2 * fract(x) - 1);
+const wave = (x: number) => 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
+/** Half a ball of radius `r` around 0, 0. */
+const ball = (x: number, y: number, r: number) =>
+  Math.sqrt(Math.max(0, 1 - (x * x + y * y) / (r * r)));
+
+/** Rows of cells, every other one moved by half: the place in the nearest, from its middle. */
+function staggered(a: number, v: number, { count, rows }: Design): [number, number, number] {
+  const row = Math.floor(v * rows);
+  return [fract(a * count + (row % 2) / 2) - 0.5, fract(v * rows) - 0.5, row];
+}
+/** The nearest middle of cells in a honeycomb, and how far the cell's edge is, 0 to 1. */
+function comb(a: number, v: number, { count, rows }: Design): [number, number, number] {
+  let best: [number, number, number] = [9, 9, 9];
+  const x = a * count;
+  const y = v * rows;
+  for (const row of [Math.floor(y), Math.floor(y) + 1]) {
+    const half = (((row % 2) + 2) % 2) / 2;
+    const dx = x - (Math.round(x - half) + half);
+    const dy = y - row;
+    const d = Math.max(Math.abs(dx), Math.abs(dx) / 2 + Math.abs(dy) * 0.75) * 2;
+    if (d < best[2]) best = [dx, dy, d];
+  }
+  return best;
+}
+
+/** What a face is made of: a flat bump, in units of about a third of the height. */
+const oval = (x: number, y: number, w: number, h: number) =>
+  step(1, 0.75, Math.hypot(x / w, y / h));
+/** A bent line: a part of a ring around 0, 0 that is `up` or down. */
+const arc = (x: number, y: number, r: number, thick: number, up: 1 | -1) =>
+  y * up < -0.2 * r ? step(thick, thick * 0.5, Math.abs(Math.hypot(x, y) - r)) : 0;
+
+function face(parts: (x: number, y: number) => number): Pattern {
+  return (a, v, d) => {
+    const scale = Math.min(d.height, d.diameter * 1.1) / 3.1;
+    const x = ((a > 0.5 ? a - 1 : a) * Math.PI * d.diameter) / scale;
+    return Math.abs(x) > 2.2 ? 0 : clamp(parts(x, ((v - 0.5) * d.height) / scale));
+  };
+}
+const cheeks = (x: number, y: number) => 0.5 * oval(Math.abs(x) - 1.15, y + 0.25, 0.22, 0.16);
+
+export const PATTERNS: Record<Design["texture"], Pattern> = {
+  none: () => 0,
+  ribs: (a, _, d) => Math.sqrt(wave(a * d.count)),
+  flutes: (a, _, d) => 1 - Math.abs(Math.sin(Math.PI * a * d.count)),
+  pleats: (a, _, d) => tent(a * d.count),
+  sway: (a, v, d) => Math.sqrt(wave(a * d.count + 0.45 * Math.sin(2 * Math.PI * v * d.rows))),
+  chevrons: (a, v, d) => tent(v * d.rows + 0.5 * tent(a * d.count)),
+  rings: (_, v, d) => wave(v * d.rows) ** 0.75,
+  terraces: (_, v, d) => fract(v * d.rows),
+  ripples: (a, v, d) => wave(v * d.rows + 0.35 * Math.sin(2 * Math.PI * a * d.count)),
+  diamonds: (a, v, d) => {
+    const [x, y] = [a * d.count, (v * d.rows) / 2];
+    return Math.min(tent(x + y), tent(x - y));
+  },
+  lattice: (a, v, d) => {
+    const [x, y] = [a * d.count, (v * d.rows) / 2];
+    return Math.max(step(0.6, 0.85, tent(x + y)), step(0.6, 0.85, tent(x - y)));
+  },
+  quilt: (a, v, d) => {
+    const [x, y] = [a * d.count, (v * d.rows) / 2];
+    return Math.sqrt(Math.sqrt(wave(x + y) * wave(x - y)));
+  },
+  scales: (a, v, d) => {
+    // Hanging rounds, each lying on the row below it.
+    let most = 0;
+    const y = v * d.rows;
+    for (const row of [Math.floor(y), Math.floor(y) + 1]) {
+      const x = fract(a * d.count + (((row % 2) + 2) % 2) / 2) - 0.5;
+      const up = y - row + 1;
+      const low = 1 - Math.sqrt(Math.max(0, 1 - 4 * x * x));
+      if (up >= low && up < 2) most = Math.max(most, 1 - (up - low) / 2);
+    }
+    return most;
+  },
+  bubbles: (a, v, d) => {
+    const [x, y] = comb(a, v, d);
+    return ball(x, y * 0.87, 0.5);
+  },
+  dimples: (a, v, d) => {
+    const [x, y] = comb(a, v, d);
+    return 1 - ball(x, y * 0.87, 0.47);
+  },
+  studs: (a, v, d) => {
+    const x = Math.abs(fract(a * d.count) - 0.5);
+    const y = Math.abs(fract(v * d.rows) - 0.5);
+    return clamp((0.5 - Math.max(x, y)) * 3.2);
+  },
+  bricks: (a, v, d) => {
+    const [x, y] = staggered(a, v, d);
+    return step(0.5, 0.45, Math.abs(x)) * step(0.5, 0.4, Math.abs(y));
+  },
+  weave: (a, v, d) => {
+    // Strands that go over one post and behind the next.
+    const row = Math.floor(v * d.rows);
+    const over = 0.5 + 0.5 * Math.cos(Math.PI * (a * 2 * d.count + row));
+    const strand = Math.sqrt(1 - (2 * fract(v * d.rows) - 1) ** 2);
+    return Math.max(strand * (0.25 + 0.75 * over), 0.35 * Math.sqrt(wave(a * 2 * d.count)));
+  },
+  knit: (a, v, d) => {
+    // Two leaning strands make one stitch.
+    const x = fract(a * d.count) - 0.5;
+    const y = fract(v * d.rows - 1.1 * Math.abs(x)) - 0.5;
+    return ball((Math.abs(x) - 0.25) * 0.9, y * 0.5, 0.27);
+  },
+  honeycomb: (a, v, d) => step(0.72, 0.88, comb(a, v, d)[2]),
+  cracks: (a, v, d) => {
+    const [first, second] = cells(a * d.count, v * d.rows, d.count, d.seed);
+    return step(0.22, 0.1, second - first);
+  },
+  pebbles: (a, v, d) => {
+    const [first, second] = cells(a * d.count, v * d.rows, d.count, d.seed);
+    return Math.sqrt(clamp((second - first) * 1.6));
+  },
+  // These two are flat faces, made in surface.ts from corners.
+  facets: () => 0,
+  gem: () => 0,
+  bark: (a, v, d) => {
+    const bend = 1.5 * noise(a * 6, v * 5, 6, d.seed + 1);
+    const n = noise(a * d.count + bend, v * d.rows * 0.5, d.count, d.seed);
+    return 0.8 * Math.abs(2 * n - 1) + 0.2 * noise(a * 60, v * 30, 60, d.seed + 2);
+  },
+  hammered: (a, v, d) => clamp(cells(a * d.count, v * d.rows, d.count, d.seed)[0] ** 2 * 1.6),
+  drape: (a, v, d) => {
+    const fold = a * d.count + 0.35 * Math.sin(2 * Math.PI * (a * 3 + v * 0.7));
+    return wave(fold) * (0.25 + 0.75 * (1 - v));
+  },
+  leaves: (a, v, d) => {
+    // Pointed leaves that overlap, each with a rib in its middle.
+    let most = 0;
+    const y = v * d.rows;
+    for (const row of [Math.floor(y), Math.floor(y) - 1]) {
+      const x = Math.abs(fract(a * d.count + (((row % 2) + 2) % 2) / 2) - 0.5);
+      const up = (y - row) / 2;
+      const wide = 0.52 * Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * up)) ** 0.8;
+      if (x < wide)
+        most = Math.max(most, 0.35 + 0.5 * up - 0.3 * (x / wide) ** 2 + step(0.05, 0, x) * 0.15);
+    }
+    return clamp(most);
+  },
+  cactus: (a, v, d) => {
+    const x = fract(a * d.count) - 0.5;
+    const y = fract(v * d.rows) - 0.5;
+    const aspect = (d.height / d.rows / (Math.PI * d.diameter)) * d.count;
+    return 0.75 * Math.cos(Math.PI * x) + 0.25 * ball(x, y * aspect, 0.14);
+  },
+  bamboo: (a, v, d) => {
+    const y = fract(v * d.rows);
+    const node = Math.max(step(0.08, 0, y), step(0.92, 1, y));
+    return Math.max(0.55 * Math.sqrt(wave(a * d.count)), node);
+  },
+  seigaiha: (a, v, d) => {
+    // Rows of waves: rings around middles, the lower rows in front.
+    const y = v * d.rows;
+    for (let row = Math.floor(y) - 1; row <= Math.floor(y) + 1; row++) {
+      const x = fract(a * d.count + (((row % 2) + 2) % 2) / 2) - 0.5;
+      const r = Math.hypot(2 * x, y - row);
+      if (y >= row - 0.01 && r < 1) return wave(r * 3 + 0.5);
+    }
+    return 0;
+  },
+  maze: (a, v, d) => {
+    // Quarter rounds, turned by chance, that join into paths.
+    const [x, y] = [a * d.count, v * d.rows];
+    const column = ((Math.floor(x) % d.count) + d.count) % d.count;
+    const turned = chance(column, Math.floor(y), d.seed) < 0.5;
+    const [s, t] = [turned ? 1 - fract(x) : fract(x), fract(y)];
+    const near = Math.min(
+      Math.abs(Math.hypot(s, t) - 0.5),
+      Math.abs(Math.hypot(1 - s, 1 - t) - 0.5),
+    );
+    return step(0.22, 0.12, near);
+  },
+  stars: (a, v, d) => {
+    const [x, y] = staggered(a, v, d);
+    const angle = Math.atan2(x, y) / (2 * Math.PI);
+    const r = Math.hypot(x, y) * 2;
+    return step(0, 0.18, 0.78 - 0.42 * (1 - tent(angle * 5 + 0.5)) - r);
+  },
+  happy: face(
+    (x, y) =>
+      oval(Math.abs(x) - 0.65, y - 0.35, 0.2, 0.28) + arc(x, y + 0.05, 0.6, 0.11, 1) + cheeks(x, y),
+  ),
+  sleepy: face(
+    (x, y) =>
+      arc(Math.abs(x) - 0.7, y - 0.45, 0.32, 0.09, 1) +
+      arc(x, y + 0.2, 0.25, 0.09, 1) +
+      cheeks(x, y),
+  ),
+  grumpy: face((x, y) => {
+    const s = Math.abs(x);
+    const brow = s > 0.3 && s < 1.05 ? step(0.12, 0.06, Math.abs(y - 0.55 - 0.35 * s)) : 0;
+    return oval(s - 0.65, y - 0.35, 0.18, 0.2) + brow + arc(x, y + 0.95, 0.5, 0.11, -1);
+  }),
+  cat: face((x, y) => {
+    const s = Math.abs(x);
+    const hairs = [-0.18, 0, 0.18].map((slope) =>
+      s > 0.75 && s < 1.7 ? step(0.07, 0.03, Math.abs(y + 0.12 - slope * (s - 0.4))) : 0,
+    );
+    return (
+      oval(s - 0.65, y - 0.4, 0.2, 0.26) +
+      oval(x, y, 0.14, 0.1) +
+      arc(s - 0.2, y + 0.12, 0.2, 0.07, 1) +
+      Math.max(...hairs)
+    );
+  }),
+};

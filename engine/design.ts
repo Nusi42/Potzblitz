@@ -1,27 +1,198 @@
 // What is designed. The engine knows nothing of the page.
 
+import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
+
+/** What is seen from above. */
+export const SECTIONS = [
+  "round",
+  "polygon",
+  "star",
+  "flower",
+  "shell",
+  "wavy",
+  "gear",
+  "oval",
+  "heart",
+  "drop",
+] as const;
+/** Where along the height that shape is; elsewhere the pot is round. */
+export const MORPHS = ["all", "top", "bottom", "middle"] as const;
+export const RIMS = ["flat", "waves", "petals", "zigzag", "battlement", "slant", "ears"] as const;
+export const TEXTURES = [
+  "none",
+  "ribs",
+  "flutes",
+  "pleats",
+  "sway",
+  "chevrons",
+  "rings",
+  "terraces",
+  "ripples",
+  "diamonds",
+  "lattice",
+  "quilt",
+  "scales",
+  "bubbles",
+  "dimples",
+  "studs",
+  "bricks",
+  "weave",
+  "knit",
+  "honeycomb",
+  "cracks",
+  "pebbles",
+  "facets",
+  "gem",
+  "bark",
+  "hammered",
+  "drape",
+  "leaves",
+  "cactus",
+  "bamboo",
+  "seigaiha",
+  "maze",
+  "stars",
+  "happy",
+  "sleepy",
+  "grumpy",
+  "cat",
+] as const;
+export const WATERS = ["none", "saucer", "cup", "cord"] as const;
+export const USES = ["stand", "hang", "wall"] as const;
+
+/** How many heights the outline is given at, evenly spaced from the foot to the rim. */
+export const KNOTS = 9;
+
 export interface Design {
-  /** In mm. */
-  width: number;
-  depth: number;
+  /** The version of the file, raised when an older program could no longer read it. */
+  format: 1;
+  /** The one of the catalogue it began as. */
+  style: string;
+  /** In mm; the diameter is that of the widest place without the pattern. */
   height: number;
+  diameter: number;
+  /** The radius at each height, as a part of the widest. */
+  outline: number[];
+  /** Whether the outline is a curve; otherwise it has edges. */
+  smooth: boolean;
+  section: (typeof SECTIONS)[number];
+  /** Corners, petals or teeth. */
+  sides: number;
+  /** How far the section is from round, 0 to 1. */
+  sharp: number;
+  morph: (typeof MORPHS)[number];
+  /** Degrees from the foot to the rim. */
+  twist: number;
+  rim: (typeof RIMS)[number];
+  rimCount: number;
+  /** In mm. */
+  rimHeight: number;
+  texture: (typeof TEXTURES)[number];
+  /** How often the pattern goes around, and up. */
+  count: number;
+  rows: number;
+  /** How far it stands out, in mm. */
+  depth: number;
+  /** Which of the patterns that are left to chance. */
+  seed: number;
+  wall: number;
+  floor: number;
+  /** Closed, with holes and a saucer, or with a reservoir and a way up for the water. */
+  water: (typeof WATERS)[number];
+  /** The height of the water in mm. */
+  reservoir: number;
+  /** A hole in the wall that lets out what is too much. */
+  overflow: boolean;
+  use: (typeof USES)[number];
+  /** Without the hollow, for a slicer's vase mode. */
+  solid: boolean;
+  picture: Mark;
+  text: Mark;
 }
-export const DEFAULTS: Design = { width: 40, depth: 30, height: 20 };
-export const LIMITS: Record<keyof Design, readonly [min: number, max: number]> = {
-  width: [1, 500],
-  depth: [1, 500],
-  height: [1, 500],
+
+export const DEFAULTS: Design = {
+  format: 1,
+  style: "",
+  height: 120,
+  diameter: 120,
+  outline: [0.72, 0.755, 0.79, 0.825, 0.86, 0.895, 0.93, 0.965, 1],
+  smooth: true,
+  section: "round",
+  sides: 6,
+  sharp: 1,
+  morph: "all",
+  twist: 0,
+  rim: "flat",
+  rimCount: 8,
+  rimHeight: 8,
+  texture: "none",
+  count: 24,
+  rows: 8,
+  depth: 3,
+  seed: 1,
+  wall: 2,
+  floor: 2.4,
+  water: "none",
+  reservoir: 30,
+  overflow: false,
+  use: "stand",
+  solid: false,
+  picture: NO_PICTURE,
+  text: NO_TEXT,
 };
 
-/** A design from anywhere, such as a file: what is missing or no number is as usual. */
+export const LIMITS = {
+  height: [30, 500],
+  diameter: [30, 500],
+  sides: [2, 24],
+  sharp: [0, 1],
+  twist: [-720, 720],
+  rimCount: [1, 40],
+  rimHeight: [0, 60],
+  count: [3, 120],
+  rows: [1, 80],
+  depth: [0, 15],
+  seed: [1, 999],
+  wall: [0.8, 8],
+  floor: [0.8, 10],
+  reservoir: [10, 120],
+} as const satisfies Partial<Record<keyof Design, readonly [min: number, max: number]>>;
+export type NumberKey = keyof typeof LIMITS;
+const WHOLE: readonly NumberKey[] = ["sides", "rimCount", "count", "rows", "seed"];
+/** Of the widest radius: less leaves no room for a hollow. */
+export const NARROWEST = 0.12;
+
+/** A design from anywhere, such as a file: what is missing or cannot be is as usual. */
 export function toDesign(from: unknown): Design {
   const raw = (typeof from === "object" && from !== null ? from : {}) as Record<string, unknown>;
-  const number = (key: keyof Design) => {
+  const out: Design = { ...DEFAULTS };
+  for (const [name, [min, max]] of Object.entries(LIMITS)) {
+    const key = name as NumberKey;
     const v = raw[key];
-    const [min, max] = LIMITS[key];
-    return typeof v === "number" && Number.isFinite(v)
-      ? Math.min(max, Math.max(min, v))
-      : DEFAULTS[key];
-  };
-  return { width: number("width"), depth: number("depth"), height: number("height") };
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
+    const inside = Math.min(max, Math.max(min, v));
+    out[key] = WHOLE.includes(key) ? Math.round(inside) : inside;
+  }
+  const one = <T extends string>(all: readonly T[], v: unknown, usual: T): T =>
+    all.find((a) => a === v) ?? usual;
+  const yes = (v: unknown, usual: boolean) => (typeof v === "boolean" ? v : usual);
+  out.style = typeof raw.style === "string" ? raw.style.slice(0, 60) : "";
+  out.section = one(SECTIONS, raw.section, DEFAULTS.section);
+  out.morph = one(MORPHS, raw.morph, DEFAULTS.morph);
+  out.rim = one(RIMS, raw.rim, DEFAULTS.rim);
+  out.texture = one(TEXTURES, raw.texture, DEFAULTS.texture);
+  out.water = one(WATERS, raw.water, DEFAULTS.water);
+  out.use = one(USES, raw.use, DEFAULTS.use);
+  out.smooth = yes(raw.smooth, DEFAULTS.smooth);
+  out.overflow = yes(raw.overflow, DEFAULTS.overflow);
+  out.solid = yes(raw.solid, DEFAULTS.solid);
+  out.picture = toMark(raw.picture, NO_PICTURE, true);
+  out.text = toMark(raw.text, NO_TEXT, false);
+  const { outline } = raw;
+  const fits = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+  out.outline =
+    Array.isArray(outline) && outline.length === KNOTS && outline.every(fits)
+      ? outline.map((v) => Math.min(1, Math.max(NARROWEST, v)))
+      : [...DEFAULTS.outline];
+  return out;
 }

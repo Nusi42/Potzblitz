@@ -1,0 +1,121 @@
+// What the choices of a design are called on the page.
+import type { PartName } from "../engine/build.ts";
+import type { Kind } from "../engine/catalogue.ts";
+import type { Design } from "../engine/design.ts";
+import type { Mark } from "../engine/marks.ts";
+import { t } from "./lang.ts";
+
+type Names<K extends string> = Record<K, string>;
+
+export const KIND: Names<Kind> = {
+  classic: t("Classic"),
+  grooves: t("Grooves"),
+  geometric: t("Geometric"),
+  woven: t("Woven"),
+  nature: t("Nature"),
+  wild: t("Wild"),
+  faces: t("Faces"),
+};
+export const SECTION: Names<Design["section"]> = {
+  round: t("Round"),
+  polygon: t("Polygon"),
+  star: t("Star"),
+  flower: t("Flower"),
+  shell: t("Shell"),
+  wavy: t("Wavy"),
+  gear: t("Gear"),
+  oval: t("Oval"),
+  heart: t("Heart"),
+  drop: t("Drop"),
+};
+export const MORPH: Names<Design["morph"]> = {
+  all: t("Everywhere"),
+  top: t("At the rim"),
+  bottom: t("At the foot"),
+  middle: t("In the middle"),
+};
+export const RIM: Names<Design["rim"]> = {
+  flat: t("Flat"),
+  waves: t("Waves"),
+  petals: t("Petals"),
+  zigzag: t("Zigzag"),
+  battlement: t("Battlements"),
+  slant: t("Slanted"),
+  ears: t("Ears"),
+};
+export const TEXTURE: Names<Design["texture"]> = {
+  none: t("None"),
+  ribs: t("Ribs"),
+  flutes: t("Flutes"),
+  pleats: t("Pleats"),
+  sway: t("Swaying ribs"),
+  chevrons: t("Chevrons"),
+  rings: t("Rings"),
+  terraces: t("Terraces"),
+  ripples: t("Ripples"),
+  diamonds: t("Diamonds"),
+  lattice: t("Lattice"),
+  quilt: t("Quilt"),
+  scales: t("Scales"),
+  bubbles: t("Bubbles"),
+  dimples: t("Dimples"),
+  studs: t("Studs"),
+  bricks: t("Bricks"),
+  weave: t("Weave"),
+  knit: t("Knit"),
+  honeycomb: t("Honeycomb"),
+  cracks: t("Cracks"),
+  pebbles: t("Pebbles"),
+  facets: t("Rough facets"),
+  gem: t("Even facets"),
+  bark: t("Bark"),
+  hammered: t("Hammered"),
+  drape: t("Drapes"),
+  leaves: t("Leaves"),
+  cactus: t("Cactus"),
+  bamboo: t("Bamboo"),
+  seigaiha: t("Sea waves"),
+  maze: t("Maze"),
+  stars: t("Stars"),
+  happy: t("Happy face"),
+  sleepy: t("Sleepy face"),
+  grumpy: t("Grumpy face"),
+  cat: t("Cat's face"),
+};
+export const WATER: Names<Design["water"]> = {
+  none: t("Closed"),
+  saucer: t("Holes and saucer"),
+  cup: t("Reservoir, soil as a wick"),
+  cord: t("Reservoir, cords as wicks"),
+};
+export const USE: Names<Design["use"]> = {
+  stand: t("Standing"),
+  hang: t("Hanging"),
+  wall: t("On the wall"),
+};
+export const LOOK: Names<Mark["look"]> = {
+  raised: t("Raised"),
+  engraved: t("Engraved"),
+  inlay: t("Flush, own colour"),
+  raisedPart: t("Raised, own colour"),
+};
+export const CONVERT: Names<Mark["convert"]> = {
+  shape: t("Shape"),
+  edges: t("Lines"),
+  dots: t("Dots"),
+  steps: t("Relief"),
+  colours: t("Colours"),
+};
+export const PART: Names<PartName> = {
+  pot: t("Pot"),
+  picture: t("Picture"),
+  text: t("Text"),
+  saucer: t("Saucer"),
+  insert: t("Insert"),
+  stand: t("Stand"),
+  cup: t("Wick cup"),
+  dipstick: t("Dipstick"),
+};
+
+export const options = <K extends string>(names: Names<K>): [K, string][] =>
+  Object.entries(names) as [K, string][];

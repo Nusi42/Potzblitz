@@ -9,32 +9,34 @@ async function open(page: Page): Promise<void> {
   await ready(page);
 }
 const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor();
+/** What the page begins with. */
+const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125 mm/;
 const facts = (page: Page) => page.locator("#facts");
-const width = (page: Page) => page.getByRole("textbox", { name: "Width" });
+const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter" });
 
 test("a size changes the solid, undo takes it back, and it is kept", async ({ page }) => {
   await open(page);
-  await expect(facts(page)).toHaveText("40 × 30 × 20 mm");
-  await width(page).fill("55,5");
-  await width(page).press("Enter");
-  await expect(facts(page)).toHaveText("55.5 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(FIRST);
+  await diameter(page).fill("155,5");
+  await diameter(page).press("Enter");
+  await expect(facts(page)).toHaveText(/^154\.\d × /);
   await page.keyboard.press("Control+z");
-  await expect(facts(page)).toHaveText("40 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(FIRST);
   await page.keyboard.press("Control+Shift+z");
-  await expect(facts(page)).toHaveText("55.5 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(/^154\.\d × /);
   await page.reload();
-  await expect(facts(page)).toHaveText("55.5 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(/^154\.\d × /);
 });
 
 test("under a dialog no key and no file changes anything", async ({ page }) => {
   await open(page);
-  await width(page).fill("50");
-  await width(page).press("Enter");
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
   await page.getByRole("button", { name: "About" }).click();
   await page.keyboard.press("Control+z");
-  await drop(page, '{ "width": 99 }');
+  await drop(page, '{ "diameter": 99 }');
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(facts(page)).toHaveText("50 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(/^8\d(\.\d)? × /);
 });
 
 /** Drops a file, or a text when it is undefined. */
@@ -54,24 +56,29 @@ const drop = (page: Page, text: string | undefined) =>
 test("a design is dropped, saved and exported", async ({ page }) => {
   await open(page);
   expect(await drop(page, undefined)).toBe(false);
-  expect(await drop(page, '{ "width": 12 }')).toBe(true);
-  await expect(facts(page)).toHaveText("12 × 30 × 20 mm");
+  expect(await drop(page, '{ "diameter": 60, "height": 50 }')).toBe(true);
+  await expect(facts(page)).toHaveText(/^60 × 60 × 50 mm/);
   await drop(page, "no design");
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
   // In a field, too, and never the browser's own dialog.
-  await width(page).fill("13");
+  await diameter(page).fill("70");
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     page.keyboard.press("Control+s"),
   ]);
   expect(file.suggestedFilename()).toBe("Potzblitz.json");
-  expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({ width: 13 });
+  expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({
+    format: 1,
+    diameter: 70,
+  });
   await ready(page);
   const [solid] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(readFileSync(await solid.path()).length).toBe(84 + 12 * 50);
+  expect(solid.suggestedFilename()).toBe("Potzblitz pot.stl");
+  const stl = readFileSync(await solid.path());
+  expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
 });
 
 test("a file is pasted, but text for a field stays text", async ({ page }) => {
@@ -80,7 +87,7 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
     page.evaluate(
       ([into = "", text = ""]) => {
         const clipboardData = new DataTransfer();
-        clipboardData.items.add(new File(['{ "width": 12 }'], "a.json"));
+        clipboardData.items.add(new File(['{ "diameter": 60, "height": 50 }'], "a.json"));
         if (text) clipboardData.setData("text/plain", text);
         const event = new ClipboardEvent("paste", {
           clipboardData,
@@ -93,9 +100,9 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
       [into, text],
     );
   expect(await paste("#settings input:not([type=range])", "words")).toBe(false);
-  await expect(facts(page)).toHaveText("40 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(FIRST);
   expect(await paste("body", "words")).toBe(true);
-  await expect(facts(page)).toHaveText("12 × 30 × 20 mm");
+  await expect(facts(page)).toHaveText(/^60 × 60 × 50 mm/);
 });
 
 test("the view follows the pointer, the wheel and the keys, and comes back", async ({ page }) => {
@@ -118,7 +125,7 @@ test("the view follows the pointer, the wheel and the keys, and comes back", asy
   expect(alike(await seen(), first)).toBe(true);
   // The graphics card is taken away and given back.
   await page.evaluate(async () => {
-    const canvas = document.querySelector("canvas");
+    const canvas = document.querySelector<HTMLCanvasElement>("#view");
     const lose = canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");
     const back = new Promise((done) => {
       canvas?.addEventListener("webglcontextrestored", done);
@@ -149,9 +156,9 @@ test("colours and language are chosen and kept", async ({ page }) => {
 
 test("a group stays folded in another language", async ({ page }) => {
   await open(page);
-  await page.locator("summary").click();
+  await page.locator("summary").first().click();
   await page.getByRole("combobox", { name: "Language" }).selectOption("de");
-  await expect(page.locator("details.group")).not.toHaveAttribute("open");
+  await expect(page.locator("details.group").first()).not.toHaveAttribute("open");
 });
 
 test("every text of the page goes through the translation", async ({ page }) => {
@@ -160,9 +167,122 @@ test("every text of the page goes through the translation", async ({ page }) => 
   });
   await open(page);
   const plain = await page.evaluate(() =>
-    [...document.querySelectorAll("button, summary, label, .name span, [aria-label]")]
+    [
+      ...document.querySelectorAll(
+        "button:not([data-name]), summary:not([data-name]), label, .name span, [aria-label]",
+      ),
+    ]
       .map((e) => e.getAttribute("aria-label") ?? e.textContent)
       .filter((s) => s !== "" && !s.startsWith("⟦")),
   );
   expect(plain).toEqual([]);
+});
+
+test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {
+  await open(page);
+  await expect(page.locator(".card")).toHaveCount(100);
+  await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
+  await expect(facts(page)).toContainText("Dipstick");
+  await page.getByRole("combobox", { name: "Kind of design" }).selectOption("woven");
+  await expect(page.locator(".card:visible")).toHaveCount(9);
+  const jumper = page.getByRole("button", { name: "Grandma's Jumper" });
+  await jumper.click();
+  await expect(jumper).toHaveAttribute("aria-pressed", "true");
+  await expect(facts(page)).toHaveText(/× 130 mm .*reservoir \d+ ml .*Insert/);
+  await ready(page);
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.zip");
+  // Every picture is drawn in the end.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll<HTMLCanvasElement>(".card canvas")].filter((c) =>
+            c
+              .getContext("2d")
+              ?.getImageData(0, 0, c.width, c.height)
+              .data.some((v) => v > 0),
+          ).length,
+      ),
+    )
+    .toBe(100);
+});
+
+test("a narrow vase says why it has no reservoir", async ({ page }) => {
+  await open(page);
+  await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
+  await page.getByRole("button", { name: "Pear Bottle" }).click();
+  await expect(page.locator(".warning")).toContainText("The opening is too narrow for an insert.");
+});
+
+test("the outline is changed with a handle, and undone", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: "Shape" }).click();
+  const handle = page.getByRole("slider", { name: "Outline 9" });
+  await expect(handle).toHaveAttribute("aria-valuenow", "62");
+  const at = await handle.boundingBox();
+  if (!at) throw new Error("the handle is not there");
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 30, at.y + 4, { steps: 4 });
+  await page.mouse.up();
+  await expect(handle).not.toHaveAttribute("aria-valuenow", "62");
+  await page.keyboard.press("Control+z");
+  await expect(handle).toHaveAttribute("aria-valuenow", "62");
+  await handle.press("ArrowRight");
+  await expect(handle).toHaveAttribute("aria-valuenow", "64");
+});
+
+test("nothing is wider than a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await wide()).toBeLessThanOrEqual(360);
+  await page.getByRole("combobox", { name: "Language" }).selectOption("de");
+  await ready(page);
+  expect(await wide()).toBeLessThanOrEqual(360);
+});
+
+/** A red balloon on white, drawn here. */
+const BALLOON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
+  <rect width="100" height="140" fill="#fff"/><path d="M50 95L46 135" stroke="#222" stroke-width="5"/>
+  <ellipse cx="50" cy="50" rx="38" ry="46" fill="#d22"/><circle cx="36" cy="34" r="10" fill="#fc4"/></svg>`;
+
+test("a picture and a text go on the pot, and into parts of their own", async ({ page }) => {
+  await open(page);
+  for (const name of ["Picture", "Text"])
+    await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
+  const picture = page.locator("details", { has: page.getByText("Choose a picture…") });
+  await expect(picture.getByRole("combobox", { name: "Look" })).toBeDisabled();
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Choose a picture…" }).click(),
+  ]);
+  await chooser.setFiles({
+    name: "balloon.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(BALLOON),
+  });
+  await expect(picture.getByRole("combobox", { name: "Look" })).toBeEnabled();
+  await picture.getByRole("combobox", { name: "Turn it into" }).selectOption("colours");
+  await expect(facts(page)).toHaveText(/Pot, Picture/);
+  await page.getByRole("textbox", { name: "Text" }).fill("Up!");
+  await page.getByRole("textbox", { name: "Text" }).press("Enter");
+  const text = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
+  await text.getByRole("combobox", { name: "Look" }).selectOption("inlay");
+  await expect(facts(page)).toHaveText(/Pot, Picture, Text/);
+  await ready(page);
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.zip");
+  // Another design keeps them, a new visit too.
+  await page.getByRole("button", { name: "Terracotta" }).click();
+  await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
+  await page.reload();
+  await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
 });

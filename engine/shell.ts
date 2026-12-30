@@ -1,0 +1,166 @@
+// A closed solid from a surface: outside, rim, inside and floor in one piece.
+import type { Triangles } from "../kit/print/stl.ts";
+import type { Design } from "./design.ts";
+import { surface } from "./surface.ts";
+
+const TURN = 2 * Math.PI;
+/** The hollow is never narrower than this, in mm. */
+const NARROW = 1.5;
+/** How much more than its thickness a leaning wall may take sideways. */
+const LEAN = 2.5;
+
+export interface Shell extends Triangles {
+  /** The least radius of the hollow at each height, going up. */
+  hollow: { z: number; r: number }[];
+  /** What fits into the hollow up to a height, in ml. */
+  holds: (z: number) => number;
+  /** The lowest place of the rim. */
+  top: number;
+  /** The part of the outside that leans out by more than 55°. */
+  steep: number;
+}
+
+/** `step` is the size of the triangles in mm. */
+export function shell(d: Design, step: number): Shell {
+  const s = surface(d);
+  // Columns lie on the corners of the section or the pattern, so edges stay sharp.
+  const cut = d.texture === "facets" || d.texture === "gem";
+  const often = cut ? 2 * d.count : d.section === "round" ? 1 : 2 * Math.max(3, d.sides);
+  const around = often * Math.ceil(Math.max(48, (Math.PI * d.diameter) / step) / often);
+  const rows = d.texture === "none" ? 1 : d.rows;
+  const up = rows * Math.ceil(Math.max(24, d.height / step) / rows);
+  const from = Math.min(0.5, d.floor / d.height);
+  const upInside = Math.max(12, Math.ceil(up / 2));
+
+  const positions: number[] = [];
+  const triangles: number[] = [];
+  const radii: number[][] = [];
+  const put = (a: number, v: number, r: number, z: number) => {
+    const w = TURN * s.turned(a, v);
+    positions.push(r * Math.sin(w), -r * Math.cos(w), z);
+  };
+  /** Joins two rings that begin at these corners; the first is the lower one, seen from outside. */
+  const join = (low: number, high: number) => {
+    for (let i = 0; i < around; i++) {
+      const n = (i + 1) % around;
+      // The shorter diagonal follows the pattern better.
+      const far = (p: number, q: number) =>
+        [0, 1, 2].reduce(
+          (sum, k) => sum + ((positions[3 * p + k] ?? 0) - (positions[3 * q + k] ?? 0)) ** 2,
+          0,
+        );
+      if (far(low + i, high + n) <= far(low + n, high + i))
+        triangles.push(low + i, low + n, high + n, low + i, high + n, high + i);
+      else triangles.push(low + i, low + n, high + i, low + n, high + n, high + i);
+    }
+  };
+  for (let j = 0; j <= up; j++) {
+    const ring: number[] = [];
+    for (let i = 0; i < around; i++) {
+      const [a, v] = [i / around, j / up];
+      const r = Math.max(NARROW + 0.8, s.outer(a, v));
+      ring.push(r);
+      put(a, v, r, s.z(a, v));
+    }
+    radii.push(ring);
+    if (j > 0) join((j - 1) * around, j * around);
+  }
+  let steep = 0;
+  for (let j = 1; j <= up; j++)
+    for (let i = 0; i < around; i++) {
+      const out = (radii[j]?.[i] ?? 0) - (radii[j - 1]?.[i] ?? 0);
+      if (out > 1.43 * (d.height / up)) steep++;
+    }
+  /** Closes a ring with a fan; `down` for one that is seen from below. */
+  const fan = (ring: number, z: number, down: boolean) => {
+    const middle = positions.length / 3;
+    positions.push(0, 0, z);
+    for (let i = 0; i < around; i++) {
+      const n = (i + 1) % around;
+      triangles.push(middle, ring + (down ? n : i), ring + (down ? i : n));
+    }
+  };
+  fan(0, 0, true);
+
+  const hollow: Shell["hollow"] = [];
+  const areas: number[] = [];
+  let top = Infinity;
+  if (d.solid) {
+    // A rim that goes up and down is closed at its lowest place's height in the middle.
+    for (let i = 0; i < around; i++) top = Math.min(top, s.z(i / around, 1));
+    fan(up * around, top, false);
+  } else {
+    const seen = (a: number, v: number) =>
+      Math.min(s.base(a, v), cut || d.use === "wall" ? s.outer(a, v) : Infinity);
+    /**
+     * The hollow at one height: as far in as the wall is thick from every place of the
+     * outside, not only from the one straight ahead, so corners and folds keep it too.
+     */
+    const inner = (v: number): number[] => {
+      const h = 0.004;
+      const [v0, v1] = [Math.max(0, v - h), Math.min(1, v + h)];
+      const ring = Array.from({ length: around }, (_, i) => seen(i / around, v));
+      const thick = ring.map((r, i) => {
+        const a = i / around;
+        const rise = (seen(a, v1) - seen(a, v0)) / ((v1 - v0) * d.height);
+        const next = ring[(i + 1) % around] ?? r;
+        const swing = ((next - (ring[(i + around - 1) % around] ?? r)) * around) / (2 * TURN * r);
+        // A twist leans the wall as well.
+        const lean = (rise - (swing * r * TURN * d.twist) / 360 / d.height) / Math.hypot(1, swing);
+        return d.wall * Math.min(LEAN, Math.hypot(1, lean));
+      });
+      return ring.map((r, i) => {
+        let free = r;
+        for (let n = -around / 4; n <= around / 4; n++) {
+          const k = (i + Math.round(n) + around) % around;
+          const [p, w] = [ring[k] ?? r, thick[k] ?? d.wall];
+          const angle = (TURN * n) / around;
+          const beside = p * Math.sin(angle);
+          if (Math.abs(beside) < w)
+            free = Math.min(free, p * Math.cos(angle) - Math.sqrt(w * w - beside * beside));
+        }
+        return Math.max(NARROW, free);
+      });
+    };
+    let below = up * around;
+    for (let j = upInside; j >= 0; j--) {
+      const v = from + ((1 - from) * j) / upInside;
+      const start = positions.length / 3;
+      let least = Infinity;
+      let area = 0;
+      const radius = inner(v);
+      for (let i = 0; i < around; i++) {
+        const a = i / around;
+        const r = radius[i] ?? NARROW;
+        const z = s.z(a, v);
+        least = Math.min(least, r);
+        area += (Math.PI * r * r) / around;
+        if (j === upInside) top = Math.min(top, z);
+        put(a, v, r, z);
+      }
+      hollow.unshift({ z: v * d.height, r: least });
+      areas.unshift(area);
+      // Going over the rim and down inside keeps the same side out.
+      join(below, start);
+      below = start;
+    }
+    fan(below, d.floor, false);
+  }
+  const holds = (z: number): number => {
+    let sum = 0;
+    for (let j = 1; j < hollow.length; j++) {
+      const [low, high] = [hollow[j - 1]?.z ?? 0, hollow[j]?.z ?? 0];
+      const part = Math.min(z, high) - low;
+      if (part > 0) sum += (part * ((areas[j - 1] ?? 0) + (areas[j] ?? 0))) / 2;
+    }
+    return sum / 1000;
+  };
+  return {
+    positions: new Float32Array(positions),
+    triangles: new Uint32Array(triangles),
+    hollow,
+    holds,
+    top,
+    steep: steep / (up * around),
+  };
+}

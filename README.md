@@ -1,10 +1,25 @@
 # Potzblitz
 
-One HTML file that works without a network.
+Plant pots and vases for your 3D printer: a hundred designs to begin with, and every one can
+be changed. One HTML file, nothing to install, works without a network.
+
+- **Designs**: classic vessels, grooves, geometric, woven, nature, wild ones, and faces
+- **Shape**: pull the outline, choose how it looks from above, twist it, cut the rim
+- **Patterns**: 36, from knitted to cracked, as deep and as dense as you like
+- **Pictures and text** around the wall: raised, engraved, as a relief, or split into the
+  colours of a picture, each a part of its own
+- **Watering**: closed, with holes and a saucer, or with a reservoir that waters by itself,
+  through soil or cords, with a dipstick and an overflow
+- **Place**: standing, hanging, or flat against a wall
+- **Vase mode** for prints with a single wall
+- **23 languages**, light and dark
+
+Export gives an STL, or a ZIP with one for each part. The parts have not been tried in print
+yet: test a small one, and fill it with water before you trust it with your furniture.
 
 ## How it is built
 
-`engine/` turns a design into a solid and knows nothing of the page; `app/` is the
+How a design becomes a solid: [docs/how-it-works.md](docs/how-it-works.md). `engine/` turns a design into solids and knows nothing of the page; `app/` is the
 page; `kit/` is a copy of parts shared with other programs, never changed here. Vite
 puts it all into one file. You need Node 24 or newer:
 
