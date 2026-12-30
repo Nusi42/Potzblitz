@@ -12,7 +12,7 @@ import { MARK_LIMITS, depthOf, type Mark, type MarkNumber } from "../engine/mark
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
-import { group, Rows, type NumberRow } from "../kit/ui/rows.ts";
+import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { messageOf } from "../kit/work/message.ts";
@@ -154,14 +154,20 @@ about.append(
     about.close();
   }),
 );
+/** Says its word where there is room, and shows its icon where there is not. */
+const wordOrIcon = (glyph: Parameters<typeof icon>[0], name: string, act: () => void) => {
+  const e = button(name, act, { class: "word-or-icon", "aria-label": name, title: name });
+  e.replaceChildren(h("span", {}, name), icon(glyph));
+  return e;
+};
 document.querySelector(".tools")?.append(
   undo,
   redo,
-  button(t("Open"), open),
-  button(t("Save"), save),
+  wordOrIcon("open", t("Open"), open),
+  wordOrIcon("store", t("Save"), save),
   theme,
   h("span", { class: "language" }, icon("language"), languages),
-  button(t("About"), () => {
+  wordOrIcon("help", t("About"), () => {
     about.showModal();
   }),
 );
@@ -180,7 +186,7 @@ const list = <K extends Choice>(
   key: K,
   label: string,
   all: Record<Design[K], string>,
-  blocked?: () => string | undefined,
+  o: RowOptions = {},
 ) =>
   rows.list<Design[K]>(
     label,
@@ -189,39 +195,33 @@ const list = <K extends Choice>(
     (v) => {
       state.set({ [key]: v });
     },
-    blocked ? { blocked } : {},
+    o,
   );
-const onOff = (
-  key: "smooth" | "overflow" | "solid",
-  label: string,
-  blocked?: () => string | undefined,
-) =>
+const onOff = (key: "smooth" | "overflow" | "solid", label: string, o: RowOptions = {}) =>
   rows.onOff(
     label,
     () => state.design[key],
     (v) => {
       state.set({ [key]: v });
     },
-    blocked ? { blocked } : {},
+    o,
   );
 /** Why a setting does nothing now. */
 const unless = (works: (d: Design) => boolean, why: string) => ({
   blocked: () => (works(state.design) ? undefined : why),
 });
-const noShape = t("The chosen shape does not use this.");
-const noRim = t("The chosen rim does not use this.");
-const noPattern = t("The chosen pattern does not use this.");
+/** A setting that is only there where a choice above it has a use for it. */
+const only = (works: (d: Design) => boolean) => ({ when: () => works(state.design) });
 const noHollow = t("In vase mode there is no hollow.");
-const noWater = t("Only for a reservoir.");
-const noTubes = t("Only for glass tubes.");
-const noLegs = t("Choose legs first.");
-const noOpen = t("Choose openings first.");
-const noBands = t("Choose a number of grooves first.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
 const standsOnLegs = (d: Design) => d.legs !== "none" && d.use === "stand";
 const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 const face = (d: Design) => ["none", "happy", "sleepy", "grumpy", "cat"].includes(d.texture);
-const reservoir = (d: Design) => d.water === "cup" || d.water === "cord";
+const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
+const hiddenTray = (d: Design) => d.water === "tray" && !d.solid;
+const shaped = (d: Design) => d.section !== "round";
+const patterned = (d: Design) => d.texture !== "none";
+const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
 
 const kept = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
@@ -230,11 +230,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
     state.set({ [which]: { ...state.design[which], ...part } });
   };
   const mark = () => state.design[which];
-  const missing = {
-    picture: t("Choose a picture first."),
-    text: t("Write a text first."),
-  }[which];
-  const blocked = () => (mark().what.trim() === "" ? missing : undefined);
+  const when = () => mark().what.trim() !== "";
   const number = (key: MarkNumber, label: string, o: Partial<NumberRow> = {}) =>
     rows.number(
       label,
@@ -242,7 +238,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
       (v) => {
         set({ [key]: v });
       },
-      { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, blocked, ...o },
+      { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
     );
   const own: HTMLElement[] = [];
   if (which === "picture") {
@@ -268,12 +264,10 @@ function markGroup(which: "picture" | "text"): HTMLElement {
         (convert) => {
           set({ convert });
         },
-        { blocked },
+        { when },
       ),
       number("colours", t("Number of colours"), {
-        blocked: () =>
-          blocked() ??
-          (mark().convert === "colours" ? undefined : t("Only for a picture in colours.")),
+        when: () => when() && mark().convert === "colours",
       }),
       rows.onOff(
         t("Swap dark and light"),
@@ -281,11 +275,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
         (invert) => {
           set({ invert });
         },
-        {
-          blocked: () =>
-            blocked() ??
-            (mark().convert === "colours" ? t("Not for a picture in colours.") : undefined),
-        },
+        { when: () => when() && mark().convert !== "colours" },
       ),
     );
   } else {
@@ -308,7 +298,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
         (font) => {
           set({ font });
         },
-        { blocked },
+        { when },
       ),
     );
   }
@@ -322,7 +312,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
       (look) => {
         set({ look });
       },
-      { blocked },
+      { when },
     ),
     number("size", t("Height"), { unit: "mm", far: 150 }),
     number("depth", t("Depth"), {
@@ -334,8 +324,8 @@ function markGroup(which: "picture" | "text"): HTMLElement {
         return used < mark().depth ? `${Number(used.toFixed(2))} mm` : undefined;
       },
     }),
-    number("up", t("Upwards"), { times: 100, unit: "%" }),
-    number("around", t("Around"), { unit: "°" }),
+    number("up", t("Position in height"), { times: 100, unit: "%" }),
+    number("around", t("Position around"), { unit: "°" }),
     number("times", t("Times around")),
   );
 }
@@ -358,16 +348,41 @@ settings.append(
     { title: t("Size"), storedAs: kept("size"), open: true },
     number("height", t("Height"), { unit: "mm", far: 300 }),
     number("diameter", t("Diameter"), { unit: "mm", far: 300 }),
+    onOff("solid", t("Vase mode"), {
+      help: t(
+        "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
+      ),
+    }),
+  ),
+  group(
+    { title: t("Place"), storedAs: kept("place"), open: true },
+    list(
+      "use",
+      t("Place"),
+      names.USE,
+      unless((d) => !d.solid, noHollow),
+    ),
+    list(
+      "legs",
+      t("Legs"),
+      names.LEGS,
+      unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
+    ),
+    number("legCount", t("Number of legs"), only(standsOnLegs)),
+    number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
   ),
   group(
     { title: t("Watering"), storedAs: kept("water"), open: true },
-    onOff("solid", t("Vase mode, one wall drawn by the slicer")),
-    list("use", t("Place"), names.USE, unless((d) => !d.solid, noHollow).blocked),
-    list("water", t("Water"), names.WATER, unless((d) => !d.solid, noHollow).blocked),
+    list(
+      "water",
+      t("Water"),
+      names.WATER,
+      unless((d) => !d.solid, noHollow),
+    ),
     number("reservoir", t("Water level"), {
       unit: "mm",
       far: 80,
-      ...unless((d) => (reservoir(d) || d.water === "tray") && !d.solid, noWater),
+      ...only((d) => reservoir(d) || hiddenTray(d)),
       used: () => {
         const deep = trayWater(state.design);
         return state.design.water === "tray" && deep !== state.design.reservoir
@@ -375,17 +390,9 @@ settings.append(
           : undefined;
       },
     }),
-    onOff("overflow", t("Overflow hole"), unless((d) => reservoir(d) && !d.solid, noWater).blocked),
-    number("tubes", t("Number of tubes"), unless(tubes, noTubes)),
-    number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...unless(tubes, noTubes) }),
-    list(
-      "legs",
-      t("Legs"),
-      names.LEGS,
-      unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")).blocked,
-    ),
-    number("legCount", t("Number of legs"), unless(standsOnLegs, noLegs)),
-    number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...unless(standsOnLegs, noLegs) }),
+    onOff("overflow", t("Overflow hole"), only(reservoir)),
+    number("tubes", t("Number of tubes"), only(tubes)),
+    number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
   ),
   group(
     { title: t("Shape"), storedAs: kept("shape"), open: false },
@@ -393,53 +400,49 @@ settings.append(
     onOff("smooth", t("Curved outline")),
     list("section", t("From above"), names.SECTION),
     number("sides", t("Corners"), {
-      ...unless((d) => !["round", "oval", "heart", "drop"].includes(d.section), noShape),
+      ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
     }),
     number("sharp", t("Strength"), {
       times: 100,
       unit: "%",
-      ...unless((d) => d.section !== "round", noShape),
+      ...only(shaped),
     }),
-    list("morph", t("Where"), names.MORPH, unless((d) => d.section !== "round", noShape).blocked),
+    list("morph", t("Where"), names.MORPH, only(shaped)),
     number("twist", t("Twist"), { unit: "°" }),
   ),
   group(
     { title: t("Rim"), storedAs: kept("rim"), open: false },
     list("rim", t("Shape"), names.RIM),
     number("rimCount", t("Number"), {
-      ...unless((d) => !["flat", "slant", "ears"].includes(d.rim), noRim),
+      ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
     }),
-    number("rimHeight", t("Height"), { unit: "mm", ...unless((d) => d.rim !== "flat", noRim) }),
+    number("rimHeight", t("Height"), { unit: "mm", ...only((d) => d.rim !== "flat") }),
   ),
   group(
     { title: t("Pattern"), storedAs: kept("pattern"), open: false },
     list("texture", t("Pattern"), names.TEXTURE),
-    number("count", t("Around"), {
+    number("count", t("Number around"), {
       far: 60,
-      ...unless((d) => !face(d) && !["rings", "terraces"].includes(d.texture), noPattern),
+      ...only((d) => !face(d) && !["rings", "terraces"].includes(d.texture)),
     }),
-    number("rows", t("Upwards"), {
+    number("rows", t("Number upwards"), {
       far: 40,
-      ...unless(
-        (d) => !face(d) && !["ribs", "flutes", "pleats", "drape"].includes(d.texture),
-        noPattern,
-      ),
+      ...only((d) => !face(d) && !["ribs", "flutes", "pleats", "drape"].includes(d.texture)),
     }),
     number("depth", t("Depth"), {
       unit: "mm",
       step: 0.5,
-      ...unless((d) => d.texture !== "none", noPattern),
+      ...only(patterned),
     }),
     number("plain", t("Plain foot"), {
       times: 100,
       unit: "%",
-      ...unless((d) => d.texture !== "none", noPattern),
+      ...only(patterned),
     }),
     number("seed", t("Variant"), {
       far: 50,
-      ...unless(
-        (d) => ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture),
-        noPattern,
+      ...only((d) =>
+        ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture),
       ),
     }),
   ),
@@ -449,18 +452,18 @@ settings.append(
       "open",
       t("Shape"),
       names.OPEN,
-      unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")).blocked,
+      unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")),
     ),
     ...(
       [
-        ["openCount", t("Around"), {}],
-        ["openRows", t("Upwards"), {}],
+        ["openCount", t("Number around"), {}],
+        ["openRows", t("Number upwards"), {}],
         ["bar", t("Bars between them"), { unit: "mm", step: 0.1 }],
       ] as const
     ).map(([key, label, o]) =>
       number(key, label, {
         ...o,
-        ...unless((d) => d.open !== "none" && !d.solid && d.water !== "tubes", noOpen),
+        ...only(opened),
       }),
     ),
   ),
@@ -476,12 +479,12 @@ settings.append(
     number("bandGap", t("Distance"), {
       unit: "mm",
       far: 25,
-      ...unless((d) => d.bands > 1, noBands),
+      ...only((d) => d.bands > 1),
     }),
-    number("bandsUp", t("Upwards"), {
+    number("bandsUp", t("Position in height"), {
       times: 100,
       unit: "%",
-      ...unless((d) => d.bands > 0, noBands),
+      ...only((d) => d.bands > 0),
     }),
   ),
   markGroup("picture"),
@@ -533,12 +536,12 @@ document.querySelector(".export")?.append(formats, save3d);
 
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
-  ml >= 1000 ? `${(ml / 1000).toFixed(1)} l` : `${Math.round(ml / 5) * 5} ml`;
+  ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 /** More of the outside leaning out than this is worth a word. */
 const STEEP = 0.12;
 function describe({ parts, holds, water, steep, problems }: Built): void {
   const [pot] = parts;
-  const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")} mm` : "";
+  const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
   box("facts").replaceChildren(
     h(
       "span",
@@ -580,5 +583,6 @@ function show(): void {
   });
 }
 show();
+designs.reveal();
 act(() => designs.load());
 if (import.meta.env.PROD) page.keepOffline();

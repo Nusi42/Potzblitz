@@ -19,22 +19,26 @@ export function outlineEditor(o: {
     outline[i] = Math.min(1, Math.max(NARROWEST, Number(r.toFixed(3))));
     o.put(outline);
   };
-  const show = () => {
-    const design = o.get();
+  /** The corners of the body, seen from the front. */
+  const around = (design: Design) => {
     const side = Array.from({ length: 65 }, (_, i) => {
       const v = i / 64;
       return [half * outlineAt(design, v), y(v)] as const;
     });
-    const points = [
+    return [
       ...side.map(([r, z]) => `${WIDE / 2 + r},${z}`),
       ...side.reverse().map(([r, z]) => `${WIDE / 2 - r},${z}`),
     ].join(" ");
+  };
+  const show = () => {
+    const design = o.get();
     const root = svg("svg", {
       viewBox: `0 0 ${WIDE} ${HIGH}`,
       role: "group",
       "aria-label": o.label,
     });
-    root.append(svg("polygon", { points }));
+    const body = svg("polygon", { points: around(design) });
+    root.append(body);
     for (let i = 0; i < KNOTS; i++) {
       const r = design.outline[i] ?? 1;
       const handle = svg("circle", {
@@ -51,7 +55,7 @@ export function outlineEditor(o: {
       handle.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         let now = r;
-        // Only the handle moves while it is held; the pot follows when it is let go.
+        // The outline follows while it is held, the pot when it is let go.
         follow(
           handle,
           e,
@@ -60,6 +64,8 @@ export function outlineEditor(o: {
             if (!at) return;
             now = Math.min(1, Math.max(NARROWEST, Math.abs(at.x - WIDE / 2) / half));
             handle.setAttribute("cx", String(WIDE / 2 + half * now));
+            const draft = design.outline.map((old, k) => (k === i ? now : old));
+            body.setAttribute("points", around({ ...design, outline: draft }));
           },
           (letGo) => {
             if (letGo && now !== r) set(i, now);

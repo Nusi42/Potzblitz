@@ -85,7 +85,8 @@ object.
 
 Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
 line it took its own colours instead of those in the file. That is why a part's name says its
-colour. **Its window and other slicers have not been tried yet.**
+colour. A file with a coloured picture also looked right in its window. **Other
+slicers have not been tried yet.**
 
 ## The file
 

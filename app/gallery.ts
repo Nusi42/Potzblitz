@@ -49,12 +49,8 @@ export function gallery(o: {
     const kind = kinds.value as Kind | "";
     for (const { style, card } of cards) card.hidden = kind !== "" && style.kind !== kind;
   });
-  const element = h(
-    "div",
-    { class: "gallery" },
-    kinds,
-    h("div", { class: "cards" }, ...cards.map((c) => c.card)),
-  );
+  const strip = h("div", { class: "cards" }, ...cards.map((c) => c.card));
+  const element = h("div", { class: "gallery" }, kinds, strip);
   const load = async () => {
     for (let from = 0; from < CATALOGUE.length; from += 6) {
       const some = await o.thumbs(from, from + 6);
@@ -67,6 +63,16 @@ export function gallery(o: {
   return {
     element,
     load,
+    /** Brings the chosen one into sight, and moves nothing but the cards. */
+    reveal: () => {
+      const card = cards.find((c) => c.style.name === o.chosen())?.card;
+      if (!card) return;
+      const [a, b] = [card.getBoundingClientRect(), strip.getBoundingClientRect()];
+      strip.scrollBy(
+        a.left + a.width / 2 - b.left - b.width / 2,
+        a.top + a.height / 2 - b.top - b.height / 2,
+      );
+    },
     repaint: () => {
       cards.forEach((_, i) => {
         paint(i);

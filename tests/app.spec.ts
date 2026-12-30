@@ -10,7 +10,7 @@ async function open(page: Page): Promise<void> {
 }
 const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor();
 /** What the page begins with. */
-const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125 mm/;
+const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125\smm/;
 const facts = (page: Page) => page.locator("#facts");
 const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter", exact: true });
 
@@ -57,7 +57,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   await open(page);
   expect(await drop(page, undefined)).toBe(false);
   expect(await drop(page, '{ "diameter": 60, "height": 50 }')).toBe(true);
-  await expect(facts(page)).toHaveText(/^60 × 60 × 50 mm/);
+  await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
   await drop(page, "no design");
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
   // In a field, too, and never the browser's own dialog.
@@ -108,7 +108,7 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
   expect(await paste("#settings input:not([type=range])", "words")).toBe(false);
   await expect(facts(page)).toHaveText(FIRST);
   expect(await paste("body", "words")).toBe(true);
-  await expect(facts(page)).toHaveText(/^60 × 60 × 50 mm/);
+  await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
 });
 
 test("the view follows the pointer, the wheel and the keys, and comes back", async ({ page }) => {
@@ -194,7 +194,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   const jumper = page.getByRole("button", { name: "Grandma's Jumper" });
   await jumper.click();
   await expect(jumper).toHaveAttribute("aria-pressed", "true");
-  await expect(facts(page)).toHaveText(/× 130 mm .*reservoir \d+ ml .*Insert/);
+  await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml .*Insert/);
   await ready(page);
   const [file] = await Promise.all([
     // Large parts take their time.
@@ -265,7 +265,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   for (const name of ["Picture", "Text"])
     await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
   const picture = page.locator("details", { has: page.getByText("Choose a picture…") });
-  await expect(picture.getByRole("combobox", { name: "Look" })).toBeDisabled();
+  await expect(picture.getByRole("combobox", { name: "Look" })).toBeHidden();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.getByRole("button", { name: "Choose a picture…" }).click(),
@@ -275,7 +275,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     mimeType: "image/svg+xml",
     buffer: Buffer.from(BALLOON),
   });
-  await expect(picture.getByRole("combobox", { name: "Look" })).toBeEnabled();
+  await expect(picture.getByRole("combobox", { name: "Look" })).toBeVisible();
   await picture.getByRole("combobox", { name: "Turn it into" }).selectOption("colours");
   await expect(facts(page)).toHaveText(/Pot, Picture/);
   await page.getByRole("textbox", { name: "Text" }).fill("Up!");
@@ -292,9 +292,9 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
-  await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
+  await expect(facts(page)).toHaveText(/× 120\smm .*Pot, Picture, Text/);
   await page.reload();
-  await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
+  await expect(facts(page)).toHaveText(/× 120\smm .*Pot, Picture, Text/);
 });
 
 test("trays, legs, openings and grooves become parts, and say when they do nothing", async ({
@@ -308,9 +308,36 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
   await page.getByRole("combobox", { name: "Legs" }).selectOption("splayed");
   await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs/);
   const openings = page.locator("details", { has: page.getByText("Bars between them") });
+  // What only openings need comes with them.
+  await expect(openings.getByText("Bars between them")).toBeHidden();
   await openings.getByRole("combobox", { name: "Shape" }).selectOption("honeycomb");
+  await expect(openings.getByText("Bars between them")).toBeVisible();
   await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs, Inner pot/);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tubes");
   await expect(openings.getByRole("combobox", { name: "Shape" })).toBeDisabled();
-  await expect(page.getByRole("textbox", { name: "Number of tubes" })).toBeEnabled();
+  await expect(page.getByRole("textbox", { name: "Number of tubes" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Water level" })).toBeHidden();
+});
+
+test("on a phone the header is one line, and a finger on the cards moves the settings", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    hasTouch: true,
+    isMobile: true,
+    locale: "de-DE",
+  });
+  const page = await context.newPage();
+  await open(page);
+  expect((await page.locator("header").boundingBox())?.height).toBeLessThan(64);
+  await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
+  // The chosen design is in sight, and the cards go on to the side only.
+  await expect(page.locator('.card[aria-pressed="true"]')).toBeInViewport({ ratio: 0.9 });
+  const cards = await page
+    .locator(".cards")
+    .evaluate((e) => [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]);
+  expect(cards[0]).toBeLessThanOrEqual(0);
+  expect(cards[1]).toBeGreaterThan(1000);
+  await context.close();
 });
