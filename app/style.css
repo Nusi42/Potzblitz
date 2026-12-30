@@ -6,15 +6,6 @@
 #view {
   grid-area: 2 / 1;
 }
-.tools,
-.language {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.word-or-icon svg {
-  display: none;
-}
 #views {
   grid-row: 1;
   justify-self: center;
@@ -95,10 +86,6 @@
 .picture [hidden] {
   display: none;
 }
-#about pre {
-  white-space: pre-wrap;
-  font-size: 11px;
-}
 #facts {
   display: grid;
   gap: 2px;
@@ -116,43 +103,6 @@
   }
   h1 {
     font-size: 15px;
-  }
-  .tools {
-    gap: 3px;
-    margin-inline-start: auto;
-  }
-  .word-or-icon {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    padding: 0;
-  }
-  .word-or-icon span {
-    display: none;
-  }
-  .word-or-icon svg {
-    display: block;
-  }
-  /* The globe alone; the list lies over it unseen. */
-  .language {
-    position: relative;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--field);
-  }
-  .language select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-  }
-  .language:focus-within {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
   }
   /* Sideways, so that a finger that goes down moves the settings. */
   .cards {
@@ -173,15 +123,5 @@
   #settings {
     grid-row: 2;
     border-inline-end: 0;
-  }
-}
-/* No room for the name beside its buttons: only read out. */
-@media (max-width: 399px) {
-  h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 }

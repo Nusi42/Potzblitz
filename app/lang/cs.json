@@ -6,7 +6,6 @@
   "Export": "Exportovat",
   "File format": "Formát souboru",
   "Building the parts…": "Vytvářejí se díly…",
-  "This file holds no design of this program.": "Tento soubor neobsahuje návrh z tohoto programu.",
   "Drop a file here": "Přetáhněte sem soubor",
   "Kind of design": "Druh návrhu",
   "All designs": "Všechny návrhy",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Květináč je na tolik vody příliš nízký.",
   "The opening is too narrow for an insert.": "Otvor je pro vložku příliš úzký.",
   "The foot is too narrow for a reservoir.": "Pata je pro zásobník příliš úzká.",
-  "Licences of the fonts": "Licence písem",
   "Picture": "Obrázek",
   "Remove": "Odebrat",
   "Choose a picture…": "Vybrat obrázek…",
@@ -177,5 +175,11 @@
   "All parts": "Všechny díly",
   "Pot alone": "Jen květináč",
   "View": "Pohled",
-  "Surprise me": "Překvap mě"
+  "Surprise me": "Překvap mě",
+  "Licence (MIT)": "Licence (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, geometrická knihovna (Apache 2.0)",
+  "{0}, a font for labels": "{0}, písmo pro popisky",
+  "Open design file…": "Otevřít soubor návrhu…",
+  "Keep the design as a file to open again": "Uložit návrh do souboru, který lze později otevřít",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Navrhuje květináče a vázy pro 3D tiskárny. Vše se počítá v tomto zařízení, nic se nikam neodesílá."
 }

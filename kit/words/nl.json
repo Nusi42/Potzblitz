@@ -4,6 +4,8 @@
   "Open": "Openen",
   "Save": "Opslaan",
   "Menu": "Menu",
+  "Reset to standard settings": "Standaardinstellingen herstellen",
+  "Not in the list": "Niet in de lijst",
   "Close": "Sluiten",
   "About": "Over",
   "Settings": "Instellingen",
@@ -26,5 +28,6 @@
   "Handwriting (Caveat)": "Handschrift (Caveat)",
   "Stencil (Saira Stencil One)": "Sjabloon (Saira Stencil One)",
   "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Deze browser kan geen 3D tonen (WebGL 2 ontbreekt). Bestanden exporteren werkt wel.",
-  "This file is no picture the browser can read.": "Dit bestand is geen afbeelding die de browser kan lezen."
+  "This file is no picture the browser can read.": "Dit bestand is geen afbeelding die de browser kan lezen.",
+  "This file holds no design of this program.": "Dit bestand bevat geen ontwerp van dit programma."
 }

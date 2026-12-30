@@ -6,7 +6,6 @@
   "Export": "Dışa aktar",
   "File format": "Dosya biçimi",
   "Building the parts…": "Parçalar oluşturuluyor…",
-  "This file holds no design of this program.": "Bu dosyada bu programa ait bir tasarım yok.",
   "Drop a file here": "Bir dosyayı buraya bırakın",
   "Kind of design": "Tasarım türü",
   "All designs": "Tüm tasarımlar",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Saksı bu kadar su için çok alçak.",
   "The opening is too narrow for an insert.": "Ağız iç saksı için çok dar.",
   "The foot is too narrow for a reservoir.": "Taban su haznesi için çok dar.",
-  "Licences of the fonts": "Yazı tipi lisansları",
   "Picture": "Resim",
   "Remove": "Kaldır",
   "Choose a picture…": "Resim seç…",
@@ -177,5 +175,11 @@
   "All parts": "Tüm parçalar",
   "Pot alone": "Yalnız saksı",
   "View": "Görünüm",
-  "Surprise me": "Şaşırt beni"
+  "Surprise me": "Şaşırt beni",
+  "Licence (MIT)": "Lisans (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, geometri kitaplığı (Apache 2.0)",
+  "{0}, a font for labels": "{0}, etiketler için yazı tipi",
+  "Open design file…": "Tasarım dosyası aç…",
+  "Keep the design as a file to open again": "Tasarımı yeniden açmak üzere dosya olarak sakla",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3D yazıcılar için saksı ve vazo tasarlar. Her şey bu cihazda hesaplanır; hiçbir yere bir şey gönderilmez."
 }

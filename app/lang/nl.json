@@ -6,7 +6,6 @@
   "Export": "Exporteren",
   "File format": "Bestandsformaat",
   "Building the parts…": "Onderdelen worden gemaakt…",
-  "This file holds no design of this program.": "Dit bestand bevat geen ontwerp van dit programma.",
   "Drop a file here": "Zet hier een bestand neer",
   "Kind of design": "Soort ontwerp",
   "All designs": "Alle ontwerpen",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "De pot is te laag voor zoveel water.",
   "The opening is too narrow for an insert.": "De opening is te smal voor een binnenpot.",
   "The foot is too narrow for a reservoir.": "De voet is te smal voor een reservoir.",
-  "Licences of the fonts": "Licenties van de lettertypen",
   "Picture": "Afbeelding",
   "Remove": "Verwijderen",
   "Choose a picture…": "Afbeelding kiezen…",
@@ -177,5 +175,11 @@
   "All parts": "Alle delen",
   "Pot alone": "Alleen pot",
   "View": "Weergave",
-  "Surprise me": "Verras me"
+  "Surprise me": "Verras me",
+  "Licence (MIT)": "Licentie (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, de geometriebibliotheek (Apache 2.0)",
+  "{0}, a font for labels": "{0}, een lettertype voor labels",
+  "Open design file…": "Ontwerpbestand openen…",
+  "Keep the design as a file to open again": "Het ontwerp opslaan als bestand om later weer te openen",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Ontwerpt bloempotten en vazen voor 3D-printers. Alles wordt op dit apparaat berekend; er wordt niets verstuurd."
 }

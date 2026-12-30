@@ -6,7 +6,6 @@
   "Export": "এক্সপোর্ট করুন",
   "File format": "ফাইল ফরম্যাট",
   "Building the parts…": "অংশ তৈরি হচ্ছে…",
-  "This file holds no design of this program.": "এই ফাইলে এই প্রোগ্রামের কোনো ডিজাইন নেই।",
   "Drop a file here": "এখানে একটি ফাইল ছাড়ুন",
   "Kind of design": "নকশার ধরন",
   "All designs": "সব নকশা",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "এত জলের জন্য টবটি খুব নিচু।",
   "The opening is too narrow for an insert.": "ভেতরের টবের জন্য মুখ খুব সরু।",
   "The foot is too narrow for a reservoir.": "জলাধারের জন্য গোড়া খুব সরু।",
-  "Licences of the fonts": "ফন্টের লাইসেন্স",
   "Picture": "ছবি",
   "Remove": "সরান",
   "Choose a picture…": "ছবি বাছুন…",
@@ -177,5 +175,11 @@
   "All parts": "সব অংশ",
   "Pot alone": "শুধু টব",
   "View": "দৃশ্য",
-  "Surprise me": "আমাকে চমকে দিন"
+  "Surprise me": "আমাকে চমকে দিন",
+  "Licence (MIT)": "লাইসেন্স (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, জ্যামিতি লাইব্রেরি (Apache 2.0)",
+  "{0}, a font for labels": "{0}, লেবেলের একটি ফন্ট",
+  "Open design file…": "ডিজাইন ফাইল খুলুন…",
+  "Keep the design as a file to open again": "ডিজাইনটি ফাইল হিসেবে সেভ করুন, যাতে পরে আবার খোলা যায়",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "থ্রিডি প্রিন্টারের জন্য গাছের টব ও ফুলদানি তৈরি করে। সব হিসাব এই ডিভাইসেই হয়; কোথাও কিছু পাঠানো হয় না।"
 }

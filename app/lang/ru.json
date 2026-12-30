@@ -6,7 +6,6 @@
   "Export": "Экспорт",
   "File format": "Формат файла",
   "Building the parts…": "Создаются детали…",
-  "This file holds no design of this program.": "В этом файле нет проекта этой программы.",
   "Drop a file here": "Перетащите файл сюда",
   "Kind of design": "Вид дизайна",
   "All designs": "Все дизайны",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Горшок слишком низкий для такого количества воды.",
   "The opening is too narrow for an insert.": "Горловина слишком узкая для вставки.",
   "The foot is too narrow for a reservoir.": "Основание слишком узкое для резервуара.",
-  "Licences of the fonts": "Лицензии шрифтов",
   "Picture": "Картинка",
   "Remove": "Убрать",
   "Choose a picture…": "Выбрать картинку…",
@@ -177,5 +175,11 @@
   "All parts": "Все детали",
   "Pot alone": "Только горшок",
   "View": "Вид",
-  "Surprise me": "Удиви меня"
+  "Surprise me": "Удиви меня",
+  "Licence (MIT)": "Лицензия (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, геометрическая библиотека (Apache 2.0)",
+  "{0}, a font for labels": "{0}, шрифт для надписей",
+  "Open design file…": "Открыть файл проекта…",
+  "Keep the design as a file to open again": "Сохранить проект в файл, чтобы открыть его позже",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Создаёт цветочные горшки и вазы для 3D-принтеров. Все вычисления идут на этом устройстве, никуда ничего не отправляется."
 }

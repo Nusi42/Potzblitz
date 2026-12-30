@@ -6,7 +6,6 @@
   "Export": "Xuất tệp",
   "File format": "Định dạng tệp",
   "Building the parts…": "Đang tạo các phần…",
-  "This file holds no design of this program.": "Tệp này không chứa thiết kế nào của chương trình này.",
   "Drop a file here": "Thả tệp vào đây",
   "Kind of design": "Loại thiết kế",
   "All designs": "Tất cả thiết kế",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Chậu quá thấp cho lượng nước này.",
   "The opening is too narrow for an insert.": "Miệng quá hẹp cho chậu trong.",
   "The foot is too narrow for a reservoir.": "Chân quá hẹp cho ngăn chứa nước.",
-  "Licences of the fonts": "Giấy phép phông chữ",
   "Picture": "Ảnh",
   "Remove": "Bỏ",
   "Choose a picture…": "Chọn ảnh…",
@@ -177,5 +175,11 @@
   "All parts": "Mọi bộ phận",
   "Pot alone": "Chỉ chậu",
   "View": "Kiểu xem",
-  "Surprise me": "Làm tôi bất ngờ"
+  "Surprise me": "Làm tôi bất ngờ",
+  "Licence (MIT)": "Giấy phép (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, thư viện hình học (Apache 2.0)",
+  "{0}, a font for labels": "{0}, phông chữ cho nhãn",
+  "Open design file…": "Mở tệp thiết kế…",
+  "Keep the design as a file to open again": "Lưu thiết kế thành tệp để mở lại sau",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Thiết kế chậu cây và bình hoa cho máy in 3D. Mọi thứ được tính ngay trên thiết bị này; không có gì được gửi đi đâu cả."
 }

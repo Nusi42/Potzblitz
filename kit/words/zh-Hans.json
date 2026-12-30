@@ -4,6 +4,8 @@
   "Open": "打开",
   "Save": "保存",
   "Menu": "菜单",
+  "Reset to standard settings": "恢复标准设置",
+  "Not in the list": "不在列表中",
   "Close": "关闭",
   "About": "关于",
   "Settings": "设置",
@@ -26,5 +28,6 @@
   "Handwriting (Caveat)": "手写 (Caveat)",
   "Stencil (Saira Stencil One)": "镂空模板 (Saira Stencil One)",
   "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "此浏览器无法显示 3D（缺少 WebGL 2），但仍可导出文件。",
-  "This file is no picture the browser can read.": "此文件不是浏览器能读取的图片。"
+  "This file is no picture the browser can read.": "此文件不是浏览器能读取的图片。",
+  "This file holds no design of this program.": "此文件中没有本程序的设计。"
 }

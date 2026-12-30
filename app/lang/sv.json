@@ -6,7 +6,6 @@
   "Export": "Exportera",
   "File format": "Filformat",
   "Building the parts…": "Delarna byggs …",
-  "This file holds no design of this program.": "Filen innehåller ingen design från det här programmet.",
   "Drop a file here": "Släpp en fil här",
   "Kind of design": "Typ av design",
   "All designs": "Alla designer",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Krukan är för låg för så mycket vatten.",
   "The opening is too narrow for an insert.": "Öppningen är för trång för en insats.",
   "The foot is too narrow for a reservoir.": "Foten är för smal för en behållare.",
-  "Licences of the fonts": "Typsnittens licenser",
   "Picture": "Bild",
   "Remove": "Ta bort",
   "Choose a picture…": "Välj bild…",
@@ -177,5 +175,11 @@
   "All parts": "Alla delar",
   "Pot alone": "Bara krukan",
   "View": "Vy",
-  "Surprise me": "Överraska mig"
+  "Surprise me": "Överraska mig",
+  "Licence (MIT)": "Licens (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, geometribiblioteket (Apache 2.0)",
+  "{0}, a font for labels": "{0}, ett typsnitt för etiketter",
+  "Open design file…": "Öppna designfil…",
+  "Keep the design as a file to open again": "Spara designen som en fil att öppna igen",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Designar blomkrukor och vaser för 3D-skrivare. Allt beräknas på den här enheten; inget skickas någonstans."
 }

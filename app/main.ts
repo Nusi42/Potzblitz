@@ -1,39 +1,47 @@
 // The page: settings on the left, the solid in 3D, and its file.
 import type { Built } from "../engine/build.ts";
+import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import { FORMATS, type Format } from "../engine/files.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
+import { aboutBox } from "../kit/ui/about.ts";
+import { CREATOR } from "../kit/ui/creator.ts";
 import { button, byId, h } from "../kit/ui/dom.ts";
-import { openFile, saveFile } from "../kit/ui/files.ts";
+import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
-import { LANGUAGES, setDirection } from "../kit/ui/lang.ts";
+import { setDirection } from "../kit/ui/lang.ts";
 import * as page from "../kit/ui/page.ts";
 import { MARK_LIMITS, depthOf, type Mark, type MarkNumber } from "../engine/marks.ts";
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
+import { headTools } from "../kit/ui/tools.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
+import { OpenDesign } from "../kit/work/design.ts";
+import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { outlineEditor } from "./outline.ts";
-import { State } from "./state.ts";
 import type { Answers, Request } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
+import ownLicense from "../LICENSE?raw";
+import manifoldLicense from "../node_modules/manifold-3d/LICENSE?raw";
 
 setDirection(language);
 const box = (id: string) => byId(id, HTMLElement);
-const { icon, does } = iconSet({
+const icons = iconSet({
   dice: {
     d: "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01",
   },
 });
+const dress = { icons, t };
 const toast = page.announcer(box("toast"), 5000);
 const busy = page.busyLine(box("working"), { after: 1000 });
 const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "at once" });
@@ -57,68 +65,42 @@ try {
 }
 /** The longer side of a picture as a design keeps it, in pixels. */
 const SIDE = 600;
-const state = new State(() => {
-  show();
+/** What a first visit begins with. */
+const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
+const state = new OpenDesign({
+  storedAs: "Potzblitz.design",
+  first,
+  read: toDesign,
+  changed: () => {
+    show();
+  },
 });
 
 const save = () => {
-  const bytes = new TextEncoder().encode(JSON.stringify(state.design, null, 2));
-  saveFile({ name: "Potzblitz.json", bytes });
+  saveJson("Potzblitz.json", state.now);
 };
-async function openDesign(file: File): Promise<void> {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(await file.text());
-  } catch {
-    throw new Error("This file holds no design of this program.");
-  }
-  state.open(toDesign(raw));
-}
+const openDesign = async (file: File) => {
+  state.open(toDesign(await openJson(file)));
+};
 const open = () => {
   act(async () => {
     const file = await openFile(".json");
     if (file) await openDesign(file);
   });
 };
-const undo = does("undo", t("Undo"), () => {
-  state.undo();
-});
-const redo = does("redo", t("Redo"), () => {
-  state.redo();
-});
-page.shortcuts({
-  save,
-  open,
-  undo: () => {
-    state.undo();
-  },
-  redo: () => {
-    state.redo();
-  },
-});
 document.body.dataset.drop = t("Drop a file here");
 page.acceptFiles((file) => {
   act(async () => {
     if (!file.type.startsWith("image/")) return openDesign(file);
     const what = await keptPicture(file, SIDE);
-    state.set({ picture: { ...state.design.picture, what } });
+    state.set({ picture: { ...state.now.picture, what } });
   });
-});
-
-const languages = h(
-  "select",
-  { id: "language", "aria-label": t("Language") },
-  ...page.languageEntries(LANGUAGES),
-);
-languages.value = language;
-languages.addEventListener("change", () => {
-  changeLanguage(languages.value);
 });
 
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
-  const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.design;
-  const { tubes, tubeWidth, legs, legCount, legHeight } = state.design;
+  const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
+  const { tubes, tubeWidth, legs, legCount, legHeight } = state.now;
   state.open({
     ...design,
     ...{ water, reservoir, overflow, use, wall, floor, solid, picture, text },
@@ -126,68 +108,59 @@ const wear = (design: Design) => {
   });
 };
 const designs = gallery({
-  chosen: () => state.design.style,
+  chosen: () => state.now.style,
   choose: ({ design }) => {
     wear(design);
   },
-  beside: does("dice", t("Surprise me"), () => {
+  beside: icons.does("dice", t("Surprise me"), () => {
     wear(surprise(Math.random));
   }),
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
 });
 
-const COLOURS = {
-  auto: t("Colours: like the system"),
-  light: t("Colours: light"),
-  dark: t("Colours: dark"),
-};
-const theme = does("auto", COLOURS.auto, () => {
-  state.theme = page.nextTheme(state.theme);
-  follow(state.theme);
-});
-const follow = page.theming(state.theme, () => {
-  const now = state.theme;
-  theme.replaceChildren(icon(now));
-  theme.title = COLOURS[now];
-  theme.setAttribute("aria-label", COLOURS[now]);
-  viewer?.draw();
-  designs.repaint();
-});
-
 const about = byId("about", HTMLDialogElement);
-about.append(
-  h("h2", { id: "about-title" }, "Potzblitz"),
-  h("p", {}, t("Version {0}", VERSION)),
-  h("h3", {}, t("Licences of the fonts")),
-  ...FONT_LICENSES.map(({ name, text }) =>
-    h("details", {}, h("summary", { "data-name": name }, name), h("pre", {}, text)),
-  ),
-  button(t("Close"), () => {
-    about.close();
-  }),
-);
-/** Says its word where there is room, and shows its icon where there is not. */
-const wordOrIcon = (glyph: Parameters<typeof icon>[0], name: string, act: () => void) => {
-  const e = button(name, act, { class: "word-or-icon", "aria-label": name, title: name });
-  e.replaceChildren(h("span", {}, name), icon(glyph));
-  return e;
-};
-document.querySelector(".tools")?.append(
-  undo,
-  redo,
-  wordOrIcon("open", t("Open"), open),
-  wordOrIcon("store", t("Save"), save),
-  theme,
-  h("span", { class: "language" }, icon("language"), languages),
-  wordOrIcon("help", t("About"), () => {
-    about.showModal();
-  }),
-);
+aboutBox(about, {
+  name: "Potzblitz",
+  picture: undefined,
+  lines: [t("Version {0}", VERSION), t("Made by {0}", CREATOR)],
+  text: [
+    [
+      t(
+        "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
+      ),
+    ],
+  ],
+  licences: [
+    { name: t("Licence (MIT)"), text: ownLicense },
+    { name: t("Manifold, the geometry library (Apache 2.0)"), text: manifoldLicense },
+    ...FONT_LICENSES.map(({ name, text }) => ({ name: t("{0}, a font for labels", name), text })),
+  ],
+  close: t("Close"),
+});
+const tools = headTools(box("tools"), dress, {
+  work: state,
+  reset: () => {
+    state.open(first);
+  },
+  open: { tip: t("Open design file…"), run: open },
+  save: { tip: t("Keep the design as a file to open again"), run: save },
+  language: { now: language, change: changeLanguage },
+  theme: {
+    storedAs: "Potzblitz.theme",
+    shown: () => {
+      viewer?.draw();
+      designs.repaint();
+    },
+  },
+  settings: [],
+  more: [],
+  about,
+});
 
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   rows.number(
     label,
-    () => state.design[key],
+    () => state.now[key],
     (v) => {
       state.set({ [key]: v });
     },
@@ -203,7 +176,7 @@ const list = <K extends Choice>(
   rows.list<Design[K]>(
     label,
     () => names.options(all),
-    () => state.design[key],
+    () => state.now[key],
     (v) => {
       state.set({ [key]: v });
     },
@@ -212,7 +185,7 @@ const list = <K extends Choice>(
 const onOff = (key: "smooth" | "overflow" | "solid", label: string, o: RowOptions = {}) =>
   rows.onOff(
     label,
-    () => state.design[key],
+    () => state.now[key],
     (v) => {
       state.set({ [key]: v });
     },
@@ -220,10 +193,10 @@ const onOff = (key: "smooth" | "overflow" | "solid", label: string, o: RowOption
   );
 /** Why a setting does nothing now. */
 const unless = (works: (d: Design) => boolean, why: string) => ({
-  blocked: () => (works(state.design) ? undefined : why),
+  blocked: () => (works(state.now) ? undefined : why),
 });
 /** A setting that is only there where a choice above it has a use for it. */
-const only = (works: (d: Design) => boolean) => ({ when: () => works(state.design) });
+const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) });
 const noHollow = t("In vase mode there is no hollow.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
 const standsOnLegs = (d: Design) => d.legs !== "none" && d.use === "stand";
@@ -235,13 +208,13 @@ const shaped = (d: Design) => d.section !== "round";
 const patterned = (d: Design) => d.texture !== "none";
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
 
-const kept = (name: string) => `Potzblitz.open.${name}`;
+const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLElement {
   const set = (part: Partial<Mark>) => {
-    state.set({ [which]: { ...state.design[which], ...part } });
+    state.set({ [which]: { ...state.now[which], ...part } });
   };
-  const mark = () => state.design[which];
+  const mark = () => state.now[which];
   const when = () => mark().what.trim() !== "";
   const number = (key: MarkNumber, label: string, o: Partial<NumberRow> = {}) =>
     rows.number(
@@ -315,7 +288,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
     );
   }
   return group(
-    { title: which === "picture" ? t("Picture") : t("Text"), storedAs: kept(which), open: false },
+    { title: which === "picture" ? t("Picture") : t("Text"), storedAs: openAs(which), open: false },
     ...own,
     rows.list(
       t("Look"),
@@ -332,7 +305,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
       step: 0.1,
       far: 3,
       used: () => {
-        const used = depthOf(state.design, mark());
+        const used = depthOf(state.now, mark());
         return used < mark().depth ? `${Number(used.toFixed(2))} mm` : undefined;
       },
     }),
@@ -343,7 +316,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
 }
 const outline = outlineEditor({
   label: t("Outline"),
-  get: () => state.design,
+  get: () => state.now,
   put: (o) => {
     state.set({ outline: o });
   },
@@ -353,11 +326,11 @@ settings.setAttribute("aria-label", t("Settings"));
 byId("view", HTMLCanvasElement).setAttribute("aria-label", t("Preview"));
 settings.append(
   group(
-    { title: t("Design"), storedAs: kept("design"), open: true },
+    { title: t("Design"), storedAs: openAs("design"), open: true },
     rows.follows(designs.element, designs.show),
   ),
   group(
-    { title: t("Size"), storedAs: kept("size"), open: true },
+    { title: t("Size"), storedAs: openAs("size"), open: true },
     number("height", t("Height"), { unit: "mm", far: 300 }),
     number("diameter", t("Diameter"), { unit: "mm", far: 300 }),
     onOff("solid", t("Vase mode"), {
@@ -367,7 +340,7 @@ settings.append(
     }),
   ),
   group(
-    { title: t("Place"), storedAs: kept("place"), open: true },
+    { title: t("Place"), storedAs: openAs("place"), open: true },
     list(
       "use",
       t("Place"),
@@ -384,7 +357,7 @@ settings.append(
     number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
   ),
   group(
-    { title: t("Watering"), storedAs: kept("water"), open: true },
+    { title: t("Watering"), storedAs: openAs("water"), open: true },
     list(
       "water",
       t("Water"),
@@ -396,10 +369,8 @@ settings.append(
       far: 80,
       ...only((d) => reservoir(d) || hiddenTray(d)),
       used: () => {
-        const deep = trayWater(state.design);
-        return state.design.water === "tray" && deep !== state.design.reservoir
-          ? mm(deep)
-          : undefined;
+        const deep = trayWater(state.now);
+        return state.now.water === "tray" && deep !== state.now.reservoir ? mm(deep) : undefined;
       },
     }),
     onOff("overflow", t("Overflow hole"), only(reservoir)),
@@ -407,7 +378,7 @@ settings.append(
     number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
   ),
   group(
-    { title: t("Shape"), storedAs: kept("shape"), open: false },
+    { title: t("Shape"), storedAs: openAs("shape"), open: false },
     rows.follows(outline.element, outline.show),
     onOff("smooth", t("Curved outline")),
     list("section", t("From above"), names.SECTION),
@@ -423,7 +394,7 @@ settings.append(
     number("twist", t("Twist"), { unit: "°" }),
   ),
   group(
-    { title: t("Rim"), storedAs: kept("rim"), open: false },
+    { title: t("Rim"), storedAs: openAs("rim"), open: false },
     list("rim", t("Shape"), names.RIM),
     number("rimCount", t("Number"), {
       ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
@@ -431,7 +402,7 @@ settings.append(
     number("rimHeight", t("Height"), { unit: "mm", ...only((d) => d.rim !== "flat") }),
   ),
   group(
-    { title: t("Pattern"), storedAs: kept("pattern"), open: false },
+    { title: t("Pattern"), storedAs: openAs("pattern"), open: false },
     list("texture", t("Pattern"), names.TEXTURE),
     number("count", t("Number around"), {
       far: 60,
@@ -459,7 +430,7 @@ settings.append(
     }),
   ),
   group(
-    { title: t("Openings"), storedAs: kept("open"), open: false },
+    { title: t("Openings"), storedAs: openAs("open"), open: false },
     list(
       "open",
       t("Shape"),
@@ -480,12 +451,12 @@ settings.append(
     ),
   ),
   group(
-    { title: t("Grooves for filament"), storedAs: kept("bands"), open: false },
+    { title: t("Grooves for filament"), storedAs: openAs("bands"), open: false },
     number("bands", t("Number"), {
       ...unless((d) => d.solid || d.wall >= GROOVED_WALL, t("The wall is too thin for grooves.")),
       used: () => {
-        const n = grooves(state.design).length;
-        return n < state.design.bands ? String(n) : undefined;
+        const n = grooves(state.now).length;
+        return n < state.now.bands ? String(n) : undefined;
       },
     }),
     number("bandGap", t("Distance"), {
@@ -502,7 +473,7 @@ settings.append(
   markGroup("picture"),
   markGroup("text"),
   group(
-    { title: t("Wall"), storedAs: kept("wall"), open: false },
+    { title: t("Wall"), storedAs: openAs("wall"), open: false },
     number("wall", t("Wall thickness"), {
       unit: "mm",
       step: 0.1,
@@ -521,9 +492,12 @@ const formats = h(
   { "aria-label": t("File format"), title: t("File format") },
   ...FORMATS.map((f) => h("option", { value: f }, f.toUpperCase())),
 );
-formats.value = state.format;
+/** What the parts are saved as, and how they are looked at. */
+let format = FORMATS.find((f) => f === kept("Potzblitz.format")) ?? FORMATS[0];
+formats.value = format;
 formats.addEventListener("change", () => {
-  state.format = formats.value as Format;
+  format = formats.value as Format;
+  keep("Potzblitz.format", format);
 });
 const save3d = button(
   t("Export"),
@@ -532,9 +506,9 @@ const save3d = button(
       const done = busy(() => t("Building the parts…"));
       save3d.disabled = true;
       try {
-        const { design } = state;
+        const design = state.now;
         const name = `Potzblitz ${design.style || "pot"}`;
-        const file = await writer.ask({ do: "save", design, name, format: state.format });
+        const file = await writer.ask({ do: "save", design, name, format });
         saveFile(file);
       } finally {
         save3d.disabled = false;
@@ -573,8 +547,9 @@ function describe({ parts, holds, water, steep, problems }: Built): void {
 }
 
 let built: Built | undefined;
+let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
-  if (built) viewer?.show(arranged(built.parts, state.view));
+  if (built) viewer?.show(arranged(built.parts, view));
 };
 const views = h(
   "div",
@@ -586,12 +561,13 @@ const views = h(
       label: names.VIEW[value],
       inside: h("span", {}, names.VIEW[value]),
     })),
-    (view: View) => {
-      state.view = view;
+    (chosen: View) => {
+      view = chosen;
+      keep("Potzblitz.view", view);
       look();
     },
   ).map(({ element, input, value }) => {
-    input.checked = value === state.view;
+    input.checked = value === view;
     return element;
   }),
 );
@@ -603,13 +579,12 @@ function show(): void {
   still(() => {
     rows.sync(settings);
   });
-  undo.disabled = !state.canUndo;
-  redo.disabled = !state.canRedo;
+  tools.sync();
   document.body.dataset.ready = "false";
   act(async () => {
     const done = busy(() => t("Building the parts…"));
     try {
-      built = await desk.ask({ do: "build", design: state.design });
+      built = await desk.ask({ do: "build", design: state.now });
       // One part alone looks the same in every way.
       views.hidden = built.parts.every((p, i) => i === 0 || p.inPot);
       look();

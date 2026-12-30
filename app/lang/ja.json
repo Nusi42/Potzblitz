@@ -6,7 +6,6 @@
   "Export": "書き出し",
   "File format": "ファイル形式",
   "Building the parts…": "パーツを作成中…",
-  "This file holds no design of this program.": "このファイルには、このアプリのデザインが含まれていません。",
   "Drop a file here": "ここにファイルをドロップ",
   "Kind of design": "デザインの種類",
   "All designs": "すべてのデザイン",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "この水量には鉢が低すぎます。",
   "The opening is too narrow for an insert.": "口が狭く、内鉢が入りません。",
   "The foot is too narrow for a reservoir.": "底が狭く、貯水できません。",
-  "Licences of the fonts": "フォントのライセンス",
   "Picture": "画像",
   "Remove": "削除",
   "Choose a picture…": "画像を選ぶ…",
@@ -177,5 +175,11 @@
   "All parts": "全パーツ",
   "Pot alone": "鉢のみ",
   "View": "表示",
-  "Surprise me": "おまかせ"
+  "Surprise me": "おまかせ",
+  "Licence (MIT)": "ライセンス (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold：形状処理ライブラリ (Apache 2.0)",
+  "{0}, a font for labels": "{0}：ラベル用フォント",
+  "Open design file…": "デザインファイルを開く…",
+  "Keep the design as a file to open again": "あとで開けるようにデザインをファイルに保存します",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3Dプリンター用の植木鉢と花瓶をデザインします。計算はすべてこの端末で行われ、どこにも送信されません。"
 }

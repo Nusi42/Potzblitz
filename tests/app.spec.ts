@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { loseGraphics } from "../kit/testing/graphics.ts";
 import { alike } from "../kit/testing/pictures.ts";
 
 async function open(page: Page): Promise<void> {
@@ -32,6 +33,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await open(page);
   await diameter(page).fill("90");
   await diameter(page).press("Enter");
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "About" }).click();
   await page.keyboard.press("Control+z");
   await drop(page, '{ "diameter": 99 }');
@@ -130,19 +132,7 @@ test("the view follows the pointer, the wheel and the keys, and comes back", asy
   await view.dblclick();
   expect(alike(await seen(), first)).toBe(true);
   // The graphics card is taken away and given back.
-  await page.evaluate(async () => {
-    const canvas = document.querySelector<HTMLCanvasElement>("#view");
-    const lose = canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");
-    const back = new Promise((done) => {
-      canvas?.addEventListener("webglcontextrestored", done);
-    });
-    lose?.loseContext();
-    await new Promise((done) => {
-      setTimeout(done, 50);
-    });
-    lose?.restoreContext();
-    await back;
-  });
+  await loseGraphics(page.locator("#view"));
   expect(alike(await seen(), first)).toBe(true);
 });
 
@@ -153,6 +143,7 @@ test("colours and language are chosen and kept", async ({ page }) => {
   expect(await theme()).toBe("light");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(theme).toBe("dark");
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "Colours: like the system" }).click();
   expect(await theme()).toBe("light");
   await page.getByRole("combobox", { name: "Language" }).selectOption("ar");
@@ -163,8 +154,19 @@ test("colours and language are chosen and kept", async ({ page }) => {
 test("a group stays folded in another language", async ({ page }) => {
   await open(page);
   await page.locator("summary").first().click();
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("combobox", { name: "Language" }).selectOption("de");
   await expect(page.locator("details.group").first()).not.toHaveAttribute("open");
+});
+
+test("a reset is undone", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Terracotta" }).click();
+  await expect(facts(page)).toHaveText(/× 120\smm/);
+  await page.getByRole("button", { name: "Reset to standard settings" }).click();
+  await expect(facts(page)).toHaveText(FIRST);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(facts(page)).toHaveText(/× 120\smm/);
 });
 
 test("every text of the page goes through the translation", async ({ page }) => {
@@ -284,6 +286,7 @@ test("nothing is wider than a phone", async ({ page }) => {
   await open(page);
   const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
   expect(await wide()).toBeLessThanOrEqual(360);
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("combobox", { name: "Language" }).selectOption("de");
   await ready(page);
   expect(await wide()).toBeLessThanOrEqual(360);

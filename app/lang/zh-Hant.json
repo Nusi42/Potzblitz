@@ -6,7 +6,6 @@
   "Export": "匯出",
   "File format": "檔案格式",
   "Building the parts…": "正在產生零件…",
-  "This file holds no design of this program.": "這個檔案裡沒有本程式的設計。",
   "Drop a file here": "將檔案拖放到此處",
   "Kind of design": "設計類型",
   "All designs": "所有設計",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "花盆太矮，裝不下這麼多水。",
   "The opening is too narrow for an insert.": "開口太窄，放不下內盆。",
   "The foot is too narrow for a reservoir.": "底部太窄，無法蓄水。",
-  "Licences of the fonts": "字型授權",
   "Picture": "圖片",
   "Remove": "移除",
   "Choose a picture…": "選擇圖片…",
@@ -177,5 +175,11 @@
   "All parts": "所有部件",
   "Pot alone": "僅花盆",
   "View": "檢視",
-  "Surprise me": "給我驚喜"
+  "Surprise me": "給我驚喜",
+  "Licence (MIT)": "授權條款 (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold，幾何運算函式庫 (Apache 2.0)",
+  "{0}, a font for labels": "{0}，標籤字型",
+  "Open design file…": "開啟設計檔…",
+  "Keep the design as a file to open again": "將設計存成檔案，方便日後再開啟",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "為 3D 列印機設計花盆和花瓶。所有運算都在這部裝置上完成，不會傳送任何資料。"
 }

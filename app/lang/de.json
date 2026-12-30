@@ -6,7 +6,6 @@
   "Export": "Exportieren",
   "File format": "Dateiformat",
   "Building the parts…": "Teile werden gebaut …",
-  "This file holds no design of this program.": "Diese Datei enthält keinen Entwurf dieses Programms.",
   "Drop a file here": "Datei hier ablegen",
   "Kind of design": "Art des Entwurfs",
   "All designs": "Alle Entwürfe",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Der Topf ist für so viel Wasser zu niedrig.",
   "The opening is too narrow for an insert.": "Die Öffnung ist für einen Einsatz zu eng.",
   "The foot is too narrow for a reservoir.": "Der Fuß ist für einen Wasservorrat zu schmal.",
-  "Licences of the fonts": "Lizenzen der Schriften",
   "Picture": "Bild",
   "Remove": "Entfernen",
   "Choose a picture…": "Bild wählen …",
@@ -177,5 +175,11 @@
   "All parts": "Alle Teile",
   "Pot alone": "Nur Topf",
   "View": "Ansicht",
-  "Surprise me": "Überrasch mich"
+  "Surprise me": "Überrasch mich",
+  "Licence (MIT)": "Lizenz (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, die Geometriebibliothek (Apache 2.0)",
+  "{0}, a font for labels": "{0}, eine Schrift für Etiketten",
+  "Open design file…": "Entwurfsdatei öffnen…",
+  "Keep the design as a file to open again": "Den Entwurf als Datei speichern, um ihn später wieder zu öffnen",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Entwirft Blumentöpfe und Vasen für 3D-Drucker. Alles wird auf diesem Gerät berechnet, nichts wird irgendwohin gesendet."
 }

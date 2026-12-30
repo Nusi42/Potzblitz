@@ -6,7 +6,6 @@
   "Export": "एक्सपोर्ट करें",
   "File format": "फ़ाइल फ़ॉर्मैट",
   "Building the parts…": "हिस्से बन रहे हैं…",
-  "This file holds no design of this program.": "इस फ़ाइल में इस प्रोग्राम का कोई डिज़ाइन नहीं है।",
   "Drop a file here": "यहाँ फ़ाइल छोड़ें",
   "Kind of design": "डिज़ाइन का प्रकार",
   "All designs": "सभी डिज़ाइन",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "इतने पानी के लिए गमला बहुत नीचा है।",
   "The opening is too narrow for an insert.": "अंदरूनी गमले के लिए मुँह बहुत सँकरा है।",
   "The foot is too narrow for a reservoir.": "जलाशय के लिए तला बहुत सँकरा है।",
-  "Licences of the fonts": "फ़ॉन्ट के लाइसेंस",
   "Picture": "चित्र",
   "Remove": "हटाएँ",
   "Choose a picture…": "चित्र चुनें…",
@@ -177,5 +175,11 @@
   "All parts": "सभी भाग",
   "Pot alone": "केवल गमला",
   "View": "दृश्य",
-  "Surprise me": "मुझे चौंकाओ"
+  "Surprise me": "मुझे चौंकाओ",
+  "Licence (MIT)": "लाइसेंस (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, ज्यामिति लाइब्रेरी (Apache 2.0)",
+  "{0}, a font for labels": "{0}, लेबल के लिए एक फ़ॉन्ट",
+  "Open design file…": "डिज़ाइन फ़ाइल खोलें…",
+  "Keep the design as a file to open again": "डिज़ाइन को फ़ाइल में सेव करें, ताकि बाद में फिर खोल सकें",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3D प्रिंटर के लिए गमले और फूलदान डिज़ाइन करता है। सारी गणना इसी डिवाइस पर होती है; कहीं कुछ नहीं भेजा जाता।"
 }

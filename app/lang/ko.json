@@ -6,7 +6,6 @@
   "Export": "내보내기",
   "File format": "파일 형식",
   "Building the parts…": "부품을 만드는 중…",
-  "This file holds no design of this program.": "이 파일에는 이 프로그램의 디자인이 없습니다.",
   "Drop a file here": "여기에 파일을 놓으세요",
   "Kind of design": "디자인 종류",
   "All designs": "모든 디자인",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "이만큼의 물에는 화분이 너무 낮습니다.",
   "The opening is too narrow for an insert.": "입구가 좁아 속 화분이 들어가지 않습니다.",
   "The foot is too narrow for a reservoir.": "밑이 좁아 물탱크를 둘 수 없습니다.",
-  "Licences of the fonts": "글꼴 라이선스",
   "Picture": "그림",
   "Remove": "제거",
   "Choose a picture…": "그림 고르기…",
@@ -177,5 +175,11 @@
   "All parts": "모든 부품",
   "Pot alone": "화분만",
   "View": "보기",
-  "Surprise me": "깜짝 디자인"
+  "Surprise me": "깜짝 디자인",
+  "Licence (MIT)": "라이선스 (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, 형상 처리 라이브러리 (Apache 2.0)",
+  "{0}, a font for labels": "{0}, 라벨용 글꼴",
+  "Open design file…": "디자인 파일 열기…",
+  "Keep the design as a file to open again": "나중에 다시 열 수 있도록 디자인을 파일로 저장",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3D 프린터용 화분과 꽃병을 디자인합니다. 모든 계산은 이 기기에서 이루어지며 어디에도 전송되지 않습니다."
 }

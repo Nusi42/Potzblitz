@@ -4,6 +4,8 @@
   "Open": "खोलें",
   "Save": "सहेजें",
   "Menu": "मेन्यू",
+  "Reset to standard settings": "मानक सेटिंग्स पर रीसेट करें",
+  "Not in the list": "सूची में नहीं",
   "Close": "बंद करें",
   "About": "परिचय",
   "Settings": "सेटिंग्स",
@@ -26,5 +28,6 @@
   "Handwriting (Caveat)": "हस्तलिपि (Caveat)",
   "Stencil (Saira Stencil One)": "स्टेंसिल (Saira Stencil One)",
   "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "यह ब्राउज़र 3D नहीं दिखा सकता (WebGL 2 नहीं है)। फ़ाइलें एक्सपोर्ट करना फिर भी काम करता है।",
-  "This file is no picture the browser can read.": "यह ऐसी तस्वीर फ़ाइल नहीं है जिसे ब्राउज़र पढ़ सके।"
+  "This file is no picture the browser can read.": "यह ऐसी तस्वीर फ़ाइल नहीं है जिसे ब्राउज़र पढ़ सके।",
+  "This file holds no design of this program.": "इस फ़ाइल में इस प्रोग्राम का कोई डिज़ाइन नहीं है।"
 }

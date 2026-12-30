@@ -6,7 +6,6 @@
   "Export": "Eksportuj",
   "File format": "Format pliku",
   "Building the parts…": "Tworzenie części…",
-  "This file holds no design of this program.": "Ten plik nie zawiera projektu z tego programu.",
   "Drop a file here": "Upuść tutaj plik",
   "Kind of design": "Rodzaj projektu",
   "All designs": "Wszystkie projekty",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "Doniczka jest za niska na tyle wody.",
   "The opening is too narrow for an insert.": "Otwór jest za wąski na wkład.",
   "The foot is too narrow for a reservoir.": "Podstawa jest za wąska na zbiornik.",
-  "Licences of the fonts": "Licencje czcionek",
   "Picture": "Obraz",
   "Remove": "Usuń",
   "Choose a picture…": "Wybierz obraz…",
@@ -177,5 +175,11 @@
   "All parts": "Wszystkie części",
   "Pot alone": "Tylko doniczka",
   "View": "Widok",
-  "Surprise me": "Zaskocz mnie"
+  "Surprise me": "Zaskocz mnie",
+  "Licence (MIT)": "Licencja (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold, biblioteka geometryczna (Apache 2.0)",
+  "{0}, a font for labels": "{0}, czcionka do etykiet",
+  "Open design file…": "Otwórz plik projektu…",
+  "Keep the design as a file to open again": "Zapisz projekt w pliku, aby otworzyć go później",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Projektuje doniczki i wazony do drukarek 3D. Wszystko jest obliczane na tym urządzeniu, nic nie jest nigdzie wysyłane."
 }

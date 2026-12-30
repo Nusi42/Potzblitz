@@ -4,6 +4,8 @@
   "Open": "Apri",
   "Save": "Salva",
   "Menu": "Menu",
+  "Reset to standard settings": "Ripristina impostazioni standard",
+  "Not in the list": "Non in elenco",
   "Close": "Chiudi",
   "About": "Informazioni",
   "Settings": "Impostazioni",
@@ -26,5 +28,6 @@
   "Handwriting (Caveat)": "Scrittura a mano (Caveat)",
   "Stencil (Saira Stencil One)": "Stencil (Saira Stencil One)",
   "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Questo browser non può mostrare il 3D (manca WebGL 2). L'esportazione dei file funziona comunque.",
-  "This file is no picture the browser can read.": "Questo file non è un'immagine leggibile dal browser."
+  "This file is no picture the browser can read.": "Questo file non è un'immagine leggibile dal browser.",
+  "This file holds no design of this program.": "Questo file non contiene alcun progetto di questo programma."
 }

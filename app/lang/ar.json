@@ -6,7 +6,6 @@
   "Export": "تصدير",
   "File format": "صيغة الملف",
   "Building the parts…": "يجري إنشاء الأجزاء…",
-  "This file holds no design of this program.": "لا يحتوي هذا الملف على تصميم من هذا البرنامج.",
   "Drop a file here": "أفلت ملفًا هنا",
   "Kind of design": "نوع التصميم",
   "All designs": "كل التصاميم",
@@ -117,7 +116,6 @@
   "The pot is too low for this much water.": "الأصيص منخفض جدا لهذا القدر من الماء.",
   "The opening is too narrow for an insert.": "الفتحة ضيقة جدا لأصيص داخلي.",
   "The foot is too narrow for a reservoir.": "القاعدة ضيقة جدا لخزان.",
-  "Licences of the fonts": "تراخيص الخطوط",
   "Picture": "صورة",
   "Remove": "إزالة",
   "Choose a picture…": "اختر صورة…",
@@ -177,5 +175,11 @@
   "All parts": "كل الأجزاء",
   "Pot alone": "الأصيص وحده",
   "View": "العرض",
-  "Surprise me": "فاجئني"
+  "Surprise me": "فاجئني",
+  "Licence (MIT)": "الترخيص (MIT)",
+  "Manifold, the geometry library (Apache 2.0)": "Manifold، مكتبة الهندسة (Apache 2.0)",
+  "{0}, a font for labels": "{0}، خط للملصقات",
+  "Open design file…": "فتح ملف تصميم…",
+  "Keep the design as a file to open again": "حفظ التصميم في ملف لفتحه لاحقًا",
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "يصمم أصص النباتات والمزهريات للطابعات ثلاثية الأبعاد. تجري كل الحسابات على هذا الجهاز، ولا يُرسل شيء إلى أي مكان."
 }
