@@ -1,5 +1,4 @@
 {
-  "Preview": "Förhandsvisning",
   "Size": "Storlek",
   "Depth": "Djup",
   "Height": "Höjd",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, ett typsnitt för etiketter",
   "Open design file…": "Öppna designfil…",
   "Keep the design as a file to open again": "Spara designen som en fil att öppna igen",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Designar blomkrukor och vaser för 3D-skrivare. Allt beräknas på den här enheten; inget skickas någonstans."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Designar blomkrukor och vaser för 3D-skrivare. Allt beräknas på den här enheten; inget skickas någonstans.",
+  "Printer": "Skrivare",
+  "Print bed width": "Byggplattans bredd",
+  "Print bed depth": "Byggplattans djup",
+  "File name": "Filnamn",
+  "Done. Undo brings your design back.": "Klart. Ångra hämtar tillbaka din design.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "En del är större än din skrivarbädd. Gör den mindre eller välj en annan skrivare i menyn.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-vy. Dra för att rotera, scrolla för att zooma, högerdra för att flytta; piltangenter, plus och minus fungerar också."
 }

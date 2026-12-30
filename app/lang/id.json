@@ -1,5 +1,4 @@
 {
-  "Preview": "Pratinjau",
   "Size": "Ukuran",
   "Depth": "Kedalaman",
   "Height": "Tinggi",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, font untuk label",
   "Open design file…": "Buka file desain…",
   "Keep the design as a file to open again": "Simpan desain sebagai file untuk dibuka lagi nanti",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Merancang pot tanaman dan vas untuk printer 3D. Semuanya dihitung di perangkat ini; tidak ada yang dikirim ke mana pun."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Merancang pot tanaman dan vas untuk printer 3D. Semuanya dihitung di perangkat ini; tidak ada yang dikirim ke mana pun.",
+  "Printer": "Printer",
+  "Print bed width": "Lebar meja cetak",
+  "Print bed depth": "Kedalaman meja cetak",
+  "File name": "Nama file",
+  "Done. Undo brings your design back.": "Selesai. Urungkan mengembalikan desain Anda.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Ada bagian yang lebih besar dari alas cetak Anda. Perkecil, atau pilih printer lain di menu.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Tampilan 3D. Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser; tombol panah, plus, dan minus juga bisa dipakai."
 }

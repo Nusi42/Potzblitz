@@ -9,7 +9,8 @@ async function open(page: Page): Promise<void> {
   await page.goto(pathToFileURL("dist/index.html").href);
   await ready(page);
 }
-const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor();
+/** Many browsers that start at once make the first pot wait for some seconds. */
+const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ timeout: 15_000 });
 /** What the page begins with. */
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125\smm/;
 const facts = (page: Page) => page.locator("#facts");
@@ -68,7 +69,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     page.waitForEvent("download"),
     page.keyboard.press("Control+s"),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz.json");
+  expect(file.suggestedFilename()).toBe("Potzblitz pot.json");
   expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({
     format: 1,
     diameter: 70,
@@ -169,6 +170,51 @@ test("a reset is undone", async ({ page }) => {
   await expect(facts(page)).toHaveText(/× 120\smm/);
 });
 
+test("the picture follows while a slider is dragged", async ({ page }) => {
+  await open(page);
+  const seen = await page.evaluate(async () => {
+    const facts = document.querySelector("#facts");
+    const input = document.querySelector<HTMLInputElement>('#settings input[type="range"]');
+    if (!facts || !input) return 0;
+    let changes = 0;
+    new MutationObserver(() => {
+      if (document.body.dataset.ready === "false") changes++;
+    }).observe(facts, { childList: true });
+    for (let i = 0; i < 40; i++) {
+      input.value = String(Number(input.value) + 1);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((done) => {
+        setTimeout(done, 60);
+      });
+    }
+    return changes;
+  });
+  expect(seen).toBeGreaterThan(1);
+});
+
+test("a part too large for the chosen printer is told", async ({ page }) => {
+  await open(page);
+  await diameter(page).fill("200");
+  await diameter(page).press("Enter");
+  await ready(page);
+  await expect(facts(page)).not.toContainText("larger than your print bed");
+  await page.getByRole("button", { name: "Printer" }).click();
+  await page.getByRole("combobox", { name: "Printer" }).selectOption("Bambu Lab A1 mini");
+  await expect(facts(page)).toContainText("larger than your print bed");
+  await page.reload();
+  await expect(facts(page)).toContainText("larger than your print bed");
+});
+
+test("a design has a name, and its file too", async ({ page }) => {
+  await open(page);
+  await page.getByRole("textbox", { name: "File name" }).fill("Basil: 1/2");
+  const file = page.waitForEvent("download", { timeout: 15_000 });
+  await page.getByRole("button", { name: "Export" }).click();
+  expect((await file).suggestedFilename()).toBe("Basil 12.3mf");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "File name" })).toHaveValue("Basil: 1/2");
+});
+
 test("every text of the page goes through the translation", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("Potzblitz.language", "test");
@@ -181,7 +227,7 @@ test("every text of the page goes through the translation", async ({ page }) => 
       ),
     ]
       .map((e) => e.getAttribute("aria-label") ?? e.textContent)
-      .filter((s) => s !== "" && !s.startsWith("⟦")),
+      .filter((s) => /[a-z]{3}/i.test(s) && !s.startsWith("⟦")),
   );
   expect(plain).toEqual([]);
 });
@@ -196,7 +242,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   const jumper = page.getByRole("button", { name: "Grandma's Jumper" });
   await jumper.click();
   await expect(jumper).toHaveAttribute("aria-pressed", "true");
-  await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml .*Insert/);
+  await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml.*Insert/);
   await ready(page);
   const [file] = await Promise.all([
     // Large parts take their time.

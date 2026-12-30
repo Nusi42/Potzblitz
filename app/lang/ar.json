@@ -1,5 +1,4 @@
 {
-  "Preview": "معاينة",
   "Size": "المقاس",
   "Depth": "العمق",
   "Height": "الارتفاع",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}، خط للملصقات",
   "Open design file…": "فتح ملف تصميم…",
   "Keep the design as a file to open again": "حفظ التصميم في ملف لفتحه لاحقًا",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "يصمم أصص النباتات والمزهريات للطابعات ثلاثية الأبعاد. تجري كل الحسابات على هذا الجهاز، ولا يُرسل شيء إلى أي مكان."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "يصمم أصص النباتات والمزهريات للطابعات ثلاثية الأبعاد. تجري كل الحسابات على هذا الجهاز، ولا يُرسل شيء إلى أي مكان.",
+  "Printer": "الطابعة",
+  "Print bed width": "عرض سطح الطباعة",
+  "Print bed depth": "عمق سطح الطباعة",
+  "File name": "اسم الملف",
+  "Done. Undo brings your design back.": "تم. استخدم «تراجع» لاستعادة تصميمك.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "أحد الأجزاء أكبر من سرير الطباعة لديك. صغّره أو اختر طابعة أخرى في القائمة.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "عرض ثلاثي الأبعاد. اسحب للتدوير، ومرّر للتكبير والتصغير، واسحب بالزر الأيمن للتحريك؛ وتعمل أيضًا مفاتيح الأسهم والزائد والناقص."
 }

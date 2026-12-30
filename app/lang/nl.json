@@ -1,5 +1,4 @@
 {
-  "Preview": "Voorbeeld",
   "Size": "Formaat",
   "Depth": "Diepte",
   "Height": "Hoogte",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, een lettertype voor labels",
   "Open design file…": "Ontwerpbestand openen…",
   "Keep the design as a file to open again": "Het ontwerp opslaan als bestand om later weer te openen",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Ontwerpt bloempotten en vazen voor 3D-printers. Alles wordt op dit apparaat berekend; er wordt niets verstuurd."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Ontwerpt bloempotten en vazen voor 3D-printers. Alles wordt op dit apparaat berekend; er wordt niets verstuurd.",
+  "Printer": "Printer",
+  "Print bed width": "Breedte van het printbed",
+  "Print bed depth": "Diepte van het printbed",
+  "File name": "Bestandsnaam",
+  "Done. Undo brings your design back.": "Klaar. Ongedaan maken haalt je ontwerp terug.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Een onderdeel is groter dan je printbed. Maak het kleiner of kies in het menu een andere printer.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-weergave. Sleep om te draaien, scrol om te zoomen, sleep met rechts om te verschuiven; pijltjestoetsen en plus en min werken ook."
 }

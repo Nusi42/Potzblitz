@@ -1,5 +1,4 @@
 {
-  "Preview": "Vista previa",
   "Size": "Tamaño",
   "Depth": "Profundidad",
   "Height": "Altura",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, una fuente para etiquetas",
   "Open design file…": "Abrir archivo de diseño…",
   "Keep the design as a file to open again": "Guardar el diseño en un archivo para volver a abrirlo",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Diseña macetas y jarrones para impresoras 3D. Todo se calcula en este dispositivo; no se envía nada a ningún sitio."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Diseña macetas y jarrones para impresoras 3D. Todo se calcula en este dispositivo; no se envía nada a ningún sitio.",
+  "Printer": "Impresora",
+  "Print bed width": "Ancho de la cama",
+  "Print bed depth": "Profundidad de la cama",
+  "File name": "Nombre del archivo",
+  "Done. Undo brings your design back.": "Listo. Deshacer recupera tu diseño.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Una pieza es más grande que tu cama de impresión. Hazla más pequeña o elige otra impresora en el menú.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Arrastra para girar, usa la rueda para el zoom y arrastra con el botón derecho para mover; también sirven las flechas y las teclas más y menos."
 }

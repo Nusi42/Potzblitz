@@ -86,7 +86,7 @@ catalogue. Of up to twelve such mixes it takes the first that hardly leans out, 
 
 `engine/files.ts` writes one 3MF: the pot with what has a colour of its own is one object, every
 other part another one beside it. Filament 1 is the pot's, each further colour has the next one.
-The parts lie in rows of 220 mm, whatever the printer: a slicer arranges them for its plate. As
+The parts lie in rows as wide as the bed; a slicer arranges them on its plates. As
 STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
 object.
 
@@ -94,6 +94,12 @@ Bambu Studio reads the parts, their names and the numbers of their filaments; fr
 line it took its own colours instead of those in the file. That is why a part's name says its
 colour. A file with a coloured picture also looked right in its window. **Other
 slicers have not been tried yet.**
+
+The printer and its bed (`app/bed.ts`) belong to the user, not to a design: they are kept apart
+from it, and lie in the menu. The page warns when a part does not fit on the bed.
+
+While a slider moves, the worker finishes what it does and then takes the newest design, so that
+the picture follows.
 
 ## The file
 

@@ -1,5 +1,4 @@
 {
-  "Preview": "Перегляд",
   "Size": "Розмір",
   "Depth": "Глибина",
   "Height": "Висота",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, шрифт для написів",
   "Open design file…": "Відкрити файл проєкту…",
   "Keep the design as a file to open again": "Зберегти проєкт у файл, щоб відкрити його згодом",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Створює горщики для рослин і вази для 3D-принтерів. Усе обчислюється на цьому пристрої, нічого нікуди не надсилається."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Створює горщики для рослин і вази для 3D-принтерів. Усе обчислюється на цьому пристрої, нічого нікуди не надсилається.",
+  "Printer": "Принтер",
+  "Print bed width": "Ширина столу принтера",
+  "Print bed depth": "Глибина столу принтера",
+  "File name": "Назва файлу",
+  "Done. Undo brings your design back.": "Готово. «Скасувати» поверне ваш проєкт.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Одна з деталей більша за ваш стіл для друку. Зменште її або виберіть у меню інший принтер.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Тривимірний вигляд. Тягніть, щоб повернути, прокручуйте, щоб змінити масштаб, тягніть правою кнопкою, щоб зсунути; стрілки, плюс і мінус теж працюють."
 }

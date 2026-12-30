@@ -1,5 +1,4 @@
 {
-  "Preview": "Podgląd",
   "Size": "Rozmiar",
   "Depth": "Głębokość",
   "Height": "Wysokość",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, czcionka do etykiet",
   "Open design file…": "Otwórz plik projektu…",
   "Keep the design as a file to open again": "Zapisz projekt w pliku, aby otworzyć go później",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Projektuje doniczki i wazony do drukarek 3D. Wszystko jest obliczane na tym urządzeniu, nic nie jest nigdzie wysyłane."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Projektuje doniczki i wazony do drukarek 3D. Wszystko jest obliczane na tym urządzeniu, nic nie jest nigdzie wysyłane.",
+  "Printer": "Drukarka",
+  "Print bed width": "Szerokość stołu drukarki",
+  "Print bed depth": "Głębokość stołu drukarki",
+  "File name": "Nazwa pliku",
+  "Done. Undo brings your design back.": "Gotowe. „Cofnij” przywraca Twój projekt.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Jedna z części jest większa niż twój stół drukarki. Zmniejsz ją albo wybierz w menu inną drukarkę.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Widok 3D. Przeciągnij, aby obrócić, przewiń, aby przybliżyć lub oddalić, przeciągnij prawym przyciskiem, aby przesunąć; działają też strzałki oraz plus i minus."
 }

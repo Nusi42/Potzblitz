@@ -1,5 +1,4 @@
 {
-  "Preview": "Anteprima",
   "Size": "Misura",
   "Depth": "Profondità",
   "Height": "Altezza",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, un font per le etichette",
   "Open design file…": "Apri file di progetto…",
   "Keep the design as a file to open again": "Salva il progetto in un file da riaprire in seguito",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Progetta vasi per piante e per fiori per stampanti 3D. Tutto viene calcolato su questo dispositivo; nulla viene inviato altrove."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Progetta vasi per piante e per fiori per stampanti 3D. Tutto viene calcolato su questo dispositivo; nulla viene inviato altrove.",
+  "Printer": "Stampante",
+  "Print bed width": "Larghezza del piano",
+  "Print bed depth": "Profondità del piano",
+  "File name": "Nome del file",
+  "Done. Undo brings your design back.": "Fatto. Annulla riporta il tuo progetto.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Una parte è più grande del tuo piano di stampa. Rimpiccioliscila o scegli un’altra stampante nel menu.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Trascina per ruotare, usa la rotella per lo zoom, trascina con il tasto destro per spostare; funzionano anche le frecce e i tasti più e meno."
 }

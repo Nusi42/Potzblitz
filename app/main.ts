@@ -2,11 +2,11 @@
 import type { Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
-import { FORMATS, type Format } from "../engine/files.ts";
+import { fitsBed, FORMATS, type Format } from "../engine/files.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
-import { aboutBox } from "../kit/ui/about.ts";
+import { aboutBox, linkOut } from "../kit/ui/about.ts";
 import { CREATOR } from "../kit/ui/creator.ts";
 import { button, byId, h } from "../kit/ui/dom.ts";
 import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
@@ -18,12 +18,14 @@ import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
-import { headTools } from "../kit/ui/tools.ts";
+import { headTools, printerList } from "../kit/ui/tools.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
-import { OpenDesign } from "../kit/work/design.ts";
+import { browserStore } from "../kit/work/database.ts";
+import { OpenWork } from "../kit/work/open.ts";
 import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
+import { bed, BED_LIMITS, changeBed, choosePrinter, printer } from "./bed.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
@@ -44,7 +46,7 @@ const icons = iconSet({
 const dress = { icons, t };
 const toast = page.announcer(box("toast"), 5000);
 const busy = page.busyLine(box("working"), { after: 1000 });
-const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "at once" });
+const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 /** Beside the first, so that pictures of the catalogue never keep a pot waiting. */
 const painter = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
 const writer = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
@@ -67,17 +69,30 @@ try {
 const SIDE = 600;
 /** What a first visit begins with. */
 const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
-const state = new OpenDesign({
-  storedAs: "Potzblitz.design",
-  first,
-  read: toDesign,
+const state = await OpenWork.start<Design>({
+  store: browserStore("Potzblitz"),
+  key: "design",
+  earlier: "Potzblitz.design",
+  first: () => first,
+  pack: (design) => design,
+  unpack: toDesign,
+  fit: toDesign,
+  steps: 100,
+  together: 1000,
+  quiet: 0,
+  lost: () => {
+    toast(t("The browser cannot keep your work for the next visit. Use “Save”."));
+  },
   changed: () => {
     show();
   },
 });
+/** What files are called. */
+const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
+const fileName = () => state.now.name.replace(/[\\/:*?"<>|]/g, "").trim() || ownName();
 
 const save = () => {
-  saveJson("Potzblitz.json", state.now);
+  saveJson(`${fileName()}.json`, state.now);
 };
 const openDesign = async (file: File) => {
   state.open(toDesign(await openJson(file)));
@@ -93,17 +108,17 @@ page.acceptFiles((file) => {
   act(async () => {
     if (!file.type.startsWith("image/")) return openDesign(file);
     const what = await keptPicture(file, SIDE);
-    state.set({ picture: { ...state.now.picture, what } });
+    state.change({ picture: { ...state.now.picture, what } });
   });
 });
 
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
-  const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
+  const { name, water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
   const { tubes, tubeWidth, legs, legCount, legHeight } = state.now;
   state.open({
     ...design,
-    ...{ water, reservoir, overflow, use, wall, floor, solid, picture, text },
+    ...{ name, water, reservoir, overflow, use, wall, floor, solid, picture, text },
     ...{ tubes, tubeWidth, legs, legCount, legHeight },
   });
 };
@@ -128,6 +143,9 @@ aboutBox(about, {
       t(
         "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
       ),
+      " ",
+      linkOut("https://github.com/Nusi42/Potzblitz", t("Source code and help")),
+      ".",
     ],
   ],
   licences: [
@@ -137,10 +155,47 @@ aboutBox(about, {
   ],
   close: t("Close"),
 });
+/** The rows of the printer and its bed, in the menu. */
+const printers = printerList(t, (name) => {
+  choosePrinter(name);
+  show();
+});
+const side = (key: "bedWidth" | "bedDepth", label: string) =>
+  rows.number(
+    label,
+    () => bed()[key],
+    (v) => {
+      changeBed({ [key]: v });
+      show();
+    },
+    { min: BED_LIMITS[0], max: BED_LIMITS[1], step: 1, far: 420, unit: "mm" },
+  );
+const printing = h(
+  "div",
+  { class: "rows" },
+  rows.follows(
+    h("div", { class: "row" }, h("label", { for: "printer" }, t("Printer")), printers),
+    () => {
+      printers.value = printer();
+    },
+  ),
+  side("bedWidth", t("Print bed width")),
+  side("bedDepth", t("Print bed depth")),
+);
+/** Says which printer it is for, and leads to it in the menu. */
+const toPrinter = button(
+  "",
+  () => {
+    tools.openMenu(true);
+    printers.focus();
+  },
+  { id: "to-printer", "aria-haspopup": "true" },
+);
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: () => {
     state.open(first);
+    toast(t("Done. Undo brings your design back."));
   },
   open: { tip: t("Open design file…"), run: open },
   save: { tip: t("Keep the design as a file to open again"), run: save },
@@ -152,9 +207,10 @@ const tools = headTools(box("tools"), dress, {
       designs.repaint();
     },
   },
-  settings: [],
+  settings: [printing],
   more: [],
   about,
+  say: toast,
 });
 
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
@@ -162,7 +218,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     label,
     () => state.now[key],
     (v) => {
-      state.set({ [key]: v });
+      state.change({ [key]: v });
     },
     { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
   );
@@ -178,7 +234,7 @@ const list = <K extends Choice>(
     () => names.options(all),
     () => state.now[key],
     (v) => {
-      state.set({ [key]: v });
+      state.change({ [key]: v });
     },
     o,
   );
@@ -187,7 +243,7 @@ const onOff = (key: "smooth" | "overflow" | "solid", label: string, o: RowOption
     label,
     () => state.now[key],
     (v) => {
-      state.set({ [key]: v });
+      state.change({ [key]: v });
     },
     o,
   );
@@ -212,7 +268,7 @@ const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLElement {
   const set = (part: Partial<Mark>) => {
-    state.set({ [which]: { ...state.now[which], ...part } });
+    state.change({ [which]: { ...state.now[which], ...part } });
   };
   const mark = () => state.now[which];
   const when = () => mark().what.trim() !== "";
@@ -318,12 +374,17 @@ const outline = outlineEditor({
   label: t("Outline"),
   get: () => state.now,
   put: (o) => {
-    state.set({ outline: o });
+    state.change({ outline: o });
   },
 });
 const settings = box("settings");
 settings.setAttribute("aria-label", t("Settings"));
-byId("view", HTMLCanvasElement).setAttribute("aria-label", t("Preview"));
+byId("view", HTMLCanvasElement).setAttribute(
+  "aria-label",
+  t(
+    "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.",
+  ),
+);
 settings.append(
   group(
     { title: t("Design"), storedAs: openAs("design"), open: true },
@@ -338,6 +399,12 @@ settings.append(
         "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
       ),
     }),
+    rows.follows(
+      h("div", { class: "row" }, h("label", { for: "to-printer" }, t("Printer")), toPrinter),
+      () => {
+        toPrinter.textContent = printer() || `${bed().bedWidth} × ${bed().bedDepth}\u00a0mm`;
+      },
+    ),
   ),
   group(
     { title: t("Place"), storedAs: openAs("place"), open: true },
@@ -507,8 +574,9 @@ const save3d = button(
       save3d.disabled = true;
       try {
         const design = state.now;
-        const name = `Potzblitz ${design.style || "pot"}`;
-        const file = await writer.ask({ do: "save", design, name, format });
+        const { bedWidth } = bed();
+        const name = fileName();
+        const file = await writer.ask({ do: "save", design, name, format, bedWidth });
         saveFile(file);
       } finally {
         save3d.disabled = false;
@@ -518,7 +586,20 @@ const save3d = button(
   },
   { class: "main" },
 );
-document.querySelector(".export")?.append(formats, save3d);
+const workName = h("input", {
+  type: "text",
+  id: "name",
+  dir: "auto",
+  maxlength: 60,
+  autocomplete: "off",
+  spellcheck: false,
+  "aria-label": t("File name"),
+  title: t("File name"),
+});
+workName.addEventListener("input", () => {
+  state.change({ name: workName.value });
+});
+document.querySelector(".export")?.append(workName, formats, save3d);
 
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
@@ -526,6 +607,7 @@ const amount = (ml: number) =>
 function describe({ parts, holds, water, steep, problems }: Built): void {
   const [pot] = parts;
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
+  const others = [...new Set(parts.map((p) => names.PART[p.name]))];
   box("facts").replaceChildren(
     h(
       "span",
@@ -534,11 +616,20 @@ function describe({ parts, holds, water, steep, problems }: Built): void {
         size,
         ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
         ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
-        ...(parts.length > 1
-          ? [[...new Set(parts.map((p) => names.PART[p.name]))].join(", ")]
-          : []),
       ].join(" · "),
     ),
+    ...(parts.length > 1 ? [h("span", {}, others.join(", "))] : []),
+    ...(parts.every((p) => fitsBed(p, bed()))
+      ? []
+      : [
+          h(
+            "span",
+            { class: "warning" },
+            t(
+              "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.",
+            ),
+          ),
+        ]),
     ...problems.map((p) => h("span", { class: "warning" }, t(p))),
     ...(steep > STEEP
       ? [h("span", { class: "warning" }, t("Some places lean out far and may need supports."))]
@@ -547,6 +638,10 @@ function describe({ parts, holds, water, steep, problems }: Built): void {
 }
 
 let built: Built | undefined;
+/** How often it was asked to show something. */
+let asked = 0;
+/** What was built last, without the name, which changes nothing of it. */
+let shownFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
   if (built) viewer?.show(arranged(built.parts, view));
@@ -579,17 +674,28 @@ function show(): void {
   still(() => {
     rows.sync(settings);
   });
+  rows.sync(printing);
   tools.sync();
+  if (workName.value !== state.now.name) workName.value = state.now.name;
+  workName.placeholder = ownName();
+  const wanted = JSON.stringify({ ...state.now, name: "", bed: bed() });
+  if (wanted === shownFor) return;
+  shownFor = wanted;
   document.body.dataset.ready = "false";
+  const mine = ++asked;
   act(async () => {
     const done = busy(() => t("Building the parts…"));
     try {
+      // While a slider moves, each finished one is shown, and then the newest.
       built = await desk.ask({ do: "build", design: state.now });
       // One part alone looks the same in every way.
       views.hidden = built.parts.every((p, i) => i === 0 || p.inPot);
       look();
       describe(built);
-      document.body.dataset.ready = "true";
+      if (mine === asked) document.body.dataset.ready = "true";
+    } catch (e) {
+      if (mine === asked) shownFor = "";
+      throw e;
     } finally {
       done();
     }

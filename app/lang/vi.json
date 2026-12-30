@@ -1,5 +1,4 @@
 {
-  "Preview": "Xem trước",
   "Size": "Kích thước",
   "Depth": "Chiều sâu",
   "Height": "Chiều cao",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, phông chữ cho nhãn",
   "Open design file…": "Mở tệp thiết kế…",
   "Keep the design as a file to open again": "Lưu thiết kế thành tệp để mở lại sau",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Thiết kế chậu cây và bình hoa cho máy in 3D. Mọi thứ được tính ngay trên thiết bị này; không có gì được gửi đi đâu cả."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Thiết kế chậu cây và bình hoa cho máy in 3D. Mọi thứ được tính ngay trên thiết bị này; không có gì được gửi đi đâu cả.",
+  "Printer": "Máy in",
+  "Print bed width": "Chiều rộng bàn in",
+  "Print bed depth": "Chiều sâu bàn in",
+  "File name": "Tên tệp",
+  "Done. Undo brings your design back.": "Xong. Hoàn tác sẽ lấy lại thiết kế của bạn.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Có một phần lớn hơn bàn in của bạn. Hãy thu nhỏ nó hoặc chọn máy in khác trong menu.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Khung nhìn 3D. Kéo để xoay, cuộn để thu phóng, kéo bằng nút phải để di chuyển; cũng có thể dùng phím mũi tên, cộng và trừ."
 }

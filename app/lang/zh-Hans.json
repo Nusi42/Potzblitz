@@ -1,5 +1,4 @@
 {
-  "Preview": "预览",
   "Size": "尺寸",
   "Depth": "深度",
   "Height": "高度",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}，标签字体",
   "Open design file…": "打开设计文件…",
   "Keep the design as a file to open again": "将设计保存为文件，以便日后再次打开",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "为 3D 打印机设计花盆和花瓶。所有计算都在本设备上完成，不会向任何地方发送数据。"
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "为 3D 打印机设计花盆和花瓶。所有计算都在本设备上完成，不会向任何地方发送数据。",
+  "Printer": "打印机",
+  "Print bed width": "打印床宽度",
+  "Print bed depth": "打印床深度",
+  "File name": "文件名",
+  "Done. Undo brings your design back.": "已完成。撤销即可找回原来的设计。",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "有一个部件比您的打印床大。请将它缩小，或在菜单中选择其他打印机。",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D 视图。拖动可旋转，滚轮可缩放，按住右键拖动可平移；也可使用方向键和加减键。"
 }

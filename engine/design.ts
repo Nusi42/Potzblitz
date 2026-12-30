@@ -70,6 +70,8 @@ export interface Design {
   format: 1;
   /** The one of the catalogue it began as. */
   style: string;
+  /** What the user calls it and its files; empty for a name by its style. */
+  name: string;
   /** In mm; the diameter is that of the widest place without the pattern. */
   height: number;
   diameter: number;
@@ -136,6 +138,7 @@ export interface Design {
 export const DEFAULTS: Design = {
   format: 1,
   style: "",
+  name: "",
   height: 120,
   diameter: 120,
   outline: [0.72, 0.755, 0.79, 0.825, 0.86, 0.895, 0.93, 0.965, 1],
@@ -227,6 +230,7 @@ export function toDesign(from: unknown): Design {
     all.find((a) => a === v) ?? usual;
   const yes = (v: unknown, usual: boolean) => (typeof v === "boolean" ? v : usual);
   out.style = typeof raw.style === "string" ? raw.style.slice(0, 60) : "";
+  out.name = typeof raw.name === "string" ? raw.name.slice(0, 60) : "";
   out.section = one(SECTIONS, raw.section, DEFAULTS.section);
   out.morph = one(MORPHS, raw.morph, DEFAULTS.morph);
   out.rim = one(RIMS, raw.rim, DEFAULTS.rim);

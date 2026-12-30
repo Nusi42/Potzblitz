@@ -35,7 +35,7 @@ const attributes = (text: string) =>
 test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   const { parts, problems } = build(await freshKernel(), design, 3, pixels);
   assert.deepEqual(problems, []);
-  const file = await fileOf("3mf", "Test", parts);
+  const file = await fileOf("3mf", "Test", parts, 220);
   assert.equal(file.name, "Test.3mf");
   const files = await unzip(file.bytes);
   const read = (name: string) => new TextDecoder().decode(files.get(name) ?? assert.fail(name));
@@ -99,10 +99,10 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
 
 test("STL files come alone, or as a ZIP with a name for each part", async () => {
   const k = await freshKernel();
-  const one = await fileOf("stl", "Test", build(k, plain, 3).parts);
+  const one = await fileOf("stl", "Test", build(k, plain, 3).parts, 220);
   assert.equal(one.name, "Test.stl");
   const { parts } = build(k, design, 3, pixels);
-  const all = await fileOf("stl", "Test", parts);
+  const all = await fileOf("stl", "Test", parts, 220);
   assert.equal(all.name, "Test.zip");
   const names = [...(await unzip(all.bytes)).keys()];
   assert.equal(new Set(names).size, parts.length);

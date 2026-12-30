@@ -95,6 +95,15 @@
   font-weight: 600;
 }
 
+/* Beside its label, as every other value. */
+#to-printer {
+  grid-column: auto;
+}
+#name {
+  width: 170px;
+  min-width: 0;
+}
+
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 700px) {
   header {
@@ -108,7 +117,7 @@
   .cards {
     grid-auto-flow: column;
     grid-template-columns: none;
-    grid-template-rows: repeat(2, 104px);
+    grid-template-rows: 104px;
     grid-auto-columns: 92px;
     max-height: none;
     overflow: auto hidden;
@@ -116,6 +125,14 @@
   main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 46% minmax(0, 1fr);
+  }
+  /* What it is on a line of its own, above the file. */
+  footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #name {
+    flex: 1;
+    width: 0;
   }
   #stage {
     grid-row: 1;

@@ -1,4 +1,5 @@
 // The files the parts are saved as.
+import type { Bed } from "../kit/print/printers.ts";
 import { writeStl } from "../kit/print/stl.ts";
 import { write3mf, type Item, type Thing } from "../kit/print/threemf.ts";
 import { zip, type ZipEntry } from "../kit/print/zip.ts";
@@ -11,9 +12,12 @@ export type Format = (typeof FORMATS)[number];
 const POT = "#e8743b";
 /** Of a part that has a colour of its own, but no particular one. */
 export const OWN = "#f4efe6";
-/** Between things on the plate, and how wide a row of them gets, in mm. */
+/** Between things on the plate, in mm. */
 const GAP = 5;
-const ROW = 220;
+
+/** Whether it can lie on the bed, straight or turned by a quarter. */
+export const fitsBed = ({ size: [w, d] }: Pick<Part, "size">, { bedWidth, bedDepth }: Bed) =>
+  (w <= bedWidth && d <= bedDepth) || (w <= bedDepth && d <= bedWidth);
 
 /** Each part that is printed by itself, with those that lie in it. */
 function together(parts: readonly Part[]): Part[][] {
@@ -40,12 +44,12 @@ function ends(group: readonly Part[]) {
   return e;
 }
 
-/** Side by side in rows, the pot first. */
-function laidOut(groups: readonly Part[][]): Item[] {
+/** Side by side in rows as wide as the bed, the pot first. */
+function laidOut(groups: readonly Part[][], wide: number): Item[] {
   let [x, y, deep] = [0, 0, 0];
   return groups.map((group, thing) => {
     const { left, right, front, back } = ends(group);
-    if (x > 0 && x + right - left > ROW) [x, y, deep] = [0, y + deep + GAP, 0];
+    if (x > 0 && x + right - left > wide) [x, y, deep] = [0, y + deep + GAP, 0];
     const item = { thing, turned: false, x: x - left, y: y - front };
     x += right - left + GAP;
     deep = Math.max(deep, back - front);
@@ -54,7 +58,7 @@ function laidOut(groups: readonly Part[][]): Item[] {
 }
 
 /** One file for all parts, with a filament for each colour. */
-async function as3mf(name: string, parts: readonly Part[]): Promise<ZipEntry> {
+async function as3mf(name: string, parts: readonly Part[], bedWidth: number): Promise<ZipEntry> {
   const colours = [...new Set(parts.filter((p) => p.inPot).map((p) => p.colour ?? OWN))];
   const groups = together(parts);
   const things = groups.map((group): Thing => ({
@@ -77,7 +81,7 @@ async function as3mf(name: string, parts: readonly Part[]): Promise<ZipEntry> {
     title: name,
     filaments,
     things,
-    items: laidOut(groups),
+    items: laidOut(groups, bedWidth),
     changes: [],
   });
   return { name: `${name}.3mf`, bytes };
@@ -100,5 +104,9 @@ async function asStl(name: string, parts: readonly Part[]): Promise<ZipEntry> {
     : { name: `${name}.zip`, bytes: await zip(files) };
 }
 
-export const fileOf = (format: Format, name: string, parts: readonly Part[]): Promise<ZipEntry> =>
-  format === "3mf" ? as3mf(name, parts) : asStl(name, parts);
+export const fileOf = (
+  format: Format,
+  name: string,
+  parts: readonly Part[],
+  bedWidth: number,
+): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bedWidth) : asStl(name, parts));

@@ -1,5 +1,4 @@
 {
-  "Preview": "پیش منظر",
   "Size": "سائز",
   "Depth": "گہرائی",
   "Height": "اونچائی",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}، لیبلوں کا فونٹ",
   "Open design file…": "ڈیزائن فائل کھولیں…",
   "Keep the design as a file to open again": "ڈیزائن کو فائل میں رکھیں تاکہ بعد میں کھولا جا سکے",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "تھری ڈی پرنٹروں کے لیے گملے اور گلدان ڈیزائن کرتا ہے۔ سارا حساب اسی ڈیوائس پر ہوتا ہے؛ کہیں کچھ نہیں بھیجا جاتا۔"
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "تھری ڈی پرنٹروں کے لیے گملے اور گلدان ڈیزائن کرتا ہے۔ سارا حساب اسی ڈیوائس پر ہوتا ہے؛ کہیں کچھ نہیں بھیجا جاتا۔",
+  "Printer": "پرنٹر",
+  "Print bed width": "پرنٹ بیڈ کی چوڑائی",
+  "Print bed depth": "پرنٹ بیڈ کی گہرائی",
+  "File name": "فائل کا نام",
+  "Done. Undo brings your design back.": "ہو گیا۔ ”واپس لیں“ سے آپ کا ڈیزائن واپس آ جاتا ہے۔",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "ایک حصہ آپ کے پرنٹ بیڈ سے بڑا ہے۔ اسے چھوٹا کریں، یا مینو میں دوسرا پرنٹر منتخب کریں۔",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D منظر۔ گھمانے کے لیے گھسیٹیں، زوم کے لیے اسکرول کریں، کھسکانے کے لیے دایاں بٹن دبا کر گھسیٹیں؛ تیر والی کلیدیں اور جمع و منفی بھی کام کرتے ہیں۔"
 }

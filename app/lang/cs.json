@@ -1,5 +1,4 @@
 {
-  "Preview": "Náhled",
   "Size": "Velikost",
   "Depth": "Hloubka",
   "Height": "Výška",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, písmo pro popisky",
   "Open design file…": "Otevřít soubor návrhu…",
   "Keep the design as a file to open again": "Uložit návrh do souboru, který lze později otevřít",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Navrhuje květináče a vázy pro 3D tiskárny. Vše se počítá v tomto zařízení, nic se nikam neodesílá."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "Navrhuje květináče a vázy pro 3D tiskárny. Vše se počítá v tomto zařízení, nic se nikam neodesílá.",
+  "Printer": "Tiskárna",
+  "Print bed width": "Šířka tiskové podložky",
+  "Print bed depth": "Hloubka tiskové podložky",
+  "File name": "Název souboru",
+  "Done. Undo brings your design back.": "Hotovo. Tlačítko Zpět vrátí váš návrh.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Jeden díl je větší než vaše tisková podložka. Zmenšete ho, nebo v nabídce zvolte jinou tiskárnu.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D pohled. Tažením otáčíte, kolečkem přibližujete, tažením pravým tlačítkem posouváte; fungují i šipky a plus a minus."
 }

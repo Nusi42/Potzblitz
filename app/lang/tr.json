@@ -1,5 +1,4 @@
 {
-  "Preview": "Önizleme",
   "Size": "Boyut",
   "Depth": "Derinlik",
   "Height": "Yükseklik",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}, etiketler için yazı tipi",
   "Open design file…": "Tasarım dosyası aç…",
   "Keep the design as a file to open again": "Tasarımı yeniden açmak üzere dosya olarak sakla",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3D yazıcılar için saksı ve vazo tasarlar. Her şey bu cihazda hesaplanır; hiçbir yere bir şey gönderilmez."
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3D yazıcılar için saksı ve vazo tasarlar. Her şey bu cihazda hesaplanır; hiçbir yere bir şey gönderilmez.",
+  "Printer": "Yazıcı",
+  "Print bed width": "Baskı tablası genişliği",
+  "Print bed depth": "Baskı tablası derinliği",
+  "File name": "Dosya adı",
+  "Done. Undo brings your design back.": "Tamam. Geri al, tasarımınızı geri getirir.",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Bir parça baskı tablanızdan büyük. Küçültün veya menüden başka bir yazıcı seçin.",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3B görünüm. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, taşımak için sağ tuşla sürükleyin; ok tuşları ile artı ve eksi de çalışır."
 }

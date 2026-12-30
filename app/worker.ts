@@ -13,7 +13,7 @@ import type { ZipEntry } from "../kit/print/zip.ts";
 
 export type Request =
   | { do: "build"; design: Design }
-  | { do: "save"; design: Design; name: string; format: Format }
+  | { do: "save"; design: Design; name: string; format: Format; bedWidth: number }
   | { do: "thumbs"; from: number; to: number };
 export interface Answers {
   build: Built;
@@ -35,7 +35,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
       return make(q.design, coarse(q.design));
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      return fileOf(q.format, q.name, parts);
+      return fileOf(q.format, q.name, parts, q.bedWidth);
     }
     case "thumbs":
       return Promise.all(

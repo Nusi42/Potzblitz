@@ -1,5 +1,4 @@
 {
-  "Preview": "プレビュー",
   "Size": "サイズ",
   "Depth": "奥行き",
   "Height": "高さ",
@@ -181,5 +180,12 @@
   "{0}, a font for labels": "{0}：ラベル用フォント",
   "Open design file…": "デザインファイルを開く…",
   "Keep the design as a file to open again": "あとで開けるようにデザインをファイルに保存します",
-  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3Dプリンター用の植木鉢と花瓶をデザインします。計算はすべてこの端末で行われ、どこにも送信されません。"
+  "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.": "3Dプリンター用の植木鉢と花瓶をデザインします。計算はすべてこの端末で行われ、どこにも送信されません。",
+  "Printer": "プリンター",
+  "Print bed width": "ベッドの幅",
+  "Print bed depth": "ベッドの奥行き",
+  "File name": "ファイル名",
+  "Done. Undo brings your design back.": "完了しました。「元に戻す」で元のデザインに戻せます。",
+  "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "プリントベッドより大きいパーツがあります。小さくするか、メニューで別のプリンターを選んでください。",
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D表示。ドラッグで回転、スクロールで拡大・縮小、右ドラッグで移動します。矢印キーとプラス・マイナスキーも使えます。"
 }
