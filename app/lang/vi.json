@@ -1,0 +1,12 @@
+{
+  "Preview": "Xem trước",
+  "Size": "Kích thước",
+  "Width": "Chiều rộng",
+  "Depth": "Chiều sâu",
+  "Height": "Chiều cao",
+  "Export": "Xuất tệp",
+  "Building the parts…": "Đang tạo các phần…",
+  "This file holds no design of this program.": "Tệp này không chứa thiết kế nào của chương trình này.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Trình duyệt này không hiển thị được 3D (thiếu WebGL 2). Vẫn xuất tệp được.",
+  "Drop a file here": "Thả tệp vào đây"
+}

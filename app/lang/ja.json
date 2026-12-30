@@ -1,0 +1,12 @@
+{
+  "Preview": "プレビュー",
+  "Size": "サイズ",
+  "Width": "幅",
+  "Depth": "奥行き",
+  "Height": "高さ",
+  "Export": "書き出し",
+  "Building the parts…": "パーツを作成中…",
+  "This file holds no design of this program.": "このファイルには、このアプリのデザインが含まれていません。",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "このブラウザーでは3D表示ができません（WebGL 2がありません）。ファイルの書き出しは可能です。",
+  "Drop a file here": "ここにファイルをドロップ"
+}

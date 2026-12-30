@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17191d" />
+    <title>Potzblitz</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Potzblitz</h1>
+      <div class="tools"></div>
+    </header>
+    <main>
+      <aside id="settings"></aside>
+      <section id="stage">
+        <canvas id="view" tabindex="0"></canvas>
+        <p id="working" role="status" hidden></p>
+        <footer>
+          <div id="facts" role="status"></div>
+          <div class="export"></div>
+        </footer>
+      </section>
+    </main>
+    <dialog id="about" aria-labelledby="about-title"></dialog>
+    <div id="toast" role="alert" hidden></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

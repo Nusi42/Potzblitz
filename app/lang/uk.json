@@ -1,0 +1,12 @@
+{
+  "Preview": "Перегляд",
+  "Size": "Розмір",
+  "Width": "Ширина",
+  "Depth": "Глибина",
+  "Height": "Висота",
+  "Export": "Експорт",
+  "Building the parts…": "Створюються деталі…",
+  "This file holds no design of this program.": "У цьому файлі немає проєкту цієї програми.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Цей браузер не показує 3D (бракує WebGL 2). Експорт файлів однаково працює.",
+  "Drop a file here": "Перетягніть файл сюди"
+}

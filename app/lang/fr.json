@@ -1,0 +1,12 @@
+{
+  "Preview": "Aperçu",
+  "Size": "Taille",
+  "Width": "Largeur",
+  "Depth": "Profondeur",
+  "Height": "Hauteur",
+  "Export": "Exporter",
+  "Building the parts…": "Création des pièces…",
+  "This file holds no design of this program.": "Ce fichier ne contient aucun projet de ce programme.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Ce navigateur ne peut pas afficher la 3D (WebGL 2 manque). L'export de fichiers fonctionne quand même.",
+  "Drop a file here": "Déposez un fichier ici"
+}

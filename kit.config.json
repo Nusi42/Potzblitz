@@ -1,0 +1,11 @@
+{
+  "name": "Potzblitz",
+  "id": "potzblitz",
+  "release": {
+    "site": "dist",
+    "notes": {
+      "reader": "someone who prints things, not a programmer",
+      "words": "Export, Save, Open"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Preview": "Voorbeeld",
+  "Size": "Formaat",
+  "Width": "Breedte",
+  "Depth": "Diepte",
+  "Height": "Hoogte",
+  "Export": "Exporteren",
+  "Building the parts…": "Onderdelen worden gemaakt…",
+  "This file holds no design of this program.": "Dit bestand bevat geen ontwerp van dit programma.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Deze browser kan geen 3D tonen (WebGL 2 ontbreekt). Bestanden exporteren werkt wel.",
+  "Drop a file here": "Zet hier een bestand neer"
+}

@@ -1,0 +1,17 @@
+/* What only this page has; the rest is the kit's. */
+@import "../kit/ui/base.css";
+@import "../kit/ui/frame.css";
+@import "../kit/ui/layout.css";
+
+#view {
+  grid-area: 2 / 1;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.tools,
+.language {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

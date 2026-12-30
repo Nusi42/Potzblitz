@@ -1,0 +1,12 @@
+{
+  "Preview": "Förhandsvisning",
+  "Size": "Storlek",
+  "Width": "Bredd",
+  "Depth": "Djup",
+  "Height": "Höjd",
+  "Export": "Exportera",
+  "Building the parts…": "Delarna byggs …",
+  "This file holds no design of this program.": "Filen innehåller ingen design från det här programmet.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Den här webbläsaren kan inte visa 3D (WebGL 2 saknas). Det går ändå att exportera filer.",
+  "Drop a file here": "Släpp en fil här"
+}

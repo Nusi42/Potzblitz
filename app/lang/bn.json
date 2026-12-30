@@ -1,0 +1,12 @@
+{
+  "Preview": "প্রিভিউ",
+  "Size": "মাপ",
+  "Width": "প্রস্থ",
+  "Depth": "গভীরতা",
+  "Height": "উচ্চতা",
+  "Export": "এক্সপোর্ট করুন",
+  "Building the parts…": "অংশ তৈরি হচ্ছে…",
+  "This file holds no design of this program.": "এই ফাইলে এই প্রোগ্রামের কোনো ডিজাইন নেই।",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "এই ব্রাউজার 3D দেখাতে পারে না (WebGL 2 নেই)। ফাইল এক্সপোর্ট করা তবু যাবে।",
+  "Drop a file here": "এখানে একটি ফাইল ছাড়ুন"
+}

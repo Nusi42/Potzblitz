@@ -1,0 +1,12 @@
+{
+  "Preview": "미리보기",
+  "Size": "크기",
+  "Width": "너비",
+  "Depth": "깊이",
+  "Height": "높이",
+  "Export": "내보내기",
+  "Building the parts…": "부품을 만드는 중…",
+  "This file holds no design of this program.": "이 파일에는 이 프로그램의 디자인이 없습니다.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "이 브라우저는 3D를 표시할 수 없습니다(WebGL 2 없음). 파일 내보내기는 됩니다.",
+  "Drop a file here": "여기에 파일을 놓으세요"
+}

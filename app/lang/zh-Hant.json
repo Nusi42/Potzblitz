@@ -1,0 +1,12 @@
+{
+  "Preview": "預覽",
+  "Size": "尺寸",
+  "Width": "寬度",
+  "Depth": "深度",
+  "Height": "高度",
+  "Export": "匯出",
+  "Building the parts…": "正在產生零件…",
+  "This file holds no design of this program.": "這個檔案裡沒有本程式的設計。",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "這個瀏覽器無法顯示 3D（缺少 WebGL 2），但仍可匯出檔案。",
+  "Drop a file here": "將檔案拖放到此處"
+}

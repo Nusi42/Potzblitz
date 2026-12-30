@@ -1,0 +1,12 @@
+{
+  "Preview": "Náhled",
+  "Size": "Velikost",
+  "Width": "Šířka",
+  "Depth": "Hloubka",
+  "Height": "Výška",
+  "Export": "Exportovat",
+  "Building the parts…": "Vytvářejí se díly…",
+  "This file holds no design of this program.": "Tento soubor neobsahuje návrh z tohoto programu.",
+  "This browser cannot show 3D (WebGL 2 is missing). Saving files still works.": "Tento prohlížeč neumí zobrazit 3D (chybí WebGL 2). Export souborů přesto funguje.",
+  "Drop a file here": "Přetáhněte sem soubor"
+}

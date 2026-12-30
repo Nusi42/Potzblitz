@@ -1,0 +1,4 @@
+{
+  "extends": "./kit/config/tsconfig.json",
+  "include": ["app", "engine", "kit", "tests", "*.config.ts"]
+}
