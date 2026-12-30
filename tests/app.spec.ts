@@ -131,6 +131,8 @@ test("the view follows the pointer, the wheel and the keys, and comes back", asy
   await view.press("ArrowLeft");
   expect(alike(await seen(), closer)).toBe(false);
   await view.dblclick();
+  // Without the frame of what the keys go to.
+  await view.blur();
   expect(alike(await seen(), first)).toBe(true);
   // The graphics card is taken away and given back.
   await loseGraphics(page.locator("#view"));
@@ -268,16 +270,15 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
     .toBe(110);
 });
 
-test("parts are looked at together, side by side, or the pot alone", async ({ page }) => {
+test("parts are looked at together, on the print bed, or the pot alone", async ({ page }) => {
   await open(page);
   const views = page.getByRole("radiogroup", { name: "View" });
-  await expect(views).toBeHidden();
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Pot, Saucer/);
   await ready(page);
   const seen = () => page.locator("#view").screenshot();
   const pictures = [await seen()];
-  for (const name of ["All parts", "Pot alone"]) {
+  for (const name of ["Print bed", "Pot alone"]) {
     await views.getByRole("radio", { name }).check();
     pictures.push(await seen());
   }
@@ -286,6 +287,27 @@ test("parts are looked at together, side by side, or the pot alone", async ({ pa
   expect(alike(parts, pot)).toBe(false);
   await page.reload();
   await expect(views.getByRole("radio", { name: "Pot alone" })).toBeChecked();
+});
+
+test("a part leads to its settings, and the sizes are beside it", async ({ page }) => {
+  await open(page);
+  await expect(page.locator(".size")).toHaveText([
+    /^13\d(\.\d)?\smm$/,
+    /^13\d(\.\d)?\smm$/,
+    /^125\smm$/,
+  ]);
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  const watering = page.locator("details", { has: page.getByText("Watering", { exact: true }) });
+  await watering.locator("summary").click();
+  await expect(watering).not.toHaveAttribute("open");
+  // From below there is the saucer in the middle.
+  await page.getByRole("button", { name: "Below" }).click();
+  const view = page.locator("#view");
+  await view.hover();
+  await expect(view).toHaveAttribute("title", "Saucer");
+  await view.click();
+  await expect(watering).toHaveAttribute("open");
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {

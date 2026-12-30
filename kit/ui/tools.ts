@@ -2,8 +2,9 @@
 import type { iconSet } from "./icons.ts";
 import { button, h } from "./dom.ts";
 import { LANGUAGES } from "./lang.ts";
-import { languageEntries, nextTheme, shortcuts, theming, type Theme } from "./page.ts";
+import { covered, languageEntries, nextTheme, shortcuts, theming, type Theme } from "./page.ts";
 import { PRINTERS } from "../print/printers.ts";
+import type { Direction } from "../view/solids.ts";
 import type { OpenWork } from "../work/open.ts";
 import { keep, kept } from "../work/store.ts";
 
@@ -216,4 +217,44 @@ function languageList(
     change(list.value);
   });
   return list;
+}
+
+/** Buttons that look at the solids from where one wants, and their keys 1 to 4 while the view is shown. */
+export function lookButtons(
+  { icons: { icon }, t }: Dress,
+  canvas: HTMLElement,
+  look: (from: Direction) => void,
+): HTMLElement {
+  const all: [Direction, name: string, tip: string][] = [
+    ["home", t("Corner"), t("Look from: corner")],
+    ["front", t("Front"), t("Look from: front")],
+    ["top", t("Top"), t("Look from: top")],
+    ["below", t("Below"), t("Look from: below")],
+  ];
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || covered() || canvas.clientWidth === 0) return;
+    const { target } = e;
+    if (target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) return;
+    if (target instanceof HTMLInputElement && /^(text|number|search)$/.test(target.type)) return;
+    const from = all[Number(e.key) - 1];
+    if (from) look(from[0]);
+  });
+  return h(
+    "div",
+    { class: "looks", role: "group", "aria-label": t("Look from") },
+    ...all.map(([from, name, tip], i) =>
+      button(
+        icon(from === "home" ? "cube" : from),
+        () => {
+          look(from);
+        },
+        {
+          class: "square",
+          "aria-label": name,
+          "aria-keyshortcuts": String(i + 1),
+          title: `${tip} (${i + 1})`,
+        },
+      ),
+    ),
+  );
 }

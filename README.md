@@ -19,7 +19,8 @@ be changed or mixed by chance. One HTML file, nothing to install, works without 
 - **Vase mode** for prints with a single wall
 - **23 languages**, light and dark
 
-Choose your printer in the menu, and the page warns when a part is too large for its bed.
+The view shows the parts put together or on the print bed, with their sizes beside them; a click on
+a part leads to its settings. Choose your printer in the menu, and the page warns when a part is too large for its bed.
 Export gives one 3MF with all parts and a filament for each colour, or STL files. The parts have not been tried in print
 yet: test a small one, and fill it with water before you trust it with your furniture.
 

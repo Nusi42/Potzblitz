@@ -57,6 +57,22 @@ function laidOut(groups: readonly Part[][], wide: number): Item[] {
   });
 }
 
+/** How far to move each part to where it lies on the bed, all of them around its middle. */
+export function onBed(parts: readonly Part[], bedWidth: number): [x: number, y: number][] {
+  const groups = together(parts);
+  const places = laidOut(groups, bedWidth).map(({ x, y }, i) => ({
+    x,
+    y,
+    ...ends(groups[i] ?? []),
+  }));
+  const right = Math.max(...places.map((p) => p.x + p.right));
+  const back = Math.max(...places.map((p) => p.y + p.back));
+  return groups.flatMap((group, i) => {
+    const { x = 0, y = 0 } = places[i] ?? {};
+    return group.map((): [number, number] => [x - right / 2, y - back / 2]);
+  });
+}
+
 /** One file for all parts, with a filament for each colour. */
 async function as3mf(name: string, parts: readonly Part[], bedWidth: number): Promise<ZipEntry> {
   const colours = [...new Set(parts.filter((p) => p.inPot).map((p) => p.colour ?? OWN))];

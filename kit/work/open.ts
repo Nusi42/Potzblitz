@@ -3,6 +3,9 @@ import type { Store } from "./database.ts";
 import { History } from "./history.ts";
 import { keptJson } from "./store.ts";
 
+/** `open` is another work, `change` a part of this one, `amend` a part without a step. */
+export type Way = "open" | "change" | "amend" | "undo" | "redo";
+
 export interface Opening<W> {
   store: Store;
   /** Under which it is kept there. Another format gets another key: an older page then never overwrites newer work. */
@@ -17,8 +20,8 @@ export interface Opening<W> {
   unpack: (packed: unknown) => W | Promise<W>;
   /** Every work goes through this, so that none is ever beyond its limits. */
   fit: (work: W) => W;
-  /** Runs after every change; `before` is how it was. */
-  changed: (before: W) => void;
+  /** Runs after every change; `before` is how it was, `by` what changed it. */
+  changed: (before: W, by: Way) => void;
   /** How many steps undo takes back, and within how many ms the same change again is one step. */
   steps: number;
   together: number;
@@ -69,16 +72,15 @@ export class OpenWork<W extends object> {
   }
   /** Shows another work; steps with the same tag in quick succession are one. */
   open(work: W, tag = ""): void {
-    this.history.push(this.current, tag);
-    this.show(work);
+    this.step(work, tag, "open");
   }
   /** Changes a part; the same parts changed again at once are one step. */
   change(part: Partial<W>, tag = Object.keys(part).join()): void {
-    this.open({ ...this.current, ...part }, tag);
+    this.step({ ...this.current, ...part }, tag, "change");
   }
   /** Changes a part that is no step to undo, such as a result that came later. */
   amend(part: Partial<W>): void {
-    this.show({ ...this.current, ...part });
+    this.show({ ...this.current, ...part }, "amend");
   }
   get canUndo(): boolean {
     return this.history.canUndo;
@@ -87,10 +89,10 @@ export class OpenWork<W extends object> {
     return this.history.canRedo;
   }
   undo(): void {
-    this.show(this.history.undo(this.current));
+    this.show(this.history.undo(this.current), "undo");
   }
   redo(): void {
-    this.show(this.history.redo(this.current));
+    this.show(this.history.redo(this.current), "redo");
   }
   /** Keeps what is not kept yet, and rejects when the browser does not. */
   async settled(): Promise<void> {
@@ -99,7 +101,12 @@ export class OpenWork<W extends object> {
     else await this.keeping;
   }
 
-  private show(work: W | undefined): void {
+  private step(work: W, tag: string, by: Way): void {
+    this.history.push(this.current, tag);
+    this.show(work, by);
+  }
+
+  private show(work: W | undefined, by: Way): void {
     if (!work) return;
     const before = this.current;
     this.current = this.o.fit(work);
@@ -113,7 +120,7 @@ export class OpenWork<W extends object> {
     };
     if (this.o.quiet === 0) keep();
     else this.timer = setTimeout(keep, this.o.quiet);
-    this.o.changed(before);
+    this.o.changed(before, by);
   }
 
   /** One after the other, and only the newest: packing a large work may take a while. */

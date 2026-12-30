@@ -2,14 +2,15 @@
 @import "../kit/ui/base.css";
 @import "../kit/ui/frame.css";
 @import "../kit/ui/layout.css";
+@import "../kit/ui/view.css";
 
-#view {
+#model {
   grid-area: 2 / 1;
 }
 #views {
-  grid-row: 1;
-  justify-self: center;
-  margin-top: 8px;
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
 }
 .kinds {
   display: flex;
@@ -129,6 +130,10 @@
   /* What it is on a line of its own, above the file. */
   footer {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Beside the choice of the view there is no room for them. */
+  .looks {
+    flex-direction: column;
   }
   #name {
     flex: 1;

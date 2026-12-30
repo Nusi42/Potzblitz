@@ -98,6 +98,10 @@ slicers have not been tried yet.**
 The printer and its bed (`app/bed.ts`) belong to the user, not to a design: they are kept apart
 from it, and lie in the menu. The page warns when a part does not fit on the bed.
 
+`app/arranged.ts` places the parts for the view: put together, or on the bed in the same rows as
+in the 3MF (`onBed`). They are not spread over several plates yet; parts that need more than one
+are drawn beyond its rim.
+
 While a slider moves, the worker finishes what it does and then takes the newest design, so that
 the picture follows.
 

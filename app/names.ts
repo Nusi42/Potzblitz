@@ -126,7 +126,7 @@ export const CONVERT: Names<Mark["convert"]> = {
 };
 export const VIEW: Names<View> = {
   together: t("Assembled"),
-  parts: t("All parts"),
+  parts: t("Print bed"),
   pot: t("Pot alone"),
 };
 export const PART: Names<PartName> = {

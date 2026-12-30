@@ -1,5 +1,5 @@
 // The page: settings on the left, the solid in 3D, and its file.
-import type { Built } from "../engine/build.ts";
+import type { Built, PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import { fitsBed, FORMATS, type Format } from "../engine/files.ts";
@@ -18,7 +18,7 @@ import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
-import { headTools, printerList } from "../kit/ui/tools.ts";
+import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -61,7 +61,8 @@ function act(work: () => Promise<void>): void {
 
 let viewer: SolidsView | undefined;
 try {
-  viewer = new SolidsView(byId("view", HTMLCanvasElement), { turn: 0, tilt: 0.35 });
+  viewer = new SolidsView(byId("view", HTMLCanvasElement), { turn: -0.35, tilt: 0.42 });
+  viewer.measure = (mm) => `${Number(mm.toFixed(1))}\u00a0mm`;
 } catch (e) {
   toast(t(messageOf(e)));
 }
@@ -266,7 +267,7 @@ const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tube
 
 const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
-function markGroup(which: "picture" | "text"): HTMLElement {
+function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   const set = (part: Partial<Mark>) => {
     state.change({ [which]: { ...state.now[which], ...part } });
   };
@@ -385,6 +386,45 @@ byId("view", HTMLCanvasElement).setAttribute(
     "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.",
   ),
 );
+const watering = group(
+  { title: t("Watering"), storedAs: openAs("water"), open: true },
+  list(
+    "water",
+    t("Water"),
+    names.WATER,
+    unless((d) => !d.solid, noHollow),
+  ),
+  number("reservoir", t("Water level"), {
+    unit: "mm",
+    far: 80,
+    ...only((d) => reservoir(d) || hiddenTray(d)),
+    used: () => {
+      const deep = trayWater(state.now);
+      return state.now.water === "tray" && deep !== state.now.reservoir ? mm(deep) : undefined;
+    },
+  }),
+  onOff("overflow", t("Overflow hole"), only(reservoir)),
+  number("tubes", t("Number of tubes"), only(tubes)),
+  number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
+);
+const place = group(
+  { title: t("Place"), storedAs: openAs("place"), open: true },
+  list(
+    "use",
+    t("Place"),
+    names.USE,
+    unless((d) => !d.solid, noHollow),
+  ),
+  list(
+    "legs",
+    t("Legs"),
+    names.LEGS,
+    unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
+  ),
+  number("legCount", t("Number of legs"), only(standsOnLegs)),
+  number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
+);
+const marks = { picture: markGroup("picture"), text: markGroup("text") };
 settings.append(
   group(
     { title: t("Design"), storedAs: openAs("design"), open: true },
@@ -406,44 +446,8 @@ settings.append(
       },
     ),
   ),
-  group(
-    { title: t("Place"), storedAs: openAs("place"), open: true },
-    list(
-      "use",
-      t("Place"),
-      names.USE,
-      unless((d) => !d.solid, noHollow),
-    ),
-    list(
-      "legs",
-      t("Legs"),
-      names.LEGS,
-      unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
-    ),
-    number("legCount", t("Number of legs"), only(standsOnLegs)),
-    number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
-  ),
-  group(
-    { title: t("Watering"), storedAs: openAs("water"), open: true },
-    list(
-      "water",
-      t("Water"),
-      names.WATER,
-      unless((d) => !d.solid, noHollow),
-    ),
-    number("reservoir", t("Water level"), {
-      unit: "mm",
-      far: 80,
-      ...only((d) => reservoir(d) || hiddenTray(d)),
-      used: () => {
-        const deep = trayWater(state.now);
-        return state.now.water === "tray" && deep !== state.now.reservoir ? mm(deep) : undefined;
-      },
-    }),
-    onOff("overflow", t("Overflow hole"), only(reservoir)),
-    number("tubes", t("Number of tubes"), only(tubes)),
-    number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
-  ),
+  place,
+  watering,
   group(
     { title: t("Shape"), storedAs: openAs("shape"), open: false },
     rows.follows(outline.element, outline.show),
@@ -537,8 +541,8 @@ settings.append(
       ...only((d) => d.bands > 0),
     }),
   ),
-  markGroup("picture"),
-  markGroup("text"),
+  marks.picture,
+  marks.text,
   group(
     { title: t("Wall"), storedAs: openAs("wall"), open: false },
     number("wall", t("Wall thickness"), {
@@ -553,6 +557,29 @@ settings.append(
     }),
   ),
 );
+
+/** Where the settings of a part are; those of the pot are everywhere. */
+const settingsOf = (part: PartName): HTMLDetailsElement | undefined =>
+  part === "pot"
+    ? undefined
+    : part === "legs"
+      ? place
+      : part in marks
+        ? marks[part as "text"]
+        : watering;
+if (viewer) {
+  viewer.aimAt = ({ part }) => {
+    const name = built?.parts[part]?.name;
+    return name && settingsOf(name) && { parts: [part], title: names.PART[name] };
+  };
+  viewer.choose = ({ part }) => {
+    const name = built?.parts[part]?.name;
+    const its = name && settingsOf(name);
+    if (!its) return;
+    its.open = true;
+    its.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+}
 
 const formats = h(
   "select",
@@ -644,7 +671,13 @@ let asked = 0;
 let shownFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
-  if (built) viewer?.show(arranged(built.parts, view));
+  if (!built || !viewer) return;
+  const { bedWidth, bedDepth } = bed();
+  viewer.show(arranged(built.parts, view, bedWidth), {
+    square: 10,
+    bed: view === "parts" ? [bedWidth, bedDepth] : undefined,
+    measured: "all",
+  });
 };
 const views = h(
   "div",
@@ -666,8 +699,10 @@ const views = h(
     return element;
   }),
 );
-views.hidden = true;
-box("stage").append(views);
+box("model").append(
+  views,
+  lookButtons(dress, box("view"), (from) => viewer?.look(from)),
+);
 
 const still = page.steady(settings);
 function show(): void {
@@ -688,8 +723,6 @@ function show(): void {
     try {
       // While a slider moves, each finished one is shown, and then the newest.
       built = await desk.ask({ do: "build", design: state.now });
-      // One part alone looks the same in every way.
-      views.hidden = built.parts.every((p, i) => i === 0 || p.inPot);
       look();
       describe(built);
       if (mine === asked) document.body.dataset.ready = "true";
