@@ -3,11 +3,15 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { DEFAULTS, type Design } from "./design.ts";
-import { marked } from "./marks.ts";
+import * as extras from "./extras.ts";
+import { covers, marked } from "./marks.ts";
+import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
+import { surface } from "./surface.ts";
 
 export type PartName =
-  "pot" | "picture" | "text" | "saucer" | "insert" | "stand" | "cup" | "dipstick";
+  | ("pot" | "picture" | "text" | "tray" | "saucer" | "legs")
+  | ("inner" | "insert" | "stand" | "cup" | "dipstick");
 export interface Part extends Triangles {
   name: PartName;
   size: [number, number, number];
@@ -28,8 +32,7 @@ export interface Built {
   problems: string[];
 }
 
-/** Room between parts that go into each other, on every side. */
-const PLAY = 0.4;
+const { PLAY, sides } = extras;
 /** The insert: its wall, its floor, and how far its rim stays below the pot's. */
 const INSERT = { wall: 1.6, floor: 2, below: 3 };
 /** The tube to fill in water, which the dipstick stands in: its radius outside and inside. */
@@ -38,17 +41,16 @@ const TUBE = { out: 8, in: 6.6 };
 const CUP = { least: 5, most: 14, wall: 1.4, brim: 3 };
 const LEAST_INSERT = CUP.least + 2 * TUBE.out + 7;
 
-const sides = (r: number) => Math.max(24, Math.min(128, Math.ceil(r * 3)));
-
 /** `pixels` are those of the design's picture, if it has one. */
 export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels): Built {
   const { Manifold } = kernel;
-  const tube = (r: number, height: number, x = 0, y = 0, z = 0) =>
-    Manifold.cylinder(height, r, r, sides(r)).translate([x, y, z]);
+  const tube = extras.tubes(kernel);
+  const solid = (m: Triangles) =>
+    new Manifold(
+      new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
+    );
   const made = shell(d, step);
-  let pot = new Manifold(
-    new kernel.Mesh({ numProp: 3, vertProperties: made.positions, triVerts: made.triangles }),
-  );
+  let pot = solid(made);
   const parts: Part[] = [];
   let place: readonly [number, number, number] = [0, 0, 0];
   const add = (name: PartName, solid: Manifold, inPot = false, colour?: string) => {
@@ -75,18 +77,51 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   const reservoir = d.water === "cup" || d.water === "cord";
   let water = 0;
 
-  if (!d.solid) {
-    if (d.water === "saucer") {
-      const r = made.hollow[0]?.r ?? 0;
-      const hole = Math.min(3, r / 3);
-      pot = pot.subtract(tube(hole, 2 * d.floor + 2, 0, 0, -1));
-      if (r > 14)
-        for (let i = 0; i < 6; i++) {
-          const w = (i * Math.PI) / 3;
-          const [x, y] = [0.6 * r * Math.sin(w), 0.6 * r * Math.cos(w)];
-          pot = pot.subtract(tube(hole, 2 * d.floor + 2, x, y, -1));
-        }
+  const problems: string[] = [];
+  /** Runs what may have no room; the rest is still worth having. */
+  const attempt = (work: () => void): boolean => {
+    try {
+      work();
+      return true;
+    } catch (e) {
+      problems.push(e instanceof Error ? e.message : String(e));
+      return false;
     }
+  };
+  const tray = d.water === "tray" && !d.solid;
+  let seam: extras.Seam | undefined;
+  let hollow: Manifold | undefined;
+  if (tray)
+    attempt(() => {
+      seam = extras.seam(d, made);
+      if (made.apart) [pot, hollow] = [solid(made.apart.filled), solid(made.apart.hollow)];
+      water = (Math.PI * (seam.plug + PLAY) ** 2 * extras.trayWater(d)) / 1000;
+    });
+  const filled = d.water === "tubes" && !d.solid;
+  if (filled)
+    attempt(() => {
+      const holes = extras.tubeHoles(kernel, d, made);
+      pot = solid(shell({ ...d, solid: true }, step)).subtract(holes);
+    });
+  const open = d.open !== "none" && !d.solid && !filled;
+  if (open)
+    attempt(() => {
+      // Above the water, and away from the holes to hang it by.
+      const from = (reservoir ? d.floor + d.reservoir : (seam?.top ?? d.floor)) + 4;
+      const to = d.height - { stand: 6, hang: 16, wall: 32 }[d.use];
+      const closed = [...covers(d, d.picture, pixels), ...covers(d, d.text, undefined)];
+      const holes = to - from < 12 ? undefined : openings(kernel, d, from, to, closed);
+      if (!holes) throw new Error("There is no room for openings.");
+      pot = extras.whole(pot.subtract(holes));
+    });
+  if (d.bands > 0)
+    attempt(() => {
+      pot = pot.subtract(extras.grooved(kernel, d, step));
+    });
+
+  if (!d.solid) {
+    if (d.water === "saucer" || d.water === "wrap")
+      pot = extras.drained(kernel, pot, made.hollow[0]?.r ?? 0, -1, 2 * d.floor + 2);
     if (d.use === "hang")
       for (let i = 0; i < 3; i++) pot = pot.subtract(through(2.5, made.top - 9, i / 3 + 1 / 6));
     if (d.use === "wall") {
@@ -100,66 +135,81 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (d.overflow) pot = pot.subtract(through(2, d.floor + d.reservoir - 2, 0.25));
     }
   }
-  const problems: string[] = [];
   const marks: { name: "picture" | "text"; solid: Manifold; colour?: string }[] = [];
   for (const name of ["picture", "text"] as const)
-    try {
+    attempt(() => {
       const done = marked(kernel, d, pot, d[name], name === "picture" ? pixels : undefined, step);
       pot = done.pot;
       // A text goes over the picture.
       if (name === "text")
         for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
       marks.push(...done.own.map((o) => ({ name, ...o })));
-    } catch (e) {
-      problems.push(e instanceof Error ? e.message : String(e));
+    });
+  /** A part with what it has in colours of their own. */
+  const addMarked = (name: PartName, body: Manifold, only: (m: Manifold) => Manifold) => {
+    add(name, body);
+    for (const { name, solid, colour } of marks) {
+      const own = only(solid);
+      if (!own.isEmpty()) add(name, own, true, colour);
     }
-  add("pot", pot);
-  for (const { name, solid, colour } of marks) if (!solid.isEmpty()) add(name, solid, true, colour);
+  };
+  if (seam && hollow) {
+    const two = extras.parted(kernel, d, pot, hollow, seam);
+    addMarked("pot", two.upper, (m) => m.intersect(two.above));
+    addMarked("tray", two.tray, (m) => m.subtract(two.above));
+  } else addMarked("pot", pot, (m) => m);
 
-  if (d.water === "saucer") {
-    const plate = shell(
-      {
-        ...DEFAULTS,
-        section: d.section === "polygon" || d.section === "oval" ? d.section : "round",
-        sides: d.sides,
-        sharp: d.morph === "top" ? 0 : d.sharp,
-        diameter: 2 * foot(made, d) + 26,
-        height: Math.min(30, Math.max(14, 0.14 * d.height)),
-        outline: [0.9, 0.91, 0.93, 0.94, 0.95, 0.96, 0.98, 0.99, 1],
-        wall: Math.max(1.6, d.wall),
-        floor: d.floor,
-      },
-      Math.max(1.2, step),
-    );
-    add(
-      "saucer",
-      new Manifold(
-        new kernel.Mesh({ numProp: 3, vertProperties: plate.positions, triVerts: plate.triangles }),
-      ),
-    );
+  const legged = d.legs !== "none" && d.use === "stand";
+  const wrap = d.water === "wrap" && !d.solid;
+  if (wrap || legged || (d.water === "saucer" && !d.solid)) {
+    const floor = legged ? extras.LEG_FLOOR : d.floor;
+    const plate: Design = {
+      ...DEFAULTS,
+      section: d.section === "polygon" || d.section === "oval" ? d.section : "round",
+      sides: d.sides,
+      sharp: d.morph === "top" ? 0 : d.sharp,
+      diameter: 2 * foot(made, d) + 26,
+      height: Math.min(30, Math.max(14, 0.14 * d.height)) + (legged ? floor - d.floor : 0),
+      outline: [0.9, 0.91, 0.93, 0.94, 0.95, 0.96, 0.98, 0.99, 1],
+      wall: Math.max(1.6, d.wall),
+      floor,
+    };
+    const around = wrap ? extras.wrapped(kernel, d, floor) : undefined;
+    let below = around?.tray ?? solid(shell(plate, Math.max(1.2, step)));
+    let feet: Manifold | undefined;
+    if (legged)
+      attempt(() => {
+        const s = surface(plate);
+        const four = extras.legs(kernel, d, (a) => around?.r ?? s.base(a, 0));
+        below = below.subtract(four.sockets);
+        feet = four.legs;
+      });
+    add("saucer", below);
+    if (feet) add("legs", feet);
   }
   const before = parts.length;
-  if (reservoir && !d.solid)
-    try {
-      insert();
-    } catch (e) {
-      // The pot alone is still worth having.
-      problems.push(e instanceof Error ? e.message : String(e));
-      parts.length = before;
-      water = 0;
-    }
+  if (reservoir && !d.solid && !attempt(insert)) {
+    parts.length = before;
+    water = 0;
+  }
+  // What stands in an open pot needs a wall of its own.
+  if (open && (d.water === "none" || tray))
+    attempt(() => {
+      const low = seam ? seam.h + 1.5 * d.floor : d.floor;
+      const { body, bottom } = liner(low);
+      add("inner", tray ? extras.drained(kernel, body, bottom - 4, -1, 9) : body);
+    });
   return {
     parts,
-    holds: d.solid ? 0 : made.holds(made.top),
+    holds: d.solid || filled ? 0 : made.holds(made.top),
     water,
     steep: made.steep,
     problems,
   };
 
-  /** A plain pot that goes in from above and stands on a ring in the water. */
-  function insert(): void {
+  /** A plain pot that goes in from above and stands at this height. */
+  function liner(low: number) {
     if (d.use === "wall") throw new Error("An insert does not fit in front of a flat back.");
-    const low = d.floor + d.reservoir;
     const high = made.top - INSERT.below;
     if (high - low < 25) throw new Error("The pot is too low for this much water.");
     // It has to pass every narrower place above on its way down.
@@ -170,30 +220,49 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const z = low + ((high - low) * i) / steps;
       const next = made.hollow.findIndex((h) => h.z >= z);
       const [b, a] = [made.hollow[next], made.hollow[Math.max(0, next - 1)]];
-      least = Math.min(least, a?.r ?? least, b?.r ?? least);
+      const part = a && b && b.z > a.z ? (z - a.z) / (b.z - a.z) : 1;
+      if (b) least = Math.min(least, (a?.r ?? b.r) + (b.r - (a?.r ?? b.r)) * part);
       if (i === steps) for (const h of made.hollow) if (h.z >= z) least = Math.min(least, h.r);
       wide.unshift(least - PLAY);
     }
     const bottom = wide[0] ?? 0;
-    if (bottom < LEAST_INSERT) throw new Error("The opening is too narrow for an insert.");
-    const point = (i: number, less: number): [number, number] => [
-      (wide[i] ?? bottom) - less,
-      ((high - low) * i) / steps,
-    ];
+    if (bottom < (reservoir ? LEAST_INSERT : 14))
+      throw new Error("The opening is too narrow for an insert.");
+    const rise = (high - low) / steps;
     const ring = Array.from({ length: steps + 1 }, (_, i) => i);
+    /** Its radius at a height above its own floor. */
+    const at = (z: number) => {
+      const i = Math.min(steps - 1, Math.max(0, Math.floor(z / rise)));
+      const [r, next] = [wide[i] ?? bottom, wide[i + 1] ?? bottom];
+      return r + (next - r) * Math.min(1, Math.max(0, z / rise - i));
+    };
+    // Where it gets wider going up, the wall would be thin if it were only measured across.
+    const within = (z: number) => Math.min(at(z), at(z - INSERT.wall)) - INSERT.wall;
     const turn = (outline: [number, number][]) => Manifold.revolve([outline], sides(bottom));
-    const outside = turn([[0, 0], ...ring.map((i) => point(i, 0)), [0, high - low]]);
+    const outside = turn([
+      [0, 0],
+      ...ring.map((i): [number, number] => [at(i * rise), i * rise]),
+      [0, high - low],
+    ]);
     const inside = turn([
       [0, INSERT.floor],
-      [(wide[0] ?? 0) - INSERT.wall, INSERT.floor],
-      ...ring.slice(3).map((i) => point(i, INSERT.wall)),
-      [(wide[steps] ?? 0) - INSERT.wall, high - low + 1],
+      [within(INSERT.floor), INSERT.floor],
+      ...ring
+        .filter((i) => i * rise > INSERT.floor)
+        .map((i): [number, number] => [within(i * rise), i * rise]),
+      [within(high - low), high - low + 1],
       [0, high - low + 1],
     ]);
+    return { body: outside.subtract(inside), bottom, high };
+  }
+
+  /** The inner pot that stands on a ring in the water, and what goes with it. */
+  function insert(): void {
+    const low = d.floor + d.reservoir;
+    const { body: plain, bottom, high } = liner(low);
     const back = bottom - TUBE.out - 0.5;
     const hole = Math.min(CUP.most, back - TUBE.out - CUP.brim - 1);
-    let body = outside
-      .subtract(inside)
+    let body = plain
       .add(tube(TUBE.out, high - low, 0, back))
       .subtract(tube(TUBE.in, high - low + 2, 0, back, -1));
     if (d.water === "cup") body = body.subtract(tube(hole, 10, 0, 0, -1));

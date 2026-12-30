@@ -5,6 +5,7 @@ import { signedArea, type Art } from "../kit/print/outline.ts";
 import { trace, type Pixels } from "../kit/print/picture.ts";
 import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
+import type { Closed } from "./openings.ts";
 import { surface } from "./surface.ts";
 
 export const LOOKS = ["raised", "engraved", "inlay", "raisedPart"] as const;
@@ -80,6 +81,7 @@ export function toMark(from: unknown, usual: Mark, picture: boolean): Mark {
   return out;
 }
 
+const TURN = 2 * Math.PI;
 /** What is left of the wall behind something engraved or let in, in mm. */
 const BEHIND = 0.8;
 /** How far a raised mark reaches into the wall, so that both are one. */
@@ -126,6 +128,31 @@ function artOf(m: Mark, pixels: Pixels | undefined): Art | undefined {
   });
 }
 
+/** How large a mark gets and where its middle is. */
+function placed(d: Design, m: Mark, art: Art) {
+  // Neither beyond the rim and the foot, nor into the next one around.
+  const middle = Math.max(1, surface(d).base(m.around / 360, m.up));
+  const room = (0.94 * TURN * middle) / m.times;
+  const [wide, high] = [art.x1 - art.x0, art.y1 - art.y0];
+  const scale = Math.min(Math.min(m.size, 0.94 * d.height) / high, room / wide);
+  const half = (high * scale) / 2;
+  const z = Math.min(d.height - half - 1, Math.max(half + 1, m.up * d.height));
+  return { middle, scale, half, z, wide: (wide * scale) / 2 / (TURN * middle) };
+}
+
+/** Where openings would leave a mark without a wall behind it. */
+export function covers(d: Design, m: Mark, pixels: Pixels | undefined): Closed[] {
+  const art = m.what.trim() === "" ? undefined : artOf(m, pixels);
+  if (!art) return [];
+  const { half, z, wide } = placed(d, m, art);
+  return Array.from({ length: m.times }, (_, i) => ({
+    a: m.around / 360 + i / m.times,
+    z,
+    wide,
+    high: half,
+  }));
+}
+
 /** Puts a mark on the pot. `pixels` are those of a picture, `step` the size of the triangles. */
 export function marked(
   kernel: Kernel,
@@ -141,15 +168,8 @@ export function marked(
   const { CrossSection, Manifold } = kernel;
   const s = surface(d);
   const deep = depthOf(d, m);
-  const TURN = 2 * Math.PI;
 
-  // Neither beyond the rim and the foot, nor into the next one around.
-  const middle = Math.max(1, s.base(m.around / 360, m.up));
-  const room = (0.94 * TURN * middle) / m.times;
-  const [wide, high] = [art.x1 - art.x0, art.y1 - art.y0];
-  const scale = Math.min(Math.min(m.size, 0.94 * d.height) / high, room / wide);
-  const half = (high * scale) / 2;
-  const z = Math.min(d.height - half - 1, Math.max(half + 1, m.up * d.height));
+  const { middle, scale, z } = placed(d, m, art);
 
   /** Bends what lies flat, its height from 0 to 1, around the pot. */
   const bent = (

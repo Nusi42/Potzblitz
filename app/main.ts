@@ -1,6 +1,7 @@
 // The page: settings on the left, the solid in 3D, and its file.
 import type { Built } from "../engine/build.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
+import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { button, byId, h } from "../kit/ui/dom.ts";
 import { openFile, saveFile } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
@@ -108,9 +109,11 @@ const designs = gallery({
   choose: ({ design }) => {
     // What it is for and how it is printed stays as it was chosen.
     const { water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.design;
+    const { tubes, tubeWidth, legs, legCount, legHeight } = state.design;
     state.open({
       ...design,
       ...{ water, reservoir, overflow, use, wall, floor, solid, picture, text },
+      ...{ tubes, tubeWidth, legs, legCount, legHeight },
     });
   },
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
@@ -167,7 +170,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     },
     { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
   );
-type Choice = "section" | "morph" | "rim" | "texture" | "water" | "use";
+type Choice = "section" | "morph" | "rim" | "texture" | "water" | "use" | "open" | "legs";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -205,6 +208,13 @@ const noRim = t("The chosen rim does not use this.");
 const noPattern = t("The chosen pattern does not use this.");
 const noHollow = t("In vase mode there is no hollow.");
 const noWater = t("Only for a reservoir.");
+const noTubes = t("Only for glass tubes.");
+const noLegs = t("Choose legs first.");
+const noOpen = t("Choose openings first.");
+const noBands = t("Choose a number of grooves first.");
+const tubes = (d: Design) => d.water === "tubes" && !d.solid;
+const standsOnLegs = (d: Design) => d.legs !== "none" && d.use === "stand";
+const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 const face = (d: Design) => ["none", "happy", "sleepy", "grumpy", "cat"].includes(d.texture);
 const reservoir = (d: Design) => d.water === "cup" || d.water === "cord";
 
@@ -352,9 +362,25 @@ settings.append(
     number("reservoir", t("Water level"), {
       unit: "mm",
       far: 80,
-      ...unless((d) => reservoir(d) && !d.solid, noWater),
+      ...unless((d) => (reservoir(d) || d.water === "tray") && !d.solid, noWater),
+      used: () => {
+        const deep = trayWater(state.design);
+        return state.design.water === "tray" && deep !== state.design.reservoir
+          ? mm(deep)
+          : undefined;
+      },
     }),
     onOff("overflow", t("Overflow hole"), unless((d) => reservoir(d) && !d.solid, noWater).blocked),
+    number("tubes", t("Number of tubes"), unless(tubes, noTubes)),
+    number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...unless(tubes, noTubes) }),
+    list(
+      "legs",
+      t("Legs"),
+      names.LEGS,
+      unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")).blocked,
+    ),
+    number("legCount", t("Number of legs"), unless(standsOnLegs, noLegs)),
+    number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...unless(standsOnLegs, noLegs) }),
   ),
   group(
     { title: t("Shape"), storedAs: kept("shape"), open: false },
@@ -399,12 +425,58 @@ settings.append(
       step: 0.5,
       ...unless((d) => d.texture !== "none", noPattern),
     }),
+    number("plain", t("Plain foot"), {
+      times: 100,
+      unit: "%",
+      ...unless((d) => d.texture !== "none", noPattern),
+    }),
     number("seed", t("Variant"), {
       far: 50,
       ...unless(
         (d) => ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture),
         noPattern,
       ),
+    }),
+  ),
+  group(
+    { title: t("Openings"), storedAs: kept("open"), open: false },
+    list(
+      "open",
+      t("Shape"),
+      names.OPEN,
+      unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")).blocked,
+    ),
+    ...(
+      [
+        ["openCount", t("Around"), {}],
+        ["openRows", t("Upwards"), {}],
+        ["bar", t("Bars between them"), { unit: "mm", step: 0.1 }],
+      ] as const
+    ).map(([key, label, o]) =>
+      number(key, label, {
+        ...o,
+        ...unless((d) => d.open !== "none" && !d.solid && d.water !== "tubes", noOpen),
+      }),
+    ),
+  ),
+  group(
+    { title: t("Grooves for filament"), storedAs: kept("bands"), open: false },
+    number("bands", t("Number"), {
+      ...unless((d) => d.solid || d.wall >= GROOVED_WALL, t("The wall is too thin for grooves.")),
+      used: () => {
+        const n = grooves(state.design).length;
+        return n < state.design.bands ? String(n) : undefined;
+      },
+    }),
+    number("bandGap", t("Distance"), {
+      unit: "mm",
+      far: 25,
+      ...unless((d) => d.bands > 1, noBands),
+    }),
+    number("bandsUp", t("Upwards"), {
+      times: 100,
+      unit: "%",
+      ...unless((d) => d.bands > 0, noBands),
     }),
   ),
   markGroup("picture"),

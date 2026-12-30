@@ -12,7 +12,7 @@ const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor();
 /** What the page begins with. */
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125 mm/;
 const facts = (page: Page) => page.locator("#facts");
-const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter" });
+const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter", exact: true });
 
 test("a size changes the solid, undo takes it back, and it is kept", async ({ page }) => {
   await open(page);
@@ -180,7 +180,7 @@ test("every text of the page goes through the translation", async ({ page }) => 
 
 test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {
   await open(page);
-  await expect(page.locator(".card")).toHaveCount(100);
+  await expect(page.locator(".card")).toHaveCount(110);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
   await expect(facts(page)).toContainText("Dipstick");
   await page.getByRole("combobox", { name: "Kind of design" }).selectOption("woven");
@@ -208,7 +208,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
           ).length,
       ),
     )
-    .toBe(100);
+    .toBe(110);
 });
 
 test("a narrow vase says why it has no reservoir", async ({ page }) => {
@@ -285,4 +285,22 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
   await page.reload();
   await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);
+});
+
+test("trays, legs, openings and grooves become parts, and say when they do nothing", async ({
+  page,
+}) => {
+  await open(page);
+  for (const name of ["Openings", "Grooves for filament"])
+    await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tray");
+  await expect(facts(page)).toHaveText(/Pot, Tray/);
+  await page.getByRole("combobox", { name: "Legs" }).selectOption("splayed");
+  await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs/);
+  const openings = page.locator("details", { has: page.getByText("Bars between them") });
+  await openings.getByRole("combobox", { name: "Shape" }).selectOption("honeycomb");
+  await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs, Inner pot/);
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tubes");
+  await expect(openings.getByRole("combobox", { name: "Shape" })).toBeDisabled();
+  await expect(page.getByRole("textbox", { name: "Number of tubes" })).toBeEnabled();
 });

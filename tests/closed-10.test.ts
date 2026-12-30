@@ -1,3 +1,3 @@
 import { closed } from "./closed.ts";
 
-void closed("faces");
+closed(10);

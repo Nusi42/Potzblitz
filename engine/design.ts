@@ -57,7 +57,9 @@ export const TEXTURES = [
   "grumpy",
   "cat",
 ] as const;
-export const WATERS = ["none", "saucer", "cup", "cord"] as const;
+export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes"] as const;
+export const OPENS = ["none", "diamonds", "honeycomb", "slots", "rounds", "leaves"] as const;
+export const LEGS = ["none", "straight", "splayed"] as const;
 export const USES = ["stand", "hang", "wall"] as const;
 
 /** How many heights the outline is given at, evenly spaced from the foot to the rim. */
@@ -95,14 +97,35 @@ export interface Design {
   depth: number;
   /** Which of the patterns that are left to chance. */
   seed: number;
+  /** The part of the height that stays without the pattern, from the foot. */
+  plain: number;
+  /** Openings through the wall, how often around and up, and the bars between them in mm. */
+  open: (typeof OPENS)[number];
+  openCount: number;
+  openRows: number;
+  bar: number;
+  /** Grooves to press filament into, the mm between them, and where their middle is. */
+  bands: number;
+  bandGap: number;
+  bandsUp: number;
   wall: number;
   floor: number;
-  /** Closed, with holes and a saucer, or with a reservoir and a way up for the water. */
+  /**
+   * Closed, with holes and a saucer, a tray that wraps around or one that is the pot's own
+   * foot, with a reservoir and a way up for the water, or filled up around glass tubes.
+   */
   water: (typeof WATERS)[number];
   /** The height of the water in mm. */
   reservoir: number;
   /** A hole in the wall that lets out what is too much. */
   overflow: boolean;
+  tubes: number;
+  /** The outside of a tube in mm. */
+  tubeWidth: number;
+  /** They carry the saucer, or a plate where there is none. */
+  legs: (typeof LEGS)[number];
+  legCount: number;
+  legHeight: number;
   use: (typeof USES)[number];
   /** Without the hollow, for a slicer's vase mode. */
   solid: boolean;
@@ -130,11 +153,24 @@ export const DEFAULTS: Design = {
   rows: 8,
   depth: 3,
   seed: 1,
+  plain: 0,
+  open: "none",
+  openCount: 16,
+  openRows: 5,
+  bar: 3,
+  bands: 0,
+  bandGap: 5,
+  bandsUp: 0.8,
   wall: 2,
   floor: 2.4,
   water: "none",
   reservoir: 30,
   overflow: false,
+  tubes: 3,
+  tubeWidth: 20,
+  legs: "none",
+  legCount: 4,
+  legHeight: 60,
   use: "stand",
   solid: false,
   picture: NO_PICTURE,
@@ -153,12 +189,26 @@ export const LIMITS = {
   rows: [1, 80],
   depth: [0, 15],
   seed: [1, 999],
+  plain: [0, 0.8],
+  openCount: [3, 60],
+  openRows: [1, 30],
+  bar: [1.2, 15],
+  bands: [0, 30],
+  bandGap: [3, 50],
+  bandsUp: [0, 1],
+  tubes: [1, 12],
+  tubeWidth: [8, 60],
+  legCount: [3, 6],
+  legHeight: [15, 200],
   wall: [0.8, 8],
   floor: [0.8, 10],
   reservoir: [10, 120],
 } as const satisfies Partial<Record<keyof Design, readonly [min: number, max: number]>>;
 export type NumberKey = keyof typeof LIMITS;
-const WHOLE: readonly NumberKey[] = ["sides", "rimCount", "count", "rows", "seed"];
+const WHOLE: readonly NumberKey[] = [
+  ...["sides", "rimCount", "count", "rows", "seed"],
+  ...["openCount", "openRows", "bands", "tubes", "legCount"],
+] as NumberKey[];
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;
 
@@ -182,6 +232,8 @@ export function toDesign(from: unknown): Design {
   out.rim = one(RIMS, raw.rim, DEFAULTS.rim);
   out.texture = one(TEXTURES, raw.texture, DEFAULTS.texture);
   out.water = one(WATERS, raw.water, DEFAULTS.water);
+  out.open = one(OPENS, raw.open, DEFAULTS.open);
+  out.legs = one(LEGS, raw.legs, DEFAULTS.legs);
   out.use = one(USES, raw.use, DEFAULTS.use);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);

@@ -7,6 +7,7 @@ import { CATALOGUE, KINDS } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign } from "../engine/design.ts";
 import { shell } from "../engine/shell.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
+import { SHARES } from "./closed.ts";
 
 test("the catalogue has a hundred designs, all different", () => {
   assert.ok(CATALOGUE.length >= 100);
@@ -14,7 +15,7 @@ test("the catalogue has a hundred designs, all different", () => {
   const looks = CATALOGUE.map((s) => JSON.stringify({ ...s.design, style: "" }));
   assert.equal(new Set(looks).size, CATALOGUE.length);
   assert.deepEqual([...new Set(CATALOGUE.map((s) => s.kind))].sort(), [...KINDS].sort());
-  for (const kind of KINDS) assert.ok(existsSync(`tests/closed-${kind}.test.ts`), kind);
+  for (let i = 0; i < SHARES; i++) assert.ok(existsSync(`tests/closed-${i}.test.ts`));
 });
 
 test("walls keep their thickness in corners, folds and twists", () => {

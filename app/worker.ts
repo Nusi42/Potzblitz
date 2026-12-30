@@ -34,19 +34,28 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
       return make(q.design, coarse(q.design));
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      const files = parts.map((p, i) => ({
-        // Parts of the pot come after it, numbered, with their colour.
-        name: `${q.name} ${p.inPot ? `pot ${i} ` : ""}${p.name}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
-        bytes: writeStl("Potzblitz", [p]),
-      }));
+      // Parts in a pot or a tray come after it, numbered, with their colour.
+      let host = "";
+      const files = parts.map((p, i) => {
+        if (!p.inPot) host = p.name;
+        return {
+          name: `${q.name} ${p.inPot ? `${host} ${i} ` : ""}${p.name}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
+          bytes: writeStl("Potzblitz", [p]),
+        };
+      });
       const [first] = files;
       return files.length === 1 && first
         ? { name: `${q.name}.stl`, bytes: first.bytes }
         : { name: `${q.name}.zip`, bytes: await zip(files) };
     }
     case "thumbs":
-      return CATALOGUE.slice(q.from, q.to).map(({ design }) =>
-        thumb(shell(design, Math.max(design.diameter, design.height) / 70), THUMB),
+      return Promise.all(
+        CATALOGUE.slice(q.from, q.to).map(async ({ design }) => {
+          const step = Math.max(design.diameter, design.height) / 70;
+          // Openings are cut, which takes the kernel.
+          const [pot] = design.open === "none" ? [] : build(await kernel(), design, step).parts;
+          return thumb(pot ?? shell(design, step), THUMB);
+        }),
       );
   }
 }

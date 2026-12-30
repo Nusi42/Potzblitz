@@ -18,6 +18,11 @@ export interface Shell extends Triangles {
   top: number;
   /** The part of the outside that leans out by more than 55°. */
   steep: number;
+  /**
+   * The same without its hollow, closed below the rim, and the hollow, closed above it: one
+   * less the other is the shell. Undefined where there is none.
+   */
+  apart?: { filled: Triangles; hollow: Triangles };
 }
 
 /** `step` is the size of the triangles in mm. */
@@ -85,6 +90,7 @@ export function shell(d: Design, step: number): Shell {
   const hollow: Shell["hollow"] = [];
   const areas: number[] = [];
   let top = Infinity;
+  let apart: Shell["apart"];
   if (d.solid) {
     // A rim that goes up and down is closed at its lowest place's height in the middle.
     for (let i = 0; i < around; i++) top = Math.min(top, s.z(i / around, 1));
@@ -123,6 +129,9 @@ export function shell(d: Design, step: number): Shell {
       });
     };
     let below = up * around;
+    /** Where the corners inside begin, after those outside and the middle of the foot. */
+    const inside = below + around + 1;
+    let toRim = 0;
     for (let j = upInside; j >= 0; j--) {
       const v = from + ((1 - from) * j) / upInside;
       const start = positions.length / 3;
@@ -143,8 +152,34 @@ export function shell(d: Design, step: number): Shell {
       // Going over the rim and down inside keeps the same side out.
       join(below, start);
       below = start;
+      if (j === upInside) toRim = triangles.length;
     }
     fan(below, d.floor, false);
+    // The rim's inner edge, closed below for the one and above for the other.
+    const edge = Array.from({ length: around }, (_, i) => [i, (i + 1) % around] as const);
+    apart = {
+      filled: {
+        positions: new Float32Array([...positions.slice(0, 3 * (inside + around)), 0, 0, top - 5]),
+        triangles: new Uint32Array([
+          ...triangles.slice(0, toRim),
+          ...edge.flatMap(([p, q]) => [inside + around, inside + p, inside + q]),
+        ]),
+      },
+      hollow: {
+        positions: new Float32Array([
+          ...positions.slice(3 * inside),
+          ...[0, 0, d.height + d.rimHeight + 20],
+        ]),
+        // Seen from its other side.
+        triangles: new Uint32Array([
+          ...triangles
+            .slice(toRim)
+            .map((n) => n - inside)
+            .reverse(),
+          ...edge.flatMap(([p, q]) => [positions.length / 3 - inside, p, q]),
+        ]),
+      },
+    };
   }
   const holds = (z: number): number => {
     let sum = 0;
@@ -162,5 +197,6 @@ export function shell(d: Design, step: number): Shell {
     holds,
     top,
     steep: steep / (up * around),
+    ...(apart ? { apart } : {}),
   };
 }

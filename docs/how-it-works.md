@@ -11,8 +11,8 @@ angle and height. It is the product of what is chosen:
 - the **pattern** (`engine/textures.ts`), 0 to 1 at each place, times its depth. The two with
   facets are flat triangles between corners on the surface instead.
 
-So everything goes with everything. What cannot be made this way is a wall with holes
-through it, a handle or a spout.
+So everything goes with everything. What cannot be made this way is a handle or a spout.
+A **plain foot** leaves the pattern out below; it comes out above by 45°.
 
 `engine/catalogue.ts` holds the designs to begin with. They are only data.
 
@@ -24,6 +24,17 @@ place of the outside as the wall is thick, in corners and folds too; where the w
 more is taken sideways, at most 2.5 times as much.
 
 In vase mode there is no hollow: the slicer draws the one wall.
+
+## Openings and grooves
+
+`engine/openings.ts` draws one opening for each place in the rows, as wide as the wall is
+there, moves its edges in by half a bar and bends it through the wall. So bars are about equally
+wide everywhere. Openings begin above the water, keep away from the holes to hang the pot by,
+and leave the wall closed behind a picture or a text. Unless it has a tray to drain into or a
+reservoir with an insert, an open pot comes with a closed **inner pot**.
+
+Grooves are rings of 1.86 mm, a little narrower where filament of 1.75 mm is pressed in. They
+leave at least 0.8 mm of wall, so it takes a wall of 1.8 mm.
 
 ## Pictures and text
 
@@ -53,6 +64,17 @@ The insert is round and as wide as the narrowest place above it allows, less 0.4
 side. Narrow vases, very low pots and pots with a flat back take none.
 
 **None of these fits, nor how tight the walls are, has been tried in print yet.**
+
+Other ways, in `engine/extras.ts`:
+
+- **Hidden tray**: the foot of the pot itself. The seam rises by 45° from a round plug to the
+  outside, so both parts print without supports. Three lugs go down through gates; 40° further
+  the pattern lines up and it is shut. The plug begins above the water.
+- **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
+  at a slant.
+- **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
+  bring one.
+- **Glass tubes**: the pot is full, with holes down to the floor.
 
 ## The file
 

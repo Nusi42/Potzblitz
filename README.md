@@ -1,16 +1,21 @@
 # Potzblitz
 
-Plant pots and vases for your 3D printer: a hundred designs to begin with, and every one can
+Plant pots and vases for your 3D printer: a hundred and ten designs to begin with, and every one can
 be changed. One HTML file, nothing to install, works without a network.
 
-- **Designs**: classic vessels, grooves, geometric, woven, nature, wild ones, and faces
+- **Designs**: classic vessels, grooves, geometric, woven, openwork, nature, wild ones, and faces
 - **Shape**: pull the outline, choose how it looks from above, twist it, cut the rim
 - **Patterns**: 36, from knitted to cracked, as deep and as dense as you like
 - **Pictures and text** around the wall: raised, engraved, as a relief, or split into the
   colours of a picture, each a part of its own
-- **Watering**: closed, with holes and a saucer, or with a reservoir that waters by itself,
+- **Openings**: diamonds, honeycomb, slots, circles or leaves, with an inner pot for the soil
+- **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to
+  press filament into
+- **Watering**: closed, with holes and a saucer, a tray that wraps around or one that hides in
+  the foot and turns shut, or with a reservoir that waters by itself,
   through soil or cords, with a dipstick and an overflow
-- **Place**: standing, hanging, or flat against a wall
+- **Glass tubes** for cuttings
+- **Place**: standing, on legs, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall
 - **23 languages**, light and dark
 

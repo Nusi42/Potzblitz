@@ -12,6 +12,7 @@ export const KIND: Names<Kind> = {
   grooves: t("Grooves"),
   geometric: t("Geometric"),
   woven: t("Woven"),
+  openwork: t("Openwork"),
   nature: t("Nature"),
   wild: t("Wild"),
   faces: t("Faces"),
@@ -85,8 +86,24 @@ export const TEXTURE: Names<Design["texture"]> = {
 export const WATER: Names<Design["water"]> = {
   none: t("Closed"),
   saucer: t("Holes and saucer"),
+  wrap: t("Holes and wrap-around tray"),
+  tray: t("Hidden tray, turned shut"),
   cup: t("Reservoir, soil as a wick"),
   cord: t("Reservoir, cords as wicks"),
+  tubes: t("Glass tubes in a full pot"),
+};
+export const OPEN: Names<Design["open"]> = {
+  none: t("None"),
+  diamonds: t("Diamonds"),
+  honeycomb: t("Honeycomb"),
+  slots: t("Slots"),
+  rounds: t("Circles"),
+  leaves: t("Leaves"),
+};
+export const LEGS: Names<Design["legs"]> = {
+  none: t("None"),
+  straight: t("Straight"),
+  splayed: t("Splayed"),
 };
 export const USE: Names<Design["use"]> = {
   stand: t("Standing"),
@@ -110,7 +127,10 @@ export const PART: Names<PartName> = {
   pot: t("Pot"),
   picture: t("Picture"),
   text: t("Text"),
+  tray: t("Tray"),
   saucer: t("Saucer"),
+  legs: t("Legs"),
+  inner: t("Inner pot"),
   insert: t("Insert"),
   stand: t("Stand"),
   cup: t("Wick cup"),

@@ -1,3 +1,3 @@
 import { closed } from "./closed.ts";
 
-void closed("geometric");
+closed(0);

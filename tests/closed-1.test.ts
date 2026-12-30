@@ -1,3 +1,3 @@
 import { closed } from "./closed.ts";
 
-void closed("classic");
+closed(1);

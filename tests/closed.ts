@@ -1,26 +1,36 @@
-// Builds every design of a kind with every watering. Each kind has a test file of its own,
-// because node runs files side by side.
+// Builds every design with every watering, in files of an even share of them, because node
+// runs files side by side.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
-import { CATALOGUE, type Kind } from "../engine/catalogue.ts";
+import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
-export const closed = (kind: Kind) =>
-  test(`${kind}: every part is one closed solid, however it is watered`, async () => {
+export const SHARES = 14;
+export function closed(share: number): void {
+  void test(`share ${share}: every part is one closed solid, however it is watered`, async () => {
     const problems = [
       "The opening is too narrow for an insert.",
       "The foot is too narrow for a reservoir.",
       "The pot is too low for this much water.",
+      "An insert does not fit in front of a flat back.",
+      "The foot is too narrow for a hidden tray.",
+      "The pot is too low for a hidden tray.",
+      "The foot is too narrow for these legs.",
+      "The tubes do not fit into this pot.",
+      "There is no room for openings.",
     ];
-    for (const { name, design } of CATALOGUE.filter((s) => s.kind === kind)) {
+    for (const { name, design } of CATALOGUE.filter((_, i) => i % SHARES === share)) {
       const k = await freshKernel();
       for (const over of [
         { water: "none", use: "wall" },
         { water: "saucer", use: "hang" },
         { water: "cup", overflow: true },
         { water: "cord" },
+        { water: "tray", bands: 3 },
+        { water: "wrap", open: "diamonds", legs: "splayed" },
+        { water: "tubes", tubes: 1 },
       ] satisfies Partial<Design>[]) {
         const { parts, problems: found } = build(k, { ...design, ...over }, 3);
         for (const p of found) assert.ok(problems.includes(p), p);
@@ -29,8 +39,10 @@ export const closed = (kind: Kind) =>
           const what = `${name}, ${over.water}: ${part.name}`;
           assert.equal(solid.status(), "NoError", what);
           assert.ok(solid.volume() > 100, what);
-          assert.equal(solid.decompose().length, 1, `${what} is in pieces`);
+          const pieces = part.name === "legs" ? design.legCount : 1;
+          assert.equal(solid.decompose().length, pieces, `${what} is in pieces`);
         }
       }
     }
   });
+}

@@ -1,0 +1,288 @@
+// What a pot can have besides its watering: a tray that is its own foot, a tray that wraps
+// around it, legs, grooves for filament, and holes for glass tubes.
+import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import type { Design } from "./design.ts";
+import type { Shell } from "./shell.ts";
+import { surface } from "./surface.ts";
+
+const TURN = 2 * Math.PI;
+/** Room between parts that go into each other, on every side. */
+export const PLAY = 0.4;
+export const sides = (r: number) => Math.max(24, Math.min(128, Math.ceil(r * 3)));
+export const tubes =
+  ({ Manifold }: Kernel) =>
+  (r: number, height: number, x = 0, y = 0, z = 0) =>
+    Manifold.cylinder(height, r, r, sides(r)).translate([x, y, z]);
+
+/** How deep the pot's plug goes into the tray, and how far its lugs stand out. */
+const PLUG = 6;
+const LUG = 1.6;
+/** Degrees to turn until it is shut. */
+export const SHUT = 40;
+
+/** How deep the water in the hidden tray can get, at most as the setting says. */
+export const trayWater = (d: Design): number =>
+  Math.max(4, Math.min(d.reservoir, 0.45 * d.height - PLUG - d.floor));
+
+export interface Seam {
+  /** The height of the seam where the plug begins, and the plug's radius. */
+  h: number;
+  plug: number;
+  /** The highest place of the seam. */
+  top: number;
+}
+/** Where the pot is parted from its tray. */
+export function seam(d: Design, made: Shell): Seam {
+  if (d.use === "wall") throw new Error("A hidden tray does not go with a flat back.");
+  const h = d.floor + trayWater(d) + PLUG;
+  let room = Infinity;
+  for (const at of made.hollow) if (at.z <= h + 4) room = Math.min(room, at.r);
+  const plug = room - LUG - 2 * PLAY;
+  if (plug < 12) throw new Error("The foot is too narrow for a hidden tray.");
+  // It rises by 45° from the plug to the outside, so both parts print without supports.
+  const s = surface(d);
+  let top = h;
+  for (let i = 0; i < 180; i++)
+    for (let z = h; z < d.height; z += 2)
+      if (z - h < s.outer(i / 180, z / d.height) - plug) top = Math.max(top, z);
+      else break;
+  if (top > 0.7 * d.height) throw new Error("The pot is too low for a hidden tray.");
+  return { h, plug, top: top + 2 };
+}
+
+/** Parts a pot, given filled and with what its hollow is, into the pot above and the tray below. */
+export function parted(
+  kernel: Kernel,
+  d: Design,
+  filled: Manifold,
+  hollow: Manifold,
+  { h, plug, top }: Seam,
+): { upper: Manifold; tray: Manifold; above: Manifold } {
+  const { Manifold } = kernel;
+  const tube = tubes(kernel);
+  const far = d.diameter + 100;
+  const turn = (profile: [number, number][], degrees = 360) =>
+    Manifold.revolve([profile], sides(plug), degrees);
+  const over = (z: number) =>
+    turn([
+      [0, z],
+      [plug, z],
+      // A pot that flares further up does not meet the seam again.
+      [plug + top - h, z + top - h],
+      [plug + far, z + top - h],
+      [plug + far, d.height + far + 100],
+      [0, d.height + far + 100],
+    ]);
+  const above = over(h);
+  const low = h - PLUG;
+  const lug = turn(
+    [
+      [plug - 1, low],
+      [plug + LUG, low],
+      [plug + LUG, low + 0.8],
+      [plug, low + 0.8 + LUG],
+      [plug - 1, low + 0.8 + LUG],
+    ],
+    30,
+  );
+  let upper = filled
+    .intersect(above)
+    .subtract(hollow.intersect(over(h + 1.42 * d.floor)))
+    .add(tube(plug, PLUG + 0.5 * d.floor, 0, 0, low))
+    .subtract(tube(plug - 2.4, PLUG + 1.5 * d.floor, 0, 0, low + d.floor));
+  const wide = plug + LUG + PLAY + 0.1;
+  const way = turn(
+    [
+      [plug - 1, low - 0.5],
+      [wide, low - 0.5],
+      [wide, low + 1],
+      [plug, low + 1 + LUG + PLAY + 0.1],
+      [plug - 1, low + 1 + LUG + PLAY + 0.1],
+    ],
+    34 + SHUT,
+  );
+  const gate = turn(
+    [
+      [plug - 1, low - 0.5],
+      [wide, low - 0.5],
+      [wide, h + 3],
+      [plug - 1, h + 3],
+    ],
+    36,
+  );
+  let tray = filled.subtract(above).subtract(tube(plug + PLAY, h, 0, 0, d.floor));
+  for (let i = 0; i < 3; i++) {
+    upper = upper.add(lug.rotate([0, 0, 120 * i - 15]));
+    tray = tray
+      .subtract(way.rotate([0, 0, 120 * i - 17 - SHUT]))
+      .subtract(gate.rotate([0, 0, 120 * i - 18 - SHUT]));
+  }
+  return {
+    upper: whole(drained(kernel, upper, plug - 2.4, low - 1, d.floor + 2)),
+    tray: whole(tray),
+    above,
+  };
+}
+
+/** Without the crumbs that a cut along a pattern or a flat back leaves. */
+export function whole(m: Manifold): Manifold {
+  const pieces = m.decompose();
+  const real = pieces.filter((p) => p.volume() > 1);
+  const [first] = real;
+  if (!first || real.length === pieces.length) return m;
+  return real.slice(1).reduce((all, p) => all.add(p), first);
+}
+
+/** Holes in a floor of this radius. */
+export function drained(kernel: Kernel, pot: Manifold, r: number, z: number, deep: number) {
+  const tube = tubes(kernel);
+  const hole = Math.min(3, r / 3);
+  const all = [tube(hole, deep, 0, 0, z)];
+  if (r > 14)
+    for (let i = 0; i < 6; i++) {
+      const w = (i * Math.PI) / 3;
+      all.push(tube(hole, deep, 0.6 * r * Math.sin(w), 0.6 * r * Math.cos(w), z));
+    }
+  return pot.subtract(kernel.Manifold.union(all));
+}
+
+/** A tray that follows the pot from below and is higher on one side. Its floor's radius too. */
+export function wrapped(kernel: Kernel, d: Design, floor: number): { tray: Manifold; r: number } {
+  const { Manifold } = kernel;
+  const s = surface(d);
+  const thick = 2;
+  const [low, rise] = [Math.max(12, 0.12 * d.height), Math.min(0.4 * d.height, 0.6 * d.diameter)];
+  const steps = 40;
+  // The pot comes from above, so nothing may be narrower than what is below.
+  let widest = 0;
+  const wide = Array.from({ length: steps + 1 }, (_, j) => {
+    const v = ((low + rise) * 1.1 * j) / steps / d.height;
+    for (let i = 0; i < 180; i++) widest = Math.max(widest, s.outer(i / 180, Math.min(1, v)));
+    return widest + 0.6;
+  });
+  const z = (j: number) => floor + ((low + rise) * 1.1 * j) / steps;
+  const last = wide[steps] ?? 0;
+  const turn = (profile: [number, number][]) => Manifold.revolve([profile], sides(last));
+  const r = (wide[0] ?? 0) + thick;
+  const whole = turn([
+    [0, 0],
+    [r, 0],
+    ...wide.map((w, j): [number, number] => [w + thick, z(j)]),
+    [0, z(steps)],
+  ]).subtract(
+    turn([
+      [0, floor],
+      ...wide.map((w, j): [number, number] => [w, z(j)]),
+      [last, z(steps) + 1],
+      [0, z(steps) + 1],
+    ]),
+  );
+  // Below a plane that rises to the back on the right.
+  const slope = rise / 2 / (last + thick);
+  const [x, y] = [slope * Math.sin(0.6), slope * Math.cos(0.6)];
+  const middle = floor + low + rise / 2;
+  return { tray: whole.trimByPlane([x, y, -1], -middle / Math.hypot(x, y, 1)), r };
+}
+
+/** The floor that legs go into, and the square peg on each. */
+export const LEG_FLOOR = 8;
+const PEG = 7;
+/** Legs for a plate with this radius at each angle, and the sockets to cut into it. */
+export function legs(
+  { Manifold }: Kernel,
+  d: Design,
+  radius: (a: number) => number,
+): { legs: Manifold; sockets: Manifold } {
+  const n = d.legCount;
+  const out = d.legs === "splayed" ? 0.25 * d.legHeight : 0;
+  const all: Manifold[] = [];
+  const sockets: Manifold[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i + 0.5) / n;
+    const r = radius(a) - 10;
+    if (2 * r * Math.sin(Math.PI / n) < 18)
+      throw new Error("The foot is too narrow for these legs.");
+    const w = TURN * a;
+    sockets.push(
+      Manifold.cube([PEG + 2 * PLAY, PEG + 2 * PLAY, 12], true)
+        .rotate([0, 0, (180 * w) / Math.PI])
+        .translate([r * Math.sin(w), -r * Math.cos(w), 0]),
+    );
+    const disc = (r: number, y: number, z: number) =>
+      Manifold.cylinder(0.2, r, r, 40).translate([0, y, z]);
+    all.push(
+      Manifold.hull([disc(5, -out, 0), disc(8, 0, d.legHeight - 0.2)])
+        .add(Manifold.cube([PEG, PEG, 6.4], true).translate([0, 0, d.legHeight + 2.2]))
+        .translate([20 * i, 0, 0]),
+    );
+  }
+  return { legs: Manifold.union(all), sockets: Manifold.union(sockets) };
+}
+
+/** The heights of the grooves for filament, in mm. */
+export function grooves(d: Design): number[] {
+  const n = Math.min(d.bands, 1 + Math.floor((d.height - 8) / d.bandGap));
+  const half = ((n - 1) * d.bandGap) / 2;
+  const middle = Math.min(d.height - 4 - half, Math.max(4 + half, d.bandsUp * d.height));
+  return Array.from({ length: n }, (_, i) => middle - half + i * d.bandGap);
+}
+/** The wall it takes to hold filament, in mm. */
+export const GROOVED_WALL = 1.8;
+/** Grooves to press filament of 1.75 mm into, a little narrower where it goes in. */
+export function grooved({ Manifold, Mesh }: Kernel, d: Design, step: number): Manifold {
+  if (!d.solid && d.wall < GROOVED_WALL) throw new Error("The wall is too thin for grooves.");
+  const s = surface(d);
+  const deep = d.solid ? 1.5 : Math.min(1.5, d.wall - 0.8);
+  const r = 0.93;
+  const beyond = (d.texture === "none" ? 0 : d.depth) + 2;
+  // Going around: away from the middle and up.
+  const profile: [number, number][] = [
+    [beyond, 1.2],
+    [0, 0.8],
+    ...Array.from({ length: 7 }, (_, i): [number, number] => {
+      const w = Math.PI / 2 + (Math.PI * i) / 6;
+      return [r - deep + r * Math.cos(w) - 0.001, r * Math.sin(w)];
+    }),
+    [0, -0.8],
+    [beyond, -1.2],
+  ];
+  const k = profile.length;
+  const around = Math.ceil(Math.max(60, (Math.PI * d.diameter) / step));
+  const all = grooves(d).map((height) => {
+    const v = height / d.height;
+    const at = new Float32Array(3 * k * around);
+    const triangles: number[] = [];
+    for (let i = 0; i < around; i++) {
+      const a = i / around;
+      const w = TURN * s.turned(a, v);
+      profile.forEach(([out, up], j) => {
+        const r = s.base(a, v) + out;
+        at.set([r * Math.sin(w), -r * Math.cos(w), s.z(a, v) + up], 3 * (i * k + j));
+        const [p, q] = [i * k + j, i * k + ((j + 1) % k)];
+        const [pn, qn] = [((i + 1) % around) * k + j, ((i + 1) % around) * k + ((j + 1) % k)];
+        triangles.push(p, qn, q, p, pn, qn);
+      });
+    }
+    return new Manifold(
+      new Mesh({ numProp: 3, vertProperties: at, triVerts: new Uint32Array(triangles) }),
+    );
+  });
+  return Manifold.union(all);
+}
+
+/** Holes for glass tubes from the rim to the floor, one in the middle or all in a ring. */
+export function tubeHoles(kernel: Kernel, d: Design, made: Shell): Manifold {
+  const r = d.tubeWidth / 2 + 0.3;
+  let room = Infinity;
+  for (const h of made.hollow) room = Math.min(room, h.r);
+  const ring = d.tubes === 1 ? 0 : room - r;
+  if (ring < 0 || r > room || (d.tubes > 1 && 2 * ring * Math.sin(Math.PI / d.tubes) < 2 * r + 1.2))
+    throw new Error("The tubes do not fit into this pot.");
+  const long = d.height + d.rimHeight + 10;
+  return kernel.Manifold.union(
+    Array.from({ length: d.tubes }, (_, i) => {
+      const w = (TURN * i) / d.tubes;
+      return tubes(kernel)(r, long, ring * Math.sin(w), -ring * Math.cos(w), d.floor);
+    }),
+  );
+}

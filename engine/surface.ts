@@ -209,12 +209,20 @@ export function surface(d: Design): Surface {
   const pattern = PATTERNS[d.texture];
   const cut = d.texture === "facets" || d.texture === "gem" ? faces(d, free, turned) : undefined;
   // The pattern fades at the foot and at the rim, so both print cleanly.
-  const fade = (v: number) => Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2);
+  // Above a plain foot it comes out by 45°, which prints without supports.
+  const plain = (v: number) =>
+    d.plain > 0 ? Math.max(0, ((v - d.plain) * d.height) / Math.max(1, d.depth)) : 1;
+  const fade = (v: number) => Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, plain(v));
+  const faceted = (a: number, v: number) => {
+    const much = Math.min(1, plain(v));
+    const r = free(a, v);
+    return much > 0 && cut ? r + (cut(a, v) - r) * much : r;
+  };
   return {
     turned,
     base,
     outer: (a, v) =>
-      flat(cut ? cut(a, v) : free(a, v) + d.depth * pattern(fract(a), v, d) * fade(v), a, v),
+      flat(cut ? faceted(a, v) : free(a, v) + d.depth * pattern(fract(a), v, d) * fade(v), a, v),
     z: (a, v) => v * d.height + rimAt(d, a) * d.rimHeight * v ** 3,
   };
 }
