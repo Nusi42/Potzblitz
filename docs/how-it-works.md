@@ -45,8 +45,7 @@ go around further than once. Raised ones stand out above the pattern and reach 0
 wall. Engraved and flush ones leave at least 0.8 mm of it.
 
 What has a colour of its own is cut out of the pot and becomes a part with the same zero point.
-In the ZIP it is an STL of its own, to be loaded together with the pot as one object. A picture
-is kept in the design, at most 600 pixels wide or high.
+A picture is kept in the design, at most 600 pixels wide or high.
 
 ## Watering
 
@@ -75,6 +74,18 @@ Other ways, in `engine/extras.ts`:
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one.
 - **Glass tubes**: the pot is full, with holes down to the floor.
+
+## Export
+
+`engine/files.ts` writes one 3MF: the pot with what has a colour of its own is one object, every
+other part another one beside it. Filament 1 is the pot's, each further colour has the next one.
+The parts lie in rows of 220 mm, whatever the printer: a slicer arranges them for its plate. As
+STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
+object.
+
+Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
+line it took its own colours instead of those in the file. That is why a part's name says its
+colour. **Its window and other slicers have not been tried yet.**
 
 ## The file
 

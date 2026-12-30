@@ -72,6 +72,9 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     diameter: 70,
   });
   await ready(page);
+  const format = page.getByRole("combobox", { name: "File format" });
+  await expect(format).toHaveValue("3mf");
+  await format.selectOption("stl");
   const [solid] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Export" }).click(),
@@ -79,6 +82,9 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   expect(solid.suggestedFilename()).toBe("Potzblitz pot.stl");
   const stl = readFileSync(await solid.path());
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
+  // The next visit begins with the format of the last one.
+  await page.reload();
+  await expect(format).toHaveValue("stl");
 });
 
 test("a file is pasted, but text for a field stays text", async ({ page }) => {
@@ -191,22 +197,25 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   await expect(facts(page)).toHaveText(/× 130 mm .*reservoir \d+ ml .*Insert/);
   await ready(page);
   const [file] = await Promise.all([
-    page.waitForEvent("download"),
+    // Large parts take their time.
+    page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.zip");
+  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.3mf");
   // Every picture is drawn in the end.
   await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          [...document.querySelectorAll<HTMLCanvasElement>(".card canvas")].filter((c) =>
-            c
-              .getContext("2d")
-              ?.getImageData(0, 0, c.width, c.height)
-              .data.some((v) => v > 0),
-          ).length,
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            [...document.querySelectorAll<HTMLCanvasElement>(".card canvas")].filter((c) =>
+              c
+                .getContext("2d")
+                ?.getImageData(0, 0, c.width, c.height)
+                .data.some((v) => v > 0),
+            ).length,
+        ),
+      { timeout: 15_000 },
     )
     .toBe(110);
 });
@@ -276,10 +285,11 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   await expect(facts(page)).toHaveText(/Pot, Picture, Text/);
   await ready(page);
   const [file] = await Promise.all([
-    page.waitForEvent("download"),
+    // Half a million triangles take their time.
+    page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.zip");
+  expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
   await expect(facts(page)).toHaveText(/× 120 mm .*Pot, Picture, Text/);

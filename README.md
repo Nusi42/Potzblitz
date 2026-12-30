@@ -19,7 +19,7 @@ be changed. One HTML file, nothing to install, works without a network.
 - **Vase mode** for prints with a single wall
 - **23 languages**, light and dark
 
-Export gives an STL, or a ZIP with one for each part. The parts have not been tried in print
+Export gives one 3MF with all parts and a filament for each colour, or STL files. The parts have not been tried in print
 yet: test a small one, and fill it with water before you trust it with your furniture.
 
 ## How it is built

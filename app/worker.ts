@@ -3,16 +3,17 @@ import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
-import { writeStl } from "../kit/print/stl.ts";
+import { fileOf, type Format } from "../engine/files.ts";
 import { shell } from "../engine/shell.ts";
 import { thumb, THUMB } from "../engine/thumb.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
-import { pixelsOf } from "./picture.ts";
-import { zip, type ZipEntry } from "../kit/print/zip.ts";
+import { pixelsOf } from "../kit/ui/pictures.ts";
+import { messageOf } from "../kit/work/message.ts";
+import type { ZipEntry } from "../kit/print/zip.ts";
 
 export type Request =
   | { do: "build"; design: Design }
-  | { do: "save"; design: Design; name: string }
+  | { do: "save"; design: Design; name: string; format: Format }
   | { do: "thumbs"; from: number; to: number };
 export interface Answers {
   build: Built;
@@ -34,19 +35,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
       return make(q.design, coarse(q.design));
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      // Parts in a pot or a tray come after it, numbered, with their colour.
-      let host = "";
-      const files = parts.map((p, i) => {
-        if (!p.inPot) host = p.name;
-        return {
-          name: `${q.name} ${p.inPot ? `${host} ${i} ` : ""}${p.name}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
-          bytes: writeStl("Potzblitz", [p]),
-        };
-      });
-      const [first] = files;
-      return files.length === 1 && first
-        ? { name: `${q.name}.stl`, bytes: first.bytes }
-        : { name: `${q.name}.zip`, bytes: await zip(files) };
+      return fileOf(q.format, q.name, parts);
     }
     case "thumbs":
       return Promise.all(
@@ -66,7 +55,7 @@ addEventListener("message", (e: MessageEvent<Request>) => {
       postMessage({ ok });
     },
     (error: unknown) => {
-      postMessage({ error: error instanceof Error ? error.message : String(error) });
+      postMessage({ error: messageOf(error) });
     },
   );
 });

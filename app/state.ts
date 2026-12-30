@@ -1,11 +1,13 @@
 // The design that is open, its steps, and what the browser keeps for the next visit.
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
+import { FORMATS, type Format } from "../engine/files.ts";
 import type { Theme } from "../kit/ui/page.ts";
 import { History } from "../kit/work/history.ts";
 
 const WORK = "Potzblitz.design";
 const THEME = "Potzblitz.theme";
+const FORMAT = "Potzblitz.format";
 
 /** What a first visit begins with. */
 const FIRST = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
@@ -68,6 +70,12 @@ export class State {
     this.changed();
   }
 
+  get format(): Format {
+    return FORMATS.find((f) => f === read(FORMAT)) ?? FORMATS[0];
+  }
+  set format(format: Format) {
+    write(FORMAT, format);
+  }
   get theme(): Theme {
     const theme = read(THEME);
     return theme === "light" || theme === "dark" ? theme : "auto";

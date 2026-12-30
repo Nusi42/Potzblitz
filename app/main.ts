@@ -1,6 +1,7 @@
 // The page: settings on the left, the solid in 3D, and its file.
 import type { Built } from "../engine/build.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
+import { FORMATS, type Format } from "../engine/files.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { button, byId, h } from "../kit/ui/dom.ts";
 import { openFile, saveFile } from "../kit/ui/files.ts";
@@ -10,15 +11,17 @@ import * as page from "../kit/ui/page.ts";
 import { MARK_LIMITS, depthOf, type Mark, type MarkNumber } from "../engine/marks.ts";
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
+import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow } from "../kit/ui/rows.ts";
+import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
+import { messageOf } from "../kit/work/message.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { outlineEditor } from "./outline.ts";
-import { readPicture } from "./picture.ts";
+import { inARow } from "./row.ts";
 import { State } from "./state.ts";
-import { Viewer } from "./viewer.ts";
 import type { Answers, Request } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 
@@ -36,16 +39,18 @@ const rows = new Rows((name) => t("Help: {0}", name));
 /** Runs what a button asks for and says what went wrong. */
 function act(work: () => Promise<void>): void {
   work().catch((e: unknown) => {
-    if (!(e instanceof Superseded)) toast(t(e instanceof Error ? e.message : String(e)));
+    if (!(e instanceof Superseded)) toast(t(messageOf(e)));
   });
 }
 
-let viewer: Viewer | undefined;
+let viewer: SolidsView | undefined;
 try {
-  viewer = new Viewer(byId("view", HTMLCanvasElement));
+  viewer = new SolidsView(byId("view", HTMLCanvasElement), { turn: 0, tilt: 0.35 });
 } catch (e) {
-  toast(t(e instanceof Error ? e.message : String(e)));
+  toast(t(messageOf(e)));
 }
+/** The longer side of a picture as a design keeps it, in pixels. */
+const SIDE = 600;
 const state = new State(() => {
   show();
 });
@@ -89,7 +94,7 @@ document.body.dataset.drop = t("Drop a file here");
 page.acceptFiles((file) => {
   act(async () => {
     if (!file.type.startsWith("image/")) return openDesign(file);
-    const what = await readPicture(file);
+    const what = await keptPicture(file, SIDE);
     state.set({ picture: { ...state.design.picture, what } });
   });
 });
@@ -248,7 +253,7 @@ function markGroup(which: "picture" | "text"): HTMLElement {
     const pick = button(t("Choose a picture…"), () => {
       act(async () => {
         const file = await openFile("image/*,.svg");
-        if (file) set({ what: await readPicture(file) });
+        if (file) set({ what: await keptPicture(file, SIDE) });
       });
     });
     own.push(
@@ -496,6 +501,15 @@ settings.append(
   ),
 );
 
+const formats = h(
+  "select",
+  { "aria-label": t("File format"), title: t("File format") },
+  ...FORMATS.map((f) => h("option", { value: f }, f.toUpperCase())),
+);
+formats.value = state.format;
+formats.addEventListener("change", () => {
+  state.format = formats.value as Format;
+});
 const save3d = button(
   t("Export"),
   () => {
@@ -505,7 +519,7 @@ const save3d = button(
       try {
         const { design } = state;
         const name = `Potzblitz ${design.style || "pot"}`;
-        const file = await writer.ask({ do: "save", design, name });
+        const file = await writer.ask({ do: "save", design, name, format: state.format });
         saveFile(file);
       } finally {
         save3d.disabled = false;
@@ -515,7 +529,7 @@ const save3d = button(
   },
   { class: "main" },
 );
-document.querySelector(".export")?.append(save3d);
+document.querySelector(".export")?.append(formats, save3d);
 
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
@@ -557,7 +571,7 @@ function show(): void {
     const done = busy(() => t("Building the parts…"));
     try {
       const built = await desk.ask({ do: "build", design: state.design });
-      viewer?.show(built.parts);
+      viewer?.show(inARow(built.parts));
       describe(built);
       document.body.dataset.ready = "true";
     } finally {
