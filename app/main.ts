@@ -354,6 +354,10 @@ const tools = headTools(box("tools"), dress, {
       tiles.repaint();
     },
   },
+  welcome: {
+    storedAs: "Potzblitz.welcome",
+    needed: !bed.now().printer && kept("Potzblitz.bed") === null,
+  },
   settings: [printing, units.element],
   more: [],
   about,

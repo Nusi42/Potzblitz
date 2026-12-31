@@ -19,6 +19,10 @@ const USUAL = [filament("", "#43484e"), filament("", "#f4efe6")];
 /** Opens the page with a design; what is not said is as usual. */
 async function open(page: Page, design?: object): Promise<Recorder> {
   const ready = () => page.waitForFunction(() => document.body.dataset.ready === "true");
+  // Without the hint of a first visit.
+  await page.addInitScript(() => {
+    localStorage.setItem("Potzblitz.welcome", "seen");
+  });
   await page.goto(FILE);
   await ready();
   if (design) {

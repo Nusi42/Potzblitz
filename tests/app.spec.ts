@@ -10,6 +10,13 @@ import { alike } from "../kit/testing/pictures.ts";
 async function open(page: Page): Promise<void> {
   drawsAll(page);
   await plainly(page, "Potzblitz.plain");
+  // The hint of a first visit has a test of its own.
+  await page.addInitScript(() => {
+    localStorage.setItem("Potzblitz.welcome", "seen");
+  });
+  await visit(page);
+}
+async function visit(page: Page): Promise<void> {
   await page.goto(pathToFileURL("dist/index.html").href);
   await ready(page);
 }
@@ -1024,6 +1031,16 @@ test("a text behind a low pot stays on the drawing when the pot grows and shrink
     await expect(facts(page)).toHaveText(new RegExp(`× ${height}\\smm`));
   }
   await expect(grip.first()).toBeVisible();
+});
+
+test("a first visit is led to the printer, once", async ({ page }) => {
+  await visit(page);
+  const hint = page.locator("#welcome");
+  await hint.getByRole("button", { name: "Choose printer" }).click();
+  await expect(hint).toBeHidden();
+  await expect(page.locator("#printer")).toBeFocused();
+  await visit(page);
+  await expect(hint).toBeHidden();
 });
 
 test("settings say what is really used, and why they do nothing", async ({ page }) => {
