@@ -604,6 +604,25 @@ test("on a phone nothing over the view lies on anything else", async ({ page }) 
   }
 });
 
+test("a print bed for each filament is chosen in the menu, and kept", async ({ page }) => {
+  await open(page);
+  await diameter(page).fill("70");
+  await diameter(page).press("Enter");
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await page
+    .getByRole("radiogroup", { name: "Saucer", exact: true })
+    .getByRole("radio", { name: "Filament 2" })
+    .check({ force: true });
+  await ready(page);
+  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).not.toHaveText(/print beds/);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("switch", { name: "A print bed for each filament" }).check();
+  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+  await page.reload();
+  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+});
+
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

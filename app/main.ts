@@ -36,7 +36,7 @@ import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts"
 import { changesText, onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
-import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
+import { filamentBeds, headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
 import { estimated, LAYER } from "../engine/takes.ts";
 import { filamentChanges } from "../kit/print/estimate.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
@@ -236,6 +236,12 @@ const side = (key: "bedWidth" | "bedDepth", label: string) =>
     },
     { min: BED_LIMITS[0], max: BED_LIMITS[1], step: 1, far: 420, unit: "mm" },
   );
+const bedForEach = filamentBeds(t, {
+  get: () => bed.now().oneFilament,
+  put: (to) => {
+    bed.change({ oneFilament: to });
+  },
+});
 const printing = h(
   "div",
   { class: "rows" },
@@ -247,6 +253,7 @@ const printing = h(
   ),
   side("bedWidth", t("Print bed width")),
   side("bedDepth", t("Print bed depth")),
+  rows.follows(bedForEach.element, bedForEach.sync),
   priced.element,
 );
 const tools = headTools(box("tools"), dress, {
@@ -1004,7 +1011,7 @@ const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
   const [pot] = parts;
-  const laid = laidOut(parts, bed.now());
+  const laid = laidOut(parts, bed.now(), state.now);
   const { layout } = laid;
   const { of } = worn(parts, state.now);
   const onBed = partsOnBeds(parts, laid).map((bed) =>

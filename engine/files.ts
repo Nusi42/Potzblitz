@@ -1,6 +1,6 @@
 // The files the parts are saved as.
 import { usualColour } from "../kit/print/colour.ts";
-import { layOut, type Footprint, type Layout } from "../kit/print/plates.ts";
+import { layOut, sortOf, type Footprint, type Layout } from "../kit/print/plates.ts";
 import type { Bed } from "../kit/print/printers.ts";
 import { writeObj } from "../kit/print/obj.ts";
 import { writeStl } from "../kit/print/stl.ts";
@@ -15,7 +15,10 @@ type Design = Pick<Whole, "filaments" | "wears">;
 export const FORMATS = ["3mf", "stl", "obj"] as const;
 export type Format = (typeof FORMATS)[number];
 
-type Flat = Pick<Part, "inPot" | "positions">;
+/** The user's print bed; with `oneFilament` each filament has one of its own. */
+export type PrintBed = Bed & { oneFilament?: boolean };
+
+type Flat = Pick<Part, "inPot" | "positions" | "name" | "colour" | "turn" | "zone">;
 /** Each part that is printed by itself, with those that lie in it. */
 function together<P extends Flat>(parts: readonly P[]): P[][] {
   const out: P[][] = [];
@@ -28,7 +31,7 @@ function together<P extends Flat>(parts: readonly P[]): P[][] {
 }
 
 /** What it covers, seen from above. */
-function ends(group: readonly Flat[]): Footprint {
+function ends(group: readonly Pick<Flat, "positions">[]): Footprint {
   let [left, right, front, back] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const { positions: p } of group)
     for (let i = 0; i < p.length; i += 3) {
@@ -44,10 +47,16 @@ function ends(group: readonly Flat[]): Footprint {
 /** The print beds the parts lie on, those of a pot and what lies in it as one thing. */
 export function laidOut<P extends Flat>(
   parts: readonly P[],
-  bed: Bed,
+  bed: PrintBed,
+  d: Design,
 ): { groups: P[][]; layout: Layout } {
   const groups = together(parts);
-  const layout = layOut(groups.map(ends), bed);
+  const { of } = worn(parts, d);
+  const things = groups.map((group) => ({
+    ...ends(group),
+    ...(bed.oneFilament && { sort: sortOf(group.map((p) => of[parts.indexOf(p)] ?? 0)) }),
+  }));
+  const layout = layOut(things, bed);
   return { groups, layout };
 }
 
@@ -63,9 +72,14 @@ export const onBeds = <P extends Flat>(
   );
 
 /** One file for each print bed, with a filament for each colour; several in a ZIP. */
-async function as3mf(name: string, parts: readonly Part[], bed: Bed, d: Design): Promise<ZipEntry> {
+async function as3mf(
+  name: string,
+  parts: readonly Part[],
+  bed: PrintBed,
+  d: Design,
+): Promise<ZipEntry> {
   const { all, of } = worn(parts, d);
-  const { groups, layout } = laidOut(parts, bed);
+  const { groups, layout } = laidOut(parts, bed, d);
   const things = groups.map((group): Thing => ({
     name: group[0]?.name ?? "",
     bodies: group.map((p) => ({
@@ -115,7 +129,7 @@ export const fileOf = (
   format: Format,
   name: string,
   parts: readonly Part[],
-  bed: Bed,
+  bed: PrintBed,
   d: Design,
 ): Promise<ZipEntry> => {
   switch (format) {

@@ -2,10 +2,9 @@
 import type { Part, PartName } from "../engine/build.ts";
 import type { Design } from "../engine/design.ts";
 import { plain, TERRACOTTA, worn } from "../engine/filaments.ts";
-import { laidOut, onBeds } from "../engine/files.ts";
+import { laidOut, onBeds, type PrintBed } from "../engine/files.ts";
 import { LAYER, laidFor } from "../engine/takes.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
-import type { Bed } from "../kit/print/printers.ts";
 import { byLayer, layerColours } from "../kit/print/spool.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
@@ -59,11 +58,11 @@ const by = ([x, y, z]: readonly [number, number, number]) => [
 export function arranged(
   parts: readonly Seen[],
   view: View,
-  bed: Bed,
+  bed: PrintBed,
   design: Pick<Design, "filaments" | "wears">,
 ): { solids: Shown[]; beds: ReturnType<typeof bedsOf> } {
   const { all, of } = worn(parts, design);
-  const layout = laidOut(parts, bed);
+  const layout = laidOut(parts, bed, design);
   const spooled = layerColours(
     parts.map((part, i) => ({ ...part, filament: of[i] ?? 0 })),
     onBeds(parts, layout),

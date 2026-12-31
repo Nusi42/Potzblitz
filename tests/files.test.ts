@@ -142,7 +142,7 @@ test("each part has the filament that was chosen, and a picture those it is spli
 test("parts that need several print beds come as a file for each", async () => {
   const { parts } = build(await freshKernel(), design, 3, pixels);
   const side = Math.max(...parts.flatMap((p) => p.size.slice(0, 2))) + 10;
-  const { groups, layout } = laidOut(parts, bed(side));
+  const { groups, layout } = laidOut(parts, bed(side), design);
   assert.ok(layout.plates > 1);
   assert.deepEqual(layout.tooLarge, []);
   assert.equal(layout.items.length, groups.length);
@@ -152,6 +152,19 @@ test("parts that need several print beds come as a file for each", async () => {
     [...(await unzip(all.bytes)).keys()],
     Array.from({ length: layout.plates }, (_, i) => `Test-plate-${i + 1}.3mf`),
   );
+});
+
+test("each filament has a print bed of its own, if asked for", async () => {
+  const d = toDesign({ ...plain, water: "saucer", wears: { saucer: 1 } });
+  const { parts } = build(await freshKernel(), d, 3);
+  const plates = (oneFilament: boolean, design = d) =>
+    laidOut(parts, { ...bed(400), oneFilament }, design).layout.plates;
+  assert.equal(plates(false), 1);
+  assert.equal(plates(true), 2);
+  // Pot and saucer in the same one stay together.
+  assert.equal(plates(true, toDesign({ ...d, wears: {} })), 1);
+  const file = await fileOf("3mf", "Test", parts, { ...bed(400), oneFilament: true }, d);
+  assert.deepEqual([...(await unzip(file.bytes)).keys()], ["Test-plate-1.3mf", "Test-plate-2.3mf"]);
 });
 
 test("STL files come alone, or as a ZIP with a name for each part", async () => {

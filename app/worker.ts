@@ -3,20 +3,19 @@ import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
-import { fileOf, type Format } from "../engine/files.ts";
+import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
 import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { messageOf } from "../kit/work/message.ts";
-import type { Bed } from "../kit/print/printers.ts";
 import type { ZipEntry } from "../kit/print/zip.ts";
 import { forView, type Seen } from "./arranged.ts";
 
 export type Request =
   | { do: "build"; design: Design }
-  | { do: "save"; design: Design; name: string; format: Format; bed: Bed }
+  | { do: "save"; design: Design; name: string; format: Format; bed: PrintBed }
   | { do: "thumbs"; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 /** What was built, its parts as the view needs them. */

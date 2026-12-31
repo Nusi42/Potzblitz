@@ -100,7 +100,8 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds
 - **Before you slice**: size, volume, weight, print time, cost, filament changes, and warnings when a part is
   too large for your printer or leans out too far
-- **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ
+- **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ; if you change the
+  filament by hand, each one gets a print bed of its own
 - **23 languages**, light and dark, undo for everything
 
 The parts fit each other by calculation, but nobody has test-printed them yet. Begin with a small one, and
