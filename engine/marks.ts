@@ -109,7 +109,9 @@ export interface Marked {
 
 function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined {
   if (!pixels) return textArt(m.what.trim(), m.font);
-  const from = d.filaments.map((f) => f.colour);
+  // One that changes along the spool has no colour a picture could count on.
+  const steady = d.filaments.filter((f) => f.cycle.length < 2);
+  const from = (steady.length > 0 ? steady : d.filaments).map((f) => f.colour);
   const options: PictureOptions = {
     convert: m.convert,
     colourFrom: m.colourFrom,

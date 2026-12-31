@@ -36,7 +36,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await diameter(page).fill("90");
   await diameter(page).press("Enter");
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "About" }).click();
+  await page.getByRole("button", { name: "About", exact: true }).click();
   await page.keyboard.press("Control+z");
   await drop(page, '{ "diameter": 99 }');
   await page.getByRole("button", { name: "Close" }).click();
@@ -403,6 +403,7 @@ test("a part is printed in the filament that is chosen for it", async ({ page })
   await list.getByRole("button", { name: "Add a filament" }).click();
   await page.keyboard.type("Sky");
   await page.keyboard.press("Tab");
+  await list.getByRole("button", { name: "More about Sky" }).click();
   await list.getByRole("textbox", { name: "Sky as hex, RGB or CMYK" }).fill("#3090ff");
   await page.keyboard.press("Enter");
   await saucer.selectOption("Sky");
@@ -442,6 +443,43 @@ test("a drawing shows what a setting does, before and while it is changed", asyn
   await twist.fill("-90");
   await twist.press("Enter");
   await expect(drawing.locator("svg > g")).toHaveCount(2);
+});
+
+test("places on the pot take filaments of their own, one by one or as a mix", async ({ page }) => {
+  await open(page);
+  const mix = page.locator(".mixes").getByRole("button", { name: "Running glaze" });
+  await mix.click();
+  await expect(page.locator("#swaps")).toBeVisible();
+  await expect(page.locator('[data-key="rimZone"]')).toBeVisible();
+  await expect(page.locator('[data-key="zoneWaves"]')).toBeVisible();
+  await expect(page.locator('[data-key="footZone"]')).toBeHidden();
+  await page.getByRole("combobox", { name: "Stripes" }).selectOption("Waves");
+  await expect(page.locator('[data-key="stripeCount"]')).toBeVisible();
+  // Another look keeps them, as it keeps the filaments.
+  await page.locator(".card").nth(3).click();
+  await expect(page.locator('[data-key="rimZone"]')).toBeVisible();
+  // One filament leaves nothing to choose from, and says so.
+  await page
+    .locator(".filament-list")
+    .getByRole("button", { name: /^Delete/ })
+    .last()
+    .click();
+  await expect(page.getByRole("combobox", { name: "Stripes" })).toBeDisabled();
+  await expect(page.locator("#swaps")).toBeHidden();
+  // A mix brings the second one along.
+  await mix.click();
+  await expect(page.locator(".filament-list > li")).toHaveCount(2);
+  await expect(page.locator("#swaps")).toBeVisible();
+});
+
+test("a spool that changes its colour shows on the pot in bands", async ({ page }) => {
+  await open(page);
+  const first = page.locator(".filament-list > li").first();
+  await first.getByRole("button", { name: /^More about/ }).click();
+  await first.getByRole("button", { name: "Rainbow" }).click();
+  await expect(first.getByRole("button", { name: "Take this colour out" })).toHaveCount(6);
+  await page.keyboard.press("Control+z");
+  await expect(first.getByRole("button", { name: "Take this colour out" })).toHaveCount(0);
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {

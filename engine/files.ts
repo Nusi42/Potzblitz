@@ -1,4 +1,5 @@
 // The files the parts are saved as.
+import { usualColour } from "../kit/print/colour.ts";
 import { layOut, type Footprint, type Layout } from "../kit/print/plates.ts";
 import type { Bed } from "../kit/print/printers.ts";
 import { writeStl } from "../kit/print/stl.ts";
@@ -49,6 +50,17 @@ export function laidOut<P extends Flat>(
   return { groups, layout };
 }
 
+/** The numbers of the parts on each bed. */
+export const onBeds = <P extends Flat>(
+  parts: readonly P[],
+  { groups, layout }: ReturnType<typeof laidOut<P>>,
+): number[][] =>
+  Array.from({ length: layout.plates }, (_, plate) =>
+    layout.items
+      .filter((item) => item.plate === plate)
+      .flatMap((item) => (groups[item.thing] ?? []).map((part) => parts.indexOf(part))),
+  );
+
 /** One file for each print bed, with a filament for each colour; several in a ZIP. */
 async function as3mf(name: string, parts: readonly Part[], bed: Bed, d: Design): Promise<ZipEntry> {
   const { all, of } = worn(parts, d);
@@ -64,8 +76,10 @@ async function as3mf(name: string, parts: readonly Part[], bed: Bed, d: Design):
     })),
   }));
   // They keep the numbers they have in the list, which are those in the printer.
-  const filaments = all.flatMap(({ name, colour }, i) =>
-    of.includes(i) ? [{ number: i + 1, name: name || `Filament ${i + 1}`, colour }] : [],
+  const filaments = all.flatMap((f, i) =>
+    of.includes(i)
+      ? [{ number: i + 1, name: f.name || `Filament ${i + 1}`, colour: usualColour(f) }]
+      : [],
   );
   const files = await Promise.all(
     Array.from({ length: layout.plates }, async (_, plate) => {

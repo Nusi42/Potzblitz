@@ -1,6 +1,7 @@
 // What is designed. The engine knows nothing of the page.
 
 import { FILAMENTS, toFilaments, toWears, WEARS, type Filament, type Wears } from "./filaments.ts";
+import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
 /** What is seen from above. */
@@ -134,6 +135,22 @@ export interface Design {
   solid: boolean;
   picture: Mark;
   text: Mark;
+  /** How much of its height is the rim or the foot, where they have a filament of their own. */
+  rimZone: number;
+  footZone: number;
+  /** The line that ends them, and how many waves, teeth or drips it has. */
+  zoneEdge: (typeof EDGES)[number];
+  zoneWaves: number;
+  stripes: (typeof STRIPES)[number];
+  /** How many there are around and up, or how many waves each has. */
+  stripeCount: number;
+  stripeRows: number;
+  /** How much of the wall they take. */
+  stripeWide: number;
+  /** How often upright ones go around, besides what the pot is twisted. */
+  stripeTurns: number;
+  /** Each has the next filament of the list. */
+  stripesInTurn: boolean;
   /** Those in the printer, and which of them each part is printed in. */
   filaments: readonly Filament[];
   wears: Readonly<Wears>;
@@ -182,6 +199,16 @@ export const DEFAULTS: Design = {
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,
+  rimZone: 0.15,
+  footZone: 0.2,
+  zoneEdge: "straight",
+  zoneWaves: 14,
+  stripes: "none",
+  stripeCount: 8,
+  stripeRows: 6,
+  stripeWide: 0.5,
+  stripeTurns: 0,
+  stripesInTurn: false,
   filaments: FILAMENTS,
   wears: WEARS,
 };
@@ -212,10 +239,18 @@ export const LIMITS = {
   wall: [0.8, 8],
   floor: [0.8, 10],
   reservoir: [10, 120],
+  rimZone: [0.02, 0.9],
+  footZone: [0.02, 0.9],
+  zoneWaves: [2, 60],
+  stripeCount: [1, 40],
+  stripeRows: [1, 40],
+  stripeWide: [0.05, 1],
+  stripeTurns: [-3, 3],
 } as const satisfies Partial<Record<keyof Design, readonly [min: number, max: number]>>;
 export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
   ...["sides", "rimCount", "count", "rows", "seed"],
+  ...["zoneWaves", "stripeCount", "stripeRows"],
   ...["openCount", "openRows", "bands", "tubes", "legCount"],
 ] as NumberKey[];
 /** Of the widest radius: less leaves no room for a hollow. */
@@ -245,6 +280,9 @@ export function toDesign(from: unknown): Design {
   out.open = one(OPENS, raw.open, DEFAULTS.open);
   out.legs = one(LEGS, raw.legs, DEFAULTS.legs);
   out.use = one(USES, raw.use, DEFAULTS.use);
+  out.zoneEdge = one(EDGES, raw.zoneEdge, DEFAULTS.zoneEdge);
+  out.stripes = one(STRIPES, raw.stripes, DEFAULTS.stripes);
+  out.stripesInTurn = yes(raw.stripesInTurn, DEFAULTS.stripesInTurn);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);
   out.solid = yes(raw.solid, DEFAULTS.solid);

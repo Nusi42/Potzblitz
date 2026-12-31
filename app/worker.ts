@@ -52,7 +52,11 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
   switch (q.do) {
     case "build": {
       const built = await make(q.design, coarse(q.design));
-      return { ...built, parts: built.parts.map(forView), taken: taken(built.parts, q.design) };
+      return {
+        ...built,
+        parts: built.parts.map((part) => forView(part, q.design)),
+        taken: taken(built.parts, q.design),
+      };
     }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));

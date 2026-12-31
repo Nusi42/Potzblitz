@@ -8,15 +8,21 @@ import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
 import { surface } from "./surface.ts";
+import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
   | ("pot" | "picture" | "text" | "tray" | "saucer" | "legs")
-  | ("inner" | "insert" | "stand" | "cup" | "dipstick");
+  | ("inner" | "insert" | "stand" | "cup" | "dipstick")
+  | Zone;
 export interface Part extends Triangles {
   name: PartName;
   size: [number, number, number];
   /** Of a coloured picture. */
   colour?: string;
+  /** Of stripes: how many filaments after the one that is chosen for them. */
+  turn?: number;
+  /** Of a pot or a tray that is nothing but this zone: that says its filament. */
+  zone?: Zone;
   /** It lies in the pot, in the place it has there. */
   inPot: boolean;
   /** How it is put together: moved by so much, or like this where it is turned as well. */
@@ -69,9 +75,11 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     solid: Manifold,
     fits: number | Manifold = 0,
     inPot = false,
-    colour?: string,
+    { colour, turn, zone }: Pick<Part, "colour" | "turn" | "zone"> = {},
+    /** It with all that was cut out of it, which says where it stands. */
+    whole = solid,
   ) => {
-    const { min, max } = solid.boundingBox();
+    const { min, max } = whole.boundingBox();
     const size = [0, 1, 2].map((k) => (max[k] ?? 0) - (min[k] ?? 0)) as Part["size"];
     // What belongs into the pot moves with it.
     if (!inPot) place = [-(min[0] + max[0]) / 2, -(min[1] + max[1]) / 2, -min[2]];
@@ -84,6 +92,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       inPot,
       fits: typeof fits === "number" ? [-place[0], -place[1], fits - place[2]] : trianglesOf(fits),
       ...(colour === undefined ? {} : { colour }),
+      ...(turn === undefined ? {} : { turn }),
+      ...(zone === undefined ? {} : { zone }),
     });
   };
   /** A hole through the wall at the back or, `turn` turns on, elsewhere. */
@@ -153,7 +163,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (d.overflow) pot = pot.subtract(through(2, d.floor + d.reservoir - 2, 0.25));
     }
   }
-  const marks: { name: "picture" | "text"; solid: Manifold; colour?: string }[] = [];
+  const marks: (Pick<Part, "name" | "colour" | "turn"> & { solid: Manifold })[] = [];
   for (const name of ["picture", "text"] as const)
     attempt(() => {
       const done = marked(kernel, d, pot, d[name], name === "picture" ? pixels : undefined, step);
@@ -165,10 +175,21 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     });
   /** A part with what it has in colours of their own. */
   const addMarked = (name: PartName, body: Manifold, only: (m: Manifold) => Manifold) => {
-    add(name, body);
-    for (const { name, solid, colour } of marks) {
+    let left = body;
+    const own: ReturnType<typeof cutUp>["own"] = [];
+    attempt(() => {
+      const cut = cutUp(kernel, d, body, step);
+      left = cut.pot;
+      own.push(...cut.own);
+    });
+    // Something has to be there that the others lie in.
+    const host = left.volume() < 1 ? own.pop() : undefined;
+    if (host) add(name, host.solid, 0, false, { zone: host.name, turn: host.turn }, body);
+    else add(name, left, 0, false, {}, body);
+    for (const { name, solid, turn } of own) add(name, solid, 0, true, { turn });
+    for (const { name, solid, ...in_ } of marks) {
       const own = only(solid);
-      if (!own.isEmpty()) add(name, own, 0, true, colour);
+      if (!own.isEmpty()) add(name, own, 0, true, in_);
     }
   };
   if (seam && hollow) {

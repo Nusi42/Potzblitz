@@ -65,7 +65,7 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   assert.deepEqual(objects.map((o) => o.name).sort(), parts.map(nameOf).sort());
   for (const o of objects) {
     const part = parts.find((p) => nameOf(p) === o.name) ?? assert.fail();
-    const colour = part.inPot ? (part.colour ?? "#f4efe6") : "#e8743b";
+    const colour = part.inPot ? (part.colour ?? "#f4efe6") : "#c4694a";
     assert.equal(colours[Number(o.pindex)], colour.toUpperCase());
     if (part.inPot)
       assert.match(
@@ -119,7 +119,7 @@ test("each part has the filament that was chosen, and a picture those it is spli
   assert.equal(d.wears.legs, 0, "there is no such filament");
   const { parts } = build(await freshKernel(), d, 3, pixels);
   const { all, of } = worn(parts, d);
-  assert.deepEqual(all, filaments, "no colour besides them");
+  assert.deepEqual(all, d.filaments, "no colour besides them");
   const by = (name: string) => of.filter((_, i) => parts[i]?.name === name);
   assert.deepEqual([by("pot"), by("tray"), by("legs")], [[0], [2], [0]]);
   assert.deepEqual(new Set(by("text")), new Set([1]));

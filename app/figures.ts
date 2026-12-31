@@ -269,6 +269,13 @@ const bands =
     ];
   };
 
+/** A part of its height in another colour. */
+function zone(d: Design, from: number, to: number, part: number): Shape[] {
+  const { y, body, beside, slice } = front(d);
+  const [low, high] = [from * d.height, to * d.height];
+  return [body, slice("lit", low, high), ...upright(y(high), y(low), beside, percent(part))];
+}
+
 const NUMBERS: Partial<Record<NumberKey, Draw>> = {
   height: (d) => {
     const { y, body, beside, x } = front(d);
@@ -326,6 +333,30 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       ...(d.plain > 0 ? [slice("lit", 0, d.plain * d.height)] : []),
       ...upright(y(d.plain * d.height), y(0), beside, percent(d.plain)),
     ];
+  },
+  rimZone: (d) => zone(d, 1 - d.rimZone, 1, d.rimZone),
+  footZone: (d) => zone(d, 0, d.footZone, d.footZone),
+  ...{ zoneWaves: often("zoneWaves", "around"), stripeCount: often("stripeCount", "around") },
+  stripeRows: often("stripeRows", "up"),
+  stripeWide: (d) => {
+    const [from, wide] = [16, 76];
+    return [
+      rect("body", from, 24, 3 * wide, 90),
+      ...[0, 1, 2].map((i) => rect("lit", from + i * wide, 24, wide * d.stripeWide, 90)),
+      word(WIDE / 2, 138, percent(d.stripeWide)),
+    ];
+  },
+  stripeTurns: (d) => {
+    const { x, y, half, body, beside } = front(d);
+    const pieces: Shape[] = [];
+    let run: (readonly [number, number])[] = [];
+    for (const t of steps(200)) {
+      const w = TURN * (d.stripeTurns * (t - 0.5) + (d.twist / 360) * (t - 0.5));
+      if (Math.cos(w) > 0) run.push([x + half(t * d.height) * Math.sin(w), y(t * d.height)]);
+      if ((Math.cos(w) <= 0 || t === 1) && run.length > 1) pieces.push(path("lit-line", line(run)));
+      if (Math.cos(w) <= 0) run = [];
+    }
+    return [body, ...pieces, word(beside, HIGH / 2 + 5, `${d.stripeTurns}\u00a0×`, "start")];
   },
   ...{ openCount: often("openCount", "around"), openRows: often("openRows", "up"), bar: bars },
   ...{ bands: bands("bands"), bandGap: bands("bandGap"), bandsUp: bands("bandsUp") },

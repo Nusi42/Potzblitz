@@ -30,6 +30,13 @@ export function asVase({ positions: p, triangles: t }: Triangles): number {
   return laid;
 }
 
+/** What is laid down for a part, in mm³. */
+export function laidFor(part: Part, d: Pick<Design, "solid">): number {
+  if (d.solid && part.name === "pot") return asVase(part);
+  const { volume, surface } = measured(part);
+  return printedVolume(volume, surface, SHELL);
+}
+
 export interface Taken {
   /** What is laid down for all parts, in mm³, and how long that takes, in minutes. */
   laid: number;
@@ -42,10 +49,9 @@ export function taken(parts: readonly Part[], d: Look): Taken {
   const out = { laid: 0, minutes: 0 };
   for (const part of parts) {
     // The pot and its foot have the pattern, the rest never has.
-    const seen = part.name === "pot" || part.name === "tray";
+    const seen = part.name === "pot" || part.name === "tray" || part.inPot;
     const vase = d.solid && part.name === "pot";
-    const { volume, surface } = measured(part);
-    const laid = vase ? asVase(part) : printedVolume(volume, surface, SHELL);
+    const laid = laidFor(part, d);
     out.laid += laid;
     out.minutes += laid / FLOW[vase ? "vase" : seen && !plain ? "patterned" : "plain"] / 60;
   }
@@ -55,3 +61,35 @@ export function taken(parts: readonly Part[], d: Look): Taken {
 /** Each print bed is a print of its own, with its time to heat up. */
 export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate =>
   estimate(laid, beds, laid / (60 * minutes));
+
+/** How often a printer with one nozzle changes the filament on the beds: things that lie on
+ * them, each in bodies with the number of their filament. */
+export function changes(
+  beds: readonly (readonly (Triangles & { filament: number })[])[],
+  layer: number,
+): number {
+  let sum = 0;
+  for (const bodies of beds) {
+    if (new Set(bodies.map((b) => b.filament)).size < 2) continue;
+    // Which filaments each layer has, a bit for each.
+    const has: number[] = [];
+    for (const { positions: p, triangles: t, filament } of bodies)
+      for (let i = 0; i < t.length; i += 3) {
+        const z = [0, 1, 2].map((k) => p[3 * (t[i + k] ?? 0) + 2] ?? 0);
+        const to = Math.max(...z) / layer - 0.5;
+        // A closed body is in a layer where a triangle goes through its middle.
+        for (let n = Math.max(0, Math.ceil(Math.min(...z) / layer - 0.5)); n < to; n++)
+          has[n] = (has[n] ?? 0) | (1 << filament);
+      }
+    // It goes on with the filament it ended with, where the next layer has that.
+    let last = 0;
+    for (const now of has) {
+      if (!now) continue;
+      const all = Array.from({ length: 31 }, (_, i) => 1 << i).filter((bit) => now & bit);
+      sum += all.length - (last === 0 || now & last ? 1 : 0);
+      const ends = all.filter((bit) => bit !== last || all.length === 1);
+      last = ends.at(-1) ?? 0;
+    }
+  }
+  return sum;
+}

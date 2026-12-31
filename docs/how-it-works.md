@@ -116,6 +116,15 @@ The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the p
 one of the values. They are drawn without a graphics card in a worker of their own, only while
 their group is open, and anew when the pot has changed.
 
+Places on the pot can have filaments of their own (`engine/zones.ts`): what stands out of the pattern, the
+rim, the foot, the inside, and stripes. Each is cut out of the finished pot, in this order, and becomes a
+body that lies in the rest without a gap. How often a printer with one nozzle changes the filament is counted layer
+by layer (`changes` in `engine/takes.ts`).
+
+A filament that changes its colour along the spool shows in bands (`engine/spool.ts`): what each part takes is spread
+over its layers by their area, all that lies on a print bed takes from the spool layer by layer, and the
+next bed goes on where the one before ended. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
+
 A setting that is used or pointed at shows a small drawing of what it does (`app/figures.ts`): a number
 is measured in the pot as it is, and what changes the shape is shown before and now.
 

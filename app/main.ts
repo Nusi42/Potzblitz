@@ -3,13 +3,18 @@ import type { PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import {
+  AS_POT,
+  plain,
   CREAM,
   MOST_FILAMENTS,
   TERRACOTTA,
+  WEARS,
+  worn,
   type Filament,
   type Wears,
 } from "../engine/filaments.ts";
-import { FORMATS, laidOut, type Format } from "../engine/files.ts";
+import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
+import { LAYER, SPOOLS } from "../engine/spool.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
@@ -29,7 +34,8 @@ import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
-import { estimated } from "../engine/takes.ts";
+import { changes, estimated } from "../engine/takes.ts";
+import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -133,12 +139,16 @@ page.acceptFiles((file) => {
 const wear = (design: Design) => {
   const { name, water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
   const { tubes, tubeWidth, legs, legCount, legHeight, filaments, wears } = state.now;
-  const worn = {
+  const { rimZone, footZone, zoneEdge, zoneWaves, stripes, stripesInTurn } = state.now;
+  const { stripeCount, stripeRows, stripeWide, stripeTurns } = state.now;
+  const dressed = {
     ...design,
     ...{ name, water, reservoir, overflow, use, wall, floor, solid, picture, text },
     ...{ tubes, tubeWidth, legs, legCount, legHeight, filaments, wears },
+    ...{ rimZone, footZone, zoneEdge, zoneWaves, stripes, stripesInTurn },
+    ...{ stripeCount, stripeRows, stripeWide, stripeTurns },
   };
-  act(() => state.open(worn));
+  act(() => state.open(dressed));
 };
 const designs = gallery({
   chosen: () => state.now.style,
@@ -270,7 +280,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
       { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
     ),
   );
-type Choice = "morph" | "water" | "use" | "legs";
+type Choice = "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -286,7 +296,11 @@ const list = <K extends Choice>(
     },
     o,
   );
-const onOff = (key: "smooth" | "overflow" | "solid", label: string, o: RowOptions = {}) =>
+const onOff = (
+  key: "smooth" | "overflow" | "solid" | "stripesInTurn",
+  label: string,
+  o: RowOptions = {},
+) =>
   rows.onOff(
     label,
     () => state.now[key],
@@ -329,31 +343,95 @@ const wornBy = (part: PartName, label: string) =>
         built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
     },
   );
+function changeFilament(i: number, to: Partial<Filament>): void {
+  const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
+  state.change({ filaments: all });
+}
+/** Spools that change their colour, to begin with. */
+const readySpools = (i: number) =>
+  h(
+    "div",
+    { class: "mixes", role: "group", "aria-label": t("Ready spools") },
+    ...(Object.keys(SPOOLS) as (keyof typeof SPOOLS)[]).map((key) => {
+      const { cycle, metres } = SPOOLS[key];
+      const stripes = h("i", {
+        class: "cycle",
+        style: `background:linear-gradient(90deg,${cycle.join()})`,
+      });
+      const pick = button(names.SPOOL[key], () => {
+        changeFilament(i, { cycle, metres, colour: cycle[0] });
+      });
+      pick.prepend(stripes);
+      return pick;
+    }),
+  );
 const filaments = filamentList({
   id: "filament",
   label: t("Filaments in the printer"),
   icons,
   t,
   all: () => state.now.filaments,
-  change: (i, to) => {
-    const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
-    state.change({ filaments: all });
-  },
+  change: changeFilament,
   add: () => {
-    state.change({ filaments: [...state.now.filaments, { name: "", colour: CREAM }] });
+    state.change({ filaments: [...state.now.filaments, plain(CREAM)] });
   },
   remove: (i) => {
     const wears = Object.fromEntries(
-      Object.entries(state.now.wears).map(([part, n]) => [part, afterRemoval(n, i, 0)]),
+      Object.entries(state.now.wears).map(([part, n]) => [
+        part,
+        afterRemoval(n, i, Math.min(0, WEARS[part as PartName])),
+      ]),
     ) as Wears;
     state.change({ filaments: state.now.filaments.filter((_, k) => k !== i), wears });
   },
   least: 1,
   most: MOST_FILAMENTS,
-  more: undefined,
+  more: (i) => [readySpools(i)],
   form: () => "",
-  cycle: () => [],
+  turns: {
+    of: (i) => state.now.filaments[i] ?? plain(CREAM),
+    put: (i, to) => {
+      changeFilament(i, to);
+    },
+  },
 });
+
+/** Which filament a place on the pot has, if one of its own. */
+const zoneIn = (
+  zone: Zone,
+  {
+    label,
+    missing,
+    ...o
+  }: RowOptions & { label?: string; missing?: () => string | undefined } = {},
+) =>
+  rows.list<string>(
+    label ?? names.PART[zone],
+    () => [
+      ...(WEARS[zone] === AS_POT ? [[String(AS_POT), t("As the pot")] as const] : []),
+      ...state.now.filaments.map((f, i) => [String(i), called(f, i)] as const),
+    ],
+    () => String(state.now.wears[zone]),
+    (v) => {
+      state.change({ wears: { ...state.now.wears, [zone]: Number(v) } });
+    },
+    { blocked: () => oneFilament() ?? missing?.(), ...o },
+  );
+/** Why the pot has no places in other filaments now. */
+const oneFilament = () =>
+  state.now.solid
+    ? t("In vase mode the pot has one filament.")
+    : state.now.filaments.length < 2
+      ? t("Add a second filament first.")
+      : undefined;
+const striped = (d: Design) => zoned(d, "stripes");
+const edged = (d: Design) => zoned(d, "rim") || zoned(d, "foot");
+const mixes = (Object.keys(names.MIX) as Mix[]).map((mix) => ({
+  mix,
+  button: button(names.MIX[mix], () => {
+    state.change(mixed(state.now, mix));
+  }),
+}));
 
 const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
@@ -528,6 +606,65 @@ const place = group(
   number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
+const onPot = group(
+  { title: t("Filaments on the pot"), storedAs: openAs("onPot"), open: true },
+  rows.follows(h("div", { class: "mixes" }, ...mixes.map((m) => m.button)), () => {
+    for (const { mix, button } of mixes) {
+      const why = state.now.solid
+        ? t("In vase mode the pot has one filament.")
+        : mix === "pattern" && !patterned(state.now)
+          ? t("There is no pattern.")
+          : "";
+      button.disabled = why !== "";
+      button.title = why;
+    }
+  }),
+  zoneIn("pattern", {
+    missing: () => (patterned(state.now) ? undefined : t("There is no pattern.")),
+  }),
+  zoneIn("inside"),
+  zoneIn("rim"),
+  number("rimZone", t("Height of the rim"), {
+    times: 100,
+    unit: "%",
+    ...only((d) => zoned(d, "rim")),
+  }),
+  zoneIn("foot"),
+  number("footZone", t("Height of the foot"), {
+    times: 100,
+    unit: "%",
+    ...only((d) => zoned(d, "foot")),
+  }),
+  list("zoneEdge", t("Their edge"), names.EDGE, only(edged)),
+  number(
+    "zoneWaves",
+    t("Number"),
+    only((d) => edged(d) && d.zoneEdge !== "straight"),
+  ),
+  list("stripes", t("Stripes"), names.STRIPES, { blocked: oneFilament }),
+  onOff("stripesInTurn", t("All filaments in turn"), only(striped)),
+  zoneIn("stripes", { label: t("Filament"), when: () => striped(state.now) }),
+  number(
+    "stripeRows",
+    t("Number upwards"),
+    only((d) => striped(d) && d.stripes !== "upright"),
+  ),
+  number(
+    "stripeCount",
+    t("Number around"),
+    only((d) => striped(d) && d.stripes !== "rings"),
+  ),
+  number("stripeWide", t("Width"), {
+    times: 100,
+    unit: "%",
+    step: 0.05,
+    ...only((d) => striped(d) && d.stripes !== "checks"),
+  }),
+  number("stripeTurns", t("Turns around the pot"), {
+    step: 0.05,
+    ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
+  }),
+);
 settings.append(
   group(
     { title: t("Design"), storedAs: openAs("design"), open: true },
@@ -555,7 +692,7 @@ settings.append(
     { title: t("Filaments in the printer"), storedAs: openAs("filaments"), open: true },
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
-      .filter((part) => !(part in marks))
+      .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
       .map((part) => wornBy(part, names.PART[part])),
   ),
   group(
@@ -651,6 +788,7 @@ settings.append(
       ...only((d) => d.bands > 0),
     }),
   ),
+  onPot,
   marks.picture,
   marks.text,
   group(
@@ -685,7 +823,9 @@ const settingsOf = (part: PartName): HTMLDetailsElement | undefined =>
       ? place
       : part in marks
         ? marks[part as "text"]
-        : watering;
+        : ZONES.some((zone) => zone === part)
+          ? onPot
+          : watering;
 if (viewer) {
   viewer.aimAt = ({ part }) => {
     const name = built?.parts[part]?.name;
@@ -754,9 +894,22 @@ const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
   const [pot] = parts;
-  const { layout } = laidOut(parts, bed());
+  const laid = laidOut(parts, bed());
+  const { layout } = laid;
+  const { of } = worn(parts, state.now);
+  const onBed = partsOnBeds(parts, laid).map((bed) =>
+    bed.flatMap((i) => {
+      const part = parts[i];
+      return part ? [{ ...part, filament: of[i] ?? 0 }] : [];
+    }),
+  );
+  const swaps = Number(changes(onBed, LAYER).toPrecision(2));
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
-  const others = [...new Set(parts.map((p) => names.PART[p.name]))];
+  const others = [
+    ...new Set(
+      parts.filter((p) => !ZONES.some((zone) => zone === p.name)).map((p) => names.PART[p.name]),
+    ),
+  ];
   box("facts").replaceChildren(
     h(
       "span",
@@ -767,10 +920,13 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
         ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
       ].join(" · "),
     ),
-    ...(parts.length > 1
+    ...(others.length > 1
       ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
       : []),
     h("span", { id: "taken" }, takenText(estimated(taken, layout.plates), price, t)),
+    ...(swaps < 1
+      ? []
+      : [h("span", { id: "swaps" }, t("Filament changes with one nozzle: about {0}", swaps))]),
     ...(layout.tooLarge.length === 0
       ? []
       : [
@@ -794,8 +950,6 @@ let asked = 0;
 /** What was built last, without the name, which changes nothing of it. */
 let shownFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
-/** The height of a layer that most print with, in mm. */
-const LAYER = 0.2;
 /** Whether the front half is taken away, to look inside. */
 let isCut = false;
 const cutter = button(

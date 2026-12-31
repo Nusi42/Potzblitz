@@ -3,6 +3,8 @@ import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Mark } from "../engine/marks.ts";
+import type { SPOOLS } from "../engine/spool.ts";
+import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
 
@@ -133,6 +135,36 @@ export const COLOUR_FROM: Names<Mark["colourFrom"]> = {
   filaments: t("My filaments"),
   picture: t("The picture itself"),
 };
+export const STRIPES: Names<Design["stripes"]> = {
+  none: t("Without"),
+  rings: t("Rings"),
+  waves: t("Waves"),
+  upright: t("Upright"),
+  checks: t("Checks"),
+};
+export const EDGE: Names<Design["zoneEdge"]> = {
+  straight: t("Straight"),
+  waves: t("Waves"),
+  zigzag: t("Zigzag"),
+  drips: t("Drips"),
+};
+export const MIX: Names<Mix> = {
+  pattern: t("Two-tone pattern"),
+  dipped: t("Dipped"),
+  glaze: t("Running glaze"),
+  inside: t("Coloured inside"),
+  rings: t("Rings"),
+  waves: t("Waves"),
+  spiral: t("Spiral"),
+  checks: t("Checks"),
+  turn: t("All filaments in turn"),
+};
+export const SPOOL: Names<keyof typeof SPOOLS> = {
+  rainbow: t("Rainbow"),
+  sunset: t("Sunset"),
+  ocean: t("Ocean"),
+  forest: t("Forest"),
+};
 export const PART: Names<PartName> = {
   pot: t("Pot"),
   picture: t("Picture"),
@@ -145,6 +177,11 @@ export const PART: Names<PartName> = {
   stand: t("Stand"),
   cup: t("Wick cup"),
   dipstick: t("Dipstick"),
+  pattern: t("Pattern"),
+  rim: t("Rim"),
+  foot: t("Foot"),
+  inside: t("Inside"),
+  stripes: t("Stripes"),
 };
 
 export const options = <K extends string>(names: Names<K>): [K, string][] =>
