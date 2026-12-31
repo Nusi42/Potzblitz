@@ -1,7 +1,7 @@
 {
   "kit": "Schichtarbeit",
-  "version": "0.40.1",
-  "commit": "67b8788",
+  "version": "0.40.2",
+  "commit": "368957d",
   "files": {
     "build/one-file.ts": "b63b610af88c370ca34e13d92004e60b198050a9f66e1e8b584805475302b096",
     "build/sw.js": "8acabf590f60dc0b46407a9a0a8c5cb9dc3861f2d4cad8fe8cc3406ea912cd4b",
@@ -99,7 +99,7 @@
     "ui/pictures.ts": "43bbc86cc5c4b7eb808bec38722a3ca9035b4f4afe551d99573b7061dc35e6ef",
     "ui/rows.ts": "be480b3d60eeedeb4855bc98d745ef221b218d2a18f561d0ce6b890dd51c7e1e",
     "ui/tools.ts": "245b9ae129fd231b4f3be507137e5cc0a4f2852930c9b34417538f786a56d159",
-    "ui/view.css": "b94fdb8a05e9e2793e609ab6eacc2c5b6acf91a4858fe1d2ca81affeee9d20c7",
+    "ui/view.css": "5a2d8c31a00ecd6997e3f88e7827bd7da5d9c52c2d6bb6326a146a166e634e05",
     "ui/words.ts": "4316cac6dd20b169259a7a626ed8cd162ea959ab7068a00d19331f15334dcf32",
     "view/edges.ts": "7e3f3ba499ad18f695309b32dfcf29c3a73c79fcba5139937ea0c8f716a68c8a",
     "view/gestures.ts": "5cbcbf1880c2b0d54de4158183bb90cef0d06a228f10f7b8c027377eabaa281c",
