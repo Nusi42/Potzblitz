@@ -6,13 +6,13 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { SHUT, grooves } from "../engine/extras.ts";
 import { surface } from "../engine/surface.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
 
 const styled = (name: string): Design =>
   CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);
-const made = async (d: Design) => {
+const made = async (d: Design, step = 2) => {
   const k = await freshKernel();
-  const { parts, problems } = build(k, d, 2);
+  const { parts, problems } = build(k, d, step);
   assert.deepEqual(problems, []);
   const part = (name: PartName) => {
     const p = parts.find((p) => p.name === name) ?? assert.fail(`no ${name}`);
@@ -24,14 +24,20 @@ const made = async (d: Design) => {
 for (const name of ["Terracotta", "Dipped", "Lantern"])
   test(`${name}: the hidden tray goes on, turns shut and stays`, async () => {
     const d = toDesign({ ...styled(name), water: "tray", reservoir: 20 });
-    const { part } = await made(d);
+    // As fine as a file: the corners of a coarser seam touch when turned.
+    const { part } = await made(d, 0.8);
     const [pot, tray] = [part("pot"), part("tray")];
     // The pot stands on its plug, 20 mm above the tray's floor.
     const at = (up: number, turn = 0) =>
       tray.intersect(pot.rotate([0, 0, turn]).translate([0, 0, d.floor + 20 + up])).volume();
     for (const up of [0.1, 2, 4, 6, 9]) assert.ok(at(up, -SHUT) < 0.5, `open, ${up} mm up`);
-    for (const turn of [-30, -20, -10, 0]) assert.ok(at(0.1, turn) < 0.5, `turned by ${turn}`);
+    for (const turn of [-30, -20, -10]) assert.ok(at(0.1, turn) < 0.5, `turned by ${turn}`);
+    assert.ok(at(0.05) < 0.5, "no room when shut");
     assert.ok(at(1.5) > 5, "it comes off when shut");
+    // In print, 0.6 mm of play rattled. Turned on a little, there is none.
+    assert.ok(at(0.3) > 0.5, "it rattles when shut");
+    assert.ok(at(0.05, 7) > 0.2, "it never gets tight");
+    assert.ok(at(0.05, 1) < 0.2, "it is tight too early");
   });
 
 test("the tray around takes the pot from above", async () => {
@@ -58,11 +64,20 @@ test("the tray around takes the pot from above", async () => {
 
 test("legs go into the saucer", async () => {
   for (const legs of ["straight", "splayed"] as const) {
-    const { part, k } = await made(toDesign({ water: "saucer", legs, legCount: 3 }));
+    const { parts, part, k } = await made(toDesign({ water: "saucer", legs, legCount: 3 }));
     const [saucer, feet] = [part("saucer"), part("legs")];
     assert.equal(feet.size[2].toFixed(1), "65.4");
     const thick = k.Manifold.cylinder(8, 200).subtract(saucer.trimByPlane([0, 0, -1], -8));
     assert.ok(thick.volume() > 3 * 5 * 7 * 7, "no sockets");
+    // In print, a peg with 0.4 mm of play fell out: now only its ridges are pressed.
+    const placed = (name: PartName) =>
+      solidOf(k, fitted(parts.find((p) => p.name === name) ?? assert.fail(name)));
+    const pressed = (aside: number) =>
+      placed("saucer")
+        .intersect(placed("legs").translate([aside, 0, 0]))
+        .volume() / 3;
+    assert.ok(pressed(0) > 0.3 && pressed(0) < 4, `pressed by ${pressed(0)} mm³`);
+    assert.ok(pressed(0.3) > pressed(0) + 2, "it wobbles");
   }
 });
 

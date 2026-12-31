@@ -20,6 +20,14 @@ const PLUG = 6;
 const LUG = 1.6;
 /** Degrees to turn until it is shut. */
 export const SHUT = 40;
+/**
+ * Lugs and their ways are a thread, so much lower at each degree: turning pulls the pot down onto
+ * the slanted seam, which holds it in the middle. Shut there is a trace of play, for prints that
+ * come out thicker; where it is left, one turns on for a few degrees until it is tight.
+ */
+const PITCH = 0.025;
+const TRACE = 0.1;
+const BEYOND = 8;
 
 /** How deep the water in the hidden tray can get, at most as the setting says. */
 export const trayWater = (d: Design): number =>
@@ -76,13 +84,20 @@ export function parted(
     ]);
   const above = over(h);
   const low = h - PLUG;
+  /** Makes a thread of the upper side of a ring that begins at this angle. */
+  const thread = (ring: Manifold, from: number) =>
+    ring
+      .warp((v) => {
+        if (v[2] > low + 0.01) v[2] -= PITCH * ((Math.atan2(v[1], v[0]) * 180) / Math.PI + from);
+      })
+      .rotate([0, 0, from]);
   const lug = turn(
     [
       [plug - 1, low],
       [plug + LUG, low],
-      [plug + LUG, low + 0.8],
-      [plug, low + 0.8 + LUG],
-      [plug - 1, low + 0.8 + LUG],
+      [plug + LUG, low + 1],
+      [plug, low + 1 + LUG],
+      [plug - 1, low + 1 + LUG],
     ],
     30,
   );
@@ -96,11 +111,12 @@ export function parted(
     [
       [plug - 1, low - 0.5],
       [wide, low - 0.5],
-      [wide, low + 1],
-      [plug, low + 1 + LUG + PLAY + 0.1],
-      [plug - 1, low + 1 + LUG + PLAY + 0.1],
+      // As steep as the lug, and as far above it as there is play when shut.
+      [wide, low + 1 + TRACE + LUG - (wide - plug)],
+      [plug, low + 1 + TRACE + LUG],
+      [plug - 1, low + 1 + TRACE + LUG],
     ],
-    34 + SHUT,
+    32 + SHUT + BEYOND,
   );
   const gate = turn(
     [
@@ -113,9 +129,9 @@ export function parted(
   );
   let tray = filled.subtract(above).subtract(tube(plug + PLAY, h, 0, 0, d.floor));
   for (let i = 0; i < 3; i++) {
-    upper = upper.add(lug.rotate([0, 0, 120 * i - 15]));
+    upper = upper.add(thread(lug, -15).rotate([0, 0, 120 * i]));
     tray = tray
-      .subtract(way.rotate([0, 0, 120 * i - 17 - SHUT]))
+      .subtract(thread(way, -17 - SHUT).rotate([0, 0, 120 * i]))
       .subtract(gate.rotate([0, 0, 120 * i - 18 - SHUT]));
   }
   return {
@@ -246,6 +262,8 @@ export function wrapped(
 /** The floor that legs go into, and the square peg on each. */
 export const LEG_FLOOR = 8;
 export const PEG = 7;
+/** The play of a peg on each side, and how far the ridge on each side stands out: it is pressed in. */
+export const GRIP = { play: 0.1, ridge: 0.25 };
 /** Half as wide at the foot and at the top, and how far out it stands for its height, if splayed. */
 export const LEG = { foot: 5, top: 8, splay: 0.25 };
 /** Legs for a plate with this radius at each angle, to print and in place, and their sockets. */
@@ -259,6 +277,23 @@ export function legs(
   const all: Manifold[] = [];
   const fitted: Manifold[] = [];
   const sockets: Manifold[] = [];
+  const square = (half: number, z: number) =>
+    Manifold.cube([2 * half, 2 * half, 0.01], true).translate([0, 0, z]);
+  // The first layers of the plate are pressed wide, so the hole is wider there.
+  const open = PEG / 2 + GRIP.play;
+  const socket = Manifold.cube([2 * open, 2 * open, 12], true).add(
+    Manifold.hull([square(open + 0.7, 0), square(open + 0.6, 0.2), square(open, 0.8)]),
+  );
+  const ridge = (stand: number, z: number) =>
+    Manifold.cylinder(0.01, 1, 1, 4)
+      .scale([stand + 0.5, 0.6 + stand, 1])
+      .translate([PEG / 2 - 0.5, 0, z]);
+  const ridged = Manifold.hull([ridge(GRIP.ridge, 0), ridge(GRIP.ridge, 4), ridge(0, 5.3)]);
+  const peg = Manifold.union([
+    Manifold.cube([PEG, PEG, 6], true).translate([0, 0, 2]),
+    Manifold.hull([square(PEG / 2, 5), square(PEG / 2 - 0.4, 5.39)]),
+    ...[0, 90, 180, 270].map((turned) => ridged.rotate([0, 0, turned])),
+  ]);
   for (let i = 0; i < n; i++) {
     const a = (i + 0.5) / n;
     const r = radius(a) - 10;
@@ -266,14 +301,12 @@ export function legs(
       throw new Error("The foot is too narrow for these legs.");
     const w = TURN * a;
     sockets.push(
-      Manifold.cube([PEG + 2 * PLAY, PEG + 2 * PLAY, 12], true)
-        .rotate([0, 0, (180 * w) / Math.PI])
-        .translate([r * Math.sin(w), -r * Math.cos(w), 0]),
+      socket.rotate([0, 0, (180 * w) / Math.PI]).translate([r * Math.sin(w), -r * Math.cos(w), 0]),
     );
     const disc = (r: number, y: number, z: number) =>
       Manifold.cylinder(0.2, r, r, 40).translate([0, y, z]);
     const leg = Manifold.hull([disc(LEG.foot, -out, 0), disc(LEG.top, 0, d.legHeight - 0.2)]).add(
-      Manifold.cube([PEG, PEG, 6.4], true).translate([0, 0, d.legHeight + 2.2]),
+      peg.translate([0, 0, d.legHeight]),
     );
     all.push(leg.translate([20 * i, 0, 0]));
     fitted.push(

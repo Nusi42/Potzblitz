@@ -52,7 +52,9 @@ export function closed(share: number): void {
           for (const b of placed.slice(i + 1)) {
             const both = a.solid.intersect(b.solid).volume();
             const what = `${name}, ${over.water}: ${a.part} and ${b.part}`;
-            assert.ok(both < 1, `${what} share ${both.toFixed(1)} mm³`);
+            // The ridges on the pegs of legs are pressed in.
+            const most = b.part === "legs" ? 0.6 * design.legCount : 1;
+            assert.ok(both < most, `${what} share ${both.toFixed(1)} mm³`);
           }
       }
     }

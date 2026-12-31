@@ -85,13 +85,15 @@ side. Narrow vases, very low pots and pots with a flat back take none.
 
 Every part also knows its place in the finished pot, which the page shows as **Assembled**. The
 tests put all designs together with every watering and make sure that no two parts share space.
-How tight they sit, and whether the walls hold water, **has not been tried in print yet**.
+In a test print, ring, insert and dipstick of a small pot went in and out easily. Whether the walls hold water **has not been tried in print yet**.
 
 Other ways, in `engine/extras.ts`:
 
 - **Hidden tray**: the foot of the pot itself. The seam rises by 45° from a round plug to the
   outside, so both parts print without supports. Three lugs go down through gates; 40° further
-  the pattern lines up and it is shut. The plug begins above the water.
+  the pattern lines up and it is shut. Lugs and their ways are a thread, 1 mm lower over these 40°: turning pulls the pot
+  onto the slanted seam, which holds it in the middle. Shut, 0.1 mm of play is left, which a few degrees more take away.
+  In a test print with 0.6 mm it held but rattled. The plug begins above the water.
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
   at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
   chosen another watering.
@@ -100,7 +102,8 @@ Other ways, in `engine/extras.ts`:
 - **Holes for cords** (`engine/holes.ts`): three to five, as wide and as far below the rim as wanted, but never so close to it that less
   than 4 mm are left above. They can have a thicker ring inside the wall, which begins by 45°; an insert is narrower there.
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
-  bring one.
+  bring one. A peg has 0.1 mm of play on each side and a ridge in its middle that is pressed in by 0.15 mm; the hole is
+  wider in the first layers. In a test print, plain pegs with 0.4 mm of play fell out.
 - **Little feet** are a part of the pot, or of the saucer or tray below it, which leaves the pot its way out.
   They end inside the wall. A design with feet brings them, and the next one takes them away.
 - **Glass tubes**: the pot is full, with holes down to the floor.
@@ -140,7 +143,7 @@ printed in PLA on one printer, a dovetail went all the way down at every value: 
 at 0.1 smoothly with a trace of it, and from 0.15 on it was loose. The usual value is 0.1 since two dovetails have to go in at once. It is a
 setting that stays with the user from design to design, since printers differ. The first layers, which are pressed wide, stay 0.3 mm further away. The wall is thicker around the
 slots, inside. Tests put groups together, lift them, pull them, and make sure that no slot goes through.
-**Whole pots have not been put together in print yet.**
+In a test print of three pots, on trays and with a reservoir, the middle one went all the way down into both others, and nothing wobbled.
 
 `engine/fittest.ts` makes a small print to find the clearance: one dovetail, and its slot with five clearances
 around the one that is set, each written on its piece. Both come from the function that makes those of the pots,
