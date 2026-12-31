@@ -1,7 +1,8 @@
 // A closed solid from a surface: outside, rim, inside and floor in one piece.
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Design } from "./design.ts";
-import { surface } from "./surface.ts";
+import { aside, surface } from "./surface.ts";
+import { faceted } from "./textures.ts";
 
 const TURN = 2 * Math.PI;
 /** The hollow is never narrower than this, in mm. */
@@ -29,8 +30,12 @@ export interface Shell extends Triangles {
 export function shell(d: Design, step: number): Shell {
   const s = surface(d);
   // Columns lie on the corners of the section or the pattern, so edges stay sharp.
-  const cut = d.texture === "facets" || d.texture === "gem";
-  const often = cut ? 2 * d.count : d.section === "round" ? 1 : 2 * Math.max(3, d.sides);
+  const cut = faceted(d);
+  const often = cut
+    ? 2 * Math.max(3, d.count)
+    : d.section === "round"
+      ? 1
+      : 2 * Math.max(3, d.sides);
   const around = often * Math.ceil(Math.max(48, (Math.PI * d.diameter) / step) / often);
   const rows = d.texture === "none" ? 1 : d.rows;
   const up = rows * Math.ceil(Math.max(24, d.height / step) / rows);
@@ -71,11 +76,15 @@ export function shell(d: Design, step: number): Shell {
     if (j > 0) join((j - 1) * around, j * around);
   }
   let steep = 0;
-  for (let j = 1; j <= up; j++)
+  for (let j = 1; j <= up; j++) {
+    const [low, high] = [aside(d, ((j - 1) / up) * d.height), aside(d, (j / up) * d.height)];
     for (let i = 0; i < around; i++) {
-      const out = (radii[j]?.[i] ?? 0) - (radii[j - 1]?.[i] ?? 0);
+      const w = TURN * s.turned(i / around, j / up);
+      const moved = (high[0] - low[0]) * Math.sin(w) - (high[1] - low[1]) * Math.cos(w);
+      const out = moved + (radii[j]?.[i] ?? 0) - (radii[j - 1]?.[i] ?? 0);
       if (out > 1.43 * (d.height / up)) steep++;
     }
+  }
   /** Closes a ring with a fan; `down` for one that is seen from below. */
   const fan = (ring: number, z: number, down: boolean) => {
     const middle = positions.length / 3;

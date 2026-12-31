@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
+import { coloured } from "../app/wear.ts";
 import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
 
 export const SHARES = 14;
@@ -38,7 +39,9 @@ export function closed(share: number): void {
           const solid = solidOf(k, part);
           const what = `${name}, ${over.water}: ${part.name}`;
           assert.equal(solid.status(), "NoError", what);
-          assert.ok(solid.volume() > 100, what);
+          // What has a colour of its own may be a dot, and leave the rest in pieces.
+          assert.ok(solid.volume() > (part.inPot ? 0.5 : 100), what);
+          if (part.inPot || coloured(design)) continue;
           const pieces = part.name === "legs" ? design.legCount : 1;
           assert.equal(solid.decompose().length, pieces, `${what} is in pieces`);
         }

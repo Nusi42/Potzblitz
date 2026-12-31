@@ -10,6 +10,7 @@ import { DEFAULTS, LIMITS, toDesign, type Design } from "../engine/design.ts";
 import { plain } from "../engine/filaments.ts";
 import { COLOURS_FROM, CONVERTS, LOOKS, MARK_LIMITS } from "../engine/marks.ts";
 import { freshKernel } from "../engine/testing.ts";
+import { REPEATS, STROKE_LIMITS, TOOLS } from "../engine/drawing.ts";
 import { EDGES, STRIPES } from "../engine/zones.ts";
 import { FINISHES } from "../kit/print/colour.ts";
 import { FONTS } from "../kit/print/text.ts";
@@ -42,6 +43,9 @@ const CHOICES: Record<string, readonly string[]> = {
   rim: design.RIMS,
   texture: design.TEXTURES,
   water: design.WATERS,
+  leaning: design.LEANINGS,
+  tool: TOOLS,
+  repeat: REPEATS,
   open: design.OPENS,
   legs: design.LEGS,
   use: design.USES,
@@ -58,18 +62,20 @@ interface Promised {
   choices: Record<string, readonly string[]>;
   limits: Limits;
   mark: Limits;
+  stroke?: Limits;
 }
 const PROMISED = "tests/choices.json";
 const promised = (): Promised => JSON.parse(readFileSync(PROMISED, "utf8")) as Promised;
 /** What a file may have that this version would change or leave out. */
 function broken(): string[] {
-  const { choices, limits, mark } = promised();
+  const { choices, limits, mark, stroke = {} } = promised();
   const out = Object.entries(choices).flatMap(([name, all]) =>
     all.filter((v) => !CHOICES[name]?.includes(v)).map((v) => `${name} has no ${v} any more`),
   );
   for (const [was, now] of [
     [limits, LIMITS],
     [mark, MARK_LIMITS],
+    [stroke, STROKE_LIMITS],
   ] as [Limits, Limits][])
     for (const [name, [min, max]] of Object.entries(was)) {
       const [low, high] = now[name] ?? [Infinity, -Infinity];
@@ -77,6 +83,12 @@ function broken(): string[] {
     }
   return out;
 }
+
+const DRAWN = [
+  { tool: "brush", size: 50, ink: 1, at: [100, 200, 600, 700, 1100, 200] },
+  { tool: "spray", size: 200, ink: 0, at: [500, 500] },
+  { tool: "eraser", size: 30, ink: 0, at: [600, 700, 650, 750] },
+];
 
 /** Designs in which nothing is as usual. */
 function* unusual(): Generator<Design> {
@@ -112,7 +124,11 @@ function* unusual(): Generator<Design> {
     ...{ floor: 3, water: "cup", reservoir: 25, tubes: 4, tubeWidth: 22, use: "wall" },
     ...{ open: "slots", openCount: 14, openRows: 4, bar: 4, bands: 2, bandGap: 9, bandsUp: 0.6 },
     ...{ rimZone: 0.2, footZone: 0.25, zoneEdge: "drips", zoneWaves: 11, stripes: "rings" },
-    ...{ stripeCount: 6, stripeRows: 5, stripeWide: 0.4, stripeTurns: 0.5 },
+    ...{ stripeCount: 6, stripeRows: 5, stripeWide: 0.4, stripeTurns: 0.5, stripeAround: 30 },
+    ...{ leaning: "bow", lean: 0.3, leanTo: -45, plainTilt: 0.2, patternBelow: true },
+    ...{ patternWide: 0.7, patternAround: 60, inlaid: true, zoneTilt: 0.5 },
+    ...{ repeat: "diagonal", shift: 0.25, strands: 3, gap: 2, leftwards: true },
+    ...{ drawUp: 0.4, drawAround: 20, drawing: DRAWN },
     ...marks,
   });
   yield toDesign({
@@ -121,6 +137,7 @@ function* unusual(): Generator<Design> {
     ...{ texture: "knit", section: "star", rim: "zigzag", reservoir: 20 },
   });
   yield toDesign({ ...common, name: "Vase", solid: true, texture: "seigaiha", twist: -90 });
+  yield toDesign({ ...common, name: "Drawn", texture: "drawn", drawing: DRAWN, count: 5, rows: 2 });
 }
 
 if (process.argv.includes("--write")) {
@@ -130,7 +147,12 @@ if (process.argv.includes("--write")) {
   );
   const gone = existsSync(PROMISED) && JSON.stringify(broken()) !== "[]" ? broken() : [];
   if (gone.length > 0) throw new Error(gone.join("; "));
-  const all: Promised = { choices: CHOICES, limits: LIMITS, mark: MARK_LIMITS };
+  const all: Promised = {
+    choices: CHOICES,
+    limits: LIMITS,
+    mark: MARK_LIMITS,
+    stroke: STROKE_LIMITS,
+  };
   writeFileSync(PROMISED, `${JSON.stringify(all, null, 2)}\n`);
 }
 
@@ -141,7 +163,12 @@ test("every file that a version wrote opens as it did, and the newest have every
 test("no choice goes, no limit becomes narrower, and every new one is promised", () => {
   assert.deepEqual(broken(), []);
   const now = JSON.parse(
-    JSON.stringify({ choices: CHOICES, limits: LIMITS, mark: MARK_LIMITS }),
+    JSON.stringify({
+      choices: CHOICES,
+      limits: LIMITS,
+      mark: MARK_LIMITS,
+      stroke: STROKE_LIMITS,
+    }),
   ) as Promised;
   assert.deepEqual(promised(), now, "write anew: node tests/saved.test.ts --write");
 });

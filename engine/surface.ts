@@ -3,7 +3,7 @@
 // twist, rim and pattern, and the solid made of it is always closed.
 import { chance } from "./chance.ts";
 import { KNOTS, type Design } from "./design.ts";
-import { PATTERNS } from "./textures.ts";
+import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
 
 export interface Surface {
   /** The angle in the world of a place, in turns; 0 is in front. */
@@ -11,6 +11,8 @@ export interface Surface {
   /** Without the pattern. */
   base(a: number, v: number): number;
   outer(a: number, v: number): number;
+  /** How much of the pattern is there, 0 to 1, or of one of its inks. */
+  much(a: number, v: number, ink?: number): number;
   z(a: number, v: number): number;
 }
 
@@ -65,6 +67,17 @@ function heart(a: number): number {
   return r + (next - r) * (at - i);
 }
 
+/** An uneven round, as water leaves a stone; at most 1. */
+const PEBBLE = (() => {
+  const at = (a: number) =>
+    1 +
+    0.17 * Math.cos(TURN * (a - 0.13)) +
+    0.11 * Math.cos(TURN * (2 * a + 0.2)) +
+    0.05 * Math.cos(TURN * (3 * a - 0.35));
+  const most = Math.max(...Array.from({ length: 720 }, (_, i) => at(i / 720)));
+  return (a: number) => at(a) / most;
+})();
+
 /** The section: a part of the full radius for each angle, 1 for round. */
 function sectionAt({ section, sides, sharp }: Design, a: number, much: number): number {
   const s = sharp * much;
@@ -93,8 +106,19 @@ function sectionAt({ section, sides, sharp }: Design, a: number, much: number): 
       return 1 - s * (1 - heart(a));
     case "drop":
       return 1 - 0.45 * s * (1 - away(a) ** 3);
+    case "lens": {
+      // Two arcs that meet in an edge on the left and on the right.
+      const c = Math.abs(Math.cos(TURN * a));
+      const out = (1 - LENS ** 2) / (2 * LENS);
+      return 1 - s * (1 - (Math.sqrt((out * c) ** 2 + 1) - out * c));
+    }
+    case "pebble":
+      return 1 - s * (1 - PEBBLE(a));
   }
 }
+
+/** How deep a lens is, as a part of how wide. */
+const LENS = 0.55;
 
 const MORPH: Record<Design["morph"], (v: number) => number> = {
   all: () => 1,
@@ -128,7 +152,9 @@ function rimAt({ rim, rimCount }: Design, a: number): number {
 
 /** The distance along a ray to flat triangles between corners that lie on `base`. */
 function faces(d: Design, base: Surface["base"], turned: Surface["turned"]) {
-  const { count, rows, height, depth, seed, texture } = d;
+  const { rows, height, depth, seed, texture } = d;
+  // Fewer make no body.
+  const count = Math.max(3, d.count);
   const loose = texture === "facets";
   const corner = (i: number, j: number): [number, number, number] => {
     const n = ((i % count) + count) % count;
@@ -193,6 +219,39 @@ function faces(d: Design, base: Surface["base"], turned: Surface["turned"]) {
   };
 }
 
+/** Whether the pattern lies flush in the wall, which takes a filament of its own. */
+export const flush = (d: Design): boolean =>
+  d.inlaid && !d.solid && d.filaments.length > 1 && d.wears.pattern >= 0 && !isFaceted(d);
+
+/** Why a pot cannot lean: what stands in it or hangs it needs a straight one. */
+export const straight = (d: Design): boolean =>
+  d.use !== "stand" || d.open !== "none" || !["none", "saucer"].includes(d.water);
+
+/** How far the middle is aside at a height, across and to the back, in mm. */
+export function aside(d: Design, z: number): [x: number, y: number] {
+  if (d.leaning === "none" || (straight(d) && !d.solid)) return [0, 0];
+  const v = Math.max(0, z / d.height);
+  // They all leave the foot upright, so the saucer fits, and none leans out by more than 45°.
+  const by = {
+    lean: v <= 1 ? v * v : 2 * v - 1,
+    bow: 0.6 * Math.sin(Math.PI * Math.min(1, v)) ** 2,
+    sway: 0.3 * Math.min(1, v) * Math.sin(TURN * Math.min(1, v)),
+  }[d.leaning];
+  const w = (TURN * d.leanTo) / 360;
+  return [by * d.lean * d.height * Math.sin(w), -by * d.lean * d.height * Math.cos(w)];
+}
+/** Moves corners to where they are in a pot that leans. */
+export function leaned(d: Design, positions: Float32Array): Float32Array {
+  if (d.leaning === "none") return positions;
+  const out = positions.slice();
+  for (let i = 0; i < out.length; i += 3) {
+    const [x, y] = aside(d, out[i + 2] ?? 0);
+    out[i] = (out[i] ?? 0) + x;
+    out[i + 1] = (out[i + 1] ?? 0) + y;
+  }
+  return out;
+}
+
 export function surface(d: Design): Surface {
   const radius = d.diameter / 2;
   // A face looks to the front, whatever is turned.
@@ -207,22 +266,40 @@ export function surface(d: Design): Surface {
   const free = (a: number, v: number) => radius * outlineAt(d, v) * sectionAt(d, a, morph(v));
   const base = (a: number, v: number) => flat(free(a, v), a, v);
   const pattern = PATTERNS[d.texture];
-  const cut = d.texture === "facets" || d.texture === "gem" ? faces(d, free, turned) : undefined;
+  const cut = isFaceted(d) ? faces(d, free, turned) : undefined;
   // The pattern fades at the foot and at the rim, so both print cleanly.
   // Above a plain foot it comes out by 45°, which prints without supports.
-  const plain = (v: number) =>
-    d.plain > 0 ? Math.max(0, ((v - d.plain) * d.height) / Math.max(1, d.depth)) : 1;
-  const fade = (v: number) => Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, plain(v));
+  const soft = Math.max(1, d.depth);
+  const middle = d.patternAround / 360;
+  const plain = (a: number, v: number) => {
+    let much = 1;
+    if (d.plain > 0 || d.plainTilt > 0) {
+      const border = d.plain + d.plainTilt * (0.5 + 0.5 * Math.sin(TURN * (a - middle)));
+      const above = ((v - border) * d.height) / soft;
+      much = Math.max(0, d.patternBelow ? -above : above);
+    }
+    if (d.patternWide < 1) {
+      const off = Math.abs(a - middle - Math.round(a - middle));
+      much = Math.min(much, ((d.patternWide / 2 - off) * Math.PI * d.diameter) / soft);
+    }
+    return Math.max(0, much);
+  };
+  const fade = (a: number, v: number) =>
+    Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, plain(a, v));
   const faceted = (a: number, v: number) => {
-    const much = Math.min(1, plain(v));
+    const much = Math.min(1, plain(a, v));
     const r = free(a, v);
     return much > 0 && cut ? r + (cut(a, v) - r) * much : r;
   };
+  const much = (a: number, v: number, ink?: number) =>
+    (ink === undefined ? pattern(fract(a), v, d) : inked(d, fract(a), v, ink)) * fade(a, v);
+  const out = flush(d) ? 0 : d.depth;
   return {
     turned,
     base,
+    much,
     outer: (a, v) =>
-      flat(cut ? faceted(a, v) : free(a, v) + d.depth * pattern(fract(a), v, d) * fade(v), a, v),
+      flat(cut ? faceted(a, v) : free(a, v) + (out > 0 ? out * much(a, v) : 0), a, v),
     z: (a, v) => v * d.height + rimAt(d, a) * d.rimHeight * v ** 3,
   };
 }

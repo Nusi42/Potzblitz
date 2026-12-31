@@ -12,9 +12,25 @@ angle and height. It is the product of what is chosen:
   facets are flat triangles between corners on the surface instead.
 
 So everything goes with everything. What cannot be made this way is a handle or a spout.
-A **plain foot** leaves the pattern out below; it comes out above by 45°.
+A **plain foot** leaves the pattern out below; it comes out above by 45°. Its border may be slanted,
+the pattern may be below it instead of above, and it may go only part of the way around.
+
+A pot that **leans** is made upright and bent when it is done (`aside`): each height moves aside as a
+whole, never by more than 45°. The foot stays where it is, so a saucer fits. What has to go in from
+above, or through the wall, needs an upright pot, so leaning is for closed ones and those with a saucer.
 
 `engine/catalogue.ts` holds the designs to begin with. They are only data.
+
+## Drawn patterns
+
+The pattern "My own" is a list of strokes on one tile (`engine/drawing.ts`), in thousandths of its
+width: brush, spray and eraser, each in a filament counted on from that of the pattern. A tile is a
+picture of 176 × 176 places for each filament, and holds how much of a stroke is there. What leaves it comes in on the
+other side, as far as it is repeated there. It goes all around in rows that may be moved on, in one row, in one column,
+only once, or **diagonally**: then the tile is turned as a whole, by the angle at which the garlands meet
+themselves again behind the pot.
+
+`engine/drawings.ts` holds the strokes of the designs of this kind. `app/drawn.ts` is the canvas.
 
 ## A solid of it
 
@@ -126,7 +142,11 @@ their group is open, and anew when the pot has changed.
 Places on the pot can have filaments of their own (`engine/zones.ts`): what stands out of the pattern, the
 rim, the foot, the inside, and stripes. Each is cut out of the finished pot, in this order, and becomes a
 body that lies in the rest without a gap. How often a printer with one nozzle changes the filament is counted layer
-by layer (`filamentChanges` of the kit).
+by layer (`filamentChanges` of the kit). A pattern can also lie **flush** in the wall: then it does not stand out, and its places are
+cut 0.8 mm deep and filled. A drawing and terrazzo take several filaments.
+
+A design of the catalogue may bring its filaments (`app/wear.ts`), which its small picture shows. It does so only while the user has
+not chosen any of their own; otherwise only those that are missing are added. A drawing of the user is never lost to a design.
 
 A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
 

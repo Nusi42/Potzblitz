@@ -1,0 +1,185 @@
+{
+  "settings": {
+    "style": "",
+    "name": "Drawn",
+    "height": 120,
+    "diameter": 120,
+    "outline": [
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1,
+      1,
+      0.95,
+      0.9,
+      0.85
+    ],
+    "smooth": false,
+    "section": "round",
+    "sides": 6,
+    "sharp": 1,
+    "morph": "all",
+    "twist": 0,
+    "leaning": "none",
+    "lean": 0.2,
+    "leanTo": 90,
+    "rim": "flat",
+    "rimCount": 8,
+    "rimHeight": 8,
+    "texture": "drawn",
+    "count": 5,
+    "rows": 2,
+    "depth": 3,
+    "seed": 1,
+    "plain": 0,
+    "plainTilt": 0,
+    "patternBelow": false,
+    "patternWide": 1,
+    "patternAround": 0,
+    "inlaid": false,
+    "drawing": [
+      {
+        "tool": "brush",
+        "size": 50,
+        "ink": 1,
+        "at": [
+          100,
+          200,
+          600,
+          700,
+          1100,
+          200
+        ]
+      },
+      {
+        "tool": "spray",
+        "size": 200,
+        "ink": 0,
+        "at": [
+          500,
+          500
+        ]
+      },
+      {
+        "tool": "eraser",
+        "size": 30,
+        "ink": 0,
+        "at": [
+          600,
+          700,
+          650,
+          750
+        ]
+      }
+    ],
+    "repeat": "all",
+    "shift": 0,
+    "strands": 2,
+    "gap": 1,
+    "leftwards": false,
+    "drawUp": 0.5,
+    "drawAround": 0,
+    "open": "none",
+    "openCount": 16,
+    "openRows": 5,
+    "bar": 3,
+    "bands": 0,
+    "bandGap": 5,
+    "bandsUp": 0.8,
+    "wall": 2,
+    "floor": 2.4,
+    "water": "none",
+    "reservoir": 30,
+    "overflow": true,
+    "tubes": 3,
+    "tubeWidth": 20,
+    "legs": "none",
+    "legCount": 4,
+    "legHeight": 60,
+    "use": "stand",
+    "solid": false,
+    "picture": {
+      "what": "",
+      "font": "rounded",
+      "convert": "shape",
+      "invert": false,
+      "colourFrom": "filaments",
+      "colours": 4,
+      "look": "raised",
+      "size": 45,
+      "depth": 0.8,
+      "around": 0,
+      "up": 0.4,
+      "times": 1
+    },
+    "text": {
+      "what": "",
+      "font": "rounded",
+      "convert": "shape",
+      "invert": false,
+      "colourFrom": "filaments",
+      "colours": 4,
+      "look": "raised",
+      "size": 16,
+      "depth": 0.8,
+      "around": 0,
+      "up": 0.8,
+      "times": 1
+    },
+    "rimZone": 0.15,
+    "footZone": 0.2,
+    "zoneEdge": "straight",
+    "zoneWaves": 14,
+    "zoneTilt": 0.35,
+    "stripes": "none",
+    "stripeCount": 8,
+    "stripeRows": 6,
+    "stripeWide": 0.5,
+    "stripeTurns": 0,
+    "stripeAround": 0,
+    "stripesInTurn": true,
+    "filaments": [
+      {
+        "name": "Sea",
+        "colour": "#0b2545",
+        "cycle": [
+          "#0b2545",
+          "#13708a"
+        ],
+        "metres": 7,
+        "finish": "silk"
+      },
+      {
+        "name": "Glass",
+        "colour": "#aaccee",
+        "cycle": [],
+        "metres": 5,
+        "finish": "translucent"
+      }
+    ],
+    "wears": {
+      "pot": 1,
+      "tray": 1,
+      "saucer": 1,
+      "legs": 1,
+      "inner": 1,
+      "insert": 1,
+      "stand": 1,
+      "cup": 1,
+      "dipstick": 1,
+      "picture": 0,
+      "text": 0,
+      "stripes": 0,
+      "pattern": 1,
+      "rim": 1,
+      "foot": 1,
+      "inside": 1
+    }
+  },
+  "figures": {
+    "width": 123.6849594116211,
+    "depth": 125.16466903686523,
+    "height": 120
+  }
+}

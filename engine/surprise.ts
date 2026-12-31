@@ -40,11 +40,15 @@ function mixed(chance: () => number): Design {
   const skin = from((d) =>
     plain ? d.texture === "none" : d.texture !== "none" && (section === "round" || !face(d)),
   );
-  const { texture, count, rows, plain: foot } = skin;
+  const { texture, count, rows, plain: foot, inlaid } = skin;
+  const { drawing, repeat, shift, strands, gap, leftwards, drawUp, drawAround } = skin;
+  const { plainTilt, patternBelow, patternWide, patternAround } = skin;
   return {
     ...body,
     ...{ section, sides, sharp, morph, rim, rimCount, rimHeight },
-    ...{ texture, count, rows, plain: foot },
+    ...{ texture, count, rows, plain: foot, inlaid },
+    ...{ drawing, repeat, shift, strands, gap, leftwards, drawUp, drawAround },
+    ...{ plainTilt, patternBelow, patternWide, patternAround },
     // Two strong shapes over each other are a mess.
     depth: section === "round" ? skin.depth : Math.min(skin.depth, 2),
     seed: 1 + Math.floor(chance() * LIMITS.seed[1]),

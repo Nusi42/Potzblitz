@@ -1,6 +1,7 @@
 // What is designed. The engine knows nothing of the page.
 
 import { FILAMENTS, toFilaments, toWears, WEARS, type Filament, type Wears } from "./filaments.ts";
+import { REPEATS, toDrawing, type Stroke } from "./drawing.ts";
 import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
@@ -16,7 +17,11 @@ export const SECTIONS = [
   "oval",
   "heart",
   "drop",
+  "lens",
+  "pebble",
 ] as const;
+/** How the middle of the pot moves aside going up. */
+export const LEANINGS = ["none", "lean", "bow", "sway"] as const;
 /** Where along the height that shape is; elsewhere the pot is round. */
 export const MORPHS = ["all", "top", "bottom", "middle"] as const;
 export const RIMS = ["flat", "waves", "petals", "zigzag", "battlement", "slant", "ears"] as const;
@@ -58,6 +63,13 @@ export const TEXTURES = [
   "sleepy",
   "grumpy",
   "cat",
+  "kumiko",
+  "spots",
+  "terrazzo",
+  "veins",
+  "contours",
+  "vine",
+  "drawn",
 ] as const;
 export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes"] as const;
 export const OPENS = ["none", "diamonds", "honeycomb", "slots", "rounds", "leaves"] as const;
@@ -87,6 +99,10 @@ export interface Design {
   morph: (typeof MORPHS)[number];
   /** Degrees from the foot to the rim. */
   twist: number;
+  leaning: (typeof LEANINGS)[number];
+  /** How far aside, as a part of the height, and to where, in degrees to the right of the front. */
+  lean: number;
+  leanTo: number;
   rim: (typeof RIMS)[number];
   rimCount: number;
   /** In mm. */
@@ -101,6 +117,27 @@ export interface Design {
   seed: number;
   /** The part of the height that stays without the pattern, from the foot. */
   plain: number;
+  /** How much of the height that border rises going half around the pot. */
+  plainTilt: number;
+  /** The pattern is below that border instead of above it. */
+  patternBelow: boolean;
+  /** How much of the way around has the pattern, and where its middle is, in degrees. */
+  patternWide: number;
+  patternAround: number;
+  /** In a filament of its own it lies flush in the wall. */
+  inlaid: boolean;
+  /** What the user drew for the pattern "drawn", and how it is repeated. */
+  drawing: readonly Stroke[];
+  repeat: (typeof REPEATS)[number];
+  /** Each row of "all" is moved on by this part of a tile. */
+  shift: number;
+  /** Of "diagonal": how many climb beside each other, the free rows between, and the way. */
+  strands: number;
+  gap: number;
+  leftwards: boolean;
+  /** Where a drawing is that is not repeated upwards or around. */
+  drawUp: number;
+  drawAround: number;
   /** Openings through the wall, how often around and up, and the bars between them in mm. */
   open: (typeof OPENS)[number];
   openCount: number;
@@ -139,6 +176,8 @@ export interface Design {
   /** The line that ends them, and how many waves, teeth or drips it has. */
   zoneEdge: (typeof EDGES)[number];
   zoneWaves: number;
+  /** How much of the height a slanted one rises. */
+  zoneTilt: number;
   stripes: (typeof STRIPES)[number];
   /** How many there are around and up, or how many waves each has. */
   stripeCount: number;
@@ -147,6 +186,8 @@ export interface Design {
   stripeWide: number;
   /** How often upright ones go around, besides what the pot is twisted. */
   stripeTurns: number;
+  /** Where the first upright one is, in degrees to the right of the front. */
+  stripeAround: number;
   /** Each has the next filament of the list. */
   stripesInTurn: boolean;
   /** Those in the printer, and which of them each part is printed in. */
@@ -166,6 +207,9 @@ export const DEFAULTS: Design = {
   sharp: 1,
   morph: "all",
   twist: 0,
+  leaning: "none",
+  lean: 0.2,
+  leanTo: 90,
   rim: "flat",
   rimCount: 8,
   rimHeight: 8,
@@ -175,6 +219,19 @@ export const DEFAULTS: Design = {
   depth: 3,
   seed: 1,
   plain: 0,
+  plainTilt: 0,
+  patternBelow: false,
+  patternWide: 1,
+  patternAround: 0,
+  inlaid: false,
+  drawing: [],
+  repeat: "all",
+  shift: 0,
+  strands: 2,
+  gap: 1,
+  leftwards: false,
+  drawUp: 0.5,
+  drawAround: 0,
   open: "none",
   openCount: 16,
   openRows: 5,
@@ -200,11 +257,13 @@ export const DEFAULTS: Design = {
   footZone: 0.2,
   zoneEdge: "straight",
   zoneWaves: 14,
+  zoneTilt: 0.35,
   stripes: "none",
   stripeCount: 8,
   stripeRows: 6,
   stripeWide: 0.5,
   stripeTurns: 0,
+  stripeAround: 0,
   stripesInTurn: false,
   filaments: FILAMENTS,
   wears: WEARS,
@@ -216,13 +275,23 @@ export const LIMITS = {
   sides: [2, 24],
   sharp: [0, 1],
   twist: [-720, 720],
+  lean: [0, 0.5],
+  leanTo: [-180, 180],
   rimCount: [1, 40],
   rimHeight: [0, 60],
-  count: [3, 120],
+  count: [1, 120],
   rows: [1, 80],
   depth: [0, 15],
   seed: [1, 999],
   plain: [0, 0.8],
+  plainTilt: [0, 1],
+  patternWide: [0.1, 1],
+  patternAround: [-180, 180],
+  shift: [0, 1],
+  strands: [1, 12],
+  gap: [0, 6],
+  drawUp: [0, 1],
+  drawAround: [-180, 180],
   openCount: [3, 60],
   openRows: [1, 30],
   bar: [1.2, 15],
@@ -239,14 +308,16 @@ export const LIMITS = {
   rimZone: [0.02, 0.9],
   footZone: [0.02, 0.9],
   zoneWaves: [2, 60],
+  zoneTilt: [0, 0.9],
   stripeCount: [1, 40],
   stripeRows: [1, 40],
   stripeWide: [0.05, 1],
   stripeTurns: [-3, 3],
+  stripeAround: [-180, 180],
 } as const satisfies Partial<Record<keyof Design, readonly [min: number, max: number]>>;
 export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
-  ...["sides", "rimCount", "count", "rows", "seed"],
+  ...["sides", "rimCount", "count", "rows", "seed", "strands", "gap"],
   ...["zoneWaves", "stripeCount", "stripeRows"],
   ...["openCount", "openRows", "bands", "tubes", "legCount"],
 ] as NumberKey[];
@@ -271,6 +342,9 @@ export function toDesign(from: unknown): Design {
   out.name = typeof raw.name === "string" ? raw.name.slice(0, 60) : "";
   out.section = one(SECTIONS, raw.section, DEFAULTS.section);
   out.morph = one(MORPHS, raw.morph, DEFAULTS.morph);
+  out.leaning = one(LEANINGS, raw.leaning, DEFAULTS.leaning);
+  out.repeat = one(REPEATS, raw.repeat, DEFAULTS.repeat);
+  out.drawing = toDrawing(raw.drawing);
   out.rim = one(RIMS, raw.rim, DEFAULTS.rim);
   out.texture = one(TEXTURES, raw.texture, DEFAULTS.texture);
   out.water = one(WATERS, raw.water, DEFAULTS.water);
@@ -280,6 +354,9 @@ export function toDesign(from: unknown): Design {
   out.zoneEdge = one(EDGES, raw.zoneEdge, DEFAULTS.zoneEdge);
   out.stripes = one(STRIPES, raw.stripes, DEFAULTS.stripes);
   out.stripesInTurn = yes(raw.stripesInTurn, DEFAULTS.stripesInTurn);
+  out.patternBelow = yes(raw.patternBelow, DEFAULTS.patternBelow);
+  out.inlaid = yes(raw.inlaid, DEFAULTS.inlaid);
+  out.leftwards = yes(raw.leftwards, DEFAULTS.leftwards);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);
   out.solid = yes(raw.solid, DEFAULTS.solid);

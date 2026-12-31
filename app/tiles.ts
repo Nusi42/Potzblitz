@@ -8,7 +8,8 @@ import { h } from "../kit/ui/dom.ts";
 import type { RowOptions, Rows } from "../kit/ui/rows.ts";
 import { Superseded } from "../kit/work/desk.ts";
 import { options, type Names } from "./names.ts";
-import { paint } from "./paint.ts";
+import { EXAMPLE } from "./drawn.ts";
+import { paint, type Painted } from "./paint.ts";
 
 export type Pictured = "section" | "rim" | "texture" | "open";
 /** From how high it is looked at, in radians: a section is seen from above. */
@@ -19,6 +20,8 @@ const SOME = 6;
 /** The pot alone and closed: what goes into it or on it is not chosen here. */
 const plainly = (d: Design): Design => ({
   ...d,
+  drawing: d.drawing.length > 0 ? d.drawing : EXAMPLE,
+  stripes: "none",
   ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
   // They are painted in the colour of the pot afterwards.
   ...{ filaments: [], wears: WEARS },
@@ -29,7 +32,7 @@ export class Tiles {
   private readonly sets: {
     key: Pictured;
     row: HTMLElement;
-    tiles: { value: string; canvas: HTMLCanvasElement; light?: Uint8Array }[];
+    tiles: { value: string; canvas: HTMLCanvasElement; light?: Painted }[];
     /** What its pictures show, or will. */
     drawn: string;
   }[] = [];
@@ -38,7 +41,7 @@ export class Tiles {
     now: () => Design;
     put: (part: Partial<Design>) => void;
     /** Draws them; a newer question takes the place of one that waits. */
-    draw: (designs: Design[], how: { tilt: number; rim: boolean }) => Promise<Uint8Array[]>;
+    draw: (designs: Design[], how: { tilt: number; rim: boolean }) => Promise<Painted[]>;
   };
   private running = false;
 

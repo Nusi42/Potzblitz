@@ -2,6 +2,7 @@
 import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
+import type { Stroke } from "../engine/drawing.ts";
 import type { Mark } from "../engine/marks.ts";
 import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
@@ -18,6 +19,9 @@ export const KIND: Names<Kind> = {
   nature: t("Nature"),
   wild: t("Wild"),
   faces: t("Faces"),
+  colourful: t("Several colours"),
+  lopsided: t("Asymmetric"),
+  drawn: t("Drawn by hand"),
 };
 export const SECTION: Names<Design["section"]> = {
   round: t("Round"),
@@ -30,6 +34,8 @@ export const SECTION: Names<Design["section"]> = {
   oval: t("Oval"),
   heart: t("Heart"),
   drop: t("Drop"),
+  lens: t("Lens"),
+  pebble: t("Pebble"),
 };
 export const MORPH: Names<Design["morph"]> = {
   all: t("Everywhere"),
@@ -84,6 +90,31 @@ export const TEXTURE: Names<Design["texture"]> = {
   sleepy: t("Sleepy face"),
   grumpy: t("Grumpy face"),
   cat: t("Cat's face"),
+  kumiko: t("Kumiko"),
+  spots: t("Spots"),
+  terrazzo: t("Terrazzo"),
+  veins: t("Veins"),
+  contours: t("Contour lines"),
+  vine: t("Climbing plant"),
+  drawn: t("My own"),
+};
+export const LEANING: Names<Design["leaning"]> = {
+  none: t("Upright"),
+  lean: t("Leaning"),
+  bow: t("Bowed"),
+  sway: t("Swaying"),
+};
+export const TOOL: Names<Stroke["tool"]> = {
+  brush: t("Brush"),
+  spray: t("Spray"),
+  eraser: t("Eraser"),
+};
+export const REPEAT: Names<Design["repeat"]> = {
+  all: t("Everywhere"),
+  diagonal: t("Diagonally around the pot"),
+  around: t("In one row around"),
+  up: t("In one column upwards"),
+  once: t("Only once"),
 };
 export const WATER: Names<Design["water"]> = {
   none: t("Closed"),
@@ -146,9 +177,13 @@ export const EDGE: Names<Design["zoneEdge"]> = {
   waves: t("Waves"),
   zigzag: t("Zigzag"),
   drips: t("Drips"),
+  slant: t("Slanted"),
 };
 export const MIX: Names<Mix> = {
   pattern: t("Two-tone pattern"),
+  flush: t("Flush pattern"),
+  slanted: t("Dipped at an angle"),
+  half: t("Half and half"),
   dipped: t("Dipped"),
   glaze: t("Running glaze"),
   inside: t("Coloured inside"),

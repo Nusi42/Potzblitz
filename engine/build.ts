@@ -7,7 +7,7 @@ import * as extras from "./extras.ts";
 import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
-import { surface } from "./surface.ts";
+import { aside, surface } from "./surface.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
@@ -173,23 +173,33 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
       marks.push(...done.own.map((o) => ({ name, ...o })));
     });
+  // All that is done to a pot is done while it is straight.
+  const bent = (m: Manifold) =>
+    d.leaning === "none"
+      ? m
+      : m.warp((p) => {
+          const [x, y] = aside(d, p[2]);
+          p[0] += x;
+          p[1] += y;
+        });
   /** A part with what it has in colours of their own. */
-  const addMarked = (name: PartName, body: Manifold, only: (m: Manifold) => Manifold) => {
-    let left = body;
+  const addMarked = (name: PartName, straight: Manifold, only: (m: Manifold) => Manifold) => {
+    const body = bent(straight);
+    let left = straight;
     const own: ReturnType<typeof cutUp>["own"] = [];
     attempt(() => {
-      const cut = cutUp(kernel, d, body, step);
+      const cut = cutUp(kernel, d, straight, step);
       left = cut.pot;
       own.push(...cut.own);
     });
     // Something has to be there that the others lie in.
     const host = left.volume() < 1 ? own.pop() : undefined;
-    if (host) add(name, host.solid, 0, false, { zone: host.name, turn: host.turn }, body);
-    else add(name, left, 0, false, {}, body);
-    for (const { name, solid, turn } of own) add(name, solid, 0, true, { turn });
+    if (host) add(name, bent(host.solid), 0, false, { zone: host.name, turn: host.turn }, body);
+    else add(name, bent(left), 0, false, {}, body);
+    for (const { name, solid, turn } of own) add(name, bent(solid), 0, true, { turn });
     for (const { name, solid, ...in_ } of marks) {
       const own = only(solid);
-      if (!own.isEmpty()) add(name, own, 0, true, in_);
+      if (!own.isEmpty()) add(name, bent(own), 0, true, in_);
     }
   };
   if (seam && hollow) {

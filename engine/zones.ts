@@ -4,11 +4,12 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
 import { CREAM, plain } from "./filaments.ts";
-import { surface, type Surface } from "./surface.ts";
+import { flush, surface, type Surface } from "./surface.ts";
+import { inks } from "./textures.ts";
 
 export const STRIPES = ["none", "rings", "waves", "upright", "checks"] as const;
 /** The line between the rim or the foot and the rest. */
-export const EDGES = ["straight", "waves", "zigzag", "drips"] as const;
+export const EDGES = ["straight", "waves", "zigzag", "drips", "slant"] as const;
 /** What can have a filament of its own; in this order it takes its place from the rest. */
 export const ZONES = ["pattern", "rim", "foot", "inside", "stripes"] as const;
 export type Zone = (typeof ZONES)[number];
@@ -22,6 +23,10 @@ export interface Cut {
 const TURN = 2 * Math.PI;
 /** From this part of its depth on a pattern has its own colour. */
 const PEAK = 0.35;
+/** How deep a pattern lies in the wall that is flush with it, in mm. */
+const INLAY = 0.8;
+/** How fast a cutter leaves the wall at the edge of a colour, in mm. */
+const SLOPE = 5;
 /** How many corners a cutter has around. */
 const AROUND = 720;
 /** And how many rings from its middle outwards. */
@@ -37,8 +42,18 @@ export const zoned = (d: Design, zone: Zone): boolean =>
 
 /** Mixes to begin with, for every pot: what they set, after everything is as the pot. */
 export const MIXES = {
-  pattern: { zones: ["pattern"] },
+  pattern: { zones: ["pattern"], inlaid: false },
+  flush: { zones: ["pattern"], inlaid: true },
   dipped: { zones: ["foot"], footZone: 0.35, zoneEdge: "straight" },
+  slanted: { zones: ["foot"], footZone: 0.25, zoneEdge: "slant", zoneTilt: 0.4 },
+  half: {
+    zones: [],
+    stripes: "upright",
+    stripeCount: 1,
+    stripeWide: 0.5,
+    stripeTurns: 0,
+    stripeAround: 90,
+  },
   glaze: { zones: ["rim"], rimZone: 0.2, zoneEdge: "drips", zoneWaves: 14 },
   inside: { zones: ["inside"] },
   rings: { zones: [], stripes: "rings", stripeRows: 6, stripeWide: 0.5 },
@@ -155,6 +170,8 @@ function edgeAt({ zoneEdge, zoneWaves, seed }: Design, a: number): number {
       return 0.5 - 0.5 * Math.cos(TURN * x);
     case "zigzag":
       return tent;
+    case "slant":
+      return 0.5 + 0.5 * Math.sin(TURN * a);
     case "drips": {
       // Each runs as far as it likes, round at its end and narrower than the gap above it.
       const long = 0.25 + 0.75 * chance(Math.floor(x) % zoneWaves, 7, seed);
@@ -165,7 +182,8 @@ function edgeAt({ zoneEdge, zoneWaves, seed }: Design, a: number): number {
 }
 /** How far waves, teeth and drips of an edge reach, in mm. */
 const REACH = 0.16;
-const reach = (d: Design) => Math.min(30, REACH * d.height);
+const reach = (d: Design) =>
+  d.zoneEdge === "slant" ? d.zoneTilt * d.height : Math.min(30, REACH * d.height);
 
 /** A sector between two angles from the foot to above the rim, turning with the pot. */
 function sector(kernel: Kernel, d: Design, s: Surface, from: number, to: number): Manifold {
@@ -236,7 +254,7 @@ function stripes(kernel: Kernel, d: Design, s: Surface): Manifold[] {
     });
   const sectors = (wide: number, shift = 0) =>
     Array.from({ length: d.stripeCount }, (_, i) => {
-      const middle = (i + shift) / d.stripeCount;
+      const middle = (i + shift) / d.stripeCount + d.stripeAround / 360;
       const half = wide / 2 / d.stripeCount;
       return sector(kernel, d, s, middle - half, middle + half);
     });
@@ -270,13 +288,29 @@ export function cutUp(
   step: number,
 ): { pot: Manifold; own: Cut[] } {
   const s = surface(d);
-  const cutters: Record<Zone, () => { cutter: Manifold; outside?: boolean }[]> = {
-    pattern: () => [
-      {
-        cutter: within(kernel, d, s, (a, v) => s.base(a, v) + PEAK * d.depth, -1, step),
-        outside: true,
-      },
-    ],
+  const cutters: Record<Zone, () => { cutter: Manifold; outside?: boolean; turn?: number }[]> = {
+    pattern: () => {
+      const all = inks(d);
+      const into = flush(d) ? Math.min(INLAY, Math.max(0.3, d.wall - 0.8)) : 0;
+      return all.map((ink) => {
+        const radius = (a: number, v: number) => {
+          const base = s.base(a, v);
+          if (all.length === 1 && !into) return base + PEAK * d.depth;
+          const own = s.much(a, v, ink);
+          // Where another ink has more, or none is there, the cutter leaves the wall alone. It
+          // comes out by a slope, so the line between two is where it is drawn.
+          const other = Math.max(0, ...all.filter((i) => i !== ink).map((i) => s.much(a, v, i)));
+          const off = into ? Math.max(PEAK - own, other - own) : Math.max(0, other - own);
+          const from = into ? base : base + PEAK * d.depth;
+          return from + Math.min(d.depth + 3, Math.max(-into, SLOPE * off));
+        };
+        return {
+          cutter: within(kernel, d, s, radius, -1, into ? 0.7 * step : step),
+          outside: true,
+          turn: ink,
+        };
+      });
+    },
     rim: () => {
       const v = 1 - d.rimZone;
       if (d.zoneEdge === "straight" && d.rim !== "slant") {
@@ -308,13 +342,13 @@ export function cutUp(
       const half = (a: number, v: number) => wall(a, v) - d.wall / 2;
       return [{ cutter: within(kernel, d, s, half, d.floor / 2, step) }];
     },
-    stripes: () => stripes(kernel, d, s).map((cutter) => ({ cutter })),
+    stripes: () => stripes(kernel, d, s).map((cutter, turn) => ({ cutter, turn })),
   };
   const own: Cut[] = [];
   let left = pot;
   for (const name of ZONES) {
     if (!zoned(d, name)) continue;
-    cutters[name]().forEach(({ cutter, outside }, turn) => {
+    cutters[name]().forEach(({ cutter, outside, turn = 0 }) => {
       const [within, beyond] = left.split(cutter);
       const solid = outside ? beyond : within;
       if (solid.volume() < 1) return;

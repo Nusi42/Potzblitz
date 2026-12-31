@@ -1,6 +1,7 @@
 // The patterns: how far the wall stands out at a place, 0 to 1. `a` goes around once
 // from 0 to 1, beginning in front, `v` from the foot to the rim.
 import { cells, chance, noise } from "./chance.ts";
+import { inkAt, inksOf } from "./drawing.ts";
 import type { Design } from "./design.ts";
 
 type Pattern = (a: number, v: number, d: Design) => number;
@@ -220,4 +221,111 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       Math.max(...hairs)
     );
   }),
+  kumiko: (a, v, d) => {
+    // Triangles, each with bars from its middle to its corners, as in Japanese screens.
+    const y = v * d.rows;
+    const row = Math.floor(y);
+    const t = y - row;
+    const f = fract(a * d.count + (row % 2) / 2 - t / 2);
+    const three = f < 1 - t ? [1 - t - f, f, t] : [1 - f, f + t - 1, 1 - t];
+    const [least = 0, next = 0] = three.sort((p, q) => p - q);
+    return step(0.11, 0.06, Math.min(1.7 * least, 0.9 * (next - least)));
+  },
+  spots: (a, v, d) => {
+    const at = (k: number) => noise(a * d.count * k, v * d.rows * k, d.count * k, d.seed + k);
+    return step(0.53, 0.59, 0.75 * at(1) + 0.25 * at(3));
+  },
+  terrazzo: (a, v, d) => chip(a, v, d)[0],
+  veins: (a, v, d) => {
+    // Where noise is just in its middle there are lines without an end.
+    const at = (x: number, y: number) =>
+      noise(x * d.count, y * d.rows, d.count, d.seed) +
+      0.35 * noise(x * d.count * 3, y * d.rows * 3, d.count * 3, d.seed + 5) -
+      0.675;
+    return line(at, a, v, d);
+  },
+  contours: (a, v, d) => {
+    const at = (x: number, y: number) => 5 * noise(x * d.count, y * d.rows, d.count, d.seed);
+    const near = Math.round(at(a, v) - 0.5) + 0.5;
+    return line((x, y) => at(x, y) - near, a, v, d);
+  },
+  vine: (a, v, d) => {
+    // A stem that climbs around the pot, with leaves by turns on both sides.
+    const wide = Math.PI * d.diameter;
+    const each = wide / d.count;
+    const z = v * d.height;
+    const long = d.height / d.rows;
+    const from = a * wide - 0.55 * z - 0.12 * long * Math.sin((2 * Math.PI * z) / (2 * long));
+    const x = (fract(from / each + 0.5) - 0.5) * each;
+    let most = step(0.09 * long, 0.05 * long, Math.abs(x) * 0.88);
+    const row = Math.floor(z / long);
+    for (let k = row - 2; k <= row + 1; k++) {
+      const side = k % 2 ? 1 : -1;
+      // Along the leaf and across it, from where it leaves the stem.
+      const [px, py] = [side * x + side * 0.55 * (z - k * long), z - k * long];
+      const [along, across] = [0.8 * px + 0.6 * py, 0.6 * px - 0.8 * py];
+      const t = along / (1.35 * long);
+      if (t <= 0 || t >= 1) continue;
+      const half = 0.36 * long * Math.sin(Math.PI * t ** 0.8);
+      const rib = 1 - 0.45 * step(0.05 * long, 0.02 * long, Math.abs(across));
+      most = Math.max(most, step(half, half - 0.06 * long, Math.abs(across)) * rib);
+    }
+    return most;
+  },
+  drawn: (a, v, d) => inkAt(d, a, v),
 };
+
+/** An even line where something is 0, in mm however fast it changes there. */
+function line(at: (a: number, v: number) => number, a: number, v: number, d: Design): number {
+  const wide = Math.PI * d.diameter;
+  const h = 0.3;
+  const here = at(a, v);
+  const slope = Math.hypot(at(a + h / wide, v) - here, at(a, v + h / d.height) - here) / h;
+  return step(2, 0.9, Math.abs(here) / Math.max(slope, 0.004));
+}
+
+/** Broken stone: how much of a chip is there, and which it is, 0 to 1. */
+function chip(a: number, v: number, d: Design): [much: number, which: number] {
+  const [x, y] = [a * d.count, v * d.rows];
+  const [i, j] = [Math.floor(x), Math.floor(y)];
+  let [first, second, which] = [9, 9, 0];
+  for (let q = -1; q <= 1; q++)
+    for (let p = -1; p <= 1; p++) {
+      const column = (((i + p) % d.count) + d.count) % d.count;
+      const px = i + p + 0.1 + 0.8 * chance(column, j + q, d.seed);
+      const py = j + q + 0.1 + 0.8 * chance(column, j + q, d.seed + 7919);
+      const off = Math.hypot(px - x, py - y);
+      if (off < first) {
+        [first, second] = [off, first];
+        which = chance(column, j + q, d.seed + 104729);
+      } else if (off < second) second = off;
+    }
+  // Some places stay free, and no two chips touch.
+  if (which < 0.3) return [0, 0];
+  const least = 0.18 + 0.3 * fract(which * 37);
+  return [step(least, least + 0.07, second - first), (which - 0.3) / 0.7];
+}
+
+/** Whether it is made of flat faces instead of standing out of the wall. */
+export const faceted = ({ texture }: Pick<Design, "texture">): boolean =>
+  texture === "facets" || texture === "gem";
+
+/**
+ * The filaments of a pattern that has several, counted on from its own. Chips never have
+ * that of the pot, in which they would not be seen.
+ */
+export function inks(d: Design): number[] {
+  const n = d.filaments.length;
+  if (d.texture === "drawn") return inksOf(d.drawing);
+  if (d.texture !== "terrazzo") return [0];
+  const own = Math.max(0, d.wears.pattern);
+  return Array.from({ length: n }, (_, i) => i).filter((i) => (own + i) % n !== d.wears.pot);
+}
+/** How much of one of them there is at a place. */
+export function inked(d: Design, a: number, v: number, ink: number): number {
+  if (d.texture === "drawn") return inkAt(d, a, v, ink);
+  if (d.texture !== "terrazzo") return PATTERNS[d.texture](a, v, d);
+  const all = inks(d);
+  const [much, which] = chip(a, v, d);
+  return all[Math.min(all.length - 1, Math.floor(which * all.length))] === ink ? much : 0;
+}

@@ -4,12 +4,12 @@ import { THUMB } from "../engine/thumb.ts";
 import { h } from "../kit/ui/dom.ts";
 import { t } from "./lang.ts";
 import { KIND } from "./names.ts";
-import { paint } from "./paint.ts";
+import { paint, type Painted } from "./paint.ts";
 
 export function gallery(o: {
   chosen: () => string;
   choose: (style: Style) => void;
-  thumbs: (from: number, to: number) => Promise<Uint8Array[]>;
+  thumbs: (from: number, to: number) => Promise<Painted[]>;
   /** Stands beside the kinds. */
   beside: HTMLElement;
 }) {
@@ -19,7 +19,7 @@ export function gallery(o: {
     h("option", { value: "" }, `${t("All designs")} (${CATALOGUE.length})`),
     ...KINDS.map((k) => h("option", { value: k }, KIND[k])),
   );
-  const drawn: Uint8Array[] = [];
+  const drawn: Painted[] = [];
   const cards = CATALOGUE.map((style) => {
     const canvas = h("canvas", { width: THUMB, height: THUMB });
     // A name of its own, the same in every language.

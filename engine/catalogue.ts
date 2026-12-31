@@ -1,5 +1,7 @@
 // The catalogue: designs to begin with. Each is only data, so all of them can be changed in
 // every way. Names are the same in all languages.
+import { DRAWINGS } from "./drawings.ts";
+import { plain, WEARS, type Wears } from "./filaments.ts";
 import { DEFAULTS, toDesign, type Design } from "./design.ts";
 
 /** The outlines, by the vessels they are known from: radii from the foot to the rim. */
@@ -40,6 +42,9 @@ export const KINDS = [
   "nature",
   "wild",
   "faces",
+  "colourful",
+  "lopsided",
+  "drawn",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 export interface Style {
@@ -48,7 +53,11 @@ export interface Style {
   design: Design;
 }
 
-type Own = Partial<Omit<Design, "outline" | "style">>;
+type Own = Partial<Omit<Design, "outline" | "style" | "filaments" | "wears">> & {
+  /** Its filaments, that of the pot first, and which of them a place on the pot has. */
+  colours?: string[];
+  wears?: Partial<Wears>;
+};
 /** The size is the widest diameter by the height, in mm. */
 const style = (
   kind: Kind,
@@ -56,7 +65,7 @@ const style = (
   outline: keyof typeof OUTLINES,
   diameter: number,
   height: number,
-  own: Own = {},
+  { colours, wears, ...own }: Own = {},
 ): Style => ({
   name,
   kind,
@@ -67,9 +76,16 @@ const style = (
     diameter,
     height,
     outline: OUTLINES[outline],
+    ...(colours ? { filaments: colours.map(plain) } : {}),
+    wears: { ...WEARS, ...wears },
   }),
 });
 const edged = { smooth: false } as const;
+
+const PATTERN = { pattern: 1 } as const;
+const [CREAM, INK, GOLD, COPPER, WALNUT] = ["#f4efe6", "#26282b", "#d3a13f", "#b8693d", "#6b4a34"];
+const [SAGE, TEAL, NAVY, CRIMSON, ROSE] = ["#7f9672", "#1f7a78", "#24406b", "#b3283a", "#e3a4ab"];
+const [TERRACOTTA, SAND] = ["#c4694a", "#d9bf94"];
 
 export const CATALOGUE: readonly Style[] = [
   // Known for centuries, by their outline alone.
@@ -592,5 +608,191 @@ export const CATALOGUE: readonly Style[] = [
     depth: 3.5,
     rim: "ears",
     rimHeight: 34,
+  }),
+  // Two filaments and more: each brings its own, and where on the pot they are.
+  style("colourful", "Gold Rush", "egg", 130, 160, {
+    ...{ texture: "veins", count: 5, rows: 4, seed: 7, inlaid: true, wears: PATTERN },
+    colours: [INK, GOLD],
+  }),
+  style("colourful", "Tuxedo", "plum", 115, 200, {
+    ...{ texture: "ribs", count: 36, depth: 3, wears: PATTERN, colours: [COPPER, INK] },
+  }),
+  style("colourful", "Cow", "tub", 140, 125, {
+    ...{ texture: "spots", count: 7, rows: 4, seed: 11, inlaid: true, wears: PATTERN },
+    colours: [CREAM, INK],
+  }),
+  style("colourful", "Penthouse Floor", "tub", 140, 130, {
+    ...{ texture: "terrazzo", count: 13, rows: 6, inlaid: true, wears: PATTERN },
+    colours: [CREAM, TERRACOTTA, SAGE, GOLD],
+  }),
+  style("colourful", "Night Terrazzo", "bowl", 160, 110, {
+    ...{ texture: "terrazzo", count: 18, rows: 6, seed: 4, inlaid: true, wears: PATTERN },
+    colours: [INK, CREAM, ROSE, TEAL],
+  }),
+  style("colourful", "Paper Screen", "cylinder", 125, 135, {
+    ...{ texture: "kumiko", count: 10, rows: 6, depth: 1.6, wears: PATTERN },
+    colours: [CREAM, WALNUT],
+  }),
+  style("colourful", "Emerald City", "tub", 130, 130, {
+    ...{
+      texture: "kumiko",
+      count: 14,
+      rows: 8,
+      depth: 1.4,
+      wears: { pattern: 1, rim: 2, foot: 2 },
+    },
+    ...{ rimZone: 0.05, footZone: 0.05, colours: [TEAL, GOLD, INK] },
+  }),
+  style("colourful", "Safari", "pot", 140, 135, {
+    ...{ texture: "pebbles", count: 10, rows: 7, depth: 2.4, wears: PATTERN },
+    colours: [GOLD, TEAL],
+  }),
+  style("colourful", "Mountain Map", "ball", 145, 130, {
+    ...{ texture: "contours", count: 4, rows: 3, seed: 5, inlaid: true, wears: PATTERN },
+    colours: [SAGE, CREAM],
+  }),
+  style("colourful", "Sunset Facets", "bottle", 130, 190, {
+    ...{
+      texture: "gem",
+      count: 9,
+      rows: 8,
+      depth: 7,
+      stripes: "rings",
+      stripeRows: 4,
+      stripeWide: 1,
+      stripesInTurn: true,
+      colours: [NAVY, CRIMSON, TERRACOTTA, GOLD],
+      wears: { stripes: 0 },
+    },
+  }),
+  style("colourful", "Candy Cane", "bottle", 115, 200, {
+    ...{ stripes: "upright", stripeCount: 7, stripeTurns: 0.6, colours: [CREAM, CRIMSON] },
+  }),
+  style("colourful", "Beach Hut", "cylinder", 125, 130, {
+    ...{ stripes: "upright", stripeCount: 9, colours: [CREAM, NAVY], wears: { rim: 1 } },
+    rimZone: 0.06,
+  }),
+  style("colourful", "Layer Cake", "tub", 140, 125, {
+    ...{ stripes: "rings", stripeRows: 8, stripeWide: 1, stripesInTurn: true },
+    ...{ rim: "waves", rimCount: 12, rimHeight: 5, colours: [CREAM, ROSE, WALNUT] },
+  }),
+  style("colourful", "Desert Strata", "ball", 150, 130, {
+    ...{ stripes: "waves", stripeRows: 7, stripeCount: 2, stripeWide: 1, stripesInTurn: true },
+    colours: [SAND, TERRACOTTA, WALNUT, CREAM],
+  }),
+  style("colourful", "Chess Club", "cylinder", 125, 125, {
+    ...{ stripes: "checks", stripeCount: 8, stripeRows: 7, colours: [CREAM, INK] },
+  }),
+  style("colourful", "Honey Drip", "ball", 145, 125, {
+    ...{ wears: { rim: 1 }, rimZone: 0.22, zoneEdge: "drips", zoneWaves: 11 },
+    ...{ texture: "honeycomb", count: 14, rows: 8, depth: 1.6, colours: [CREAM, GOLD] },
+  }),
+  style("colourful", "Strawberry Milk", "tulip", 130, 140, {
+    ...{ wears: { rim: 1, inside: 1 }, rimZone: 0.3, zoneEdge: "drips", zoneWaves: 9 },
+    colours: [CREAM, ROSE],
+  }),
+  style("colourful", "Secret Garden", "bowl", 155, 110, {
+    ...{ wears: { inside: 1 }, texture: "leaves", count: 9, rows: 4, depth: 8 },
+    colours: [SAGE, GOLD],
+  }),
+  style("colourful", "Two-Tone Jumper", "tub", 140, 130, {
+    ...{ texture: "knit", count: 22, rows: 12, depth: 3.5, stripes: "rings", stripeRows: 3 },
+    ...{ stripeWide: 0.34, colours: [NAVY, CREAM] },
+  }),
+  style("colourful", "Ivy League", "cylinder", 125, 160, {
+    ...{ texture: "vine", count: 3, rows: 8, depth: 2, wears: PATTERN, colours: [CREAM, SAGE] },
+  }),
+  style("colourful", "Porcelain", "moon", 155, 150, {
+    ...{ texture: "drawn", drawing: DRAWINGS.scrolls, count: 6, rows: 3, inlaid: true },
+    ...{ wears: { pattern: 1, rim: 1, foot: 1 }, rimZone: 0.04, footZone: 0.05 },
+    colours: [CREAM, NAVY],
+  }),
+  // No two sides alike.
+  style("lopsided", "Tipsy", "tub", 115, 175, { leaning: "lean", lean: 0.32, leanTo: 80 }),
+  style("lopsided", "Slow Dance", "plum", 110, 215, {
+    ...{ leaning: "sway", lean: 0.5, leanTo: 90, texture: "ribs", count: 26, depth: 2, twist: 60 },
+  }),
+  style("lopsided", "Banana", "bottle", 110, 210, { leaning: "bow", lean: 0.4, leanTo: 90 }),
+  style("lopsided", "Windswept", "bell", 135, 185, {
+    ...{ leaning: "lean", lean: 0.3, leanTo: 100, section: "wavy", sides: 8, sharp: 0.5 },
+    ...{ morph: "top", rim: "slant", rimHeight: 25 },
+  }),
+  style("lopsided", "Pebble Beach", "ball", 160, 115, { section: "pebble" }),
+  style("lopsided", "Driftstone", "egg", 145, 170, {
+    ...{ section: "pebble", twist: 90, texture: "contours", count: 4, rows: 4, depth: 1.5 },
+  }),
+  style("lopsided", "Eye Catcher", "tub", 170, 120, { section: "lens" }),
+  style("lopsided", "Propeller", "hourglass", 140, 190, { section: "lens", twist: 120 }),
+  style("lopsided", "Half Dressed", "tub", 130, 150, {
+    ...{ texture: "ribs", count: 48, depth: 2.4, plain: 0.18, plainTilt: 0.55 },
+  }),
+  style("lopsided", "Sash", "plum", 120, 200, {
+    ...{ texture: "pleats", count: 40, depth: 3, plain: 0.3, plainTilt: 0.4, patternBelow: true },
+    ...{ twist: 40, wears: PATTERN, colours: [INK, COPPER] },
+  }),
+  style("lopsided", "Hill Start", "tub", 140, 130, {
+    ...{ wears: { foot: 1 }, footZone: 0.18, zoneEdge: "slant", zoneTilt: 0.45 },
+    ...{ texture: "rings", rows: 30, depth: 1.2, colours: [CREAM, WALNUT] },
+  }),
+  style("lopsided", "Two-Faced", "egg", 135, 160, {
+    ...{ stripes: "upright", stripeCount: 1, stripeAround: 45, stripeTurns: 0.25 },
+    colours: [NAVY, GOLD],
+  }),
+  style("lopsided", "Bald Spot", "ball", 145, 130, {
+    ...{ texture: "scales", count: 18, rows: 14, depth: 4, patternWide: 0.6, patternAround: 110 },
+  }),
+  style("lopsided", "Lone Vine", "bottle", 125, 205, {
+    ...{
+      texture: "vine",
+      count: 1,
+      rows: 9,
+      depth: 2.4,
+      wears: PATTERN,
+      colours: [TERRACOTTA, SAGE],
+    },
+  }),
+  style("lopsided", "Armchair", "ball", 165, 130, {
+    ...{ rim: "slant", rimHeight: 50, texture: "ribs", count: 46, depth: 3 },
+  }),
+  // Made with the brush and the spray.
+  style("drawn", "Climbing Rose", "tub", 135, 150, {
+    ...{ texture: "drawn", drawing: DRAWINGS.garland, repeat: "diagonal", count: 7, strands: 2 },
+    ...{ gap: 1, inlaid: true, wears: PATTERN, colours: [CREAM, SAGE, CRIMSON] },
+  }),
+  style("drawn", "Cherry Branch", "plum", 125, 205, {
+    ...{ texture: "drawn", drawing: DRAWINGS.branch, repeat: "diagonal", count: 3, strands: 1 },
+    ...{ gap: 2, inlaid: true, wears: PATTERN, colours: [NAVY, WALNUT, ROSE] },
+  }),
+  style("drawn", "Splash Zone", "cylinder", 130, 135, {
+    ...{ texture: "drawn", drawing: DRAWINGS.splashes, repeat: "all", count: 3, rows: 1 },
+    ...{ inlaid: true, wears: PATTERN, colours: [CREAM, TEAL, CRIMSON] },
+  }),
+  style("drawn", "Flower Power", "pot", 140, 125, {
+    ...{ texture: "drawn", drawing: DRAWINGS.blossoms, count: 8, rows: 3, shift: 0.5 },
+    ...{ inlaid: true, wears: PATTERN, colours: [TEAL, CREAM, GOLD] },
+  }),
+  style("drawn", "Falling Leaves", "ball", 150, 130, {
+    ...{ texture: "drawn", drawing: DRAWINGS.ferns, repeat: "diagonal", count: 9, strands: 3 },
+    ...{ gap: 0, depth: 2, wears: PATTERN, colours: [SAGE, CREAM] },
+  }),
+  style("drawn", "Lunch Break", "tub", 140, 120, {
+    ...{ texture: "drawn", drawing: DRAWINGS.dashes, count: 9, rows: 4, shift: 0.4 },
+    ...{ inlaid: true, wears: PATTERN, colours: [CREAM, NAVY, TERRACOTTA] },
+  }),
+  style("drawn", "Birthday", "cylinder", 125, 125, {
+    ...{ texture: "drawn", drawing: DRAWINGS.confetti, count: 6, rows: 3, shift: 0.3 },
+    ...{ inlaid: true, wears: PATTERN, colours: [CREAM, CRIMSON, TEAL, GOLD] },
+  }),
+  style("drawn", "Upstream", "bowl", 160, 115, {
+    ...{ texture: "drawn", drawing: DRAWINGS.fish, repeat: "diagonal", count: 9, strands: 2 },
+    ...{ gap: 1, inlaid: true, wears: PATTERN, colours: [NAVY, SAND] },
+  }),
+  style("drawn", "Doodle", "tub", 135, 130, {
+    ...{ texture: "drawn", drawing: DRAWINGS.loops, repeat: "around", count: 7, rows: 3 },
+    ...{ drawUp: 0.55, depth: 2.5 },
+  }),
+  style("drawn", "One Stroke", "moon", 150, 145, {
+    ...{ texture: "drawn", drawing: DRAWINGS.brushwork, repeat: "once", count: 3, rows: 1 },
+    ...{ inlaid: true, wears: PATTERN, colours: [CREAM, INK] },
   }),
 ];

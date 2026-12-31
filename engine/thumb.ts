@@ -5,8 +5,35 @@ import { areaVector, type Triangles } from "../kit/print/stl.ts";
 /** The side of a small picture in pixels: about three times what it is shown at, so that it is smooth. */
 export const THUMB = 224;
 
-/** How bright each pixel is, 1 to 255 from the top left; 0 where nothing is. */
-export function thumb(m: Triangles, side: number, tilt = 0.35): Uint8Array {
+/** Several solids as one, and for each triangle which of them it is of. */
+function together(all: readonly Triangles[]): Triangles & { of: Uint8Array } {
+  const sum = (of: (m: Triangles) => number) => all.reduce((n, m) => n + of(m), 0);
+  const positions = new Float32Array(sum((m) => m.positions.length));
+  const triangles = new Uint32Array(sum((m) => m.triangles.length));
+  const of = new Uint8Array(triangles.length / 3);
+  let [p, t] = [0, 0];
+  all.forEach((m, k) => {
+    positions.set(m.positions, p);
+    triangles.set(
+      m.triangles.map((n) => n + p / 3),
+      t,
+    );
+    of.fill(k, t / 3, (t + m.triangles.length) / 3);
+    p += m.positions.length;
+    t += m.triangles.length;
+  });
+  return { positions, triangles, of };
+}
+
+export interface Picture {
+  /** How bright each pixel is, 1 to 255 from the top left; 0 where nothing is. */
+  light: Uint8Array;
+  /** Which of the solids is seen there. */
+  which: Uint8Array;
+}
+
+export function thumb(all: readonly Triangles[], side: number, tilt = 0.35): Picture {
+  const m = together(all);
   const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
   const n = m.positions.length / 3;
   const seen = new Float32Array(3 * n);
@@ -35,6 +62,7 @@ export function thumb(m: Triangles, side: number, tilt = 0.35): Uint8Array {
   ];
   const near = new Float32Array(side * side).fill(-Infinity);
   const out = new Uint8Array(side * side);
+  const which = new Uint8Array(side * side);
   for (let t = 0; t < m.triangles.length; t += 3) {
     const [a, b, d] = [0, 1, 2].map((k) => at(m.triangles[t + k] ?? 0)) as [
       [number, number, number],
@@ -69,10 +97,11 @@ export function thumb(m: Triangles, side: number, tilt = 0.35): Uint8Array {
         if (z > (near[i] ?? 0)) {
           near[i] = z;
           out[i] = shade;
+          which[i] = m.of[t / 3] ?? 0;
         }
       }
   }
-  return out;
+  return { light: out, which };
 }
 
 /** The middle of the upper half of a picture, `side` wide: a look at the rim from close by. */

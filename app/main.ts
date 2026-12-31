@@ -17,6 +17,8 @@ import {
 } from "../engine/filaments.ts";
 import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
+import { flush, straight } from "../engine/surface.ts";
+import { faceted } from "../engine/textures.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
@@ -49,12 +51,14 @@ import { messageOf } from "../kit/work/message.ts";
 import { BED_LIMITS, UserBed } from "../kit/work/bed.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
 import { designFile } from "./design-file.ts";
+import { drawingEditor } from "./drawn.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
 import { outlineEditor } from "./outline.ts";
+import { dressed } from "./wear.ts";
 import type { Answers, Request, Shaped } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 import ownLicense from "../LICENSE?raw";
@@ -149,18 +153,7 @@ page.acceptFiles((file) => {
 
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
-  const { name, water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
-  const { tubes, tubeWidth, legs, legCount, legHeight, filaments, wears } = state.now;
-  const { rimZone, footZone, zoneEdge, zoneWaves, stripes, stripesInTurn } = state.now;
-  const { stripeCount, stripeRows, stripeWide, stripeTurns } = state.now;
-  const dressed = {
-    ...design,
-    ...{ name, water, reservoir, overflow, use, wall, floor, solid, picture, text },
-    ...{ tubes, tubeWidth, legs, legCount, legHeight, filaments, wears },
-    ...{ rimZone, footZone, zoneEdge, zoneWaves, stripes, stripesInTurn },
-    ...{ stripeCount, stripeRows, stripeWide, stripeTurns },
-  };
-  act(() => state.open(dressed));
+  act(() => state.open(dressed(state.now, asChosen(), design)));
   toast(t("Done. Undo brings your design back."));
 };
 const designs = gallery({
@@ -178,7 +171,9 @@ const tiles = new Tiles({
   rows,
   now: () => state.now,
   put: (part) => {
-    state.change(part);
+    // An empty tile begins large enough to draw on.
+    const begins = part.texture === "drawn" && state.now.drawing.length === 0;
+    state.change(begins ? { ...part, count: 8, rows: 3 } : part);
   },
   draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
 });
@@ -337,6 +332,8 @@ const FEW = new Set<string>([
   "openRows",
   "colours",
   "times",
+  "strands",
+  "gap",
 ]);
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   setting(
@@ -359,7 +356,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     ),
     (d) => d[key],
   );
-type Choice = "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
+type Choice = "leaning" | "repeat" | "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -379,7 +376,8 @@ const list = <K extends Choice>(
     (d) => d[key],
   );
 const onOff = (
-  key: "smooth" | "overflow" | "solid" | "stripesInTurn",
+  key:
+    ("smooth" | "overflow" | "solid" | "stripesInTurn") | ("inlaid" | "patternBelow" | "leftwards"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -407,6 +405,9 @@ const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 const face = (d: Design) => ["none", "happy", "sleepy", "grumpy", "cat"].includes(d.texture);
 const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
 const hiddenTray = (d: Design) => d.water === "tray" && !d.solid;
+const leans = (d: Design) => d.leaning !== "none" && (d.solid || !straight(d));
+const drawnOn = (d: Design) => d.texture === "drawn";
+const repeats = (...all: Design["repeat"][]) => only((d) => drawnOn(d) && all.includes(d.repeat));
 const shaped = (d: Design) => d.section !== "round";
 const patterned = (d: Design) => d.texture !== "none";
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
@@ -678,6 +679,12 @@ const outline = outlineEditor({
     state.change({ outline: o });
   },
 });
+const drawing = drawingEditor({
+  get: () => state.now,
+  put: (part) => {
+    state.change(part);
+  },
+});
 const settings = box("settings");
 settings.setAttribute("aria-label", t("Settings"));
 byId("view", HTMLCanvasElement).setAttribute(
@@ -737,7 +744,7 @@ const shape = section(
   drawn("smooth", onOff("smooth", t("Curved outline"))),
   setting(tiles.row("section", t("From above"), names.SECTION), (d) => d.section),
   number("sides", t("Corners"), {
-    ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
+    ...only((d) => !["round", "oval", "heart", "drop", "lens", "pebble"].includes(d.section)),
   }),
   number("sharp", t("Strength"), {
     times: 100,
@@ -746,6 +753,14 @@ const shape = section(
   }),
   drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
   number("twist", t("Twist"), { unit: "°" }),
+  list("leaning", t("Posture"), names.LEANING, {
+    blocked: () =>
+      straight(state.now) && !state.now.solid
+        ? t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
+        : undefined,
+  }),
+  number("lean", t("How far aside"), { times: 100, unit: "%", ...only(leans) }),
+  number("leanTo", t("To which side"), { unit: "°", ...only(leans) }),
 );
 const onPot = section(
   t("Filaments on the pot"),
@@ -755,15 +770,22 @@ const onPot = section(
     for (const { mix, button } of mixes) {
       const why = state.now.solid
         ? t("In vase mode the pot has one filament.")
-        : mix === "pattern" && !patterned(state.now)
+        : (mix === "pattern" || mix === "flush") && !patterned(state.now)
           ? t("There is no pattern.")
-          : "";
+          : mix === "flush" && faceted(state.now)
+            ? t("Flat faces are the wall itself.")
+            : "";
       button.disabled = why !== "";
       button.title = why;
     }
   }),
   zoneIn("pattern", {
     missing: () => (patterned(state.now) ? undefined : t("There is no pattern.")),
+  }),
+  onOff("inlaid", t("Flush in the wall"), {
+    help: t("The pattern does not stand out, only its colour is seen."),
+    when: () => zoned(state.now, "pattern"),
+    blocked: () => (faceted(state.now) ? t("Flat faces are the wall itself.") : undefined),
   }),
   zoneIn("inside"),
   zoneIn("rim"),
@@ -782,8 +804,13 @@ const onPot = section(
   number(
     "zoneWaves",
     t("Number"),
-    only((d) => edged(d) && d.zoneEdge !== "straight"),
+    only((d) => edged(d) && !["straight", "slant"].includes(d.zoneEdge)),
   ),
+  number("zoneTilt", t("Slant"), {
+    times: 100,
+    unit: "%",
+    ...only((d) => edged(d) && d.zoneEdge === "slant"),
+  }),
   list("stripes", t("Stripes"), names.STRIPES, { blocked: oneFilament }),
   onOff("stripesInTurn", t("All filaments in turn"), only(striped)),
   zoneIn("stripes", { label: t("Filament"), when: () => striped(state.now) }),
@@ -805,6 +832,10 @@ const onPot = section(
   }),
   number("stripeTurns", t("Turns around the pot"), {
     step: 0.05,
+    ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
+  }),
+  number("stripeAround", t("Position around"), {
+    unit: "°",
     ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
   }),
 );
@@ -850,28 +881,69 @@ settings.append(
     "pattern",
     false,
     setting(tiles.row("texture", t("Pattern"), names.TEXTURE), (d) => d.texture),
+    setting(
+      rows.follows(drawing.element, () => {
+        drawing.element.hidden = !drawnOn(state.now);
+        drawing.show();
+      }),
+      (d) => JSON.stringify(d.drawing),
+    ),
+    list("repeat", t("Repeat"), names.REPEAT, only(drawnOn)),
     number("count", t("Number around"), {
       far: 60,
+      used: () =>
+        (state.now.texture === "gem" || state.now.texture === "facets") && state.now.count < 3
+          ? "3"
+          : undefined,
       ...only((d) => !face(d) && !["rings", "terraces"].includes(d.texture)),
     }),
     number("rows", t("Number upwards"), {
       far: 40,
-      ...only((d) => !face(d) && !["ribs", "flutes", "pleats", "drape"].includes(d.texture)),
+      ...only(
+        (d) =>
+          !face(d) &&
+          !["ribs", "flutes", "pleats", "drape"].includes(d.texture) &&
+          !(drawnOn(d) && d.repeat === "diagonal"),
+      ),
     }),
+    number("shift", t("Move each row on"), { times: 100, unit: "%", ...repeats("all") }),
+    number("strands", t("Garlands"), repeats("diagonal")),
+    number("gap", t("Free rows between them"), repeats("diagonal")),
+    onOff("leftwards", t("Climbs to the left"), repeats("diagonal")),
+    number("drawUp", t("Position in height"), {
+      times: 100,
+      unit: "%",
+      ...repeats("around", "once"),
+    }),
+    number("drawAround", t("Position around"), { unit: "°", ...repeats("up", "once") }),
     number("depth", t("Depth"), {
       unit: "mm",
       step: 0.5,
       ...only(patterned),
+      blocked: () => (flush(state.now) ? t("The pattern lies flush in the wall.") : undefined),
     }),
     number("plain", t("Plain foot"), {
       times: 100,
       unit: "%",
       ...only(patterned),
     }),
+    number("plainTilt", t("Slant of its border"), { times: 100, unit: "%", ...only(patterned) }),
+    onOff(
+      "patternBelow",
+      t("Pattern below the border"),
+      only((d) => patterned(d) && (d.plain > 0 || d.plainTilt > 0)),
+    ),
+    number("patternWide", t("How far around"), { times: 100, unit: "%", ...only(patterned) }),
+    number("patternAround", t("Position around"), {
+      unit: "°",
+      ...only((d) => patterned(d) && (d.patternWide < 1 || d.plainTilt > 0)),
+    }),
     number("seed", t("Variant"), {
       far: 50,
-      ...only((d) =>
-        ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture),
+      ...only(
+        (d) =>
+          ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture) ||
+          ["spots", "terrazzo", "veins", "contours"].includes(d.texture),
       ),
     }),
   ),

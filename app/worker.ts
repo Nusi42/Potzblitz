@@ -6,7 +6,11 @@ import type { Design } from "../engine/design.ts";
 import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
+import { leaned } from "../engine/surface.ts";
 import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
+import { worn } from "../engine/filaments.ts";
+import type { Painted } from "./paint.ts";
+import { coloured } from "./wear.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { messageOf } from "../kit/work/message.ts";
@@ -26,8 +30,8 @@ export type Shaped = Omit<Built, "parts"> & {
 export interface Answers {
   build: Shaped;
   save: ZipEntry;
-  thumbs: Uint8Array[];
-  looks: Uint8Array[];
+  thumbs: Painted[];
+  looks: Painted[];
 }
 
 const kernel = async () => loadKernel(new Uint8Array(await (await fetch(wasmUrl)).arrayBuffer()));
@@ -39,12 +43,25 @@ const make = async (d: Design, step: number) =>
   build(await kernel(), d, step, d.picture.what ? await pixelsOf(d.picture.what) : undefined);
 
 /** A small picture of the pot alone, or of its rim. */
-async function pictured(design: Design, tilt?: number, rim = false): Promise<Uint8Array> {
+async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
-  // Openings are cut, which takes the kernel.
-  const [pot] = design.open === "none" ? [] : build(await kernel(), design, step).parts;
-  const solid = pot ?? shell(design, step);
-  return rim ? rimOf(thumb(solid, 2 * THUMB, tilt), THUMB) : thumb(solid, THUMB, tilt);
+  // Openings and colours are cut, which takes the kernel.
+  if (coloured(design) || design.open !== "none") {
+    const parts = build(await kernel(), { ...design, water: "none" }, step).parts;
+    const pot = parts.filter((p, i) => i === 0 || p.inPot);
+    const { all, of } = worn(pot, design);
+    const picture = thumb(pot, THUMB, tilt);
+    return coloured(design)
+      ? { ...picture, colours: of.map((i) => all[i]?.colour ?? "") }
+      : { light: picture.light };
+  }
+  const made = shell(design, step);
+  const solid = { ...made, positions: leaned(design, made.positions) };
+  return {
+    light: rim
+      ? rimOf(thumb([solid], 2 * THUMB, tilt).light, THUMB)
+      : thumb([solid], THUMB, tilt).light,
+  };
 }
 
 async function answer(q: Request): Promise<Answers[Request["do"]]> {

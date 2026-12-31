@@ -1,4 +1,5 @@
 // The built page, opened from disk as a user does.
+import { CATALOGUE } from "../engine/catalogue.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -17,6 +18,8 @@ const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ 
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125\smm/;
 const facts = (page: Page) => page.locator("#facts");
 const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter", exact: true });
+
+const DESIGNS = CATALOGUE.length;
 
 test("a size changes the solid, undo takes it back, and it is kept", async ({ page }) => {
   await open(page);
@@ -283,7 +286,7 @@ test("every text of the page goes through the translation", async ({ page }) => 
 
 test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {
   await open(page);
-  await expect(page.locator(".card")).toHaveCount(110);
+  await expect(page.locator(".card")).toHaveCount(DESIGNS);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
   await expect(facts(page)).toContainText("Dipstick");
   await page.getByRole("combobox", { name: "Kind of design" }).selectOption("woven");
@@ -312,9 +315,9 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
                 .data.some((v) => v > 0),
             ).length,
         ),
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
-    .toBe(110);
+    .toBe(DESIGNS);
 });
 
 test("parts are looked at together, on the print bed, or the pot alone", async ({ page }) => {
@@ -621,6 +624,53 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
   await page.reload();
   await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+});
+
+test("a pattern is drawn with the brush, repeated diagonally, and taken back", async ({ page }) => {
+  await open(page);
+  const pattern = page.locator("#settings details", {
+    has: page.getByRole("radio", { name: "Honeycomb" }),
+  });
+  await page.locator("#settings summary", { hasText: /^Pattern/ }).click();
+  await pattern.getByRole("radio", { name: "My own" }).check({ force: true });
+  await ready(page);
+  const canvas = pattern.locator("canvas.drawing");
+  await canvas.scrollIntoViewIfNeeded();
+  const plain = await seenIn(page.locator("#view"));
+  const draw = async () => {
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("no canvas");
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.6, { steps: 8 });
+    await page.mouse.up();
+  };
+  await draw();
+  await expect.poll(() => seenIn(page.locator("#view"))).not.toBe(plain);
+  await ready(page);
+  const once = await seenIn(page.locator("#view"));
+  // A brush in the second filament makes a part of its own.
+  await pattern.getByRole("radio", { name: "Filament 2" }).check({ force: true });
+  await expect(facts(page)).toHaveText(/Filament changes/);
+  await pattern.getByRole("combobox", { name: "Repeat" }).selectOption("diagonal");
+  await expect(pattern.getByText("Garlands")).toBeVisible();
+  await expect.poll(() => seenIn(page.locator("#view"))).not.toBe(once);
+  const clear = pattern.getByRole("button", { name: "Clear" });
+  await clear.click();
+  await expect(clear).toBeDisabled();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(clear).toBeEnabled();
+});
+
+test("a design of several colours brings them, a plain one takes them back", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Porcelain" }).click();
+  await expect(facts(page)).toHaveText(/Filament changes/);
+  const colour = () => page.evaluate(() => document.body.style.getPropertyValue("--part"));
+  const cream = await colour();
+  await page.getByRole("button", { name: "Moon Jar" }).click();
+  await expect(facts(page)).not.toHaveText(/Filament changes/);
+  expect(await colour()).not.toBe(cream);
 });
 
 test("nothing is wider than a phone", async ({ page }) => {

@@ -10,7 +10,9 @@
       "gear",
       "oval",
       "heart",
-      "drop"
+      "drop",
+      "lens",
+      "pebble"
     ],
     "morph": [
       "all",
@@ -64,7 +66,14 @@
       "happy",
       "sleepy",
       "grumpy",
-      "cat"
+      "cat",
+      "kumiko",
+      "spots",
+      "terrazzo",
+      "veins",
+      "contours",
+      "vine",
+      "drawn"
     ],
     "water": [
       "none",
@@ -74,6 +83,24 @@
       "cup",
       "cord",
       "tubes"
+    ],
+    "leaning": [
+      "none",
+      "lean",
+      "bow",
+      "sway"
+    ],
+    "tool": [
+      "brush",
+      "spray",
+      "eraser"
+    ],
+    "repeat": [
+      "all",
+      "diagonal",
+      "around",
+      "up",
+      "once"
     ],
     "open": [
       "none",
@@ -97,7 +124,8 @@
       "straight",
       "waves",
       "zigzag",
-      "drips"
+      "drips",
+      "slant"
     ],
     "stripes": [
       "none",
@@ -159,6 +187,14 @@
       -720,
       720
     ],
+    "lean": [
+      0,
+      0.5
+    ],
+    "leanTo": [
+      -180,
+      180
+    ],
     "rimCount": [
       1,
       40
@@ -168,7 +204,7 @@
       60
     ],
     "count": [
-      3,
+      1,
       120
     ],
     "rows": [
@@ -186,6 +222,38 @@
     "plain": [
       0,
       0.8
+    ],
+    "plainTilt": [
+      0,
+      1
+    ],
+    "patternWide": [
+      0.1,
+      1
+    ],
+    "patternAround": [
+      -180,
+      180
+    ],
+    "shift": [
+      0,
+      1
+    ],
+    "strands": [
+      1,
+      12
+    ],
+    "gap": [
+      0,
+      6
+    ],
+    "drawUp": [
+      0,
+      1
+    ],
+    "drawAround": [
+      -180,
+      180
     ],
     "openCount": [
       3,
@@ -251,6 +319,10 @@
       2,
       60
     ],
+    "zoneTilt": [
+      0,
+      0.9
+    ],
     "stripeCount": [
       1,
       40
@@ -266,6 +338,10 @@
     "stripeTurns": [
       -3,
       3
+    ],
+    "stripeAround": [
+      -180,
+      180
     ]
   },
   "mark": {
@@ -292,6 +368,20 @@
     "times": [
       1,
       24
+    ]
+  },
+  "stroke": {
+    "size": [
+      5,
+      400
+    ],
+    "ink": [
+      0,
+      15
+    ],
+    "at": [
+      -1000,
+      2000
     ]
   }
 }

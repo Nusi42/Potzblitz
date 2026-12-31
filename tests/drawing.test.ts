@@ -1,0 +1,131 @@
+// Patterns that are drawn, patterns that lie in the wall, pots that lean, and what a design
+// of the catalogue takes along.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { dressed } from "../app/wear.ts";
+import { build } from "../engine/build.ts";
+import { CATALOGUE } from "../engine/catalogue.ts";
+import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
+import { inkAt, MOST_PLACES, REPEATS, toDrawing } from "../engine/drawing.ts";
+import { FILAMENTS, plain } from "../engine/filaments.ts";
+import { aside, surface } from "../engine/surface.ts";
+import { freshKernel, solidOf } from "../engine/testing.ts";
+
+const line = { tool: "brush", size: 80, ink: 0, at: [0, 500, 1000, 500] };
+const drawn = (own: Record<string, unknown>) =>
+  toDesign({ texture: "drawn", drawing: [line], count: 6, rows: 3, ...own });
+const styled = (name: string): Design =>
+  CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);
+
+test("every way to repeat a drawing meets itself again behind the pot", () => {
+  for (const repeat of REPEATS)
+    for (const leftwards of [false, true])
+      for (const v of [0.13, 0.42, 0.5, 0.77]) {
+        const d = drawn({ repeat, leftwards, strands: 3, gap: 1 });
+        const what = `${repeat} at ${v}`;
+        assert.ok(Math.abs(inkAt(d, 0, v) - inkAt(d, 1, v)) < 1e-6, what);
+        assert.ok(Math.abs(inkAt(d, 0.5, v) - inkAt(d, -0.5, v)) < 1e-6, what);
+      }
+});
+
+test("a line across the tile is a ring, a spiral or a dash, as it is repeated", () => {
+  const share = (d: Design, v: number) =>
+    Array.from({ length: 360 }, (_, i) => inkAt(d, i / 360, v)).filter((x) => x > 0.5).length / 360;
+  assert.equal(share(drawn({ repeat: "all" }), 0.5), 1);
+  assert.equal(share(drawn({ repeat: "all" }), 1 / 6), 1);
+  assert.equal(share(drawn({ repeat: "around" }), 0.5), 1);
+  assert.equal(share(drawn({ repeat: "around" }), 1 / 6), 0);
+  assert.ok(Math.abs(share(drawn({ repeat: "once" }), 0.5) - 1 / 6) < 0.02);
+  const spiral = share(drawn({ repeat: "diagonal", strands: 2 }), 0.5);
+  assert.ok(spiral > 0.05 && spiral < 0.5, String(spiral));
+  // It climbs: what is in front at one height is elsewhere at another.
+  const d = drawn({ repeat: "diagonal", strands: 1, gap: 2 });
+  const from = (v: number) =>
+    Array.from({ length: 360 }, (_, i) => i).find((i) => inkAt(d, i / 360, v) > 0.5);
+  assert.notEqual(from(0.5), from(0.55));
+});
+
+test("the eraser takes away, and another ink takes the place of what is below", () => {
+  const over = (tool: string, ink: number) =>
+    drawn({ drawing: [line, { tool, size: 200, ink, at: [500, 500] }] });
+  assert.ok(inkAt(drawn({}), 1 / 12, 0.5) > 0.9);
+  assert.equal(inkAt(over("eraser", 0), 1 / 12, 0.5), 0);
+  assert.equal(inkAt(over("brush", 1), 1 / 12, 0.5, 0), 0);
+  assert.ok(inkAt(over("brush", 1), 1 / 12, 0.5, 1) > 0.9);
+});
+
+test("a drawing from a file holds only strokes, and not without an end", () => {
+  assert.deepEqual(toDrawing("x"), []);
+  assert.deepEqual(toDrawing([null, { tool: "axe", at: [1, 2] }, { tool: "brush", at: [1] }]), []);
+  assert.deepEqual(toDrawing([{ ...line, size: 1e9, at: [0, 0.4, Infinity] }]), [
+    { ...line, size: 400, at: [0, 0] },
+  ]);
+  const long = { ...line, at: Array.from({ length: MOST_PLACES }, () => 1) };
+  assert.equal(toDrawing([long, line]).length, 1);
+});
+
+test("a flush pattern leaves the wall as it is, and all its colours fill it", async () => {
+  const wears = { pattern: 1 };
+  const filaments = ["#ffffff", "#ff0000", "#0000ff"].map(plain);
+  const drawing = [line, { tool: "brush", size: 90, ink: 1, at: [500, 200] }];
+  const flush = drawn({ drawing, inlaid: true, filaments, wears, height: 90, diameter: 90 });
+  const s = surface(flush);
+  for (const v of [0.2, 0.5, 0.8]) assert.equal(s.outer(0.1, v), s.base(0.1, v));
+  const k = await freshKernel();
+  const volume = (d: Design) =>
+    build(k, d, 2).parts.map((p) => ({ name: p.name, turn: p.turn, v: solidOf(k, p).volume() }));
+  const [whole] = volume({ ...flush, texture: "none" });
+  const cut = volume(flush);
+  assert.deepEqual(
+    cut.map((p) => [p.name, p.turn]),
+    [
+      ["pot", undefined],
+      ["pattern", 0],
+      ["pattern", 1],
+    ],
+  );
+  const sum = cut.reduce((n, p) => n + p.v, 0);
+  assert.ok(Math.abs(sum / (whole?.v ?? 0) - 1) < 0.01);
+});
+
+test("a pot that leans keeps its foot and its volume, and one with an insert stands", async () => {
+  const k = await freshKernel();
+  const d = toDesign({ height: 100, diameter: 80, leaning: "lean", lean: 0.4, leanTo: 90 });
+  const [pot] = build(k, d, 3).parts;
+  const [upright] = build(k, { ...d, leaning: "none" }, 3).parts;
+  assert.ok(pot && upright);
+  assert.ok(Math.abs(solidOf(k, pot).volume() / solidOf(k, upright).volume() - 1) < 1e-3);
+  assert.ok(pot.size[0] > upright.size[0] + 20 && Math.abs(pot.size[1] - upright.size[1]) < 1);
+  for (const leaning of ["lean", "bow", "sway"] as const) {
+    assert.deepEqual(aside({ ...d, leaning }, 0).map(Math.abs), [0, 0]);
+    // No steeper than 45° anywhere.
+    for (let z = 0; z < 100; z++) {
+      const at = (h: number) => aside({ ...d, leaning, lean: 0.5 }, h)[0];
+      assert.ok(Math.abs(at(z + 1) - at(z)) <= 1.02, `${leaning} at ${z}`);
+    }
+  }
+  assert.deepEqual(aside({ ...d, water: "cup" }, 100), [0, 0]);
+});
+
+test("a design brings its colours, unless the user has filaments of their own", () => {
+  const [plainOne, blue] = [styled("Terracotta"), styled("Porcelain")];
+  const one = dressed(plainOne, plainOne, blue);
+  assert.deepEqual(one.filaments, blue.filaments);
+  assert.equal(one.wears.pattern, 1);
+  // Back to one that has none.
+  const back = dressed(one, blue, styled("Moon Jar"));
+  assert.deepEqual(back.filaments, FILAMENTS);
+  assert.equal(back.wears.pattern, -1);
+  // The user's own stay, and what they lack is added.
+  const own = { ...plainOne, filaments: [plain("#123456")], wears: { ...DEFAULTS.wears, text: 0 } };
+  const worn = dressed(own, plainOne, blue);
+  assert.deepEqual(
+    worn.filaments.map((f) => f.colour),
+    ["#123456", blue.filaments[1]?.colour],
+  );
+  // So do places the user chose, on a design that has none itself.
+  const dipped = { ...plainOne, footZone: 0.4, wears: { ...plainOne.wears, foot: 1 } };
+  assert.equal(dressed(dipped, plainOne, styled("Moon Jar")).wears.foot, 1);
+  // A drawing is never lost.
+  assert.deepEqual(dressed(drawn({}), plainOne, styled("Doric")).drawing, drawn({}).drawing);
+});

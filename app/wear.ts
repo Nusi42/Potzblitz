@@ -1,0 +1,56 @@
+// What a design of the catalogue changes, and what stays as the user has it.
+import { CATALOGUE } from "../engine/catalogue.ts";
+import type { Design } from "../engine/design.ts";
+import { AS_POT, FILAMENTS, type Filament, type Wears } from "../engine/filaments.ts";
+import { ZONES } from "../engine/zones.ts";
+
+const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Design, K> =>
+  Object.fromEntries(keys.map((k) => [k, d[k]])) as Pick<Design, K>;
+
+/** What the pot is for and how it is printed. */
+const KEPT = [
+  ...["name", "water", "reservoir", "overflow", "use", "wall", "floor", "solid"],
+  ...["picture", "text", "tubes", "tubeWidth", "legs", "legCount", "legHeight"],
+] as readonly (keyof Design)[];
+/** Where on the pot its filaments are. */
+const PLACES = [
+  ...["rimZone", "footZone", "zoneEdge", "zoneWaves", "zoneTilt", "inlaid"],
+  ...["stripes", "stripesInTurn", "stripeCount", "stripeRows", "stripeWide", "stripeTurns"],
+  "stripeAround",
+] as readonly (keyof Design)[];
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const zonesOf = ({ wears }: Design) => [wears.pot, ...ZONES.map((zone) => wears[zone])];
+/** Whether the places are as a design has them. */
+const asIn = (d: Design, one: Design) =>
+  same(pick(d, PLACES), pick(one, PLACES)) && same(zonesOf(d), zonesOf(one));
+
+/** Whether a design is more than one filament. */
+export const coloured = (d: Design): boolean =>
+  d.stripes !== "none" || ZONES.some((zone) => zone !== "stripes" && d.wears[zone] > AS_POT);
+
+/** Whether these are filaments that a design brought, not those the user has set. */
+const brought = (filaments: readonly Filament[]) =>
+  same(filaments, FILAMENTS) || CATALOGUE.some(({ design }) => same(filaments, design.filaments));
+
+/** The next design, dressed as the pot of now; `was` is the one of the catalogue it came from. */
+export function dressed(now: Design, was: Design, next: Design): Design {
+  const out: Design = { ...next, ...pick(now, KEPT) };
+  // A drawing is work: another design does not take it away.
+  if (next.drawing.length === 0) out.drawing = now.drawing;
+  if (brought(now.filaments)) out.filaments = next.filaments;
+  else out.filaments = [...now.filaments, ...next.filaments.slice(now.filaments.length)];
+  const mine = !coloured(next) && !asIn(now, was);
+  if (mine) Object.assign(out, pick(now, PLACES), { filaments: now.filaments });
+  const zones = mine ? now.wears : next.wears;
+  const wears: Wears = { ...now.wears, pot: zones.pot };
+  for (const zone of ZONES) wears[zone] = zones[zone];
+  // What is printed beside the pot has the pot's filament, unless it was given another.
+  for (const part of Object.keys(wears) as (keyof Wears)[])
+    if (part !== "pot" && !ZONES.some((zone) => zone === part) && now.wears[part] === now.wears.pot)
+      wears[part] = zones.pot;
+  for (const part of Object.keys(wears) as (keyof Wears)[])
+    wears[part] = Math.min(wears[part], out.filaments.length - 1);
+  out.wears = wears;
+  return out;
+}
