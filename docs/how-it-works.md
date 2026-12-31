@@ -93,7 +93,7 @@ Other ways, in `engine/extras.ts`:
   outside, so both parts print without supports. Three lugs go down through gates; 40° further
   the pattern lines up and it is shut. Lugs and their ways are a thread, 1 mm lower over these 40°: turning pulls the pot
   onto the slanted seam, which holds it in the middle. Shut, 0.1 mm of play is left, which a few degrees more take away.
-  In a test print with 0.6 mm it held but rattled. The plug begins above the water.
+  In a test print with 0.6 mm it held but rattled; like this it gets tight and is firm. The plug begins above the water.
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
   at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
   chosen another watering.
@@ -103,7 +103,7 @@ Other ways, in `engine/extras.ts`:
   than 4 mm are left above. They can have a thicker ring inside the wall, which begins by 45°; an insert is narrower there.
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one. A peg has 0.1 mm of play on each side and a ridge in its middle that is pressed in by 0.15 mm; the hole is
-  wider in the first layers. In a test print, plain pegs with 0.4 mm of play fell out.
+  wider in the first layers. In a test print, plain pegs with 0.4 mm of play fell out, and these hold.
 - **Little feet** are a part of the pot, or of the saucer or tray below it, which leaves the pot its way out.
   They end inside the wall. A design with feet brings them, and the next one takes them away.
 - **Glass tubes**: the pot is full, with holes down to the floor.
