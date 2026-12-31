@@ -246,7 +246,7 @@ test("parts that need several print beds say so, and are saved as a file for eac
 test("weight and time are told, and the cost once the price is known", async ({ page }) => {
   await open(page);
   const taken = facts(page).locator("span", { hasText: /^About/ });
-  await expect(taken).toHaveText(/^About \d+ g PLA, (\d+ h )?\d+ min to print$/);
+  await expect(taken).toHaveText(/^About \d+ g PETG, (\d+ h )?\d+ min to print$/);
   await page.getByRole("button", { name: "Menu" }).click();
   const price = page.getByRole("textbox", { name: "Filament: price per kg" });
   await price.fill("19,90");
@@ -727,6 +727,32 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await around.fill("0");
   await around.press("Enter");
   await expect(fit).toBeHidden();
+});
+
+test("a hanging pot says what it carries, and warns when that is too much", async ({ page }) => {
+  await open(page);
+  await expect(facts(page)).not.toContainText("wet soil");
+  const material = page.getByRole("combobox", { name: "Material" });
+  await expect(material).toHaveValue("petg");
+  await expect(facts(page)).toContainText("g PETG");
+  await page.getByRole("combobox", { name: "Place" }).selectOption("hang");
+  await expect(facts(page)).toContainText(/wet soil about [\d.]+ kg\. In PETG likely safe up to/);
+  await expect(page.locator("#notes")).not.toContainText("PLA");
+  await material.selectOption("pla");
+  await expect(page.locator("#notes")).toContainText("PLA gets soft in the sun");
+  await material.selectOption("asa");
+  await expect(facts(page)).toContainText("In ASA likely safe up to");
+  await expect(page.locator("#notes")).not.toContainText("PLA");
+  await diameter(page).fill("400");
+  await diameter(page).press("Enter");
+  await expect(
+    page.locator("#notes .failed", { hasText: "Full of wet soil it may break" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(material).toHaveValue("asa");
+  // It is in the printer, whatever is designed.
+  await page.locator("#reset").click();
+  await expect(material).toHaveValue("asa");
 });
 
 test("nothing is wider than a phone", async ({ page }) => {

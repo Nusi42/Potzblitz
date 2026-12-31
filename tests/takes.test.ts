@@ -34,5 +34,5 @@ test("a pattern takes longer than a plain wall, and each print bed heats up", as
   const knitted = taken(parts, { ...d, texture: "knit" });
   assert.equal(knitted.laid, plain.laid);
   assert.ok(knitted.minutes > plain.minutes);
-  assert.ok(estimated(plain, 2).time > estimated(plain, 1).time);
+  assert.ok(estimated(plain, 2, "PLA").time > estimated(plain, 1, "PLA").time);
 });

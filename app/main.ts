@@ -29,6 +29,7 @@ import {
   type Wears,
 } from "../engine/filaments.ts";
 import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
+import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { flush, straight } from "../engine/surface.ts";
 import { faceted } from "../engine/textures.ts";
@@ -289,7 +290,7 @@ const tools = headTools(box("tools"), dress, {
       // The filaments are in the printer, whatever is designed.
       const own = state.now.filaments;
       const filaments = isUsual(own) ? usualOn(isDark()) : own;
-      const fresh = toDesign({ ...first, filaments });
+      const fresh = toDesign({ ...first, filaments, material: state.now.material });
       if (JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
       act(() => state.open(fresh));
       return true;
@@ -391,7 +392,16 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     (d) => d[key],
   );
 type Choice =
-  "rest" | "leaning" | "repeat" | "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
+  | "material"
+  | "rest"
+  | "leaning"
+  | "repeat"
+  | "morph"
+  | "water"
+  | "use"
+  | "legs"
+  | "stripes"
+  | "zoneEdge";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -927,6 +937,11 @@ settings.append(
     t("Filaments in the printer"),
     "filaments",
     true,
+    list("material", t("Material"), names.MATERIALS, {
+      help: t(
+        "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+      ),
+    }),
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
@@ -1211,7 +1226,8 @@ function acrossAll(parts: Shaped["parts"]): [number, number] {
   return [Math.round(right - left), Math.round(back - front)];
 }
 
-function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
+function describe(shaped: Shaped): void {
+  const { parts, holds, water, steep, problems, taken } = shaped;
   const [pot] = parts;
   const laid = laidOut(parts, bed.now(), state.now);
   const { layout } = laid;
@@ -1229,6 +1245,16 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
     ),
   ];
   const all = grouped(state.now) ? acrossAll(parts) : undefined;
+  const { material } = state.now;
+  const takes = estimated(taken, layout.plates, MATERIAL[material].name);
+  const load =
+    shaped.strain === undefined
+      ? undefined
+      : carries(shaped.strain, material, {
+          holds,
+          pot: takes.weight,
+        });
+  const kg = (v: number) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
   files.facts([
     [
       size,
@@ -1239,12 +1265,51 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
     others.length > 1
       ? [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · ")
       : "",
-    takenText(estimated(taken, layout.plates), price, t),
+    takenText(takes, price, t),
     changesText(filamentChanges(onBed, LAYER), t),
+    load
+      ? t(
+          "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.",
+          kg(load.full),
+          MATERIAL[material].name,
+          kg(load.safe),
+          kg(load.breaks),
+        )
+      : "",
   ]);
   files.notes([
     ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
     ...problems.map((p) => ({ text: t(p), wrong: true })),
+    ...(load?.zone === "breaks"
+      ? [
+          {
+            text: t(
+              "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.",
+            ),
+            wrong: true,
+          },
+        ]
+      : []),
+    ...(load?.zone === "unsure"
+      ? [
+          {
+            text: t(
+              "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.",
+            ),
+            wrong: false,
+          },
+        ]
+      : []),
+    ...(load && material === "pla"
+      ? [
+          {
+            text: t(
+              "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.",
+            ),
+            wrong: false,
+          },
+        ]
+      : []),
     ...(steep > STEEP
       ? [{ text: t("Some places lean out far and may need supports."), wrong: false }]
       : []),

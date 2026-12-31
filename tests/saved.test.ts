@@ -11,6 +11,7 @@ import { plain } from "../engine/filaments.ts";
 import { COLOURS_FROM, CONVERTS, LOOKS, MARK_LIMITS } from "../engine/marks.ts";
 import { freshKernel } from "../engine/testing.ts";
 import { REPEATS, STROKE_LIMITS, TOOLS } from "../engine/drawing.ts";
+import { MATERIALS } from "../engine/strength.ts";
 import { EDGES, STRIPES } from "../engine/zones.ts";
 import { FINISHES } from "../kit/print/colour.ts";
 import { FONTS } from "../kit/print/text.ts";
@@ -49,6 +50,7 @@ const CHOICES: Record<string, readonly string[]> = {
   open: design.OPENS,
   legs: design.LEGS,
   use: design.USES,
+  material: MATERIALS,
   zoneEdge: EDGES,
   stripes: STRIPES,
   look: LOOKS,
@@ -121,7 +123,15 @@ function* unusual(): Generator<Design> {
     ...{ name: "Every setting", style: "Beehive", height: 140, diameter: 150, section: "flower" },
     ...{ sides: 5, sharp: 0.6, morph: "top", twist: 45, rim: "waves", rimCount: 7, rimHeight: 9 },
     ...{ texture: "ribs", count: 30, rows: 10, depth: 2, seed: 5, plain: 0.1, wall: 2.6 },
-    ...{ floor: 3, water: "cup", reservoir: 25, tubes: 4, tubeWidth: 22, use: "wall" },
+    ...{
+      floor: 3,
+      water: "cup",
+      reservoir: 25,
+      tubes: 4,
+      tubeWidth: 22,
+      use: "wall",
+      material: "asa",
+    },
     ...{ open: "slots", openCount: 14, openRows: 4, bar: 4, bands: 2, bandGap: 9, bandsUp: 0.6 },
     ...{ rimZone: 0.2, footZone: 0.25, zoneEdge: "drips", zoneWaves: 11, stripes: "rings" },
     ...{ stripeCount: 6, stripeRows: 5, stripeWide: 0.4, stripeTurns: 0.5, stripeAround: 30 },

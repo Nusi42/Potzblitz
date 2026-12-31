@@ -296,5 +296,12 @@
   "Mushrooms": "Mantarlar",
   "Moon and stars": "Ay ve yıldızlar",
   "Twigs": "İnce dallar",
-  "Wood grain": "Ahşap damarı"
+  "Wood grain": "Ahşap damarı",
+  "Material": "Malzeme",
+  "{0}, soft from about {1} °C": "{0}, yaklaşık {1} °C’den itibaren yumuşar",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Baskının ağırlığını belirler. Ne kadar taşıdığına dair temkinli bir tahmin için; veri sayfalarından alınmıştır, hiç denenmemiştir. Baskılar çok farklı çıkar ve sürekli yük plastiği aylar içinde zayıflatır. Asla insanların üzerine asmayın.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Islak toprakla dolu yaklaşık {0} kg. {1} ile büyük olasılıkla {2} kg’a kadar güvenli, yaklaşık {3} kg’dan itibaren kırılabilir.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Islak toprakla doluyken büyük olasılıkla güvenli olandan ağır. Küçültün, duvarını kalınlaştırın veya ayaklarını kısaltın.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Islak toprakla doluyken kırılabilir. Böyle kullanmayın: küçültün, duvarını kalınlaştırın veya ayaklarını kısaltın.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA güneşte yumuşar ve dayanamaz. Dışarıda PETG daha iyi, ASA en iyisidir."
 }

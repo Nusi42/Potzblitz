@@ -296,5 +296,12 @@
   "Mushrooms": "Svampar",
   "Moon and stars": "Måne och stjärnor",
   "Twigs": "Kvistar",
-  "Wood grain": "Träådring"
+  "Wood grain": "Träådring",
+  "Material": "Material",
+  "{0}, soft from about {1} °C": "{0}, mjuknar från ungefär {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Det avgör hur mycket utskriften väger. För en försiktig uppskattning av hur mycket den bär, från datablad och aldrig testad. Utskrifter skiljer sig mycket, och en ständig last försvagar plasten under månaderna. Häng den aldrig över människor.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Full av blöt jord ungefär {0} kg. I {1} troligen säker upp till {2} kg, kan gå sönder från ungefär {3} kg.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Full av blöt jord är den tyngre än vad som troligen är säkert. Gör den mindre, väggen tjockare eller benen kortare.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Full av blöt jord kan den gå sönder. Använd den inte så här: gör den mindre, väggen tjockare eller benen kortare.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mjuknar i solen och ger efter. Utomhus är PETG bättre och ASA bäst."
 }

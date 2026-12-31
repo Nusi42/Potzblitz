@@ -296,5 +296,12 @@
   "Mushrooms": "মাশরুম",
   "Moon and stars": "চাঁদ ও তারা",
   "Twigs": "ডালপালা",
-  "Wood grain": "কাঠের আঁশ"
+  "Wood grain": "কাঠের আঁশ",
+  "Material": "উপাদান",
+  "{0}, soft from about {1} °C": "{0}, প্রায় {1} °C থেকে নরম হয়",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "এটি প্রিন্টের ওজন ঠিক করে। এটি কতটা ভার বইতে পারে তার সাবধানী অনুমানের জন্য, ডেটা শিট থেকে, কখনও পরীক্ষিত নয়। প্রিন্টে অনেক পার্থক্য থাকে, আর স্থায়ী ভার মাসের পর মাস প্লাস্টিককে দুর্বল করে। কখনও মানুষের উপরে ঝোলাবেন না।",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "ভেজা মাটি ভরা অবস্থায় প্রায় {0} কেজি। {1} দিয়ে সম্ভবত {2} কেজি পর্যন্ত নিরাপদ, প্রায় {3} কেজি থেকে ভাঙতে পারে।",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "ভেজা মাটি ভরা অবস্থায় এটি সম্ভাব্য নিরাপদ সীমার চেয়ে ভারী। এটি ছোট করুন, দেয়াল মোটা করুন বা পা খাটো করুন।",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "ভেজা মাটি ভরা অবস্থায় এটি ভাঙতে পারে। এভাবে ব্যবহার করবেন না: এটি ছোট করুন, দেয়াল মোটা করুন বা পা খাটো করুন।",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA রোদে নরম হয়ে হার মানে। বাইরে PETG ভালো, আর ASA সবচেয়ে ভালো।"
 }

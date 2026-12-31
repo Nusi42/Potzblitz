@@ -296,5 +296,12 @@
   "Mushrooms": "فطر",
   "Moon and stars": "قمر ونجوم",
   "Twigs": "أغصان",
-  "Wood grain": "عروق الخشب"
+  "Wood grain": "عروق الخشب",
+  "Material": "المادة",
+  "{0}, soft from about {1} °C": "{0}، تلين من نحو {1} °م",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "تحدد وزن المطبوعة. لتقدير حذر لما يحمله، من أوراق البيانات ودون أي اختبار. تختلف المطبوعات كثيرًا، والحمل الدائم يُضعف البلاستيك على مدى الأشهر. لا تعلّقه أبدًا فوق الناس.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "مملوءًا بتربة رطبة نحو {0} كغ. بمادة {1} آمن غالبًا حتى {2} كغ، وقد ينكسر من نحو {3} كغ.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "وهو مملوء بتربة رطبة أثقل مما هو آمن غالبًا. اجعله أصغر أو جداره أسمك أو أرجله أقصر.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "قد ينكسر وهو مملوء بتربة رطبة. لا تستخدمه هكذا: اجعله أصغر أو جداره أسمك أو أرجله أقصر.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "يلين PLA في الشمس وينهار. في الخارج PETG أفضل، وASA هو الأفضل."
 }

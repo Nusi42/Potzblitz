@@ -1,6 +1,12 @@
 // How much the parts take to print, roughly. The numbers come from what Bambu Studio said about
 // pots of this program, with the standard settings of an X1C and layers of 0.2 mm.
-import { estimate, measured, printedVolume, type Estimate } from "../kit/print/estimate.ts";
+import {
+  estimate,
+  measured,
+  printedVolume,
+  type Estimate,
+  type Material,
+} from "../kit/print/estimate.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Part } from "./build.ts";
 import type { Design } from "./design.ts";
@@ -62,5 +68,5 @@ export function taken(parts: readonly Part[], d: Look): Taken {
 }
 
 /** Each print bed is a print of its own, with its time to heat up. */
-export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate =>
-  estimate(laid, beds, laid / (60 * minutes));
+export const estimated = ({ laid, minutes }: Taken, beds: number, material: Material): Estimate =>
+  estimate(laid, beds, laid / (60 * minutes), material);

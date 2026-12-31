@@ -296,5 +296,12 @@
   "Mushrooms": "Jamur",
   "Moon and stars": "Bulan dan bintang",
   "Twigs": "Ranting",
-  "Wood grain": "Serat kayu"
+  "Wood grain": "Serat kayu",
+  "Material": "Bahan",
+  "{0}, soft from about {1} °C": "{0}, melunak mulai sekitar {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Ini menentukan berat hasil cetak. Untuk perkiraan hati-hati seberapa banyak yang ditahannya, dari lembar data dan tidak pernah diuji. Hasil cetak sangat beragam, dan beban tetap melemahkan plastik selama berbulan-bulan. Jangan pernah menggantungnya di atas orang.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Penuh tanah basah sekitar {0} kg. Dengan {1} kemungkinan aman sampai {2} kg, bisa patah mulai sekitar {3} kg.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Penuh tanah basah, beratnya melebihi batas yang kemungkinan aman. Perkecil, pertebal dindingnya, atau perpendek kakinya.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Penuh tanah basah, ini bisa patah. Jangan dipakai begini: perkecil, pertebal dindingnya, atau perpendek kakinya.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA melunak di bawah matahari dan menyerah. Di luar ruangan PETG lebih baik, dan ASA terbaik."
 }

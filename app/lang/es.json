@@ -296,5 +296,12 @@
   "Mushrooms": "Setas",
   "Moon and stars": "Luna y estrellas",
   "Twigs": "Ramitas",
-  "Wood grain": "Veta de madera"
+  "Wood grain": "Veta de madera",
+  "Material": "Material",
+  "{0}, soft from about {1} °C": "{0}, se ablanda desde unos {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Determina cuánto pesa la impresión. Para una estimación prudente de cuánto soporta, según fichas técnicas y nunca probada. Las impresiones varían mucho, y una carga constante debilita el plástico con los meses. No la cuelgues nunca encima de personas.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Llena de tierra mojada, unos {0} kg. En {1}, probablemente segura hasta {2} kg; puede romperse desde unos {3} kg.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Llena de tierra mojada pesa más de lo probablemente seguro. Hazla más pequeña, con la pared más gruesa o las patas más cortas.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Llena de tierra mojada puede romperse. No la uses así: hazla más pequeña, con la pared más gruesa o las patas más cortas.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "El PLA se ablanda al sol y cede. En el exterior es mejor el PETG, y el ASA es el mejor."
 }

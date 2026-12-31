@@ -104,7 +104,7 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
 ## What it makes
 
 - **Shape**: pull the outline, choose one of twelve sections, twist it, cut the rim in seven ways
-- **Patterns**: 53, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
+- **Patterns**: 61, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall: raised, engraved, flush, as a relief or split into filaments
 - **Filaments**: up to 16 with names, matt, silk or translucent, plain or changing along the spool; for
@@ -117,6 +117,8 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds
 - **Before you slice**: size, volume, weight, print time, cost, filament changes, and warnings when a part is
   too large for your printer or leans out too far
+- **How much it carries** when it hangs or stands on legs, in PLA, PETG or ASA: likely safe up to here, may break from
+  there. That is a cautious calculation and not a promise; never hang a pot above people
 - **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ; if you change the
   filament by hand, each one gets a print bed of its own
 - **23 languages**, light and dark, undo for everything

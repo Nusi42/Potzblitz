@@ -296,5 +296,12 @@
   "Mushrooms": "Paddenstoelen",
   "Moon and stars": "Maan en sterren",
   "Twigs": "Takjes",
-  "Wood grain": "Houtnerf"
+  "Wood grain": "Houtnerf",
+  "Material": "Materiaal",
+  "{0}, soft from about {1} °C": "{0}, zacht vanaf ongeveer {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Het bepaalt hoeveel de print weegt. Voor een voorzichtige schatting van hoeveel hij draagt, uit gegevensbladen en nooit getest. Prints verschillen sterk, en een blijvende last verzwakt kunststof in de loop van maanden. Hang hem nooit boven mensen.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Vol natte aarde ongeveer {0} kg. In {1} waarschijnlijk veilig tot {2} kg, kan breken vanaf ongeveer {3} kg.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Vol natte aarde is hij zwaarder dan waarschijnlijk veilig is. Maak hem kleiner, de wand dikker of de poten korter.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Vol natte aarde kan hij breken. Gebruik hem zo niet: maak hem kleiner, de wand dikker of de poten korter.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA wordt zacht in de zon en geeft mee. Buiten is PETG beter, en ASA het best."
 }

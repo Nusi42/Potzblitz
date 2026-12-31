@@ -101,6 +101,27 @@ Other ways, in `engine/extras.ts`:
   They end inside the wall. A design with feet brings them, and the next one takes them away.
 - **Glass tubes**: the pot is full, with holes down to the floor.
 
+## What it carries
+
+`engine/strength.ts` says for a pot that hangs, is on the wall or on legs what it weighs full of wet soil, up to which weight
+it is likely safe, and from where it may break. **It is a calculation; nothing was loaded until it broke.** A pot that
+stands on the ground is not looked at: soil presses on its wall with a small part of what plastic can take.
+
+The highest stress for each kg comes from the shape: beside the holes for cords or the screw, measured in the finished pot, with three times
+as much at their edge; in the emptiest cut through the wall, which openings make weak; where the weight in front of a wall pulls at the screw's
+head; and in the pegs and feet of legs. Two of three cords, or two legs, may have it all. Only the two outer lines of a wall count in full.
+
+What plastic takes across its layers is 31 MPa for PLA and ASA and 23 MPa for PETG, in Bambu Lab's data sheets for PLA Basic, ASA and
+PETG HF. The rest is assumed, on the careful side, as we found no measured numbers that fit:
+
+- a usual print reaches **half** of a data sheet;
+- of that, **0.4** (PLA) or **0.5** (PETG, ASA) is left under a load that never goes;
+- from there on it **may break**; **a third** of it is called likely safe;
+- wet soil weighs 1.2 kg for each litre, and more than 20 kg is never called safe.
+
+What it does not know: a poor print, a fall, a storm, a bad screw or cord, years of sun, and heat. Plastic that gets soft holds nothing,
+whatever the numbers say, so the page warns of PLA in the sun.
+
 ## Pots that join
 
 `engine/group.ts` puts up to eight pots around a round one, evenly or, if there are two, left and right. Each is like the

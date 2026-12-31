@@ -246,7 +246,9 @@ export function wrapped(
 
 /** The floor that legs go into, and the square peg on each. */
 export const LEG_FLOOR = 8;
-const PEG = 7;
+export const PEG = 7;
+/** Half as wide at the foot and at the top, and how far out it stands for its height, if splayed. */
+export const LEG = { foot: 5, top: 8, splay: 0.25 };
 /** Legs for a plate with this radius at each angle, to print and in place, and their sockets. */
 export function legs(
   { Manifold }: Kernel,
@@ -254,7 +256,7 @@ export function legs(
   radius: (a: number) => number,
 ): { legs: Manifold; fitted: Manifold; sockets: Manifold } {
   const n = d.legCount;
-  const out = d.legs === "splayed" ? 0.25 * d.legHeight : 0;
+  const out = d.legs === "splayed" ? LEG.splay * d.legHeight : 0;
   const all: Manifold[] = [];
   const fitted: Manifold[] = [];
   const sockets: Manifold[] = [];
@@ -271,7 +273,7 @@ export function legs(
     );
     const disc = (r: number, y: number, z: number) =>
       Manifold.cylinder(0.2, r, r, 40).translate([0, y, z]);
-    const leg = Manifold.hull([disc(5, -out, 0), disc(8, 0, d.legHeight - 0.2)]).add(
+    const leg = Manifold.hull([disc(LEG.foot, -out, 0), disc(LEG.top, 0, d.legHeight - 0.2)]).add(
       Manifold.cube([PEG, PEG, 6.4], true).translate([0, 0, d.legHeight + 2.2]),
     );
     all.push(leg.translate([20 * i, 0, 0]));

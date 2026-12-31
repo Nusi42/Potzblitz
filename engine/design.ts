@@ -2,6 +2,7 @@
 
 import { FILAMENTS, toFilaments, toWears, WEARS, type Filament, type Wears } from "./filaments.ts";
 import { REPEATS, toDrawing, type Stroke } from "./drawing.ts";
+import { MATERIALS, type Material } from "./strength.ts";
 import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
@@ -215,6 +216,8 @@ export interface Design {
   legCount: number;
   legHeight: number;
   use: (typeof USES)[number];
+  /** What it is printed in, for how much it weighs and carries. */
+  material: Material;
   /** How many pots join it, and how wide they are, as a part of its own diameter. */
   around: number;
   aroundWide: number;
@@ -312,6 +315,7 @@ export const DEFAULTS: Design = {
   legCount: 4,
   legHeight: 60,
   use: "stand",
+  material: "petg",
   around: 0,
   aroundWide: 0.8,
   aroundOut: 0.2,
@@ -423,6 +427,7 @@ export function toDesign(from: unknown): Design {
   out.water = one(WATERS, raw.water, DEFAULTS.water);
   out.open = one(OPENS, raw.open, DEFAULTS.open);
   out.legs = one(LEGS, raw.legs, DEFAULTS.legs);
+  out.material = one(MATERIALS, raw.material, DEFAULTS.material);
   out.use = one(USES, raw.use, DEFAULTS.use);
   out.zoneEdge = one(EDGES, raw.zoneEdge, DEFAULTS.zoneEdge);
   out.stripes = one(STRIPES, raw.stripes, DEFAULTS.stripes);

@@ -296,5 +296,12 @@
   "Mushrooms": "Гриби",
   "Moon and stars": "Місяць і зорі",
   "Twigs": "Гілочки",
-  "Wood grain": "Текстура дерева"
+  "Wood grain": "Текстура дерева",
+  "Material": "Матеріал",
+  "{0}, soft from about {1} °C": "{0}, розм’якшується приблизно від {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Він визначає вагу відбитка. Для обережної оцінки того, скільки він витримає: за технічними даними, без випробувань. Відбитки дуже різняться, а постійне навантаження за місяці послаблює пластик. Ніколи не вішайте його над людьми.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "З мокрою землею близько {0} кг. З {1}, імовірно, безпечно до {2} кг, може зламатися приблизно від {3} кг.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "З мокрою землею він важчий, ніж імовірно безпечно. Зробіть його меншим, стінку товстішою або ніжки коротшими.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "З мокрою землею він може зламатися. Не використовуйте його так: зробіть його меншим, стінку товстішою або ніжки коротшими.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA розм’якшується на сонці й не витримує. Надворі краще PETG, а найкраще ASA."
 }

@@ -141,6 +141,11 @@
       "hang",
       "wall"
     ],
+    "material": [
+      "pla",
+      "petg",
+      "asa"
+    ],
     "zoneEdge": [
       "straight",
       "waves",

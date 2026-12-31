@@ -296,5 +296,12 @@
   "Mushrooms": "きのこ",
   "Moon and stars": "月と星",
   "Twigs": "小枝",
-  "Wood grain": "木目"
+  "Wood grain": "木目",
+  "Material": "材料",
+  "{0}, soft from about {1} °C": "{0}（約{1}°Cから軟化）",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "印刷物の重さが決まります。どれだけ支えられるかの控えめな見積もりです。データシートに基づくもので、試験はしていません。印刷の出来は大きくばらつき、かかり続ける荷重は数か月かけて樹脂を弱らせます。人の上には決して吊るさないでください。",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "濡れた土で満杯のとき約{0} kg。{1}ではおそらく{2} kgまで安全、約{3} kgから壊れるおそれがあります。",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "濡れた土で満杯にすると、おそらく安全な重さを超えます。小さくするか、壁を厚くするか、脚を短くしてください。",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "濡れた土で満杯にすると壊れるおそれがあります。このまま使わず、小さくするか、壁を厚くするか、脚を短くしてください。",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLAは日なたで軟らかくなり、耐えられなくなります。屋外ではPETGのほうがよく、ASAが最適です。"
 }

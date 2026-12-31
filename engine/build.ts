@@ -9,6 +9,7 @@ import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
+import { HOLE, HOOK, legStrain, strain } from "./strength.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
@@ -39,6 +40,8 @@ export interface Built {
   water: number;
   /** The part of the outside that leans out too far to print well. */
   steep: number;
+  /** The highest stress for each kg, in MPa, of a pot that hangs or is on legs. */
+  strain?: number;
   /** What could not be made, and why. */
   problems: string[];
 }
@@ -154,18 +157,20 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     if (d.water === "saucer" || d.water === "wrap")
       pot = extras.drained(kernel, pot, made.hollow[0]?.r ?? 0, -1, 2 * d.floor + 2);
     if (d.use === "hang")
-      for (let i = 0; i < 3; i++) pot = pot.subtract(through(2.5, made.top - 9, i / 3 + 1 / 6));
+      for (let i = 0; i < 3; i++)
+        pot = pot.subtract(through(HOLE.cord, made.top - HOLE.below, i / 3 + 1 / 6));
     if (d.use === "wall") {
       // A screw's head goes in below, its neck slides up.
-      const z = made.top - 22;
-      pot = pot.subtract(through(4.5, z));
-      for (let i = 1; i <= 6; i++) pot = pot.subtract(through(2.3, z + i * 1.4));
+      const z = made.top - HOOK.below;
+      pot = pot.subtract(through(HOOK.head, z));
+      for (let i = 1; i <= HOOK.up; i++) pot = pot.subtract(through(HOOK.neck, z + i * HOOK.step));
     }
     if (reservoir) {
       water = made.holds(d.floor + d.reservoir);
       if (d.overflow) pot = pot.subtract(through(2, d.floor + d.reservoir - 2, 0.25));
     }
   }
+  const stress = onLegs(d) ? legStrain(d) : strain(kernel, d, pot, made.top);
   const joined = grouped(d) ? attemptGroup() : undefined;
   /** What a solid gets where little feet go through it, so that they end inside its wall. */
   const outOf = (feet: Manifold, full: Manifold, by: number) => {
@@ -308,6 +313,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     holds: d.solid || filled ? 0 : made.holds(made.top),
     water,
     steep: made.steep,
+    ...(stress === undefined ? {} : { strain: stress }),
     problems,
   };
 

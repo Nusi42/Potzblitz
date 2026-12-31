@@ -296,5 +296,12 @@
   "Mushrooms": "کھمبیاں",
   "Moon and stars": "چاند اور ستارے",
   "Twigs": "ٹہنیاں",
-  "Wood grain": "لکڑی کے ریشے"
+  "Wood grain": "لکڑی کے ریشے",
+  "Material": "مواد",
+  "{0}, soft from about {1} °C": "{0}، تقریباً {1} °C سے نرم",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "یہ طے کرتا ہے کہ پرنٹ کا وزن کتنا ہے۔ یہ کتنا بوجھ اٹھا سکتا ہے اس کے محتاط اندازے کے لیے، ڈیٹا شیٹس سے، کبھی آزمایا نہیں گیا۔ پرنٹ بہت مختلف ہوتے ہیں، اور مستقل بوجھ مہینوں میں پلاسٹک کو کمزور کر دیتا ہے۔ اسے کبھی لوگوں کے اوپر نہ لٹکائیں۔",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "گیلی مٹی سے بھرا تقریباً {0} کلوگرام۔ {1} میں غالباً {2} کلوگرام تک محفوظ، تقریباً {3} کلوگرام سے ٹوٹ سکتا ہے۔",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "گیلی مٹی سے بھرا یہ غالباً محفوظ حد سے بھاری ہے۔ اسے چھوٹا کریں، دیوار موٹی کریں یا ٹانگیں چھوٹی کریں۔",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "گیلی مٹی سے بھرا یہ ٹوٹ سکتا ہے۔ اسے ایسے استعمال نہ کریں: اسے چھوٹا کریں، دیوار موٹی کریں یا ٹانگیں چھوٹی کریں۔",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA دھوپ میں نرم ہو کر جواب دے جاتا ہے۔ باہر PETG بہتر ہے، اور ASA سب سے بہتر۔"
 }

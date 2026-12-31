@@ -296,5 +296,12 @@
   "Mushrooms": "Houby",
   "Moon and stars": "Měsíc a hvězdy",
   "Twigs": "Větvičky",
-  "Wood grain": "Kresba dřeva"
+  "Wood grain": "Kresba dřeva",
+  "Material": "Materiál",
+  "{0}, soft from about {1} °C": "{0}, měkne asi od {1} °C",
+  "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Určuje, kolik výtisk váží. Pro opatrný odhad, kolik unese, podle datových listů a nikdy nevyzkoušený. Výtisky se hodně liší a trvalá zátěž plast během měsíců oslabuje. Nikdy nevěšte nad lidi.",
+  "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Plný mokré zeminy asi {0} kg. Z {1} pravděpodobně bezpečný do {2} kg, může prasknout asi od {3} kg.",
+  "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Plný mokré zeminy je těžší, než je pravděpodobně bezpečné. Zmenšete ho, zesilte stěnu nebo zkraťte nohy.",
+  "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Plný mokré zeminy může prasknout. Takto ho nepoužívejte: zmenšete ho, zesilte stěnu nebo zkraťte nohy.",
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA na slunci měkne a povolí. Venku je lepší PETG a nejlepší ASA."
 }

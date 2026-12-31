@@ -5,8 +5,9 @@
 const INFILL = 0.15;
 /** To heat up, level the bed and clean the nozzle, in seconds. */
 const START = 360;
-/** Of PLA, in g/cm³. */
-const DENSITY = 1.24;
+/** What filaments are made of, by the name that is on the spool: how much 1 cm³ weighs, in g. */
+export const MATERIALS = { PLA: 1.24, PETG: 1.27, ASA: 1.07 } as const;
+export type Material = keyof typeof MATERIALS;
 /** The area a filament of 1.75 mm is cut through at, in mm². */
 const THREAD = Math.PI * 0.875 ** 2;
 
@@ -43,7 +44,9 @@ export function measured({
 }
 
 export interface Estimate {
-  /** In g of PLA. */
+  /** What it is printed in; the weight is for this one. */
+  material: Material;
+  /** In g. */
   weight: number;
   /** Of filament, 1.75 mm thick. */
   metres: number;
@@ -54,10 +57,16 @@ export interface Estimate {
 /**
  * For so many mm³ laid down, in so many prints. `flow` is how many of them a printer with
  * a 0.4 nozzle lays down a second, start and stop included: 9 for boxes, 12 for plain
- * outlines, 8 for patterned ones.
+ * outlines, 8 for patterned ones; they were measured with PLA.
  */
-export const estimate = (printed: number, prints: number, flow: number): Estimate => ({
-  weight: (printed / 1000) * DENSITY,
+export const estimate = (
+  printed: number,
+  prints: number,
+  flow: number,
+  material: Material,
+): Estimate => ({
+  material,
+  weight: (printed / 1000) * MATERIALS[material],
   metres: printed / THREAD / 1000,
   time: (printed / flow + prints * START) / 60,
 });

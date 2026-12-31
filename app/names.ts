@@ -4,6 +4,7 @@ import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Stroke } from "../engine/drawing.ts";
 import type { Mark } from "../engine/marks.ts";
+import { MATERIAL } from "../engine/strength.ts";
 import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
@@ -164,6 +165,13 @@ export const USE: Names<Design["use"]> = {
   stand: t("Standing"),
   hang: t("Hanging"),
   wall: t("On the wall"),
+};
+const softens = ({ name, soft }: (typeof MATERIAL)["pla"]) =>
+  t("{0}, soft from about {1} °C", name, soft);
+export const MATERIALS: Names<Design["material"]> = {
+  pla: softens(MATERIAL.pla),
+  petg: softens(MATERIAL.petg),
+  asa: softens(MATERIAL.asa),
 };
 export const LOOK: Names<Mark["look"]> = {
   raised: t("Raised"),
