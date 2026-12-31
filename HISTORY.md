@@ -1,6 +1,26 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.0.0 — 2026-12-31
+
+- **New: Drag your picture and text into place** on a drawing of the wall laid flat. Move them or pull them larger with the mouse or a finger. The number fields are still there for exact values.
+- **New: Choose your Material,** PLA, PETG or ASA. It sets the weight, and for pots that hang, sit on the wall or stand on legs you see how much they are likely to carry. This is a cautious calculation that was not tested, so never hang a pot above people.
+- **New: Water the pots that join in your own way.** With **Watering of the others** they can be closed, stand on trays cut to fit, or have a reservoir each. A saucer or wrap-around tray no longer stops you from joining pots.
+- **New: Set up the holes for cords.** Choose three to five, their size and their distance from the rim, and use **Strengthen the holes** for a thicker ring around each.
+- **New: A Slightly glossy finish for filaments,** between matt and silk.
+- **Improved: The ready mixes of filaments show a picture** of what they make of your pot.
+- **Improved: Saucers for hanging and wall pots.** Below a hanging pot the saucer has holes for the cords. On the wall it is flat behind and hangs on the same screw.
+- **Improved: Rainbow filaments look closer to the print.** The colour now also changes within a layer, and filament lost at a filament change is counted.
+- **Improved: A new pot stands out from the page,** light on a dark page and dark on a light one. Filaments you chose stay as they are.
+- **Improved: Joints of joined pots are now 0.1 mm apart,** the value that fit best in a test print. Your **Clearance of the joints** also stays when you pick another design.
+- **Fixed: The hidden tray rattled and legs could fall out.** The tray now pulls tight as you turn it, and the legs are pressed in. Export both parts again, as old and new ones don't go together.
+- **Fixed: On a touch screen, pulling the outline only scrolled the page.** A finger now grabs the nearest handle.
+- **Fixed: Moving or zooming the pot also shifted the view of the print bed,** sometimes leaving it empty. Each view now keeps its own position.
+- **Fixed: Shadows flickered** in the 3D view.
+- **Fixed: Scroll bars could appear when zoomed in,** caused by a size label beyond the edge of the view.
+
+🎬 "Nobody puts Baby in a corner." — Dirty Dancing (1987)
+
 ## v0.6.1 — 2026-12-31
 
 - **New: A fit test for pots that join.** Press **Save fit test** below **Clearance of the joints** to get a small print: one joint and five slots, each with its clearance written on it. Enter the value that fits best.
