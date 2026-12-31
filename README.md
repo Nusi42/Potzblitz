@@ -33,7 +33,7 @@ it is a coincidence, the _Blitz_ is a promise: every change is a new pot a momen
 
 ## A tour
 
-### More than a hundred and seventy to begin with
+### More than a hundred and eighty to begin with
 
 Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, some in several colours, some
 that lean or change their mind halfway, and pots that look back at you. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
@@ -53,6 +53,8 @@ a click does before you click. Numbers show a small drawing of what they measure
 Take a brush, a spray can or an eraser and draw on one tile. What leaves it comes in again on the other
 side. Repeat it all around, in one row or one column, diagonally as garlands that climb the pot, or leave it there
 once. Each stroke can have a filament of its own, standing out or flush in the wall.
+
+<img src="docs/media/drawn.gif" alt="A wave, a dash and a sprayed dot are drawn on a tile in three filaments, and climb the pot as garlands, go around it in one row, and cover it." width="100%">
 
 ### Every filament in its place
 
@@ -84,6 +86,14 @@ A picture becomes a shape, lines, dots, a relief, or is split into the filaments
 part of its own. It bends around the wall as often as you like, with a text if you have something to say.
 
 <img src="docs/media/picture.gif" alt="A picture of a bird goes on a pot, is split into three filaments, gets larger and is repeated around it, with the word Tweet!" width="100%">
+
+### Several that join
+
+A round pot in the middle and up to eight around it, cut to its curve: one at its side, one left and one right, or a
+whole flower. They slide together from above. Every one is closed by itself, so nothing has to be sealed, and
+the group can be larger than your print bed.
+
+<img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; they lie on their print beds." width="100%">
 
 ### Stand, hang, or climb the wall
 

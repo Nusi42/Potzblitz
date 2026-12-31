@@ -4,6 +4,7 @@ import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { DEFAULTS, type Design } from "./design.ts";
 import * as extras from "./extras.ts";
+import { group, grouped } from "./group.ts";
 import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
@@ -11,7 +12,7 @@ import { aside, surface } from "./surface.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
-  | ("pot" | "picture" | "text" | "tray" | "saucer" | "legs")
+  | ("pot" | "side" | "picture" | "text" | "tray" | "saucer" | "legs")
   | ("inner" | "insert" | "stand" | "cup" | "dipstick")
   | Zone;
 export interface Part extends Triangles {
@@ -163,6 +164,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (d.overflow) pot = pot.subtract(through(2, d.floor + d.reservoir - 2, 0.25));
     }
   }
+  const joined = grouped(d) ? attemptGroup() : undefined;
   const marks: (Pick<Part, "name" | "colour" | "turn"> & { solid: Manifold })[] = [];
   for (const name of ["picture", "text"] as const)
     attempt(() => {
@@ -184,12 +186,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         });
   /** A part with what it has in colours of their own. */
   const addMarked = (name: PartName, straight: Manifold, only: (m: Manifold) => Manifold) => {
-    const body = bent(straight);
+    // What joins it to others has the filament of the pot, whatever is around it.
+    const tails = joined && only(joined.tails).subtract(straight);
+    const body = bent(tails ? straight.add(tails) : straight);
     let left = straight;
     const own: ReturnType<typeof cutUp>["own"] = [];
     attempt(() => {
       const cut = cutUp(kernel, d, straight, step);
-      left = cut.pot;
+      left = tails ? cut.pot.add(tails) : cut.pot;
       own.push(...cut.own);
     });
     // Something has to be there that the others lie in.
@@ -207,6 +211,20 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     addMarked("pot", two.upper, (m) => m.intersect(two.above));
     addMarked("tray", two.tray, (m) => m.subtract(two.above));
   } else addMarked("pot", pot, (m) => m);
+  if (joined) {
+    const { side, design, put } = joined;
+    attempt(() => {
+      const cut = cutUp(kernel, design, side, step);
+      const host = cut.pot.volume() < 1 ? cut.own.pop() : undefined;
+      const zone = host && { zone: host.name, turn: host.turn };
+      for (let i = 0; i < d.around; i++) {
+        const body = host?.solid ?? cut.pot;
+        add("side", body, put(body, i), false, zone ?? {}, side);
+        for (const { name, solid, turn } of cut.own)
+          add(name, solid, put(solid, i), true, { turn });
+      }
+    });
+  }
 
   const legged = d.legs !== "none" && d.use === "stand";
   const wrap = d.water === "wrap" && !d.solid;
@@ -259,6 +277,12 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     steep: made.steep,
     problems,
   };
+
+  function attemptGroup() {
+    let all: ReturnType<typeof group> | undefined;
+    attempt(() => (all = group(kernel, d, step)));
+    return all;
+  }
 
   /** A plain pot that goes in from above and stands at this height. */
   function liner(low: number, room: (z: number) => number = () => Infinity) {

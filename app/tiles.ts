@@ -25,7 +25,7 @@ const plainly = (d: Design): Design => ({
   ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
   // They are painted in the colour of the pot afterwards.
   ...{ filaments: [], wears: WEARS },
-  ...{ water: "none", use: "stand", legs: "none", bands: 0 },
+  ...{ water: "none", use: "stand", legs: "none", bands: 0, around: 0 },
 });
 
 export class Tiles {

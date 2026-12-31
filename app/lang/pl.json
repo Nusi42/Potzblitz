@@ -272,5 +272,18 @@
   "Sees nothing": "Nic nie widzi",
   "Hears nothing": "Nic nie słyszy",
   "Says nothing": "Nic nie mówi",
-  "Cells": "Komórki"
+  "Cells": "Komórki",
+  "Only pots that stand without legs can join.": "Łączyć można tylko stojące doniczki bez nóżek.",
+  "Only pots that are round from above can join.": "Łączyć można tylko doniczki okrągłe z góry.",
+  "A pot that leans cannot join others.": "Pochylonej doniczki nie można połączyć z innymi.",
+  "Pots with openings cannot join.": "Doniczek z otworami nie można łączyć.",
+  "Pots with a saucer cannot join. Choose another watering.": "Doniczek z podstawką nie można łączyć. Wybierz inne nawadnianie.",
+  "Pots that join": "Łączone doniczki",
+  "Pots around it": "Doniczki wokół",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Wsuwają się w siebie od góry. Każda jest zamknięta, więc nic między nimi nie cieknie, a razem mogą być większe niż stół drukarki.",
+  "Their size": "Ich wielkość",
+  "How far out they stand": "Jak daleko wystają",
+  "together {0}": "razem {0}",
+  "Pot beside it": "Doniczka obok",
+  "The pots around it are too small to join.": "Doniczki wokół są za małe, by je połączyć."
 }

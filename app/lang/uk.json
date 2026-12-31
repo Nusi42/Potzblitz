@@ -272,5 +272,18 @@
   "Sees nothing": "Нічого не бачить",
   "Hears nothing": "Нічого не чує",
   "Says nothing": "Нічого не каже",
-  "Cells": "Комірки"
+  "Cells": "Комірки",
+  "Only pots that stand without legs can join.": "З’єднати можна лише горщики, що стоять без ніжок.",
+  "Only pots that are round from above can join.": "З’єднати можна лише горщики, круглі зверху.",
+  "A pot that leans cannot join others.": "Нахилений горщик не можна з’єднати з іншими.",
+  "Pots with openings cannot join.": "Горщики з отворами не можна з’єднати.",
+  "Pots with a saucer cannot join. Choose another watering.": "Горщики з піддоном не можна з’єднати. Виберіть інший полив.",
+  "Pots that join": "З’єднувані горщики",
+  "Pots around it": "Горщики навколо",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Вони всуваються один в одного згори. Кожен закритий сам по собі, тож між ними нічого не тече, а разом вони можуть бути більшими за стіл принтера.",
+  "Their size": "Їхній розмір",
+  "How far out they stand": "Наскільки вони виступають",
+  "together {0}": "разом {0}",
+  "Pot beside it": "Горщик поруч",
+  "The pots around it are too small to join.": "Горщики навколо замалі для з’єднання."
 }

@@ -272,5 +272,18 @@
   "Sees nothing": "कुछ नहीं देखता",
   "Hears nothing": "कुछ नहीं सुनता",
   "Says nothing": "कुछ नहीं कहता",
-  "Cells": "कोशिकाएँ"
+  "Cells": "कोशिकाएँ",
+  "Only pots that stand without legs can join.": "केवल बिना पैरों के खड़े गमले जुड़ सकते हैं।",
+  "Only pots that are round from above can join.": "केवल ऊपर से गोल गमले जुड़ सकते हैं।",
+  "A pot that leans cannot join others.": "झुका हुआ गमला दूसरों से नहीं जुड़ सकता।",
+  "Pots with openings cannot join.": "छेदों वाले गमले नहीं जुड़ सकते।",
+  "Pots with a saucer cannot join. Choose another watering.": "तश्तरी वाले गमले नहीं जुड़ सकते। कोई और सिंचाई चुनें।",
+  "Pots that join": "जुड़ने वाले गमले",
+  "Pots around it": "इसके चारों ओर गमले",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "वे ऊपर से एक-दूसरे में सरकते हैं। हर एक अपने आप में बंद है, इसलिए उनके बीच कुछ नहीं रिसता, और साथ में वे प्रिंट बेड से बड़े हो सकते हैं।",
+  "Their size": "उनका आकार",
+  "How far out they stand": "वे कितना बाहर हैं",
+  "together {0}": "साथ में {0}",
+  "Pot beside it": "बगल का गमला",
+  "The pots around it are too small to join.": "चारों ओर के गमले जुड़ने के लिए बहुत छोटे हैं।"
 }

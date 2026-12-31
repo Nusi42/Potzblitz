@@ -201,6 +201,11 @@ export interface Design {
   legCount: number;
   legHeight: number;
   use: (typeof USES)[number];
+  /** How many pots join it, and how wide they are, as a part of its own diameter. */
+  around: number;
+  aroundWide: number;
+  /** How far the middle of each is out of its edge, as a part of their radius. */
+  aroundOut: number;
   /** Without the hollow, for a slicer's vase mode. */
   solid: boolean;
   picture: Mark;
@@ -291,6 +296,9 @@ export const DEFAULTS: Design = {
   legCount: 4,
   legHeight: 60,
   use: "stand",
+  around: 0,
+  aroundWide: 0.8,
+  aroundOut: 0.2,
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,
@@ -345,6 +353,9 @@ export const LIMITS = {
   tubes: [1, 12],
   tubeWidth: [8, 60],
   legCount: [3, 6],
+  around: [0, 8],
+  aroundWide: [0.3, 1.5],
+  aroundOut: [0, 0.7],
   legHeight: [15, 200],
   wall: [0.8, 8],
   floor: [0.8, 10],
@@ -363,7 +374,7 @@ export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
   ...["sides", "rimCount", "count", "rows", "seed", "strands", "gap"],
   ...["zoneWaves", "stripeCount", "stripeRows"],
-  ...["restCount", "restRows", "openCount", "openRows", "bands", "tubes", "legCount"],
+  ...["restCount", "restRows", "openCount", "openRows", "bands", "tubes", "legCount", "around"],
 ] as NumberKey[];
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;

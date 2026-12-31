@@ -272,5 +272,18 @@
   "Sees nothing": "Ziet niets",
   "Hears nothing": "Hoort niets",
   "Says nothing": "Zegt niets",
-  "Cells": "Cellen"
+  "Cells": "Cellen",
+  "Only pots that stand without legs can join.": "Alleen staande potten zonder poten zijn te koppelen.",
+  "Only pots that are round from above can join.": "Alleen potten die van boven rond zijn, zijn te koppelen.",
+  "A pot that leans cannot join others.": "Een hellende pot is niet aan andere te koppelen.",
+  "Pots with openings cannot join.": "Potten met openingen zijn niet te koppelen.",
+  "Pots with a saucer cannot join. Choose another watering.": "Potten met een schotel zijn niet te koppelen. Kies een andere bewatering.",
+  "Pots that join": "Potten die koppelen",
+  "Pots around it": "Potten eromheen",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Ze schuiven van boven in elkaar. Elke pot is op zichzelf dicht, dus er lekt niets tussen, en samen mogen ze groter zijn dan het printbed.",
+  "Their size": "Hun grootte",
+  "How far out they stand": "Hoe ver ze uitsteken",
+  "together {0}": "samen {0}",
+  "Pot beside it": "Pot ernaast",
+  "The pots around it are too small to join.": "De potten eromheen zijn te klein om te koppelen."
 }

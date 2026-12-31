@@ -4,6 +4,7 @@ import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
+import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
 import { leaned } from "../engine/surface.ts";
@@ -51,14 +52,14 @@ const inPlace = ({ positions, fits }: Built["parts"][number]): Float32Array =>
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
   // Openings are cut, which takes the kernel.
-  if (design.open !== "none" || design.water === "wrap") {
+  if (design.open !== "none" || design.water === "wrap" || grouped(design)) {
     const parts = build(
       await kernel(),
       { ...design, water: design.water === "wrap" ? "wrap" : "none" },
       step,
     ).parts;
     const pot = parts
-      .filter((p, i) => i === 0 || p.inPot || p.name === "saucer")
+      .filter((p, i) => i === 0 || p.inPot || p.name === "saucer" || p.name === "side")
       .map((p) => ({ ...p, positions: inPlace(p) }));
     const { all, of } = worn(pot, design);
     const picture = thumb(pot, THUMB, tilt);

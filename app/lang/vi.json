@@ -272,5 +272,18 @@
   "Sees nothing": "Không thấy gì",
   "Hears nothing": "Không nghe gì",
   "Says nothing": "Không nói gì",
-  "Cells": "Ô tế bào"
+  "Cells": "Ô tế bào",
+  "Only pots that stand without legs can join.": "Chỉ chậu đứng không chân mới ghép được.",
+  "Only pots that are round from above can join.": "Chỉ chậu tròn khi nhìn từ trên mới ghép được.",
+  "A pot that leans cannot join others.": "Chậu nghiêng không ghép được với chậu khác.",
+  "Pots with openings cannot join.": "Chậu có lỗ hở không ghép được.",
+  "Pots with a saucer cannot join. Choose another watering.": "Chậu có đĩa không ghép được. Hãy chọn cách tưới khác.",
+  "Pots that join": "Chậu ghép",
+  "Pots around it": "Số chậu xung quanh",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Chúng trượt vào nhau từ trên xuống. Mỗi chậu tự kín nên không rò nước ở giữa, và ghép lại có thể lớn hơn bàn in.",
+  "Their size": "Kích thước của chúng",
+  "How far out they stand": "Nhô ra bao xa",
+  "together {0}": "cả cụm {0}",
+  "Pot beside it": "Chậu bên cạnh",
+  "The pots around it are too small to join.": "Các chậu xung quanh quá nhỏ để ghép."
 }

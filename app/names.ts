@@ -22,6 +22,7 @@ export const KIND: Names<Kind> = {
   colourful: t("Several colours"),
   lopsided: t("Asymmetric"),
   drawn: t("Drawn by hand"),
+  joined: t("Pots that join"),
 };
 export const SECTION: Names<Design["section"]> = {
   round: t("Round"),
@@ -209,6 +210,7 @@ export const PART: Names<PartName> = {
   picture: t("Picture"),
   text: t("Text"),
   tray: t("Tray"),
+  side: t("Pot beside it"),
   saucer: t("Saucer"),
   legs: t("Legs"),
   inner: t("Inner pot"),

@@ -272,5 +272,18 @@
   "Sees nothing": "Tidak melihat apa-apa",
   "Hears nothing": "Tidak mendengar apa-apa",
   "Says nothing": "Tidak berkata apa-apa",
-  "Cells": "Sel"
+  "Cells": "Sel",
+  "Only pots that stand without legs can join.": "Hanya pot yang berdiri tanpa kaki yang bisa disambung.",
+  "Only pots that are round from above can join.": "Hanya pot yang bulat dari atas yang bisa disambung.",
+  "A pot that leans cannot join others.": "Pot yang miring tidak bisa disambung dengan yang lain.",
+  "Pots with openings cannot join.": "Pot dengan bukaan tidak bisa disambung.",
+  "Pots with a saucer cannot join. Choose another watering.": "Pot dengan tatakan tidak bisa disambung. Pilih penyiraman lain.",
+  "Pots that join": "Pot yang menyambung",
+  "Pots around it": "Pot di sekelilingnya",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Pot saling masuk dari atas. Masing-masing tertutup sendiri, jadi tidak ada yang bocor di antaranya, dan bersama-sama bisa lebih besar dari alas cetak.",
+  "Their size": "Ukurannya",
+  "How far out they stand": "Seberapa jauh ke luar",
+  "together {0}": "bersama {0}",
+  "Pot beside it": "Pot di sebelahnya",
+  "The pots around it are too small to join.": "Pot di sekelilingnya terlalu kecil untuk disambung."
 }

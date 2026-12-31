@@ -96,6 +96,21 @@ Other ways, in `engine/extras.ts`:
   bring one.
 - **Glass tubes**: the pot is full, with holes down to the floor.
 
+## Pots that join
+
+`engine/group.ts` puts up to eight pots around a round one, evenly or, if there are two, left and right. Each is like the
+one in the middle, narrower, with patterns of the same size. What is within the middle pot and 0.4 mm around it is
+cut away, and between two neighbours the plane halfway. The hollow is cut the same way, a wall further in,
+so **every pot is closed by itself** and no seam has to hold water. That is how a group can be larger than the print bed;
+one large pot of glued pieces would hold water only as long as its seams do.
+
+Dovetails on the middle pot, 14 mm high, slide into slots in the others from above: the cut therefore never gets
+narrower going up. They sit where the pot is widest, begin by 45°, and have 0.25 mm of play. The wall is thicker around the
+slots, inside. Tests put groups together, lift them, pull them, and make sure that no slot goes through.
+**How well they slide has not been tried in print yet.**
+
+The others have no reservoir; that is for the one in the middle.
+
 ## Surprise
 
 `engine/surprise.ts` takes body, section, rim, pattern and openings from different designs of the

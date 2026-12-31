@@ -32,7 +32,7 @@ export const TERRACOTTA = "#c4694a";
 export const CREAM = "#f4efe6";
 export const FILAMENTS: readonly Filament[] = [plain(TERRACOTTA), plain(CREAM)];
 export const WEARS: Readonly<Wears> = {
-  ...{ pot: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
+  ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
   ...{ insert: 0, stand: 0, cup: 0, dipstick: 0 },
   // They have a part of their own to be seen.
   ...{ picture: 1, text: 1, stripes: 1 },

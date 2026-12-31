@@ -1,0 +1,203 @@
+// Pots that join: others around the one in the middle, each as if it had been pushed into it
+// and cut away. Every pot is closed by itself, so the group may be larger than any print bed and
+// still no seam has to hold water. Dovetails on the middle one slide into the others from above.
+import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import type { Design } from "./design.ts";
+import { grooved } from "./extras.ts";
+import { shell } from "./shell.ts";
+import { straight, surface } from "./surface.ts";
+
+const TURN = 2 * Math.PI;
+/** Between two pots, and around a dovetail in its slot, in mm. */
+const GAP = 0.4;
+const LOOSE = 0.25;
+/** A dovetail: how far it stands out, half its width there and at the pot, and its height. */
+const TAIL = { out: 5, tip: 6, root: 3.5, high: 14 };
+const STEPS = 60;
+
+/** Why nothing can stand around this pot, if so. */
+export type Alone = "place" | "round" | "open" | "saucer" | "vase" | "leans";
+export function alone(d: Design): Alone | undefined {
+  if (d.solid) return "vase";
+  if (d.use !== "stand" || d.legs !== "none") return "place";
+  if (d.section !== "round") return "round";
+  if (d.leaning !== "none" && !straight(d)) return "leans";
+  if (d.open !== "none") return "open";
+  return d.water === "saucer" || d.water === "wrap" ? "saucer" : undefined;
+}
+export const grouped = (d: Design): boolean => d.around > 0 && alone(d) === undefined;
+
+/** One of the outer pots alone: as the middle one, with patterns of the same size. */
+export function outer(d: Design): Design {
+  const part = d.aroundWide;
+  const less = (n: number, least = 1) => Math.max(least, Math.round(n * part));
+  return {
+    ...d,
+    ...{ around: 0, water: "none", diameter: d.diameter * part },
+    ...{ count: less(d.count), restCount: less(d.restCount) },
+    ...{ rimCount: less(d.rimCount), zoneWaves: less(d.zoneWaves, 2) },
+    stripeCount: less(d.stripeCount),
+  };
+}
+
+type Profile = [r: number, z: number][];
+/** The widest and the narrowest radius at even heights, with the pattern. */
+function radii(d: Design): { wide: number[]; narrow: number[]; high: number } {
+  const s = surface(d);
+  const [wide, narrow]: [number[], number[]] = [[], []];
+  let high = Infinity;
+  const each = Array.from({ length: 360 }, (_, i) => i / 360);
+  for (const a of each) high = Math.min(high, s.z(a, 1));
+  for (let j = 0; j <= STEPS; j++) {
+    const v = j / STEPS;
+    let [most, least] = [0, Infinity];
+    for (const a of each)
+      // Close enough together to meet the peaks of a pattern between two heights.
+      for (const u of [v, Math.min(1, v + 0.33 / STEPS), Math.min(1, v + 0.67 / STEPS)]) {
+        most = Math.max(most, s.outer(a, u), s.base(a, u));
+        least = Math.min(least, s.outer(a, u), s.base(a, u));
+      }
+    wide.push(most);
+    narrow.push(least);
+  }
+  return { wide, narrow, high };
+}
+/** Going sideways through a wall that leans takes more than its thickness. */
+const slanted = (r: readonly number[], j: number, step: number) => {
+  const slope = ((r[Math.min(STEPS, j + 1)] ?? 0) - (r[Math.max(0, j - 1)] ?? 0)) / (2 * step);
+  return Math.min(2.5, Math.hypot(1, slope));
+};
+
+export interface Group {
+  /** The dovetails to add to the pot in the middle. */
+  tails: Manifold;
+  /** An outer pot where it stands by itself, looking to the front, and what it looks like. */
+  side: Manifold;
+  design: Design;
+  /** Puts something of it to its place beside the middle one. */
+  put: (m: Manifold, i: number) => Manifold;
+}
+
+export function group(kernel: Kernel, d: Design, step: number): Group {
+  const { Manifold } = kernel;
+  const own = outer(d);
+  const [mid, it] = [radii(d), radii(own)];
+  const top = d.height + Math.abs(d.rimHeight) + 5;
+  const rise = d.height / STEPS;
+  // The one in the middle comes from above, so nothing may be narrower than what is below.
+  let most = 0;
+  const reach = mid.wide.map((r) => (most = Math.max(most, r)));
+  // As far up as it is widest, so that both have a wall there.
+  const widest = mid.wide.findLastIndex((r) => r > most - 0.3);
+  const at = Math.min(mid.high, Math.max(TAIL.high + 12, widest * rise));
+  const rs = Math.max(...it.wide);
+  const away = most + d.aroundOut * rs;
+  // How far around the two touch, where both are widest.
+  const wedge = d.around > 2 ? Math.PI / d.around : Math.PI;
+  const meets = Math.acos(
+    Math.min(1, Math.max(-1, (most ** 2 + away ** 2 - rs ** 2) / (2 * most * away))),
+  );
+  const half = Math.min(meets, wedge - 0.02);
+  const room = half * most;
+  if (room < TAIL.tip + 5) throw new Error("The pots around it are too small to join.");
+  const angles = room > 24 ? [-0.52 * half, 0.52 * half] : [0];
+
+  const turned = (profile: Profile) => Manifold.revolve([profile], 180);
+  /** All within the middle pot and this much more. */
+  const near = (more: (j: number) => number) =>
+    turned([
+      [0, -1],
+      [(reach[0] ?? 0) + more(0), -1],
+      ...reach.map((r, j): [number, number] => [r + more(j), j * rise]),
+      [most + more(STEPS), top],
+      [0, top],
+    ]).translate([0, away, 0]);
+  /** The part of it that is its own, between the planes to its neighbours. */
+  const mine = (m: Manifold, by: number) => {
+    if (d.around < 3) return m;
+    const [c, s] = [Math.cos(wedge), Math.sin(wedge)];
+    return m.trimByPlane([-c, -s, 0], by - s * away).trimByPlane([c, -s, 0], by - s * away);
+  };
+  /** A dovetail in front of the middle pot, so much larger, up to a height. */
+  const tail = (a: number, more: number, up: number) => {
+    const [r0, r1] = [0.6 * most, most + GAP + TAIL.out + more];
+    // From its own width at the pot it gets wider by the same all the way.
+    const wide = (r: number) =>
+      TAIL.root + more + ((TAIL.tip - TAIL.root) * Math.max(0, r - most)) / (GAP + TAIL.out);
+    const low = at - TAIL.high - more;
+    // Seen from above; it has a waist, which a hull would fill.
+    const shape: [number, number][] = [
+      [-wide(most), -r0],
+      [-wide(most), -most],
+      [-wide(r1), -r1],
+      [wide(r1), -r1],
+      [wide(most), -most],
+      [wide(most), -r0],
+    ];
+    // Below it goes back to the wall by 45°, which prints without supports.
+    const deep = r1 - r0;
+    return new kernel.CrossSection([shape])
+      .extrude(up - low + deep)
+      .translate([0, 0, low - deep])
+      .trimByPlane([0, Math.SQRT1_2, Math.SQRT1_2], (low - r1) * Math.SQRT1_2)
+      .rotate([0, 0, (360 * a) / TURN]);
+  };
+  const inside = turned([
+    [0, -1],
+    ...mid.narrow.map((r, j): [number, number] => [Math.max(1, r - d.wall / 2), j * rise]),
+    [Math.max(1, (mid.narrow[STEPS] ?? 0) - d.wall / 2), top],
+    [0, top],
+  ]);
+  const one = Manifold.union(angles.map((a) => tail(a, 0, at)))
+    .subtract(inside)
+    .trimByPlane([0, 0, 1], 0);
+  const each = d.around === 2 ? 0.25 : 0;
+  const turn = (i: number) => 360 * (i / d.around + (d.around === 1 ? 0.25 : each));
+  const tails = Manifold.union(
+    Array.from({ length: d.around }, (_, i) => one.rotate([0, 0, turn(i)])),
+  );
+
+  const made = shell({ ...own, solid: true }, step);
+  const mesh = { numProp: 3, vertProperties: made.positions, triVerts: made.triangles };
+  let full = new Manifold(new kernel.Mesh(mesh));
+  if (own.bands > 0) full = full.subtract(grooved(kernel, own, step));
+  full = mine(full.subtract(near(() => GAP)), GAP / 2);
+  const wall = (j: number) => GAP + d.wall * slanted(reach, j, rise);
+  const hollow = mine(
+    turned([
+      [0, d.floor],
+      ...it.narrow.flatMap((r, j): Profile => {
+        const z = j * rise;
+        return z <= d.floor ? [] : [[Math.max(1, r - d.wall * slanted(it.narrow, j, rise)), z]];
+      }),
+      [Math.max(1, (it.narrow[STEPS] ?? 0) - d.wall), top],
+      [0, top],
+    ]).subtract(near(wall)),
+    GAP / 2 + d.wall,
+  );
+  // Around each slot the wall is thicker, beginning by 45° as well.
+  const [deep, w] = [most + GAP + TAIL.out + 2.5, TAIL.tip + 3];
+  const block = Manifold.cube([2 * w, 0.6 * deep, top])
+    .translate([-w, -deep, at - TAIL.high - 3])
+    .add(
+      Manifold.hull([
+        Manifold.cube([2 * w, 0.6 * deep, 0.01]).translate([-w, -deep, at - TAIL.high - 3]),
+        Manifold.cube([2 * w, 0.01, 0.01]).translate([
+          -w,
+          -0.4 * deep,
+          at - TAIL.high - 3 - 0.6 * deep,
+        ]),
+      ]),
+    );
+  const over = (m: Manifold, a: number) =>
+    m.rotate([0, 0, (360 * a) / TURN]).translate([0, away, 0]);
+  const blocks = Manifold.union(angles.map((a) => over(block, a)));
+  const slots = Manifold.union(angles.map((a) => tail(a, LOOSE, top).translate([0, away, 0])));
+  const side = full.subtract(hollow.subtract(blocks)).subtract(slots);
+  return {
+    tails,
+    side,
+    design: own,
+    put: (m, i) => m.translate([0, -away, 0]).rotate([0, 0, turn(i)]),
+  };
+}

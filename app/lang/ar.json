@@ -272,5 +272,18 @@
   "Sees nothing": "لا يرى شيئًا",
   "Hears nothing": "لا يسمع شيئًا",
   "Says nothing": "لا يقول شيئًا",
-  "Cells": "خلايا"
+  "Cells": "خلايا",
+  "Only pots that stand without legs can join.": "لا يمكن وصل إلا الأصص القائمة بلا أرجل.",
+  "Only pots that are round from above can join.": "لا يمكن وصل إلا الأصص المستديرة من الأعلى.",
+  "A pot that leans cannot join others.": "لا يمكن وصل أصيص مائل بغيره.",
+  "Pots with openings cannot join.": "لا يمكن وصل الأصص ذات الفتحات.",
+  "Pots with a saucer cannot join. Choose another watering.": "لا يمكن وصل الأصص ذات الصحن. اختر ريًّا آخر.",
+  "Pots that join": "أصص متصلة",
+  "Pots around it": "الأصص حوله",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "تنزلق في بعضها من الأعلى. كل واحد مغلق بذاته فلا يتسرب شيء بينها، ويمكن أن تكون معًا أكبر من سرير الطباعة.",
+  "Their size": "حجمها",
+  "How far out they stand": "مدى بروزها",
+  "together {0}": "معًا {0}",
+  "Pot beside it": "الأصيص المجاور",
+  "The pots around it are too small to join.": "الأصص حوله أصغر من أن توصل."
 }

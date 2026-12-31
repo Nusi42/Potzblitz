@@ -272,5 +272,18 @@
   "Sees nothing": "Sieht nichts",
   "Hears nothing": "Hört nichts",
   "Says nothing": "Sagt nichts",
-  "Cells": "Zellen"
+  "Cells": "Zellen",
+  "Only pots that stand without legs can join.": "Nur stehende Töpfe ohne Beine lassen sich verbinden.",
+  "Only pots that are round from above can join.": "Nur von oben runde Töpfe lassen sich verbinden.",
+  "A pot that leans cannot join others.": "Ein geneigter Topf lässt sich nicht mit anderen verbinden.",
+  "Pots with openings cannot join.": "Töpfe mit Öffnungen lassen sich nicht verbinden.",
+  "Pots with a saucer cannot join. Choose another watering.": "Töpfe mit Untersetzer lassen sich nicht verbinden. Wähle eine andere Bewässerung.",
+  "Pots that join": "Verbundene Töpfe",
+  "Pots around it": "Töpfe darum herum",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Sie werden von oben ineinandergeschoben. Jeder ist für sich geschlossen, also läuft nichts zwischen ihnen aus, und zusammen können sie größer als das Druckbett sein.",
+  "Their size": "Ihre Größe",
+  "How far out they stand": "Wie weit sie herausstehen",
+  "together {0}": "zusammen {0}",
+  "Pot beside it": "Topf daneben",
+  "The pots around it are too small to join.": "Die Töpfe darum herum sind zu klein zum Verbinden."
 }

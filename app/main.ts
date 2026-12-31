@@ -2,6 +2,7 @@
 import type { PartName } from "../engine/build.ts";
 import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
+import { alone, grouped, type Alone } from "../engine/group.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import {
   DEFAULTS,
@@ -342,6 +343,7 @@ const FEW = new Set<string>([
   "times",
   "strands",
   "gap",
+  "around",
 ]);
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   setting(
@@ -440,6 +442,16 @@ const CHANCE: readonly Design["texture"][] = [
 const byChance = (d: Design) =>
   CHANCE.includes(d.texture) || (bordered(d) && CHANCE.includes(d.rest));
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
+
+/** Why no other pots can join this one. */
+const ALONE: Record<Alone, string> = {
+  vase: noHollow,
+  place: t("Only pots that stand without legs can join."),
+  round: t("Only pots that are round from above can join."),
+  leans: t("A pot that leans cannot join others."),
+  open: t("Pots with openings cannot join."),
+  saucer: t("Pots with a saucer cannot join. Choose another watering."),
+};
 
 /** A row that chooses a filament by its colour. */
 const filamentRow = (
@@ -1019,6 +1031,22 @@ settings.append(
     ),
   ),
   section(
+    t("Pots that join"),
+    "around",
+    false,
+    number("around", t("Pots around it"), {
+      help: t(
+        "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.",
+      ),
+      blocked: () => {
+        const why = alone(state.now);
+        return why && ALONE[why];
+      },
+    }),
+    number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
+    number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
+  ),
+  section(
     t("Grooves for filament"),
     "bands",
     false,
@@ -1126,6 +1154,22 @@ const files = exportArea(byTag("footer"), {
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
+/** How much room pots that join take, put together. */
+function acrossAll(parts: Shaped["parts"]): [number, number] {
+  const ends = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const { fits, positions } of parts) {
+    const [at, [x, y]] = "positions" in fits ? [fits.positions, [0, 0]] : [positions, fits];
+    for (let i = 0; i < at.length; i += 3) {
+      ends[0] = Math.min(ends[0] ?? 0, (at[i] ?? 0) + x);
+      ends[1] = Math.max(ends[1] ?? 0, (at[i] ?? 0) + x);
+      ends[2] = Math.min(ends[2] ?? 0, (at[i + 1] ?? 0) + y);
+      ends[3] = Math.max(ends[3] ?? 0, (at[i + 1] ?? 0) + y);
+    }
+  }
+  const [left = 0, right = 0, front = 0, back = 0] = ends;
+  return [Math.round(right - left), Math.round(back - front)];
+}
+
 function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
   const [pot] = parts;
   const laid = laidOut(parts, bed.now(), state.now);
@@ -1143,11 +1187,13 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
       parts.filter((p) => !ZONES.some((zone) => zone === p.name)).map((p) => names.PART[p.name]),
     ),
   ];
+  const all = grouped(state.now) ? acrossAll(parts) : undefined;
   files.facts([
     [
       size,
       ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
       ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
+      ...(all ? [t("together {0}", `${all.join(" × ")}\u00a0mm`)] : []),
     ].join(" · "),
     others.length > 1
       ? [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · ")

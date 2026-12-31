@@ -272,5 +272,18 @@
   "Sees nothing": "不看",
   "Hears nothing": "不聽",
   "Says nothing": "不說",
-  "Cells": "細胞孔"
+  "Cells": "細胞孔",
+  "Only pots that stand without legs can join.": "只有無腳立放的花盆才能拼接。",
+  "Only pots that are round from above can join.": "只有俯視為圓形的花盆才能拼接。",
+  "A pot that leans cannot join others.": "傾斜的花盆不能與其他花盆拼接。",
+  "Pots with openings cannot join.": "鏤空的花盆不能拼接。",
+  "Pots with a saucer cannot join. Choose another watering.": "附托盤的花盆不能拼接。請選擇其他澆水方式。",
+  "Pots that join": "可拼接的花盆",
+  "Pots around it": "周圍的花盆數",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "它們從上方滑入彼此。每個花盆自身封閉，因此中間不會漏水，拼在一起可以大於列印床。",
+  "Their size": "它們的大小",
+  "How far out they stand": "向外伸出多少",
+  "together {0}": "合計 {0}",
+  "Pot beside it": "旁邊的花盆",
+  "The pots around it are too small to join.": "周圍的花盆太小，無法拼接。"
 }

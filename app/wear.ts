@@ -12,8 +12,11 @@ const KEPT = [
   ...["name", "use", "wall", "floor", "solid"],
   ...["picture", "text", "tubes", "tubeWidth", "legs", "legCount", "legHeight"],
 ] as readonly (keyof Design)[];
-/** How it is watered: a few designs bring a tray that wraps around. */
+/** How it is watered: a few designs bring what they need. */
+const brings = (d: Design) => d.water === "wrap" || d.around > 0;
+/** What can be left for it. */
 const WATERING = ["water", "reservoir", "overflow", "trayHigh", "trayPattern"] as const;
+const USUAL = { ...pick(DEFAULTS, WATERING), water: "saucer" as const };
 /** Where on the pot its filaments are. */
 const PLACES = [
   ...["rimZone", "footZone", "zoneEdge", "zoneWaves", "zoneTilt", "inlaid"],
@@ -38,14 +41,11 @@ const brought = (filaments: readonly Filament[]) =>
 /** The next design, dressed as the pot of now; `was` is the one of the catalogue it came from. */
 export function dressed(now: Design, was: Design, next: Design): Design {
   const out: Design = { ...next, ...pick(now, KEPT) };
-  if (next.water !== "wrap" || !same(pick(now, WATERING), pick(was, WATERING))) {
-    Object.assign(out, pick(now, WATERING));
-    // The tray goes with the design that brought it, and leaves a usual one.
-    if (was.water === "wrap" && now.water === "wrap") {
-      const usual = { ...pick(DEFAULTS, WATERING), water: "saucer" } as const;
-      if (same(pick(now, WATERING), pick(was, WATERING))) Object.assign(out, usual);
-    }
-  }
+  const watered = pick(now, WATERING);
+  const asWas = same(watered, pick(was, WATERING));
+  if (!brings(next) || !(asWas || same(watered, USUAL)))
+    // What a design brought goes with it, and leaves the usual.
+    Object.assign(out, brings(was) && asWas ? USUAL : watered);
   // A drawing is work: another design does not take it away.
   if (next.drawing.length === 0) out.drawing = now.drawing;
   if (brought(now.filaments)) out.filaments = next.filaments;
@@ -59,8 +59,8 @@ export function dressed(now: Design, was: Design, next: Design): Design {
   // given another.
   for (const part of Object.keys(wears) as (keyof Wears)[]) {
     if (part === "pot" || ZONES.some((zone) => zone === part)) continue;
-    const asWas = now.wears[part] === now.wears.pot || now.wears[part] === was.wears[part];
-    if (asWas) wears[part] = mine ? zones.pot : zones[part];
+    if (now.wears[part] === now.wears.pot || now.wears[part] === was.wears[part])
+      wears[part] = mine ? zones.pot : zones[part];
   }
   for (const part of Object.keys(wears) as (keyof Wears)[])
     wears[part] = Math.min(wears[part], out.filaments.length - 1);

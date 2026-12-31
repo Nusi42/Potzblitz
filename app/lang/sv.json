@@ -272,5 +272,18 @@
   "Sees nothing": "Ser inget",
   "Hears nothing": "Hör inget",
   "Says nothing": "Säger inget",
-  "Cells": "Celler"
+  "Cells": "Celler",
+  "Only pots that stand without legs can join.": "Bara stående krukor utan ben kan fogas ihop.",
+  "Only pots that are round from above can join.": "Bara krukor som är runda uppifrån kan fogas ihop.",
+  "A pot that leans cannot join others.": "En lutande kruka kan inte fogas ihop med andra.",
+  "Pots with openings cannot join.": "Krukor med öppningar kan inte fogas ihop.",
+  "Pots with a saucer cannot join. Choose another watering.": "Krukor med fat kan inte fogas ihop. Välj en annan bevattning.",
+  "Pots that join": "Krukor som fogas ihop",
+  "Pots around it": "Krukor runt om",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "De skjuts ihop uppifrån. Var och en är sluten, så inget läcker mellan dem, och tillsammans kan de vara större än skrivbädden.",
+  "Their size": "Deras storlek",
+  "How far out they stand": "Hur långt ut de står",
+  "together {0}": "tillsammans {0}",
+  "Pot beside it": "Kruka bredvid",
+  "The pots around it are too small to join.": "Krukorna runt om är för små för att fogas ihop."
 }

@@ -272,5 +272,18 @@
   "Sees nothing": "보지 않음",
   "Hears nothing": "듣지 않음",
   "Says nothing": "말하지 않음",
-  "Cells": "세포"
+  "Cells": "세포",
+  "Only pots that stand without legs can join.": "다리 없이 서 있는 화분만 이을 수 있습니다.",
+  "Only pots that are round from above can join.": "위에서 보아 둥근 화분만 이을 수 있습니다.",
+  "A pot that leans cannot join others.": "기울어진 화분은 다른 화분과 이을 수 없습니다.",
+  "Pots with openings cannot join.": "구멍이 있는 화분은 이을 수 없습니다.",
+  "Pots with a saucer cannot join. Choose another watering.": "받침이 있는 화분은 이을 수 없습니다. 다른 급수 방식을 고르세요.",
+  "Pots that join": "이어지는 화분",
+  "Pots around it": "둘레의 화분 수",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "위에서 밀어 끼웁니다. 각각 따로 막혀 있어 사이로 새지 않으며, 함께하면 출력판보다 클 수 있습니다.",
+  "Their size": "둘레 화분의 크기",
+  "How far out they stand": "바깥으로 나온 정도",
+  "together {0}": "전체 {0}",
+  "Pot beside it": "옆 화분",
+  "The pots around it are too small to join.": "둘레의 화분이 너무 작아 이을 수 없습니다."
 }

@@ -272,5 +272,18 @@
   "Sees nothing": "No ve nada",
   "Hears nothing": "No oye nada",
   "Says nothing": "No dice nada",
-  "Cells": "Celdas"
+  "Cells": "Celdas",
+  "Only pots that stand without legs can join.": "Solo se pueden unir macetas de pie y sin patas.",
+  "Only pots that are round from above can join.": "Solo se pueden unir macetas redondas vistas desde arriba.",
+  "A pot that leans cannot join others.": "Una maceta inclinada no se puede unir a otras.",
+  "Pots with openings cannot join.": "Las macetas con aberturas no se pueden unir.",
+  "Pots with a saucer cannot join. Choose another watering.": "Las macetas con plato no se pueden unir. Elige otro riego.",
+  "Pots that join": "Macetas que se unen",
+  "Pots around it": "Macetas alrededor",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Encajan deslizándose desde arriba. Cada una está cerrada, así que nada gotea entre ellas, y juntas pueden ser más grandes que la cama de impresión.",
+  "Their size": "Su tamaño",
+  "How far out they stand": "Cuánto sobresalen",
+  "together {0}": "juntas {0}",
+  "Pot beside it": "Maceta contigua",
+  "The pots around it are too small to join.": "Las macetas de alrededor son demasiado pequeñas para unirse."
 }

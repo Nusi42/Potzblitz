@@ -272,5 +272,18 @@
   "Sees nothing": "Hiçbir şey görmez",
   "Hears nothing": "Hiçbir şey duymaz",
   "Says nothing": "Hiçbir şey söylemez",
-  "Cells": "Hücreler"
+  "Cells": "Hücreler",
+  "Only pots that stand without legs can join.": "Yalnızca ayaksız duran saksılar birleşebilir.",
+  "Only pots that are round from above can join.": "Yalnızca üstten yuvarlak saksılar birleşebilir.",
+  "A pot that leans cannot join others.": "Eğik bir saksı başkalarıyla birleşemez.",
+  "Pots with openings cannot join.": "Açıklıklı saksılar birleşemez.",
+  "Pots with a saucer cannot join. Choose another watering.": "Tabaklı saksılar birleşemez. Başka bir sulama seçin.",
+  "Pots that join": "Birleşen saksılar",
+  "Pots around it": "Çevresindeki saksılar",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Yukarıdan birbirine kayarak geçerler. Her biri kendi içinde kapalıdır, bu yüzden aralarından su sızmaz ve birlikte baskı tablasından büyük olabilirler.",
+  "Their size": "Boyutları",
+  "How far out they stand": "Ne kadar dışarıda durdukları",
+  "together {0}": "birlikte {0}",
+  "Pot beside it": "Yanındaki saksı",
+  "The pots around it are too small to join.": "Çevresindeki saksılar birleşmek için çok küçük."
 }

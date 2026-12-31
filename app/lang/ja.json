@@ -272,5 +272,18 @@
   "Sees nothing": "見ざる",
   "Hears nothing": "聞かざる",
   "Says nothing": "言わざる",
-  "Cells": "セル"
+  "Cells": "セル",
+  "Only pots that stand without legs can join.": "つなげるのは、脚のない立てて置く鉢だけです。",
+  "Only pots that are round from above can join.": "つなげるのは、上から見て丸い鉢だけです。",
+  "A pot that leans cannot join others.": "傾いた鉢は他の鉢とつなげません。",
+  "Pots with openings cannot join.": "開口部のある鉢はつなげません。",
+  "Pots with a saucer cannot join. Choose another watering.": "受け皿付きの鉢はつなげません。別の水やりを選んでください。",
+  "Pots that join": "つながる鉢",
+  "Pots around it": "周りの鉢の数",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "上から差し込んでつなぎます。それぞれが単独で閉じているので間から漏れず、全体はプリントベッドより大きくできます。",
+  "Their size": "周りの鉢の大きさ",
+  "How far out they stand": "外への張り出し",
+  "together {0}": "全体 {0}",
+  "Pot beside it": "隣の鉢",
+  "The pots around it are too small to join.": "周りの鉢が小さすぎてつなげません。"
 }

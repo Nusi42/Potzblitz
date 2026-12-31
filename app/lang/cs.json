@@ -272,5 +272,18 @@
   "Sees nothing": "Nic nevidí",
   "Hears nothing": "Nic neslyší",
   "Says nothing": "Nic neříká",
-  "Cells": "Buňky"
+  "Cells": "Buňky",
+  "Only pots that stand without legs can join.": "Spojit lze jen stojící květináče bez nožiček.",
+  "Only pots that are round from above can join.": "Spojit lze jen květináče shora kulaté.",
+  "A pot that leans cannot join others.": "Nakloněný květináč nelze spojit s jinými.",
+  "Pots with openings cannot join.": "Květináče s otvory nelze spojit.",
+  "Pots with a saucer cannot join. Choose another watering.": "Květináče s miskou nelze spojit. Zvolte jiné zavlažování.",
+  "Pots that join": "Spojované květináče",
+  "Pots around it": "Květináče kolem",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Zasouvají se do sebe shora. Každý je sám uzavřený, takže mezi nimi nic neteče, a dohromady mohou být větší než tisková podložka.",
+  "Their size": "Jejich velikost",
+  "How far out they stand": "Jak daleko vyčnívají",
+  "together {0}": "dohromady {0}",
+  "Pot beside it": "Květináč vedle",
+  "The pots around it are too small to join.": "Květináče kolem jsou na spojení příliš malé."
 }

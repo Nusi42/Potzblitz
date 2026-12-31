@@ -272,5 +272,18 @@
   "Sees nothing": "কিছু দেখে না",
   "Hears nothing": "কিছু শোনে না",
   "Says nothing": "কিছু বলে না",
-  "Cells": "কোষ"
+  "Cells": "কোষ",
+  "Only pots that stand without legs can join.": "শুধু পা ছাড়া দাঁড়ানো টব জোড়া যায়।",
+  "Only pots that are round from above can join.": "শুধু উপর থেকে গোল টব জোড়া যায়।",
+  "A pot that leans cannot join others.": "হেলানো টব অন্যের সঙ্গে জোড়া যায় না।",
+  "Pots with openings cannot join.": "ফাঁকওয়ালা টব জোড়া যায় না।",
+  "Pots with a saucer cannot join. Choose another watering.": "পিরিচওয়ালা টব জোড়া যায় না। অন্য সেচ বেছে নিন।",
+  "Pots that join": "জোড়া টব",
+  "Pots around it": "চারপাশের টব",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "এগুলো উপর থেকে একে অন্যের মধ্যে ঢোকে। প্রতিটি নিজে বন্ধ, তাই মাঝখান দিয়ে কিছু চুইয়ে পড়ে না, আর একসঙ্গে এগুলো প্রিন্ট বেডের চেয়ে বড় হতে পারে।",
+  "Their size": "তাদের আকার",
+  "How far out they stand": "কতটা বাইরে থাকে",
+  "together {0}": "একসঙ্গে {0}",
+  "Pot beside it": "পাশের টব",
+  "The pots around it are too small to join.": "চারপাশের টব জোড়ার জন্য খুব ছোট।"
 }

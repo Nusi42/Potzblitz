@@ -84,6 +84,62 @@ test("patterns", async ({ page }) => {
   r.save("patterns");
 });
 
+test("drawn", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "none", filaments: FOUR.toReversed() });
+  await r.start();
+  await r.click(tile(page, "Pattern", "My own"), 400);
+  const canvas = page.locator("canvas.drawing");
+  await canvas.scrollIntoViewIfNeeded();
+  const line = async (tool: string, ink: number, ...at: [number, number][]) => {
+    await page.locator(`.drawn input[value="${tool}"]`).check({ force: true });
+    await page.locator('.drawn input[name="drawing-ink"]').nth(ink).check({ force: true });
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error("no canvas");
+    const [first, ...others] = at.map(([x, y]) => [box.x + x * box.width, box.y + y * box.height]);
+    await page.mouse.move(first?.[0] ?? 0, first?.[1] ?? 0);
+    await page.mouse.down();
+    for (const [x = 0, y = 0] of others) {
+      await page.mouse.move(x, y, { steps: 5 });
+      await r.shot(90);
+    }
+    await page.mouse.up();
+    await r.shot(500);
+  };
+  await line(
+    "brush",
+    1,
+    [0.2, 0.55],
+    [0.32, 0.38],
+    [0.46, 0.4],
+    [0.55, 0.6],
+    [0.7, 0.66],
+    [0.83, 0.5],
+  );
+  await line("brush", 3, [0.36, 0.7], [0.4, 0.76]);
+  await line("spray", 2, [0.66, 0.3], [0.7, 0.34]);
+  const repeat = list(page, "Repeat");
+  await r.choose(repeat, "Diagonally around the pot", 1300);
+  await r.choose(repeat, "In one row around", 1100);
+  await r.choose(repeat, "Everywhere", 900);
+  await r.turn(150, 0, 10, 1200);
+  r.save("drawn");
+});
+
+test("joined", async ({ page }) => {
+  const r = await open(page, {
+    ...{ outline: TUB, texture: "none", water: "none", height: 100, diameter: 130 },
+    ...{ filaments: FOUR, wears: { side: 1 } },
+  });
+  await r.start();
+  const more = page.locator('[data-key="around"] button').last();
+  await r.click(more, 900);
+  for (let i = 0; i < 5; i++) await r.click(more, 450);
+  await r.slide(slider(page, "aroundWide"), 0.65, 900);
+  await r.turn(120, -50, 10, 700);
+  await r.click(page.getByRole("radio", { name: "Print bed" }), 1500);
+  r.save("joined");
+});
+
 test("filaments", async ({ page }) => {
   const r = await open(page, {
     ...{ outline: TUB, texture: "knit", count: 24, rows: 12, depth: 4, style: "Knit" },

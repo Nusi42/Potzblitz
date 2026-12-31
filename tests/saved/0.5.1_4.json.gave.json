@@ -104,6 +104,9 @@
     "legCount": 4,
     "legHeight": 60,
     "use": "stand",
+    "around": 0,
+    "aroundWide": 0.8,
+    "aroundOut": 0.2,
     "solid": false,
     "picture": {
       "what": "",
@@ -166,6 +169,7 @@
     ],
     "wears": {
       "pot": 1,
+      "side": 1,
       "tray": 1,
       "saucer": 1,
       "legs": 1,

@@ -52,7 +52,7 @@ export function taken(parts: readonly Part[], d: Look): Taken {
   const out = { laid: 0, minutes: 0 };
   for (const part of parts) {
     // The pot and its foot have the pattern, the rest never has.
-    const seen = part.name === "pot" || part.name === "tray" || part.inPot;
+    const seen = part.name === "pot" || part.name === "side" || part.name === "tray" || part.inPot;
     const vase = d.solid && part.name === "pot";
     const laid = laidFor(part, d);
     out.laid += laid;

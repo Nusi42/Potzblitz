@@ -675,6 +675,26 @@ test("a design of several colours brings them, a plain one takes them back", asy
   expect(await colour()).not.toBe(cream);
 });
 
+test("pots join into a group that may be larger than the bed", async ({ page }) => {
+  await open(page);
+  const group = page.locator("#settings details", {
+    has: page.locator("summary", { hasText: /^Pots that join/ }),
+  });
+  await group.locator("summary").click();
+  // The saucer is in the way, and says so.
+  await page.getByRole("button", { name: "Terracotta" }).click();
+  await page.getByRole("combobox", { name: "Water" }).selectOption("saucer");
+  await expect(group.getByTitle("Choose another watering.")).toBeVisible();
+  await expect(group.getByRole("textbox", { name: "Pots around it" })).toBeDisabled();
+  await page.getByRole("combobox", { name: "Water" }).selectOption("none");
+  const around = group.getByRole("textbox", { name: "Pots around it" });
+  await around.fill("6");
+  await around.press("Enter");
+  await expect(facts(page)).toHaveText(/together \d{3} × \d{3}\smm/);
+  await expect(facts(page)).toContainText("Pot beside it");
+  await expect(facts(page)).not.toContainText("does not fit");
+});
+
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

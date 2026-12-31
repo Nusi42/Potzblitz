@@ -134,6 +134,7 @@ function* unusual(): Generator<Design> {
       restCount: 30,
       restRows: 9,
       openWithin: true,
+      ...{ around: 3, aroundWide: 0.6, aroundOut: 0.4 },
       trayHigh: 0.5,
       trayPattern: true,
     },

@@ -46,6 +46,7 @@ export const KINDS = [
   "colourful",
   "lopsided",
   "drawn",
+  "joined",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 export interface Style {
@@ -861,5 +862,23 @@ export const CATALOGUE: readonly Style[] = [
   style("lopsided", "Mixed Feelings", "cylinder", 125, 130, {
     ...{ texture: "stepped", count: 10, rows: 6, depth: 4, patternWide: 0.5, patternAround: 45 },
     ...{ rest: "ribs", restCount: 44 },
+  }),
+  // Several pots that slide into each other.
+  style("joined", "Wingmen", "cylinder", 140, 115, {
+    ...{ around: 2, aroundWide: 0.85, aroundOut: 0, texture: "ribs", count: 48, depth: 2.5 },
+  }),
+  style("joined", "Daisy Chain", "pot", 120, 100, {
+    ...{ around: 6, colours: [GOLD, CREAM], wears: { side: 1 } },
+  }),
+  style("joined", "Cloverleaf", "bowl", 130, 90, {
+    ...{ around: 3, aroundWide: 1.1, texture: "lenses", count: 14, rows: 1, depth: 4 },
+    ...{ colours: [SAGE] },
+  }),
+  style("joined", "Sidekick", "tub", 150, 130, {
+    ...{ around: 1, aroundWide: 0.7, colours: [CREAM, NAVY], wears: { side: 1 } },
+  }),
+  style("joined", "Family Reunion", "tulip", 130, 110, { around: 8, aroundWide: 0.6 }),
+  style("joined", "Four Seasons", "ball", 130, 115, {
+    ...{ around: 4, aroundWide: 1, texture: "honeycomb", count: 15, rows: 7, depth: 2 },
   }),
 ];

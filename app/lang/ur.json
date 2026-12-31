@@ -272,5 +272,18 @@
   "Sees nothing": "کچھ نہیں دیکھتا",
   "Hears nothing": "کچھ نہیں سنتا",
   "Says nothing": "کچھ نہیں کہتا",
-  "Cells": "خلیے"
+  "Cells": "خلیے",
+  "Only pots that stand without legs can join.": "صرف بغیر پایوں کے کھڑے گملے جڑ سکتے ہیں۔",
+  "Only pots that are round from above can join.": "صرف اوپر سے گول گملے جڑ سکتے ہیں۔",
+  "A pot that leans cannot join others.": "جھکا ہوا گملا دوسروں سے نہیں جڑ سکتا۔",
+  "Pots with openings cannot join.": "سوراخوں والے گملے نہیں جڑ سکتے۔",
+  "Pots with a saucer cannot join. Choose another watering.": "طشتری والے گملے نہیں جڑ سکتے۔ کوئی اور آبپاشی چنیں۔",
+  "Pots that join": "جڑنے والے گملے",
+  "Pots around it": "اس کے گرد گملے",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "یہ اوپر سے ایک دوسرے میں سرکتے ہیں۔ ہر ایک خود بند ہے، اس لیے ان کے بیچ کچھ نہیں رستا، اور مل کر وہ پرنٹ بیڈ سے بڑے ہو سکتے ہیں۔",
+  "Their size": "ان کا سائز",
+  "How far out they stand": "وہ کتنا باہر ہیں",
+  "together {0}": "مل کر {0}",
+  "Pot beside it": "ساتھ والا گملا",
+  "The pots around it are too small to join.": "گرد کے گملے جڑنے کے لیے بہت چھوٹے ہیں۔"
 }

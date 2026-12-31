@@ -272,5 +272,18 @@
   "Sees nothing": "Não vê nada",
   "Hears nothing": "Não ouve nada",
   "Says nothing": "Não diz nada",
-  "Cells": "Células"
+  "Cells": "Células",
+  "Only pots that stand without legs can join.": "Só vasos em pé e sem pernas podem ser unidos.",
+  "Only pots that are round from above can join.": "Só vasos redondos vistos de cima podem ser unidos.",
+  "A pot that leans cannot join others.": "Um vaso inclinado não pode ser unido a outros.",
+  "Pots with openings cannot join.": "Vasos com aberturas não podem ser unidos.",
+  "Pots with a saucer cannot join. Choose another watering.": "Vasos com prato não podem ser unidos. Escolha outra rega.",
+  "Pots that join": "Vasos que se unem",
+  "Pots around it": "Vasos ao redor",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Eles se encaixam deslizando de cima. Cada um é fechado, então nada vaza entre eles, e juntos podem ser maiores que a mesa de impressão.",
+  "Their size": "O tamanho deles",
+  "How far out they stand": "Quanto ficam para fora",
+  "together {0}": "juntos {0}",
+  "Pot beside it": "Vaso ao lado",
+  "The pots around it are too small to join.": "Os vasos ao redor são pequenos demais para unir."
 }

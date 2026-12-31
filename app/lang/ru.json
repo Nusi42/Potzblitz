@@ -272,5 +272,18 @@
   "Sees nothing": "Ничего не видит",
   "Hears nothing": "Ничего не слышит",
   "Says nothing": "Ничего не говорит",
-  "Cells": "Ячейки"
+  "Cells": "Ячейки",
+  "Only pots that stand without legs can join.": "Соединять можно только стоящие горшки без ножек.",
+  "Only pots that are round from above can join.": "Соединять можно только горшки, круглые сверху.",
+  "A pot that leans cannot join others.": "Наклонённый горшок нельзя соединить с другими.",
+  "Pots with openings cannot join.": "Горшки с отверстиями нельзя соединить.",
+  "Pots with a saucer cannot join. Choose another watering.": "Горшки с поддоном нельзя соединить. Выберите другой полив.",
+  "Pots that join": "Соединяемые горшки",
+  "Pots around it": "Горшки вокруг",
+  "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Они вдвигаются друг в друга сверху. Каждый закрыт сам по себе, поэтому между ними ничего не течёт, а вместе они могут быть больше печатного стола.",
+  "Their size": "Их размер",
+  "How far out they stand": "Насколько они выступают",
+  "together {0}": "вместе {0}",
+  "Pot beside it": "Горшок рядом",
+  "The pots around it are too small to join.": "Горшки вокруг слишком малы для соединения."
 }
