@@ -343,6 +343,26 @@ test("parts are looked at together, on the print bed, or the pot alone", async (
   await expect(views.getByRole("radio", { name: "Pot alone" })).toBeChecked();
 });
 
+test("the print bed and the pot are each looked at as they were last", async ({ page }) => {
+  await open(page);
+  const view = page.locator("#view");
+  const seen = () => seenIn(view);
+  const go = (name: string) => page.getByRole("radio", { name }).check();
+  await go("Print bed");
+  const bed = await seen();
+  await go("Assembled");
+  await view.hover();
+  await page.mouse.wheel(0, -300);
+  await view.press("ArrowLeft");
+  await view.blur();
+  await page.mouse.move(0, 0);
+  const near = await seen();
+  await go("Print bed");
+  expect(alike(await seen(), bed)).toBe(true);
+  await go("Assembled");
+  expect(alike(await seen(), near)).toBe(true);
+});
+
 test("the pot is cut open, where there is something to see in it", async ({ page }) => {
   await open(page);
   const seen = () => seenIn(page.locator("#view"));

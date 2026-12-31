@@ -7,7 +7,7 @@ if (canvas) {
   Object.assign(globalThis, {
     showScene: (solids: Shown[]) => {
       viewer.plain = true;
-      viewer.show(solids, { square: 10, layer: 0.2, beds: [], measured: "all" });
+      viewer.show(solids, { square: 10, layer: 0.2, beds: [], measured: "all" }, "pot");
       // Only the pots, without lines on the ground, and as large as they fit.
       viewer["floor"] = undefined;
       viewer["zoom"] = 1.75;

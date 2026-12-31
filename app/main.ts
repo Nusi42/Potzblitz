@@ -1342,13 +1342,18 @@ let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
   if (!built || !viewer) return;
   const { solids, beds } = arranged(built.parts, view, bed.now(), state.now);
-  viewer.show(solids, {
-    square: 10,
-    layer: LAYER,
-    beds,
-    // On a bed those of all together say nothing.
-    measured: view === "parts" ? "first" : "all",
-  });
+  viewer.show(
+    solids,
+    {
+      square: 10,
+      layer: LAYER,
+      beds,
+      // On a bed those of all together say nothing.
+      measured: view === "parts" ? "first" : "all",
+    },
+    // The pot alone is looked at from where one saw it with its parts, to compare.
+    view === "parts" ? "bed" : "pot",
+  );
   looks.sync();
 };
 const views = h(
@@ -1399,7 +1404,7 @@ const still = page.steady(settings);
 function show(): void {
   still(() => {
     rows.sync(settings);
-  });
+  }, "pot");
   rows.sync(printing);
   tools.sync();
   inset.show();
