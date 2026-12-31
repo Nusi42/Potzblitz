@@ -3,10 +3,10 @@
 import { cells, chance, noise } from "./chance.ts";
 import { inkAt, inksOf } from "./drawing.ts";
 import type { Design } from "./design.ts";
+import { fract } from "./turn.ts";
 
 type Pattern = (a: number, v: number, d: Design) => number;
 
-const fract = (x: number) => x - Math.floor(x);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 /** From 0 to 1 while x goes from `from` to `to`, which may be the smaller. */
 const step = (from: number, to: number, x: number) => {
@@ -522,6 +522,15 @@ function chip(a: number, v: number, d: Design): [much: number, which: number] {
   const least = 0.18 + 0.3 * fract(which * 37);
   return [step(least, least + 0.07, second - first), (which - 0.3) / 0.7];
 }
+
+/** Which numbers a pattern does not use: it is the same all around, or from the foot to the rim. */
+export const ROUND: readonly Design["texture"][] = ["rings", "terraces"];
+export const UPRIGHT: readonly Design["texture"][] = ["ribs", "flutes", "pleats", "drape"];
+/** Those in which chance has a part. */
+export const CHANCE: readonly Design["texture"][] = [
+  ...(["cracks", "pebbles", "facets", "bark", "hammered", "maze"] as const),
+  ...(["spots", "terrazzo", "veins", "contours", "craters", "twigs", "grain"] as const),
+];
 
 /** Whether it is made of flat faces instead of standing out of the wall. */
 export const faceted = ({ texture }: Pick<Design, "texture">): boolean =>

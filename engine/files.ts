@@ -30,8 +30,12 @@ function together<P extends Flat>(parts: readonly P[]): P[][] {
   return out;
 }
 
+/** Where its corners are when all is put together. */
+export const inPlace = ({ positions, fits }: Pick<Part, "positions" | "fits">): Float32Array =>
+  "positions" in fits ? fits.positions : positions.map((v, i) => v + (fits[i % 3] ?? 0));
+
 /** What it covers, seen from above. */
-function ends(group: readonly Pick<Flat, "positions">[]): Footprint {
+export function ends(group: readonly Pick<Flat, "positions">[]): Footprint {
   let [left, right, front, back] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const { positions: p } of group)
     for (let i = 0; i < p.length; i += 3) {

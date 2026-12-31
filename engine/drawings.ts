@@ -1,5 +1,6 @@
 // Drawings that designs of the catalogue come with, made of the same strokes as a user's.
 import type { Stroke } from "./drawing.ts";
+import { TURN } from "./turn.ts";
 
 const line = (tool: Stroke["tool"], size: number, ink: number, ...at: number[]): Stroke => ({
   ...{ tool, size, ink, at },
@@ -10,7 +11,6 @@ const along = (n: number, at: (t: number) => readonly [number, number]): number[
     .flat()
     .map(Math.round);
 const brush = (size: number, ink: number, ...at: number[]) => line("brush", size, ink, ...at);
-const TURN = 2 * Math.PI;
 
 /** A rolled up end around a middle. */
 const curl = (x: number, y: number, r: number, from: number, turns: number) =>

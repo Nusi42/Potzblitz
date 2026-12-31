@@ -4,9 +4,10 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
 import type { Shell } from "./shell.ts";
 import { cordsAt, HOOK } from "./holes.ts";
-import { FLAT_BACK, surface } from "./surface.ts";
+import { stacked } from "./mesh.ts";
+import { FLAT_BACK, standsOut, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
-const TURN = 2 * Math.PI;
 /** Room between parts that go into each other, on every side. */
 export const PLAY = 0.4;
 export const sides = (r: number) => Math.max(24, Math.min(128, Math.ceil(r * 3)));
@@ -165,7 +166,7 @@ export function drained(kernel: Kernel, pot: Manifold, r: number, z: number, dee
 
 /** A full body whose radius changes with the angle and the height. */
 function raised(
-  { Manifold, Mesh }: Kernel,
+  kernel: Kernel,
   high: number,
   step: number,
   widest: number,
@@ -173,29 +174,14 @@ function raised(
 ): Manifold {
   const n = Math.ceil((TURN * widest) / step);
   const rows = Math.ceil(high / step);
-  const at: number[] = [];
-  const triangles: number[] = [];
-  for (let j = 0; j <= rows; j++)
-    for (let i = 0; i < n; i++) {
-      const [w, z] = [i / n, (high * j) / rows];
-      const r = radius(w, z);
-      at.push(r * Math.sin(TURN * w), -r * Math.cos(TURN * w), z);
-    }
-  at.push(0, 0, 0, 0, 0, high);
-  const [low, up] = [n * (rows + 1), n * (rows + 1) + 1];
-  for (let i = 0; i < n; i++) {
-    const k = (i + 1) % n;
-    triangles.push(low, k, i, up, n * rows + i, n * rows + k);
-    for (let j = 1; j <= rows; j++) {
-      const [a, b] = [(j - 1) * n, j * n];
-      triangles.push(a + i, a + k, b + k, a + i, b + k, b + i);
-    }
-  }
-  return new Manifold(
-    new Mesh({
-      numProp: 3,
-      vertProperties: new Float32Array(at),
-      triVerts: new Uint32Array(triangles),
+  return stacked(
+    kernel,
+    Array.from({ length: rows + 1 }, (_, j) => {
+      const z = (high * j) / rows;
+      return Array.from({ length: n }, (_, i) => {
+        const [w, r] = [TURN * (i / n), radius(i / n, z)];
+        return [r * Math.sin(w), -r * Math.cos(w), z] as const;
+      });
     }),
   );
 }
@@ -351,7 +337,7 @@ export function grooved({ Manifold, Mesh }: Kernel, d: Design, step: number): Ma
   const s = surface(d);
   const deep = d.solid ? 1.5 : Math.min(1.5, d.wall - 0.8);
   const r = 0.93;
-  const beyond = (d.texture === "none" ? 0 : d.depth) + 2;
+  const beyond = standsOut(d) + 2;
   // Going around: away from the middle and up.
   const profile: [number, number][] = [
     [beyond, 1.2],

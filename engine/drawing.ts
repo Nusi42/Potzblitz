@@ -2,6 +2,7 @@
 // Strokes are kept rather than pixels, so a drawing is small and as fine at any size.
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
+import { fract } from "./turn.ts";
 
 export const TOOLS = ["brush", "spray", "eraser"] as const;
 export const REPEATS = ["all", "diagonal", "around", "up", "once"] as const;
@@ -141,8 +142,6 @@ export function edgesOf(d: Design): Edges & { wide: number } {
     up: d.repeat === "all" || d.repeat === "up" || (d.repeat === "diagonal" && d.gap === 0),
   };
 }
-
-const fract = (x: number) => x - Math.floor(x);
 
 /** The place on the tile, both 0 to 1, for one on the wall; undefined where there is none. */
 export function onTile(d: Design, a: number, v: number): [number, number] | undefined {

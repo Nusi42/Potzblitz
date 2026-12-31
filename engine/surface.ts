@@ -2,8 +2,9 @@
 // height. All that is chosen comes together here, so any outline goes with any section,
 // twist, rim and pattern, and the solid made of it is always closed.
 import { chance } from "./chance.ts";
-import { KNOTS, type Design } from "./design.ts";
+import { bordered, KNOTS, patterned, type Design } from "./design.ts";
 import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
+import { fract, TURN } from "./turn.ts";
 
 export interface Surface {
   /** The angle in the world of a place, in turns; 0 is in front. */
@@ -20,8 +21,6 @@ export interface Surface {
   z(a: number, v: number): number;
 }
 
-const TURN = 2 * Math.PI;
-const fract = (x: number) => x - Math.floor(x);
 /** From 0 in the middle of each part to 1 at its ends. */
 const away = (x: number) => Math.abs(2 * fract(x) - 1);
 
@@ -281,6 +280,10 @@ function faces(d: Design, base: Surface["base"], turned: Surface["turned"]) {
 /** Whether the pattern lies flush in the wall, which takes a filament of its own. */
 export const flush = (d: Design): boolean =>
   d.inlaid && !d.solid && d.filaments.length > 1 && d.wears.pattern >= 0 && !isFaceted(d);
+
+/** How far a pattern stands out of the wall at most, in mm; around one that is flush the other may. */
+export const standsOut = (d: Design): number =>
+  patterned(d) && (!flush(d) || (d.rest !== "none" && bordered(d))) ? d.depth : 0;
 
 /** Why a pot cannot lean: what stands in it or hangs it needs a straight one. */
 export const straight = (d: Design): boolean =>

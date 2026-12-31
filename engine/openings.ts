@@ -2,7 +2,8 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
 import { chance } from "./chance.ts";
-import { surface } from "./surface.ts";
+import { standsOut, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
 type Point = [number, number];
 /** A place that stays closed: its middle and half its size, in turns and in mm. */
@@ -12,7 +13,6 @@ export interface Closed {
   wide: number;
   high: number;
 }
-const TURN = 2 * Math.PI;
 
 /** A convex outline, anticlockwise, with every edge moved in; undefined if nothing is left. */
 function inset(points: Point[], by: number): Point[] | undefined {
@@ -166,7 +166,7 @@ export function openings(
     }
   }
   if (all.length === 0) return undefined;
-  const beyond = (d.texture === "none" ? 0 : d.depth) + 2;
+  const beyond = standsOut(d) + 2;
   return new CrossSection(all)
     .extrude(1)
     .refineToLength(4)

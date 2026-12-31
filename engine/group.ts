@@ -6,8 +6,8 @@ import type { Design } from "./design.ts";
 import { grooved } from "./extras.ts";
 import { shell } from "./shell.ts";
 import { straight, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
-const TURN = 2 * Math.PI;
 /** Between two pots, in mm: more than their first layers are pressed wide. */
 export const GAP = 0.4;
 /** The first layers are pressed wide: up to here each pot stays so much further away, in mm. */

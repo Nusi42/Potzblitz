@@ -1,5 +1,6 @@
 // The built page, opened from disk as a user does.
 import { CATALOGUE } from "../engine/catalogue.ts";
+import { NO_TEXT } from "../engine/marks.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -1003,6 +1004,34 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   await page.getByRole("textbox", { name: "Diameter", exact: true }).press("Enter");
   await page.locator('[data-name="Terracotta"]').click();
   await expect(said).toBeVisible();
+});
+
+test("a text behind a low pot stays on the drawing when the pot grows and shrinks", async ({
+  page,
+}) => {
+  const text = { ...NO_TEXT, what: "Fern", around: 180 };
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  await drop(page, saved({ diameter: 190, height: 48, text }));
+  const grip = page.locator(".flat .grip:visible");
+  const tall = page
+    .locator("details", { has: page.locator(".to-printer") })
+    .getByRole("textbox", { name: "Height", exact: true });
+  for (const height of ["400", "48"]) {
+    await expect(grip.first()).toBeVisible();
+    await tall.fill(height);
+    await tall.press("Enter");
+    await expect(facts(page)).toHaveText(new RegExp(`× ${height}\\smm`));
+  }
+  await expect(grip.first()).toBeVisible();
+});
+
+test("settings say what is really used, and why they do nothing", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Shape$/ }).click();
+  await drop(page, saved({ section: "polygon", sides: 2, use: "wall", solid: true }));
+  await expect(page.getByRole("combobox", { name: "Legs" })).toBeDisabled();
+  await expect(page.locator('[data-key="sides"] output')).toHaveText("3");
 });
 
 test("a new text gets a filament of its own where the user has set several", async ({ page }) => {

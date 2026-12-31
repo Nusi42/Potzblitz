@@ -1,5 +1,5 @@
 // Lengths as the user wants them: the designs hold millimetres, whatever is shown.
-import { formatLength, roughLength, type LengthUnit } from "../kit/print/lengths.ts";
+import { formatLength, roughLength, roughSize, type LengthUnit } from "../kit/print/lengths.ts";
 import { keep, kept } from "../kit/work/store.ts";
 
 const STORED = "Potzblitz.unit";
@@ -17,4 +17,4 @@ export const long = (mm: number): string => roughLength(mm, chosen).replace(" ",
 export const exactly = (mm: number): string => `${formatLength(mm, chosen)}\u00a0${chosen}`;
 /** Several, such as width and depth, with the unit once. */
 export const sizes = (all: readonly number[]): string =>
-  `${all.map((mm) => parseFloat(roughLength(mm, chosen))).join(" × ")}\u00a0${chosen}`;
+  roughSize(all, chosen).replace(/ (?=\w+$)/, "\u00a0");

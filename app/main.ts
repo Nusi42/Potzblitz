@@ -9,10 +9,17 @@ import {
   FACES,
   LIMITS,
   RESTS,
+  bordered,
+  hasReservoir,
+  hiddenTray,
+  onLegs,
+  onTubes,
+  opened,
+  patterned,
   toDesign,
+  wrapTray,
   type Design,
   type NumberKey,
-  onLegs,
 } from "../engine/design.ts";
 import {
   AS_POT,
@@ -30,11 +37,18 @@ import {
   type Wears,
 } from "../engine/filaments.ts";
 import { cordsBelow } from "../engine/holes.ts";
-import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
+import {
+  ends,
+  FORMATS,
+  inPlace,
+  laidOut,
+  onBeds as partsOnBeds,
+  type Format,
+} from "../engine/files.ts";
 import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
-import { flush, straight } from "../engine/surface.ts";
-import { faceted } from "../engine/textures.ts";
+import { flush, standsOut, straight } from "../engine/surface.ts";
+import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
@@ -133,12 +147,7 @@ const file = designFile(VERSION);
 /** What a first visit begins with. */
 const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
 const THEME = "Potzblitz.theme";
-/** Whether the page is dark, also before the header has set it. */
-function isDark(): boolean {
-  const theme = document.documentElement.dataset.theme ?? kept(THEME);
-  if (theme === "dark" || theme === "light") return theme === "dark";
-  return matchMedia("(prefers-color-scheme: dark)").matches;
-}
+const isDark = () => page.isDark(THEME);
 const state = await OpenWork.start<Design>({
   store: browserStore("Potzblitz"),
   key: "design",
@@ -486,34 +495,19 @@ const unless = (works: (d: Design) => boolean, why: string) => ({
 const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) });
 const hangs = (d: Design) => d.use === "hang" && !d.solid;
 const noHollow = t("In vase mode there is no hollow.");
-const tubes = (d: Design) => d.water === "tubes" && !d.solid;
 const face = (d: Design) => d.texture === "none" || FACES.includes(d.texture);
-const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
-const hiddenTray = (d: Design) => d.water === "tray" && !d.solid;
 const leans = (d: Design) => d.leaning !== "none" && (d.solid || !straight(d));
 const drawnOn = (d: Design) => d.texture === "drawn";
 const repeats = (...all: Design["repeat"][]) => only((d) => drawnOn(d) && all.includes(d.repeat));
 const shaped = (d: Design) => d.section !== "round";
-const patterned = (d: Design) => d.texture !== "none";
-/** Whether there are places without the pattern. */
-const bordered = (d: Design) =>
-  patterned(d) && (d.plain > 0 || d.plainTilt > 0 || d.patternWide < 1);
-const wrapped = (d: Design) => d.water === "wrap" && !d.solid;
-/** The patterns that are the same all around, or from the foot to the rim. */
-const ROUND: readonly Design["texture"][] = ["rings", "terraces"];
-const UPRIGHT: readonly Design["texture"][] = ["ribs", "flutes", "pleats", "drape"];
 const RESTS_NAMED = Object.fromEntries(RESTS.map((rest) => [rest, names.TEXTURE[rest]])) as Record<
   Design["rest"],
   string
 >;
-/** Those in which chance has a part. */
-const CHANCE: readonly Design["texture"][] = [
-  ...(["cracks", "pebbles", "facets", "bark", "hammered", "maze"] as const),
-  ...(["spots", "terrazzo", "veins", "contours", "craters", "twigs", "grain"] as const),
-];
 const byChance = (d: Design) =>
   CHANCE.includes(d.texture) || (bordered(d) && CHANCE.includes(d.rest));
-const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
+/** Whether "Variant" is already among the settings of the pattern or the openings. */
+const varied = (d: Design) => byChance(d) || (opened(d) && d.open === "cells");
 
 /** Why no other pots can join this one. */
 const ALONE: Record<Alone, string> = {
@@ -866,16 +860,16 @@ const watering = section(
   number("reservoir", t("Water level"), {
     length: unit,
     far: 80,
-    ...only((d) => reservoir(d) || hiddenTray(d)),
+    ...only((d) => hasReservoir(d) || hiddenTray(d)),
     used: () => {
       const deep = trayWater(state.now);
       return state.now.water === "tray" && deep !== state.now.reservoir ? long(deep) : undefined;
     },
   }),
-  onOff("overflow", t("Overflow hole"), only(reservoir)),
-  number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapped) }),
-  number("tubes", t("Number of tubes"), only(tubes)),
-  number("tubeWidth", t("Tube diameter"), { length: unit, step: 0.5, ...only(tubes) }),
+  onOff("overflow", t("Overflow hole"), only(hasReservoir)),
+  number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapTray) }),
+  number("tubes", t("Number of tubes"), only(onTubes)),
+  number("tubeWidth", t("Tube diameter"), { length: unit, step: 0.5, ...only(onTubes) }),
 );
 const place = section(
   t("Place"),
@@ -906,7 +900,7 @@ const place = section(
     "legs",
     t("Legs"),
     names.LEGS,
-    unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
+    unless((d) => d.use === "stand", t("Only for a pot that stands.")),
   ),
   number("legCount", t("Number of legs"), only(onLegs)),
   number("legHeight", t("Leg height"), { length: unit, far: 120, ...only(onLegs) }),
@@ -920,6 +914,7 @@ const shape = section(
   drawn("smooth", onOff("smooth", t("Curved outline"))),
   setting(tiles.row("section", t("From above"), names.SECTION), (d) => d.section),
   number("sides", t("Corners"), {
+    used: () => (state.now.section === "polygon" && state.now.sides < 3 ? "3" : undefined),
     ...only(
       (d) => !["round", "oval", "heart", "drop", "lens", "pebble", "box"].includes(d.section),
     ),
@@ -981,6 +976,10 @@ const onPot = section(
     t("Number"),
     only((d) => edged(d) && !["straight", "slant"].includes(d.zoneEdge)),
   ),
+  number("seed", t("Variant"), {
+    far: 50,
+    ...only((d) => edged(d) && d.zoneEdge === "drips" && !varied(d)),
+  }),
   number("zoneTilt", t("Slant"), {
     times: 100,
     unit: "%",
@@ -1097,7 +1096,10 @@ settings.append(
       length: unit,
       step: 0.5,
       ...only(patterned),
-      blocked: () => (flush(state.now) ? t("The pattern lies flush in the wall.") : undefined),
+      blocked: () =>
+        flush(state.now) && standsOut(state.now) === 0
+          ? t("The pattern lies flush in the wall.")
+          : undefined,
     }),
     number("plain", t("Plain foot"), {
       times: 100,
@@ -1129,7 +1131,7 @@ settings.append(
       ...only(byChance),
     }),
     onOff("trayPattern", t("The tray has the pattern, too"), {
-      when: () => wrapped(state.now) && patterned(state.now),
+      when: () => wrapTray(state.now) && patterned(state.now),
       blocked: () => (faceted(state.now) ? t("Flat faces are the wall itself.") : undefined),
     }),
   ),
@@ -1142,7 +1144,7 @@ settings.append(
         "open",
         t("Shape"),
         names.OPEN,
-        unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")),
+        unless((d) => !d.solid && !onTubes(d), t("A full pot has no openings.")),
       ),
       (d) => d.open,
     ),
@@ -1240,7 +1242,8 @@ const figures = new Figures();
 const inset = new Inset({
   panel: settings,
   view: box("stage"),
-  content: (row, first) => figures.of(row.dataset.key as FigureKey, state.now, first),
+  content: (row, first) =>
+    figures.of(row.dataset.key as FigureKey, state.now, first, built?.flat ?? {}),
 });
 box("stage").append(inset.element);
 
@@ -1313,18 +1316,8 @@ const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 /** How much room pots that join take, put together. */
 function acrossAll(parts: Shaped["parts"]): [number, number] {
-  const ends = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const { fits, positions } of parts) {
-    const [at, [x, y]] = "positions" in fits ? [fits.positions, [0, 0]] : [positions, fits];
-    for (let i = 0; i < at.length; i += 3) {
-      ends[0] = Math.min(ends[0] ?? 0, (at[i] ?? 0) + x);
-      ends[1] = Math.max(ends[1] ?? 0, (at[i] ?? 0) + x);
-      ends[2] = Math.min(ends[2] ?? 0, (at[i + 1] ?? 0) + y);
-      ends[3] = Math.max(ends[3] ?? 0, (at[i + 1] ?? 0) + y);
-    }
-  }
-  const [left = 0, right = 0, front = 0, back = 0] = ends;
-  return [Math.round(right - left), Math.round(back - front)];
+  const { low, high } = ends(parts.map((part) => ({ positions: inPlace(part) })));
+  return [Math.round(high[0] - low[0]), Math.round(high[1] - low[1])];
 }
 
 function describe(shaped: Shaped): void {
@@ -1421,6 +1414,8 @@ function describe(shaped: Shaped): void {
 let asked = 0;
 /** What was built last, without the name, which changes nothing of it. */
 let shownFor = "";
+/** The print bed it was shown on. */
+let laidFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
   if (!built || !viewer) return;
@@ -1493,8 +1488,18 @@ function show(): void {
   inset.show();
   named(state.now.name);
   files.sync();
-  const wanted = JSON.stringify({ ...state.now, name: "", bed: bed.now() });
-  if (wanted === shownFor) return;
+  const wanted = JSON.stringify({ ...state.now, name: "" });
+  const lies = JSON.stringify(bed.now());
+  const elsewhere = lies !== laidFor;
+  laidFor = lies;
+  if (wanted === shownFor) {
+    // Another print bed changes only where the parts lie.
+    if (elsewhere && built) {
+      look();
+      describe(built);
+    }
+    return;
+  }
   shownFor = wanted;
   const { filaments, wears } = state.now;
   const colour = filaments[wears.pot]?.colour ?? TERRACOTTA;

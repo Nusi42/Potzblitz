@@ -16,6 +16,7 @@ import { button, follow, h } from "../kit/ui/dom.ts";
 import { filamentChoice } from "../kit/ui/filaments.ts";
 import { t } from "./lang.ts";
 import * as names from "./names.ts";
+import { shadeOn } from "./paint.ts";
 
 /** How much of the neighbours is seen on each side, as a part of the tile. */
 const RIM = 0.22;
@@ -109,15 +110,11 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
       stroke(inked, now, d.drawing.length, edges);
     }
     const ground = d.filaments[d.wears.pot]?.colour ?? "#888888";
+    const { shade, dark } = shadeOn(ground);
     const own = d.wears.pattern >= 0 && d.filaments.length > 1 && !d.solid;
     const image = on.createImageData(FINE, FINE);
     for (const [n, map] of inked) {
-      const back = rgbOf(ground);
-      // Without a filament of its own it is seen as a shade.
-      const dark = Math.max(...back) < 110;
-      const rgb = own
-        ? rgbOf(d.filaments[listed(n)]?.colour ?? ground)
-        : back.map((v) => (dark ? v + 90 : v * 0.55));
+      const rgb = own ? rgbOf(d.filaments[listed(n)]?.colour ?? ground) : shade;
       for (let j = 0; j < FINE; j++)
         for (let i = 0; i < FINE; i++) {
           const much = map[(FINE - 1 - j) * FINE + i] ?? 0;
@@ -145,7 +142,7 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
     context.globalAlpha = 1;
     context.lineWidth = 2;
     context.setLineDash([8, 6]);
-    context.strokeStyle = Math.max(...rgbOf(ground)) < 110 ? "#ffffff90" : "#00000080";
+    context.strokeStyle = dark ? "#ffffff90" : "#00000080";
     context.strokeRect(RIM * w, RIM * tall, w, tall);
   };
 

@@ -3,10 +3,10 @@
 import type { Design } from "../engine/design.ts";
 import { MARK_LIMITS, placed, type Flat, type Mark } from "../engine/marks.ts";
 import { surface } from "../engine/surface.ts";
-import { rgbOf } from "../kit/print/colour.ts";
 import { handles } from "../kit/ui/chosen.ts";
 import { follow, h, svg } from "../kit/ui/dom.ts";
 import { t } from "./lang.ts";
+import { shadeOn } from "./paint.ts";
 
 type Which = "picture" | "text";
 type Place = Pick<Mark, "around" | "up" | "size">;
@@ -179,14 +179,15 @@ export function flatWall(
     );
   };
 
-  /** Where the mark was when the wall was moved to it. */
-  let revealed = NaN;
+  /** What the wall was moved to last, where, and how much of it was seen. */
+  let revealed = "";
   /** Moves the wall just so far that all of a mark that went elsewhere is seen. */
   const reveal = () => {
     const at = really();
-    const { around } = shown();
-    if (!at || around === revealed) return;
-    revealed = around;
+    const { around, what } = shown();
+    const now = `${around} ${part.toFixed(3)} ${what}`;
+    if (!at || now === revealed) return;
+    revealed = now;
     const off = wrapped(around / 360 - middle);
     const free = Math.max(0, part / 2 - at.wide);
     if (Math.abs(off) > free) middle = wrapped(middle + off - Math.sign(off) * free);
@@ -202,9 +203,8 @@ export function flatWall(
     const wide = 2 * Math.PI * Math.max(...[0.1, 0.3, 0.5, 0.7, 0.9].map((v) => s.base(0, v)));
     const high = d.height;
     const ground = d.filaments[d.wears.pot]?.colour ?? "#888888";
-    const back = rgbOf(ground);
-    const dark = Math.max(...back) < 110;
-    const shade = `rgb(${back.map((v) => Math.round(dark ? v + 90 : v * 0.55)).join(" ")})`;
+    const { shade: rgb, dark } = shadeOn(ground);
+    const shade = `rgb(${rgb.map((v) => Math.round(v)).join(" ")})`;
     const root = svg("svg", { preserveAspectRatio: "none", "aria-hidden": "true" });
     const lines = [0, 0.25, 0.5, 0.75].map((at) => {
       const line = svg("line", {
@@ -267,8 +267,10 @@ export function flatWall(
       const down = Math.max(LOWEST, (room * high) / wide);
       wall.style.height = `${down}px`;
       part = Math.min(1, (room * high) / (wide * down));
-      if (part === 1) middle = 0;
-      else if (!held) reveal();
+      if (part === 1) {
+        middle = 0;
+        revealed = "";
+      } else if (!held) reveal();
       const shows = wide * part;
       root.setAttribute("viewBox", `0 0 ${shows} ${high}`);
       for (const { at, line, says } of lines) {

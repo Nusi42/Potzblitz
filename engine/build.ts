@@ -2,7 +2,17 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
-import { DEFAULTS, onFeet, onLegs, type Design } from "./design.ts";
+import {
+  DEFAULTS,
+  hasReservoir,
+  hiddenTray,
+  onFeet,
+  onLegs,
+  onTubes,
+  opened,
+  wrapTray,
+  type Design,
+} from "./design.ts";
 import * as extras from "./extras.ts";
 import { group, grouped, middleTray, watering } from "./group.ts";
 import { covers, marked } from "./marks.ts";
@@ -117,7 +127,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       .rotate([-90, 0, 0])
       .translate([0, 0, z])
       .rotate([0, 0, 360 * turn]);
-  const reservoir = d.water === "cup" || d.water === "cord";
+  const reservoir = hasReservoir(d);
   let water = 0;
 
   const problems: string[] = [];
@@ -131,7 +141,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       return false;
     }
   };
-  const tray = d.water === "tray" && !d.solid;
+  const tray = hiddenTray(d);
   let seam: extras.Seam | undefined;
   let hollow: Manifold | undefined;
   if (tray)
@@ -140,13 +150,12 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (made.apart) [pot, hollow] = [solid(made.apart.filled), solid(made.apart.hollow)];
       water = (Math.PI * (seam.plug + PLAY) ** 2 * extras.trayWater(d)) / 1000;
     });
-  const filled = d.water === "tubes" && !d.solid;
-  if (filled)
+  if (onTubes(d))
     attempt(() => {
       const holes = extras.tubeHoles(kernel, d, made);
       pot = solid(shell({ ...d, solid: true }, step)).subtract(holes);
     });
-  const open = d.open !== "none" && !d.solid && !filled;
+  const open = opened(d);
   if (open)
     attempt(() => {
       // Above the water, and away from the holes to hang it by.
@@ -313,7 +322,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   }
 
   const legged = onLegs(d);
-  const wrap = d.water === "wrap" && !d.solid;
+  const wrap = wrapTray(d);
   if (!middle && (wrap || legged || (d.water === "saucer" && !d.solid))) {
     const floor = legged ? extras.LEG_FLOOR : d.floor;
     const plate: Design = {
@@ -357,7 +366,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     if (feet) add("legs", feet.legs, feet.fitted.translate([0, 0, -floor - d.legHeight]));
   }
   const before = parts.length;
-  if (reservoir && !d.solid && !attempt(insert)) {
+  if (reservoir && !attempt(insert)) {
     parts.length = before;
     water = 0;
   }
@@ -373,7 +382,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   return {
     parts,
     holds:
-      d.solid || filled
+      d.solid || onTubes(d)
         ? 0
         : made.holds(made.top) - (middle ? made.holds(trayHigh(d) + d.floor) : 0),
     water,

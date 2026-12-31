@@ -5,7 +5,8 @@ import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
 import { LOOKS } from "../engine/marks.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { surface } from "../engine/surface.ts";
+import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 
 /** A red disc with a blue square in it, on white. */
@@ -76,4 +77,23 @@ test("a picture is never an address to load from, and nothing drawn is said", as
   };
   const { problems } = build(await freshKernel(), toDesign({ picture: { what } }), 3, white);
   assert.deepEqual(problems, ["There is nothing to print in this picture or text."]);
+});
+
+test("a raised text stands out of a flush pattern by its own depth", async () => {
+  const k = await freshKernel();
+  const flush = toDesign({
+    ...{ texture: "ribs", depth: 3, inlaid: true },
+    wears: { ...toDesign({}).wears, pattern: 1 },
+  });
+  const text = { ...flush.text, what: "O", size: 30, up: 0.5, depth: 0.8 };
+  const d = { ...flush, text, outline: flush.outline.map(() => 1) };
+  const [part = assert.fail("no pot")] = build(k, d, 2).parts;
+  const pot = fitted(part).positions;
+  let far = 0;
+  for (let i = 0; i < pot.length; i += 3) {
+    const [x = 0, y = 0, z = 0] = pot.subarray(i, i + 3);
+    if (Math.abs(z - d.height / 2) < 14) far = Math.max(far, Math.hypot(x, y));
+  }
+  const by = far - surface(d).base(0, 0.5);
+  assert.ok(Math.abs(by - 0.8) < 0.1, `${by}`);
 });

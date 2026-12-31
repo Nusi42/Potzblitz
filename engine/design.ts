@@ -115,6 +115,19 @@ export const onLegs = (d: Pick<Design, "legs" | "use">): boolean =>
   d.legs !== "none" && d.legs !== "feet" && d.use === "stand";
 export const onFeet = (d: Pick<Design, "legs" | "use">): boolean =>
   d.legs === "feet" && d.use === "stand";
+/** What is really there: some choices rule out others, which are kept for when they are not. */
+type Of<K extends keyof Design> = Pick<Design, K>;
+export const hasReservoir = (d: Of<"water" | "solid">): boolean =>
+  (d.water === "cup" || d.water === "cord") && !d.solid;
+export const hiddenTray = (d: Of<"water" | "solid">): boolean => d.water === "tray" && !d.solid;
+export const wrapTray = (d: Of<"water" | "solid">): boolean => d.water === "wrap" && !d.solid;
+export const onTubes = (d: Of<"water" | "solid">): boolean => d.water === "tubes" && !d.solid;
+export const opened = (d: Of<"open" | "water" | "solid">): boolean =>
+  d.open !== "none" && !d.solid && !onTubes(d);
+export const patterned = (d: Of<"texture">): boolean => d.texture !== "none";
+/** Whether there are places without the pattern. */
+export const bordered = (d: Of<"texture" | "plain" | "plainTilt" | "patternWide">): boolean =>
+  patterned(d) && (d.plain > 0 || d.plainTilt > 0 || d.patternWide < 1);
 /** How the pots around another are watered. */
 export const AROUND_WATERS = ["same", "none", "saucer", "cord"] as const;
 export const USES = ["stand", "hang", "wall"] as const;

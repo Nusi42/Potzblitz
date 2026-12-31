@@ -3,8 +3,8 @@ import type { Triangles } from "../kit/print/stl.ts";
 import type { Design } from "./design.ts";
 import { aside, surface } from "./surface.ts";
 import { faceted } from "./textures.ts";
+import { TURN } from "./turn.ts";
 
-const TURN = 2 * Math.PI;
 /** The hollow is never narrower than this, in mm. */
 const NARROW = 1.5;
 /** How much more than its thickness a leaning wall may take sideways. */

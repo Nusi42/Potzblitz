@@ -5,7 +5,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { onFeet, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
 import { flatOf, type Flat } from "../engine/marks.ts";
-import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
+import { fileOf, inPlace, type Format, type PrintBed } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
@@ -47,7 +47,13 @@ const kernel = async () => loadKernel(new Uint8Array(await (await fetch(wasmUrl)
 const fine = (d: Design) => Math.max(0.6, Math.max(d.diameter, d.height) / 260);
 const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
 
-const pixels = async (d: Design) => (d.picture.what ? pixelsOf(d.picture.what) : undefined);
+/** The picture as it was read last: what it was turned into is kept with it. */
+let read: { what: string; pixels: ReturnType<typeof pixelsOf> } | undefined;
+const pixels = async ({ picture: { what } }: Design) => {
+  if (!what) return undefined;
+  if (read?.what !== what) read = { what, pixels: pixelsOf(what) };
+  return read.pixels;
+};
 const make = async (d: Design, step: number) => build(await kernel(), d, step, await pixels(d));
 
 /** Tracing a picture takes a while, so it is not done again for each move of it. */
@@ -66,10 +72,6 @@ async function flats(d: Design): Promise<Shaped["flat"]> {
   }
   return traced.flat;
 }
-
-/** Where its corners are when all is put together. */
-const inPlace = ({ positions, fits }: Built["parts"][number]): Float32Array =>
-  "positions" in fits ? fits.positions : positions.map((v, i) => v + (fits[i % 3] ?? 0));
 
 /** A small picture of the pot, or of its rim. */
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {

@@ -6,7 +6,8 @@ import { trace, type PictureOptions, type Pixels } from "../kit/print/picture.ts
 import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
-import { surface } from "./surface.ts";
+import { standsOut, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
 export const LOOKS = ["raised", "engraved", "inlay", "raisedPart"] as const;
 export const CONVERTS = ["shape", "edges", "dots", "steps", "colours"] as const;
@@ -89,7 +90,6 @@ export function toMark(from: unknown, usual: Mark, picture: boolean): Mark {
   return out;
 }
 
-const TURN = 2 * Math.PI;
 /** What is left of the wall behind something engraved or let in, in mm. */
 const BEHIND = 0.8;
 /** How far a raised mark reaches into the wall, so that both are one. */
@@ -106,6 +106,9 @@ export interface Marked {
   /** Parts of their own, in the place they have in the pot. */
   own: { solid: Manifold; colour?: string }[];
 }
+
+/** What a picture was turned into last. */
+const traced = new WeakMap<Pixels, { of: string; art: Art | undefined }>();
 
 function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined {
   if (!pixels) return textArt(m.what.trim(), m.font);
@@ -137,7 +140,13 @@ function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined 
     cropTop: 0,
     cropBottom: 0,
   };
-  return trace(pixels, options, from);
+  // Tracing takes a while, and most changes of a design leave the picture as it is.
+  const of = JSON.stringify([options, from]);
+  const last = traced.get(pixels);
+  if (last?.of === of) return last.art;
+  const art = trace(pixels, options, from);
+  traced.set(pixels, { of, art });
+  return art;
 }
 
 /** A mark as it lies flat, for a drawing of the wall: as an SVG path, down from its top. */
@@ -239,7 +248,7 @@ export function marked(
           Array.from({ length: m.times }, (_, i) => one.rotate([0, 0, (360 * i) / m.times])),
         );
   /** The pattern of the wall ends below a raised mark. */
-  const top = d.texture === "none" ? 0 : d.depth;
+  const top = standsOut(d);
   const beyond = top + 2;
 
   const flats = art.layers.map(({ polygons, depth, colour }) => {

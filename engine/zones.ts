@@ -5,7 +5,9 @@ import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
 import { CREAM, plain, SLATE } from "./filaments.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
+import { prism, stacked } from "./mesh.ts";
 import { inks } from "./textures.ts";
+import { fract, TURN } from "./turn.ts";
 
 export const STRIPES = ["none", "rings", "waves", "upright", "checks"] as const;
 /** The line between the rim or the foot and the rest. */
@@ -20,7 +22,6 @@ export interface Cut {
   turn: number;
 }
 
-const TURN = 2 * Math.PI;
 /** From this part of its depth on a pattern has its own colour. */
 const PEAK = 0.35;
 /** How deep a pattern lies in the wall that is flush with it, in mm. */
@@ -77,37 +78,6 @@ export function mixed(d: Design, mix: Mix): Partial<Design> {
   return { stripes: "none", stripesInTurn: false, ...own, filaments, wears };
 }
 
-/** Rings of corners one above the other, closed at both ends. */
-function stacked(
-  { Manifold, Mesh }: Kernel,
-  rings: readonly (readonly [x: number, y: number, z: number])[][],
-): Manifold {
-  const n = rings[0]?.length ?? 0;
-  const middle = (ring: (typeof rings)[number] = []) => [
-    0,
-    0,
-    ring.reduce((sum, p) => sum + p[2], 0) / n,
-  ];
-  const at = [...rings.flat(2), ...middle(rings[0]), ...middle(rings.at(-1))];
-  const [low, high] = [n * rings.length, n * rings.length + 1];
-  const top = n * (rings.length - 1);
-  const triangles: number[] = [];
-  for (let i = 0; i < n; i++) {
-    const k = (i + 1) % n;
-    triangles.push(low, k, i, high, top + i, top + k);
-    for (let j = 1; j < rings.length; j++) {
-      const [a, b] = [(j - 1) * n, j * n];
-      triangles.push(a + i, a + k, b + k, a + i, b + k, b + i);
-    }
-  }
-  return new Manifold(
-    new Mesh({
-      numProp: 3,
-      vertProperties: new Float32Array(at),
-      triVerts: new Uint32Array(triangles),
-    }),
-  );
-}
 const corner = (w: number, r: number, z: number) =>
   [r * Math.sin(TURN * w), -r * Math.cos(TURN * w), z] as const;
 const angles = (n: number) => Array.from({ length: n }, (_, i) => i / n);
@@ -207,34 +177,6 @@ function sector(kernel: Kernel, d: Design, s: Surface, from: number, to: number)
   });
   return prism(kernel, rings, across + 1);
 }
-/** Rings of an outer and an inner arc with as many corners each, closed at both ends. */
-function prism(
-  { Manifold, Mesh }: Kernel,
-  rings: readonly (readonly [number, number, number])[][],
-  m: number,
-): Manifold {
-  const n = 2 * m;
-  const top = n * (rings.length - 1);
-  const triangles: number[] = [];
-  for (let j = 1; j < rings.length; j++)
-    for (let i = 0; i < n; i++) {
-      const k = (i + 1) % n;
-      const [a, b] = [(j - 1) * n, j * n];
-      triangles.push(a + i, a + k, b + k, a + i, b + k, b + i);
-    }
-  for (let i = 0; i < m - 1; i++) {
-    const [p, q, r, t] = [i, i + 1, n - 2 - i, n - 1 - i];
-    triangles.push(p, r, q, p, t, r, top + p, top + q, top + r, top + p, top + r, top + t);
-  }
-  return new Manifold(
-    new Mesh({
-      numProp: 3,
-      vertProperties: new Float32Array(rings.flat(2)),
-      triVerts: new Uint32Array(triangles),
-    }),
-  );
-}
-
 /** The cutters of the stripes, for each filament that they take in turn. */
 function stripes(kernel: Kernel, d: Design, s: Surface): Manifold[] {
   const { Manifold } = kernel;
@@ -301,7 +243,6 @@ export function painted(d: Design): {
     const i = parts.findIndex((p) => p.name === name && p.turn === turn);
     return i >= 0 ? i : parts.push({ name, turn }) - 1;
   };
-  const fract = (x: number) => x - Math.floor(x);
   const isStriped = (w: number, z: number): number | undefined => {
     const v = z / d.height;
     const level = (u: number) => Math.min(d.stripeRows - 1, Math.max(0, Math.floor(u)));

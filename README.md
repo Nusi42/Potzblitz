@@ -104,7 +104,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 
 ## What it makes
 
-- **Shape**: pull the outline, choose one of twelve sections, twist it, cut the rim in seven ways
+- **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways
 - **Patterns**: 61, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall, dragged to their place on it: raised, engraved, flush, as a relief or split into filaments

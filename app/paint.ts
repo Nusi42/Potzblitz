@@ -4,6 +4,13 @@ import { rgbOf } from "../kit/print/colour.ts";
 
 const DARKEST = 95;
 
+/** For something on the wall without a filament of its own: it is seen as a shade. */
+export function shadeOn(ground: string): { shade: number[]; dark: boolean } {
+  const back = rgbOf(ground);
+  const dark = Math.max(...back) < 110;
+  return { shade: back.map((v) => (dark ? v + 90 : v * 0.55)), dark };
+}
+
 export interface Painted {
   light: Uint8Array;
   /** Which of the colours each pixel has; without them all have that of the pot. */

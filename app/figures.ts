@@ -1,8 +1,8 @@
 // Small drawings of what a setting does: what a number measures in the pot as it is, and
 // for its shape how it was beside how it is. They lie over the view while a setting is used.
 import type { Design, NumberKey } from "../engine/design.ts";
-import { grooves, trayWater } from "../engine/extras.ts";
-import { depthOf, type Mark, type MarkNumber } from "../engine/marks.ts";
+import { grooves, LEG, trayWater } from "../engine/extras.ts";
+import { depthOf, placed, type Flat, type Mark, type MarkNumber } from "../engine/marks.ts";
 import { outlineAt, surface } from "../engine/surface.ts";
 import { svg } from "../kit/ui/dom.ts";
 import {
@@ -21,6 +21,7 @@ import {
   type Look,
 } from "../kit/ui/drawings.ts";
 import { exactly, long } from "./length.ts";
+import { TURN } from "../engine/turn.ts";
 
 /** What a row of settings is about. */
 export type FigureKey =
@@ -28,7 +29,6 @@ export type FigureKey =
 type Shape = SVGElement;
 type Draw = (d: Design) => Shape[];
 
-const TURN = 2 * Math.PI;
 const percent = (v: number) => `${Math.round(100 * v)}\u00a0%`;
 const steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
 const line = (points: readonly (readonly [number, number])[], closed = false) =>
@@ -206,7 +206,7 @@ const legs =
     const f = front(d, d.legHeight + plate);
     const [top, ground] = [f.y(-plate), f.y(-plate - d.legHeight)];
     const wide = Math.max(14, f.half(0) + 6);
-    const out = d.legs === "splayed" ? (ground - top) / 4 : 0;
+    const out = d.legs === "splayed" ? LEG.splay * (ground - top) : 0;
     const leg = (side: 1 | -1) => {
       const x = f.x + side * (wide - 8);
       const foot = x + side * out;
@@ -362,18 +362,19 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
   ...{ bands: bands("bands"), bandGap: bands("bandGap"), bandsUp: bands("bandsUp") },
 };
 
-const MARKS: Record<MarkNumber, ((d: Design, m: Mark) => Shape[]) | undefined> = {
+type DrawMark = (d: Design, m: Mark, size: Flat["size"]) => Shape[];
+const MARKS: Record<MarkNumber, DrawMark | undefined> = {
   colours: undefined,
-  size: (d, m) => {
-    const { y, body, beside, at, high, wide } = placed(d, m);
+  size: (d, m, size) => {
+    const { y, body, beside, at, high, wide, really } = seenOn(d, m, size);
     return [
       body,
       rect("lit", at - wide / 2, y - high / 2, wide, high),
-      ...upright(y - high / 2, y + high / 2, beside, long(Math.min(m.size, 0.94 * d.height))),
+      ...upright(y - high / 2, y + high / 2, beside, long(really)),
     ];
   },
-  up: (d, m) => {
-    const { y, body, foot, beside, at, high, wide } = placed(d, m);
+  up: (d, m, size) => {
+    const { y, body, foot, beside, at, high, wide } = seenOn(d, m, size);
     return [
       body,
       rect("lit", at - wide / 2, y - high / 2, wide, high),
@@ -395,12 +396,11 @@ const MARKS: Record<MarkNumber, ((d: Design, m: Mark) => Shape[]) | undefined> =
   },
 };
 /** Where a mark is on the pot, seen from the front. */
-function placed(d: Design, m: Mark) {
+function seenOn(d: Design, m: Mark, size: Flat["size"]) {
   const { x, y, body, beside, scale } = front(d);
-  const size = Math.min(m.size, 0.94 * d.height);
-  const z = between(size / 2 + 1, m.up * d.height, Math.max(size / 2 + 1, d.height - size / 2 - 1));
-  const high = size * scale;
-  return { at: x, y: y(z), foot: y(0), body, beside, high, wide: Math.min(1.2 * high, 80) };
+  const { half, z, scale: drawn } = placed(d, m, size);
+  const [high, wide] = [2 * half * scale, Math.min(size[0] * drawn * scale, 80)];
+  return { at: x, y: y(z), foot: y(0), body, beside, high, wide, really: 2 * half };
 }
 /** Where the marks are, seen from above; the front is below. */
 function seenAbove(d: Design, m: Mark, says: string): Shape[] {
@@ -491,7 +491,12 @@ export class Figures {
   private readonly before = new Before<Design>();
 
   /** What to show for a setting; `first` when it comes into use. */
-  of(key: FigureKey, d: Design, first: boolean): SVGSVGElement | undefined {
+  of(
+    key: FigureKey,
+    d: Design,
+    first: boolean,
+    flat: Partial<Record<"picture" | "text", Flat>>,
+  ): SVGSVGElement | undefined {
     const look = SHAPES[key];
     if (look) {
       const was = this.before.was(key, first, d);
@@ -503,7 +508,9 @@ export class Figures {
       );
     }
     const [which, part] = key.split(".") as ["picture" | "text", MarkNumber | undefined];
-    const shapes = part ? MARKS[part]?.(d, d[which]) : NUMBERS[key as NumberKey]?.(d);
+    const shapes = part
+      ? MARKS[part]?.(d, d[which], flat[which]?.size ?? [1, 1])
+      : NUMBERS[key as NumberKey]?.(d);
     return shapes && drawing(...shapes);
   }
 }
