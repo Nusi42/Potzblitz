@@ -106,9 +106,9 @@ void main() {
       alpha = 1.0 - smoothstep(-0.5, 0.5, edge / max(fwidth(edge), 1e-4));
       if (alpha <= 0.0) discard;
       float fine = 1.0 - smoothstep(0.15, 0.8, fwidth(p.x) + fwidth(p.y));
-      own = vec3(0.060, 0.058, 0.055) * (1.0 + 0.55 * fine * (grain(floor(on * 5.0)) - 0.5));
-      own = mix(own, vec3(0.20), 0.6 * line(on, square, 0.3));
-      own = mix(own, vec3(0.34), 0.6 * line(on, square * 5.0, 0.45));
+      own = vec3(0.089, 0.086, 0.082) * (1.0 + 0.55 * fine * (grain(floor(on * 5.0)) - 0.5));
+      own = mix(own, vec3(0.30), 0.6 * line(on, square, 0.3));
+      own = mix(own, vec3(0.50), 0.6 * line(on, square * 5.0, 0.45));
       rough = 0.62;
     } else {
       own = pow(table, vec3(2.2));
@@ -152,18 +152,19 @@ void main() {
   float s = max(dot(n, sun), 0.0) * lit(sunMap, sunView, p, n, off);
   float open = skyShadow > 0.0 ? max(dot(n, sky), 0.0) * lit(skyMap, skyView, p, n, off * 1.4) * 2.0 : 1.0;
   float dome = 0.5 + 0.5 * n.z * over;
-  vec3 up = mix(vec3(0.46) * dome, vec3(0.80) * open * 0.62 + 0.10 * dome, skyShadow);
+  vec3 up = mix(vec3(0.60) * dome, vec3(0.80) * open * 0.62 + 0.10 * dome, skyShadow);
   vec3 bounce = vec3(0.13, 0.12, 0.11) * (0.6 - 0.4 * n.z * over);
   float facing = max(dot(n, v), 0.0);
   vec3 light = vec3(1.62, 1.56, 1.46) * s + up * vec3(0.95, 1.0, 1.08) + bounce + 0.10 * facing;
   // The sheen of plastic; layers smear it upright.
-  float fresnel = 0.04 + 0.5 * pow(1.0 - facing, 5.0) * (1.0 - rough);
+  float fresnel = 0.02 + 0.5 * pow(1.0 - facing, 5.0) * (1.0 - rough);
   vec3 h = normalize(sun + v);
   float a = rough * rough, d = max(dot(n, h), 0.0); d = d * d * (a * a - 1.0) + 1.0;
   float shine = a * a / (3.1416 * d * d) * 0.25;
   float shade = mix(1.0, clamp(open + 0.35, 0.0, 1.0), skyShadow * 0.6);
   vec3 all = own * light * bump + fresnel * studio(reflect(-v, n), rough) * shade * bump + 0.36 * shine * s;
-  all *= 0.92;
+  // So that what lies flat in the light has the colour of its filament.
+  all *= 0.62;
   all = all * (1.0 + all / 6.0) / (1.0 + all * 0.42);
   pixel = vec4(pow(clamp(all, 0.0, 1.0), vec3(1.0 / 2.2)) * alpha, alpha);
 }`;
