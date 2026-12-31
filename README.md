@@ -103,7 +103,7 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
 - **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ
 - **23 languages**, light and dark, undo for everything
 
-The parts fit each other by calculation, but not all of them have been printed yet. Test a small one, and
+The parts fit each other by calculation, but nobody has test-printed them yet. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,
 [tell us](https://github.com/Nusi42/Potzblitz/issues).
 
