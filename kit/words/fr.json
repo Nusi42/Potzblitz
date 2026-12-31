@@ -91,5 +91,8 @@
   "Not known to this version, so left out or changed: {0}": "Inconnu de cette version, donc omis ou modifié : {0}",
   "A print bed for each filament": "Un plateau par filament",
   "For printers that do not change the filament by themselves. A piece of several filaments still needs the change.": "Pour les imprimantes qui ne changent pas le filament toutes seules. Une pièce faite de plusieurs filaments exige quand même le changement.",
-  "The name of the files that Save and Export write.": "Le nom des fichiers écrits par Enregistrer et Exporter."
+  "The name of the files that Save and Export write.": "Le nom des fichiers écrits par Enregistrer et Exporter.",
+  "Fit test": "Test d'ajustement",
+  "Save fit test": "Enregistrer le test",
+  "A small print with five values around this one, each written on its piece. Enter the one that fits best.": "Une petite impression avec cinq valeurs autour de celle-ci, chacune inscrite sur sa pièce. Saisissez celle qui convient le mieux."
 }

@@ -91,5 +91,8 @@
   "Not known to this version, so left out or changed: {0}": "Tidak dikenal versi ini, jadi dilewati atau diubah: {0}",
   "A print bed for each filament": "Satu alas cetak per filamen",
   "For printers that do not change the filament by themselves. A piece of several filaments still needs the change.": "Untuk printer yang tidak mengganti filamen sendiri. Bagian dari beberapa filamen tetap memerlukan penggantian.",
-  "The name of the files that Save and Export write.": "Nama file yang ditulis oleh Simpan dan Ekspor."
+  "The name of the files that Save and Export write.": "Nama file yang ditulis oleh Simpan dan Ekspor.",
+  "Fit test": "Uji kepasan",
+  "Save fit test": "Simpan uji kepasan",
+  "A small print with five values around this one, each written on its piece. Enter the one that fits best.": "Cetakan kecil dengan lima nilai di sekitar nilai ini, masing-masing tertulis pada potongannya. Masukkan nilai yang paling pas."
 }

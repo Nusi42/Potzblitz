@@ -161,9 +161,8 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
     const at = place(e);
     now = { tool, size, ink, at };
     paint();
-    // It does the same for whatever takes a pointer.
     follow(
-      canvas as unknown as SVGElement,
+      canvas,
       e,
       (m) => {
         const [x, y] = place(m);

@@ -91,5 +91,8 @@
   "Not known to this version, so left out or changed: {0}": "এই সংস্করণের অজানা, তাই বাদ দেওয়া বা বদলানো হয়েছে: {0}",
   "A print bed for each filament": "প্রতিটি ফিলামেন্টের জন্য আলাদা প্রিন্ট বেড",
   "For printers that do not change the filament by themselves. A piece of several filaments still needs the change.": "যেসব প্রিন্টার নিজে ফিলামেন্ট বদলায় না তাদের জন্য। একাধিক ফিলামেন্টের একটি অংশে তবু বদল লাগে।",
-  "The name of the files that Save and Export write.": "সংরক্ষণ ও এক্সপোর্টে তৈরি ফাইলের নাম।"
+  "The name of the files that Save and Export write.": "সংরক্ষণ ও এক্সপোর্টে তৈরি ফাইলের নাম।",
+  "Fit test": "ফিট টেস্ট",
+  "Save fit test": "ফিট টেস্ট সংরক্ষণ",
+  "A small print with five values around this one, each written on its piece. Enter the one that fits best.": "একটি ছোট প্রিন্ট, তাতে এই মানের কাছাকাছি পাঁচটি মান থাকে; প্রতিটি টুকরোয় তার মান লেখা থাকে। যেটি সবচেয়ে ভালো বসে, সেটি এখানে লিখুন।"
 }
