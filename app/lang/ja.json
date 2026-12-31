@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "つなげるのは、上から見て丸い鉢だけです。",
   "A pot that leans cannot join others.": "傾いた鉢は他の鉢とつなげません。",
   "Pots with openings cannot join.": "開口部のある鉢はつなげません。",
-  "Pots with a saucer cannot join. Choose another watering.": "受け皿付きの鉢はつなげません。別の水やりを選んでください。",
   "Pots that join": "つながる鉢",
   "Pots around it": "周りの鉢の数",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "上から差し込んでつなぎます。それぞれが単独で閉じているので間から漏れず、全体はプリントベッドより大きくできます。",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "濡れた土で満杯のとき約{0} kg。{1}ではおそらく{2} kgまで安全、約{3} kgから壊れるおそれがあります。",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "濡れた土で満杯にすると、おそらく安全な重さを超えます。小さくするか、壁を厚くするか、脚を短くしてください。",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "濡れた土で満杯にすると壊れるおそれがあります。このまま使わず、小さくするか、壁を厚くするか、脚を短くしてください。",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLAは日なたで軟らかくなり、耐えられなくなります。屋外ではPETGのほうがよく、ASAが最適です。"
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLAは日なたで軟らかくなり、耐えられなくなります。屋外ではPETGのほうがよく、ASAが最適です。",
+  "Number of holes": "穴の数",
+  "Hole size": "穴の大きさ",
+  "Distance from the rim": "縁からの距離",
+  "Strengthen the holes": "穴を補強",
+  "A thicker ring inside the wall around each hole.": "それぞれの穴のまわりで壁の内側を厚くします。",
+  "Watering of the others": "ほかの鉢の水やり",
+  "Like the one in the middle": "中央の鉢と同じ",
+  "A pot is too small for a tray.": "鉢が小さすぎて受け皿を付けられません。",
+  "The pots around it are too small for a reservoir.": "まわりの鉢が小さすぎて貯水できません。"
 }

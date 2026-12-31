@@ -4,7 +4,7 @@ import { WEARS } from "../engine/filaments.ts";
 import { NO_PICTURE, NO_TEXT } from "../engine/marks.ts";
 import type { Design } from "../engine/design.ts";
 import { THUMB } from "../engine/thumb.ts";
-import { h } from "../kit/ui/dom.ts";
+import { button, h } from "../kit/ui/dom.ts";
 import type { RowOptions, Rows } from "../kit/ui/rows.ts";
 import { Superseded } from "../kit/work/desk.ts";
 import { options, type Names } from "./names.ts";
@@ -18,24 +18,46 @@ const TILT: Record<Pictured, number> = { section: 1.1, rim: 0.6, texture: 0.35, 
 const SOME = 6;
 
 /** The pot alone and closed: what goes into it or on it is not chosen here. */
-const plainly = (d: Design): Design => ({
+const alone = (d: Design): Design => ({
   ...d,
   drawing: d.drawing.length > 0 ? d.drawing : EXAMPLE,
-  stripes: "none",
   ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
-  // They are painted in the colour of the pot afterwards.
-  ...{ filaments: [], wears: WEARS },
   ...{ water: "none", use: "stand", legs: "none", bands: 0, around: 0 },
 });
+/** One that is painted in the colour of the pot afterwards. */
+const plainly = (d: Design): Design => ({
+  ...alone(d),
+  stripes: "none",
+  ...{ filaments: [], wears: WEARS },
+});
+/** With its filaments, but without the openings: they would have to be cut for each picture. */
+const inColour = (d: Design): Design => ({ ...alone(d), open: "none", solid: false });
+
+/** A button with a picture of what it makes of the pot. */
+export interface Ready {
+  label: string;
+  of: (d: Design) => Design;
+  /** Why it does nothing now, "" if it does. */
+  why: () => string;
+  press: () => void;
+}
+interface Tile {
+  canvas: HTMLCanvasElement;
+  of: (d: Design) => Design;
+  light?: Painted;
+}
+interface TileSet {
+  row: HTMLElement;
+  tiles: Tile[];
+  /** The pot of now without what is chosen here. */
+  from: () => Design;
+  how: { tilt: number; rim: boolean };
+  /** What its pictures show, or will. */
+  drawn: string;
+}
 
 export class Tiles {
-  private readonly sets: {
-    key: Pictured;
-    row: HTMLElement;
-    tiles: { value: string; canvas: HTMLCanvasElement; light?: Painted }[];
-    /** What its pictures show, or will. */
-    drawn: string;
-  }[] = [];
+  private readonly sets: TileSet[] = [];
   private readonly o: {
     rows: Rows;
     now: () => Design;
@@ -69,8 +91,40 @@ export class Tiles {
       o,
     );
     row.classList.add("wide", "tiles");
-    this.sets.push({ key, row, tiles, drawn: "" });
+    this.sets.push({
+      row,
+      tiles: tiles.map(({ canvas, value }) => ({ canvas, of: (d) => ({ ...d, [key]: value }) })),
+      // What it is now makes no other pictures.
+      from: () => ({ ...plainly(this.o.now()), [key]: "" }),
+      how: { tilt: TILT[key], rim: key === "rim" },
+      drawn: "",
+    });
     return row;
+  }
+
+  /** Buttons that change several things at once, each with what comes out of it. */
+  buttons(all: readonly Ready[]): HTMLElement {
+    const made = all.map(({ label, press, of, why }) => {
+      const canvas = h("canvas", { width: THUMB, height: THUMB });
+      const element = button(label, press);
+      element.replaceChildren(canvas, h("span", {}, label));
+      return { element, canvas, of, why };
+    });
+    const row = h("div", { class: "mixes" }, ...made.map((m) => m.element));
+    this.sets.push({
+      row,
+      tiles: made.map(({ canvas, of }) => ({ canvas, of })),
+      from: () => inColour(this.o.now()),
+      how: { tilt: 0.45, rim: false },
+      drawn: "",
+    });
+    return this.o.rows.follows(row, () => {
+      for (const { element, why } of made) {
+        const reason = why();
+        element.disabled = reason !== "";
+        element.title = reason;
+      }
+    });
   }
 
   repaint(): void {
@@ -83,16 +137,18 @@ export class Tiles {
     this.running = true;
     try {
       for (;;) {
-        const now = plainly(this.o.now());
-        const shows = (key: Pictured) => JSON.stringify({ ...now, [key]: "" });
-        const set = this.sets.find((s) => s.row.checkVisibility() && s.drawn !== shows(s.key));
+        const shows = (set: TileSet) => JSON.stringify(set.from());
+        const set = this.sets.find((s) => s.row.checkVisibility() && s.drawn !== shows(s));
         if (!set) return;
-        const { key, tiles } = set;
-        const wanted = shows(key);
+        const { tiles } = set;
+        const now = set.from();
+        const wanted = shows(set);
         for (let from = 0; from < tiles.length; from += SOME) {
           const some = tiles.slice(from, from + SOME);
-          const designs = some.map(({ value }) => ({ ...now, [key]: value }));
-          const drawn = await this.o.draw(designs, { tilt: TILT[key], rim: key === "rim" });
+          const drawn = await this.o.draw(
+            some.map(({ of }) => of(now)),
+            set.how,
+          );
           some.forEach((tile, i) => {
             const light = drawn[i];
             if (!light) return;
@@ -100,7 +156,7 @@ export class Tiles {
             paint(tile.canvas, light);
           });
           // The pot was changed meanwhile: begin anew with that one.
-          if (JSON.stringify({ ...plainly(this.o.now()), [key]: "" }) !== wanted) break;
+          if (shows(set) !== wanted) break;
           if (from + SOME >= tiles.length) set.drawn = wanted;
         }
       }

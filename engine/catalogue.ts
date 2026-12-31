@@ -73,6 +73,7 @@ const style = (
   kind,
   design: toDesign({
     ...DEFAULTS,
+    ...{ aroundWater: "same", hangStrong: true },
     ...own,
     style: name,
     diameter,

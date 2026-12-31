@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Só vasos redondos vistos de cima podem ser unidos.",
   "A pot that leans cannot join others.": "Um vaso inclinado não pode ser unido a outros.",
   "Pots with openings cannot join.": "Vasos com aberturas não podem ser unidos.",
-  "Pots with a saucer cannot join. Choose another watering.": "Vasos com prato não podem ser unidos. Escolha outra rega.",
   "Pots that join": "Vasos que se unem",
   "Pots around it": "Vasos ao redor",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Eles se encaixam deslizando de cima. Cada um é fechado, então nada vaza entre eles, e juntos podem ser maiores que a mesa de impressão.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Cheio de terra molhada, cerca de {0} kg. Em {1}, provavelmente seguro até {2} kg; pode quebrar a partir de cerca de {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Cheio de terra molhada, pesa mais do que é provavelmente seguro. Faça-o menor, com a parede mais grossa ou as pernas mais curtas.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Cheio de terra molhada, pode quebrar. Não o use assim: faça-o menor, com a parede mais grossa ou as pernas mais curtas.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "O PLA amolece ao sol e cede. Ao ar livre, PETG é melhor, e ASA é o ideal."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "O PLA amolece ao sol e cede. Ao ar livre, PETG é melhor, e ASA é o ideal.",
+  "Number of holes": "Número de furos",
+  "Hole size": "Tamanho do furo",
+  "Distance from the rim": "Distância da borda",
+  "Strengthen the holes": "Reforçar os furos",
+  "A thicker ring inside the wall around each hole.": "Um anel mais grosso dentro da parede em volta de cada furo.",
+  "Watering of the others": "Rega dos outros",
+  "Like the one in the middle": "Como o do meio",
+  "A pot is too small for a tray.": "Um vaso é pequeno demais para um prato.",
+  "The pots around it are too small for a reservoir.": "Os vasos em volta são pequenos demais para um reservatório."
 }

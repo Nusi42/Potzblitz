@@ -95,6 +95,10 @@ Other ways, in `engine/extras.ts`:
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
   at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
   chosen another watering.
+- **A saucer below a hanging pot** has a hole in its rim for each cord. **On the wall** it has a flat back that goes up behind
+  the pot and hangs on the same screw.
+- **Holes for cords** (`engine/holes.ts`): three to five, as wide and as far below the rim as wanted, but never so close to it that less
+  than 4 mm are left above. They can have a thicker ring inside the wall, which begins by 45°; an insert is narrower there.
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one.
 - **Little feet** are a part of the pot, or of the saucer or tray below it, which leaves the pot its way out.
@@ -109,7 +113,7 @@ stands on the ground is not looked at: soil presses on its wall with a small par
 
 The highest stress for each kg comes from the shape: beside the holes for cords or the screw, measured in the finished pot, with three times
 as much at their edge; in the emptiest cut through the wall, which openings make weak; where the weight in front of a wall pulls at the screw's
-head; and in the pegs and feet of legs. Two of three cords, or two legs, may have it all. Only the two outer lines of a wall count in full.
+head; and in the pegs and feet of legs. Two cords, however many there are, or two legs, may have it all. Only the two outer lines of a wall count in full.
 
 What plastic takes across its layers is 31 MPa for PLA and ASA and 23 MPa for PETG, in Bambu Lab's data sheets for PLA Basic, ASA and
 PETG HF. The rest is assumed, on the careful side, as we found no measured numbers that fit:
@@ -142,7 +146,14 @@ slots, inside. Tests put groups together, lift them, pull them, and make sure th
 around the one that is set, each written on its piece. Both come from the function that makes those of the pots,
 stand on the bed the same way, and have the same wall around the slot.
 
-The others have no reservoir; that is for the one in the middle.
+How the others are watered is a setting of its own (`aroundWater`): closed, on trays, with a reservoir, or like the one in
+the middle. Files from before it existed have them closed. `engine/trays.ts` makes both:
+
+- **Trays**: the lowest 11 to 20 mm of a pot become the tray. Beside another pot it is cut like the pot, so the group fits together as
+  before; on its free side it stands out, or closes around the pot if the one in the middle has a wrap-around tray. The pot gets a
+  floor above it, with holes, and stands on posts and on the wall of the tray. No hole is above a post. The dovetails stay above the trays.
+- **Reservoir**: an insert that has, at each height, the shape that passes every narrower place of the hollow above it, less the play.
+  It stands on a ring of the shape of the foot, has a tube to fill in water, two holes for cords and more to drain. One dipstick does for all.
 
 ## Surprise
 

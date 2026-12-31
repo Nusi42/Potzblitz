@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Solo se pueden unir macetas redondas vistas desde arriba.",
   "A pot that leans cannot join others.": "Una maceta inclinada no se puede unir a otras.",
   "Pots with openings cannot join.": "Las macetas con aberturas no se pueden unir.",
-  "Pots with a saucer cannot join. Choose another watering.": "Las macetas con plato no se pueden unir. Elige otro riego.",
   "Pots that join": "Macetas que se unen",
   "Pots around it": "Macetas alrededor",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Encajan deslizándose desde arriba. Cada una está cerrada, así que nada gotea entre ellas, y juntas pueden ser más grandes que la cama de impresión.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Llena de tierra mojada, unos {0} kg. En {1}, probablemente segura hasta {2} kg; puede romperse desde unos {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Llena de tierra mojada pesa más de lo probablemente seguro. Hazla más pequeña, con la pared más gruesa o las patas más cortas.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Llena de tierra mojada puede romperse. No la uses así: hazla más pequeña, con la pared más gruesa o las patas más cortas.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "El PLA se ablanda al sol y cede. En el exterior es mejor el PETG, y el ASA es el mejor."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "El PLA se ablanda al sol y cede. En el exterior es mejor el PETG, y el ASA es el mejor.",
+  "Number of holes": "Número de agujeros",
+  "Hole size": "Tamaño del agujero",
+  "Distance from the rim": "Distancia al borde",
+  "Strengthen the holes": "Reforzar los agujeros",
+  "A thicker ring inside the wall around each hole.": "Un anillo más grueso dentro de la pared alrededor de cada agujero.",
+  "Watering of the others": "Riego de las otras",
+  "Like the one in the middle": "Como la del centro",
+  "A pot is too small for a tray.": "Una maceta es demasiado pequeña para una bandeja.",
+  "The pots around it are too small for a reservoir.": "Las macetas de alrededor son demasiado pequeñas para un depósito."
 }

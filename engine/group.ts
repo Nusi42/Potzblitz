@@ -19,16 +19,24 @@ export const WALLED = { behind: 2.5, beside: 3 };
 const STEPS = 60;
 
 /** Why nothing can stand around this pot, if so. */
-export type Alone = "place" | "round" | "open" | "saucer" | "vase" | "leans";
+export type Alone = "place" | "round" | "open" | "vase" | "leans";
 export function alone(d: Design): Alone | undefined {
   if (d.solid) return "vase";
   if (d.use !== "stand" || d.legs !== "none") return "place";
   if (d.section !== "round") return "round";
   if (d.leaning !== "none" && !straight(d)) return "leans";
-  if (d.open !== "none") return "open";
-  return d.water === "saucer" || d.water === "wrap" ? "saucer" : undefined;
+  return d.open === "none" ? undefined : "open";
 }
 export const grouped = (d: Design): boolean => d.around > 0 && alone(d) === undefined;
+
+/** How the others are watered: closed, on trays, or with a reservoir. */
+export function watering(d: Design): "none" | "saucer" | "cord" {
+  if (d.aroundWater !== "same") return d.aroundWater;
+  if (d.water === "cup" || d.water === "cord") return "cord";
+  return d.water === "none" || d.water === "tubes" ? "none" : "saucer";
+}
+/** Whether the one in the middle stands on a tray that is cut like it. */
+export const middleTray = (d: Design): boolean => d.water === "saucer" || d.water === "wrap";
 
 /** One of the outer pots alone: as the middle one, with patterns of the same size. */
 export function outer(d: Design): Design {
@@ -36,7 +44,7 @@ export function outer(d: Design): Design {
   const less = (n: number, least = 1) => Math.max(least, Math.round(n * part));
   return {
     ...d,
-    ...{ around: 0, water: "none", diameter: d.diameter * part },
+    ...{ around: 0, water: d.water === "wrap" ? "wrap" : "none", diameter: d.diameter * part },
     ...{ count: less(d.count), restCount: less(d.restCount) },
     ...{ rimCount: less(d.rimCount), zoneWaves: less(d.zoneWaves, 2) },
     stripeCount: less(d.stripeCount),
@@ -108,12 +116,20 @@ export interface Group {
   tails: Manifold;
   /** An outer pot where it stands by itself, looking to the front, and what it looks like. */
   side: Manifold;
+  /** The same without its hollow, and that hollow, which is open at `top`. */
+  full: Manifold;
+  hollow: Manifold;
+  top: number;
   design: Design;
+  /** How far from the middle they are, and around it, in turns. */
+  away: number;
+  at: (i: number) => number;
   /** Puts something of it to its place beside the middle one. */
   put: (m: Manifold, i: number) => Manifold;
 }
 
-export function group(kernel: Kernel, d: Design, step: number): Group {
+/** `ground` is how high the trays are, 0 without any: the dovetails stay above them and the floors. */
+export function group(kernel: Kernel, d: Design, step: number, ground = 0): Group {
   const { Manifold } = kernel;
   const own = outer(d);
   const [mid, it] = [radii(d), radii(own)];
@@ -124,7 +140,16 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
   const reach = mid.wide.map((r) => (most = Math.max(most, r)));
   // As far up as it is widest, so that both have a wall there.
   const widest = mid.wide.findLastIndex((r) => r > most - 0.3);
-  const at = Math.min(mid.high, Math.max(TAIL.high + 12, widest * rise));
+  // Below, a dovetail goes back to the wall by 45°, which takes longer where the foot is narrow.
+  let lowest = TAIL.high + 12;
+  if (ground > 0)
+    for (let j = 0; j * rise < ground + d.floor + rise; j++)
+      lowest = Math.max(
+        lowest,
+        TAIL.high + j * rise + most + GAP + TAIL.out + 2 * d.aroundPlay - (mid.narrow[j] ?? 0) + 1,
+      );
+  if (ground > 0 && lowest > mid.high) throw new Error("A pot is too small for a tray.");
+  const at = Math.min(mid.high, Math.max(lowest, widest * rise));
   const rs = Math.max(...it.wide);
   const away = most + d.aroundOut * rs;
   // How far around the two touch, where both are widest.
@@ -188,13 +213,16 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
     .trimByPlane([0, 0, 1], PRESSED.high)
     .add(low);
   const wall = (j: number) => GAP + d.wall * slanted(reach, j, rise);
+  const levels = it.narrow.flatMap((r, j): Profile => {
+    const z = j * rise;
+    return z <= d.floor ? [] : [[Math.max(1, r - d.wall * slanted(it.narrow, j, rise)), z]];
+  });
   const hollow = mine(
     turned([
       [0, d.floor],
-      ...it.narrow.flatMap((r, j): Profile => {
-        const z = j * rise;
-        return z <= d.floor ? [] : [[Math.max(1, r - d.wall * slanted(it.narrow, j, rise)), z]];
-      }),
+      // The floor is flat up to the wall.
+      [levels[0]?.[0] ?? 1, d.floor],
+      ...levels,
       [Math.max(1, (it.narrow[STEPS] ?? 0) - d.wall), top],
       [0, top],
     ]).subtract(near(wall)),
@@ -220,11 +248,17 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
   const slots = Manifold.union(
     angles.map((a) => tail(a, d.aroundPlay, top).translate([0, away, 0])),
   );
-  const side = full.subtract(hollow.subtract(blocks)).subtract(slots);
+  const open = hollow.subtract(blocks);
+  const side = full.subtract(open).subtract(slots);
   return {
     tails,
     side,
+    full,
+    hollow: open.trimByPlane([0, 0, -1], -it.high),
+    top: it.high,
     design: own,
+    away,
+    at: (i) => turn(i) / 360,
     put: (m, i) => m.translate([0, -away, 0]).rotate([0, 0, turn(i)]),
   };
 }

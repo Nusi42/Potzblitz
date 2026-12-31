@@ -141,6 +141,12 @@
       "hang",
       "wall"
     ],
+    "aroundWater": [
+      "same",
+      "none",
+      "saucer",
+      "cord"
+    ],
     "material": [
       "pla",
       "petg",
@@ -344,6 +350,18 @@
     "aroundPlay": [
       0,
       0.5
+    ],
+    "hangCount": [
+      3,
+      5
+    ],
+    "hangHole": [
+      3,
+      12
+    ],
+    "hangBelow": [
+      6,
+      60
     ],
     "legHeight": [
       15,

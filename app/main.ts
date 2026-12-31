@@ -28,6 +28,7 @@ import {
   type Filament,
   type Wears,
 } from "../engine/filaments.ts";
+import { cordsBelow } from "../engine/holes.ts";
 import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
 import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
@@ -369,6 +370,7 @@ const FEW = new Set<string>([
   "strands",
   "gap",
   "around",
+  "hangCount",
 ]);
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   setting(
@@ -393,6 +395,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   );
 type Choice =
   | "material"
+  | "aroundWater"
   | "rest"
   | "leaning"
   | "repeat"
@@ -424,7 +427,7 @@ const onOff = (
   key:
     | ("smooth" | "overflow" | "solid" | "stripesInTurn")
     | ("inlaid" | "patternBelow" | "leftwards")
-    | ("openWithin" | "trayPattern"),
+    | ("openWithin" | "trayPattern" | "hangStrong"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -445,6 +448,7 @@ const unless = (works: (d: Design) => boolean, why: string) => ({
 });
 /** A setting that is only there where a choice above it has a use for it. */
 const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) });
+const hangs = (d: Design) => d.use === "hang" && !d.solid;
 const noHollow = t("In vase mode there is no hollow.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
 const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
@@ -483,7 +487,6 @@ const ALONE: Record<Alone, string> = {
   round: t("Only pots that are round from above can join."),
   leans: t("A pot that leans cannot join others."),
   open: t("Pots with openings cannot join."),
-  saucer: t("Pots with a saucer cannot join. Choose another watering."),
 };
 
 /** A row that chooses a filament by its colour. */
@@ -591,12 +594,14 @@ const oneFilament = () =>
       : undefined;
 const striped = (d: Design) => zoned(d, "stripes");
 const edged = (d: Design) => zoned(d, "rim") || zoned(d, "foot");
-const mixes = (Object.keys(names.MIX) as Mix[]).map((mix) => ({
-  mix,
-  button: button(names.MIX[mix], () => {
-    state.change(mixed(state.now, mix));
-  }),
-}));
+const MIX_KEYS = Object.keys(names.MIX) as Mix[];
+/** Why a mix does nothing for the pot of now. */
+const noMix = (mix: Mix): string => {
+  if (state.now.solid) return t("In vase mode the pot has one filament.");
+  if (mix !== "pattern" && mix !== "flush") return "";
+  if (!patterned(state.now)) return t("There is no pattern.");
+  return mix === "flush" && faceted(state.now) ? t("Flat faces are the wall itself.") : "";
+};
 
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLDetailsElement {
@@ -801,6 +806,21 @@ const place = section(
     names.USE,
     unless((d) => !d.solid, noHollow),
   ),
+  number("hangCount", t("Number of holes"), only(hangs)),
+  number("hangHole", t("Hole size"), { unit: "mm", step: 0.5, ...only(hangs) }),
+  number("hangBelow", t("Distance from the rim"), {
+    unit: "mm",
+    ...only(hangs),
+    // Too close to it they would tear out.
+    used: () => {
+      const really = cordsBelow(state.now);
+      return really === state.now.hangBelow ? undefined : mm(really);
+    },
+  }),
+  onOff("hangStrong", t("Strengthen the holes"), {
+    help: t("A thicker ring inside the wall around each hole."),
+    ...only(hangs),
+  }),
   list(
     "legs",
     t("Legs"),
@@ -843,19 +863,16 @@ const onPot = section(
   t("Filaments on the pot"),
   "onPot",
   true,
-  rows.follows(h("div", { class: "mixes" }, ...mixes.map((m) => m.button)), () => {
-    for (const { mix, button } of mixes) {
-      const why = state.now.solid
-        ? t("In vase mode the pot has one filament.")
-        : (mix === "pattern" || mix === "flush") && !patterned(state.now)
-          ? t("There is no pattern.")
-          : mix === "flush" && faceted(state.now)
-            ? t("Flat faces are the wall itself.")
-            : "";
-      button.disabled = why !== "";
-      button.title = why;
-    }
-  }),
+  tiles.buttons(
+    MIX_KEYS.map((mix) => ({
+      label: names.MIX[mix],
+      of: (d) => ({ ...d, ...mixed(d, mix) }),
+      why: () => noMix(mix),
+      press: () => {
+        state.change(mixed(state.now, mix));
+      },
+    })),
+  ),
   zoneIn("pattern", {
     missing: () => (patterned(state.now) ? undefined : t("There is no pattern.")),
   }),
@@ -1085,6 +1102,7 @@ settings.append(
     }),
     number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
     number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
+    list("aroundWater", t("Watering of the others"), names.AROUND_WATER, only(grouped)),
     number("aroundPlay", t("Clearance of the joints"), {
       unit: "mm",
       step: 0.05,

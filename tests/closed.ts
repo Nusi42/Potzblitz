@@ -21,6 +21,8 @@ export function closed(share: number): void {
       "The foot is too narrow for these legs.",
       "The tubes do not fit into this pot.",
       "There is no room for openings.",
+      "A pot is too small for a tray.",
+      "The pots around it are too small for a reservoir.",
     ];
     for (const { name, design } of CATALOGUE.filter((_, i) => i % SHARES === share)) {
       const k = await freshKernel();

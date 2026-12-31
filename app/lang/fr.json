@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Seuls des pots ronds vus de dessus peuvent s’assembler.",
   "A pot that leans cannot join others.": "Un pot penché ne peut pas s’assembler à d’autres.",
   "Pots with openings cannot join.": "Les pots ajourés ne peuvent pas s’assembler.",
-  "Pots with a saucer cannot join. Choose another watering.": "Les pots avec soucoupe ne peuvent pas s’assembler. Choisissez un autre arrosage.",
   "Pots that join": "Pots à assembler",
   "Pots around it": "Pots autour",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Ils s’emboîtent par le haut. Chacun est fermé, rien ne fuit donc entre eux, et ensemble ils peuvent dépasser le plateau d’impression.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Plein de terre mouillée, environ {0} kg. En {1}, probablement sûr jusqu’à {2} kg, peut casser dès {3} kg environ.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Plein de terre mouillée, il est plus lourd que ce qui est probablement sûr. Faites-le plus petit, sa paroi plus épaisse ou ses pieds plus courts.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Plein de terre mouillée, il peut casser. Ne l’utilisez pas ainsi : faites-le plus petit, sa paroi plus épaisse ou ses pieds plus courts.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "Le PLA ramollit au soleil et cède. Dehors, le PETG est préférable, et l’ASA est le meilleur."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "Le PLA ramollit au soleil et cède. Dehors, le PETG est préférable, et l’ASA est le meilleur.",
+  "Number of holes": "Nombre de trous",
+  "Hole size": "Taille du trou",
+  "Distance from the rim": "Distance du bord",
+  "Strengthen the holes": "Renforcer les trous",
+  "A thicker ring inside the wall around each hole.": "Un anneau plus épais à l’intérieur de la paroi autour de chaque trou.",
+  "Watering of the others": "Arrosage des autres",
+  "Like the one in the middle": "Comme celui du milieu",
+  "A pot is too small for a tray.": "Un pot est trop petit pour une soucoupe.",
+  "The pots around it are too small for a reservoir.": "Les pots autour sont trop petits pour un réservoir."
 }

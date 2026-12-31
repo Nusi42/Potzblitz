@@ -311,6 +311,8 @@ export function leaned(d: Design, positions: Float32Array): Float32Array {
   return out;
 }
 
+/** Where the flat back of a pot for the wall is, as a part of its radius. */
+export const FLAT_BACK = 0.3;
 export function surface(d: Design): Surface {
   const radius = d.diameter / 2;
   // A face looks to the front, whatever is turned.
@@ -321,7 +323,7 @@ export function surface(d: Design): Surface {
   const flat = (r: number, a: number, v: number) => {
     if (d.use !== "wall") return r;
     const behind = -Math.cos(TURN * turned(a, v));
-    return behind > 0 ? Math.min(r, (0.3 * radius) / behind) : r;
+    return behind > 0 ? Math.min(r, (FLAT_BACK * radius) / behind) : r;
   };
   const morph = MORPH[d.morph];
   const free = (a: number, v: number) => radius * outlineAt(d, v) * sectionAt(d, to(a), morph(v));

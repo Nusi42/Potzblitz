@@ -4,12 +4,14 @@ import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { DEFAULTS, onFeet, onLegs, type Design } from "./design.ts";
 import * as extras from "./extras.ts";
-import { group, grouped } from "./group.ts";
+import { group, grouped, middleTray, watering } from "./group.ts";
 import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
-import { HOLE, HOOK, legStrain, strain } from "./strength.ts";
+import { cordsAt, cordsBelow, HOOK, RING as THICKER, rings } from "./holes.ts";
+import { legStrain, strain } from "./strength.ts";
+import { innerPot, onTray, trayHigh, type Inner, type OnTray } from "./trays.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
@@ -73,6 +75,11 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     );
   const made = shell(d, step);
   let pot = solid(made);
+  // What goes in from above has to pass the thicker places around the holes.
+  if (d.use === "hang" && d.hangStrong)
+    for (const h of made.hollow)
+      if (h.z > made.top - cordsBelow(d) - d.hangHole / 2 - THICKER.wide - THICKER.thick)
+        h.r -= THICKER.thick;
   const parts: Part[] = [];
   let place: readonly [number, number, number] = [0, 0, 0];
   /** `fits` is how high it stands in the pot as it is put together, or all of it there. */
@@ -102,6 +109,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       ...(zone === undefined ? {} : { zone }),
     });
   };
+  /** It without its hollow. */
+  const outside = () => solid(shell({ ...d, solid: true }, step));
   /** A hole through the wall at the back or, `turn` turns on, elsewhere. */
   const through = (r: number, z: number, turn = 0) =>
     Manifold.cylinder(d.diameter + 60, r, r, 32)
@@ -142,7 +151,11 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     attempt(() => {
       // Above the water, and away from the holes to hang it by.
       const from = (reservoir ? d.floor + d.reservoir : (seam?.top ?? d.floor)) + 4;
-      const to = d.height - { stand: 6, hang: 16, wall: 32 }[d.use];
+      const to =
+        d.height -
+        { stand: 6, hang: cordsBelow(d) + d.hangHole / 2 + (d.hangStrong ? 8 : 4.5), wall: 32 }[
+          d.use
+        ];
       const closed = [...covers(d, d.picture, pixels), ...covers(d, d.text, undefined)];
       const holes = to - from < 12 ? undefined : openings(kernel, d, from, to, closed);
       if (!holes) throw new Error("There is no room for openings.");
@@ -154,11 +167,19 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     });
 
   if (!d.solid) {
-    if (d.water === "saucer" || d.water === "wrap")
+    if (middleTray(d) && !grouped(d))
       pot = extras.drained(kernel, pot, made.hollow[0]?.r ?? 0, -1, 2 * d.floor + 2);
-    if (d.use === "hang")
-      for (let i = 0; i < 3; i++)
-        pot = pot.subtract(through(HOLE.cord, made.top - HOLE.below, i / 3 + 1 / 6));
+    if (d.use === "hang") {
+      if (d.hangStrong) {
+        const from = hollow ? pot.subtract(hollow) : pot;
+        const thicker = rings(kernel, d, { pot: from, full: outside(), top: made.top });
+        // One with a hidden tray is hollowed later.
+        if (hollow) hollow = hollow.subtract(thicker);
+        else pot = pot.add(thicker);
+      }
+      for (const turn of cordsAt(d))
+        pot = pot.subtract(through(d.hangHole / 2, made.top - cordsBelow(d), turn));
+    }
     if (d.use === "wall") {
       // A screw's head goes in below, its neck slides up.
       const z = made.top - HOOK.below;
@@ -179,7 +200,6 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     const to = (wide + 2 * by) / wide;
     return feet.subtract(full.scale([to, to, 1]));
   };
-  const outside = () => solid(shell({ ...d, solid: true }, step));
   const below = !d.solid && ["saucer", "wrap", "tray"].includes(d.water);
   /** They belong to the pot, or to what is below it. */
   const potFeet =
@@ -199,6 +219,13 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (name === "text")
         for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
       marks.push(...done.own.map((o) => ({ name, ...o })));
+    });
+  /** In a group it stands on a tray that is cut like it. */
+  let middle: OnTray | undefined;
+  if (joined && middleTray(d))
+    attempt(() => {
+      const others = Array.from({ length: d.around }, (_, i) => joined.put(joined.full, i));
+      middle = onTray(kernel, d, { pot, full: outside(), others });
     });
   // All that is done to a pot is done while it is straight.
   const bent = (m: Manifold) =>
@@ -236,25 +263,58 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     const two = extras.parted(kernel, d, pot, hollow, seam);
     addMarked("pot", two.upper, (m) => m.intersect(two.above));
     addMarked("tray", two.tray, (m) => m.subtract(two.above));
-  } else addMarked("pot", pot, (m) => m);
+  } else if (middle) addMarked("pot", middle.pot, (m) => m.trimByPlane([0, 0, 1], trayHigh(d)));
+  else addMarked("pot", pot, (m) => m);
+  if (middle) add("saucer", middle.tray);
   if (joined) {
-    const { side, design, put } = joined;
+    const { side, full, hollow: inside, top, design, put } = joined;
+    const theirs = watering(d);
     attempt(() => {
-      const cut = cutUp(kernel, design, side, step);
+      let body = side;
+      let on: OnTray | undefined;
+      let inner: Inner | undefined;
+      if (theirs === "saucer")
+        attempt(() => {
+          on = onTray(kernel, design, { pot: side, full, others: beside(full, put) });
+          body = on.pot;
+        });
+      if (theirs === "cord")
+        attempt(() => {
+          inner = innerPot(kernel, design, inside, top);
+          if (d.overflow)
+            body = body.subtract(
+              Manifold.cylinder(d.diameter + 60, 2, 2, 24)
+                .rotate([90, 0, 0])
+                .translate([0, 0, d.floor + d.reservoir - 2]),
+            );
+        });
+      const cut = cutUp(kernel, design, body, step);
       const host = cut.pot.volume() < 1 ? cut.own.pop() : undefined;
       const zone = host && { zone: host.name, turn: host.turn };
       for (let i = 0; i < d.around; i++) {
-        const body = host?.solid ?? cut.pot;
-        add("side", body, put(body, i), false, zone ?? {}, side);
+        const one = host?.solid ?? cut.pot;
+        add("side", one, put(one, i), false, zone ?? {}, body);
         for (const { name, solid, turn } of cut.own)
           add(name, solid, put(solid, i), true, { turn });
+        if (on) add("saucer", on.tray, put(on.tray, i));
+        if (inner) {
+          add("insert", inner.insert, put(inner.insert, i));
+          add("stand", inner.stand, put(inner.stand, i));
+          water += inner.water;
+        }
+      }
+      // One is enough to look into all of them.
+      if (inner && !reservoir) {
+        const [x, y] = inner.fill;
+        const { flat, upright } = dipstick();
+        add("dipstick", flat, put(upright.translate([x, y - STICK.thick / 2, d.floor]), 0));
       }
     });
   }
 
   const legged = onLegs(d);
   const wrap = d.water === "wrap" && !d.solid;
-  if (wrap || legged || (d.water === "saucer" && !d.solid)) {
+  if (!middle && (wrap || legged || (d.water === "saucer" && !d.solid))) {
     const floor = legged ? extras.LEG_FLOOR : d.floor;
     const plate: Design = {
       ...DEFAULTS,
@@ -291,6 +351,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         below = below.subtract(four.sockets);
         feet = four;
       });
+    if (d.use === "hang") below = extras.roped(kernel, d, below, floor, plate.height);
+    if (d.use === "wall") below = extras.backed(kernel, d, below, floor, made.top);
     add("saucer", below, -floor);
     if (feet) add("legs", feet.legs, feet.fitted.translate([0, 0, -floor - d.legHeight]));
   }
@@ -310,7 +372,10 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     });
   return {
     parts,
-    holds: d.solid || filled ? 0 : made.holds(made.top),
+    holds:
+      d.solid || filled
+        ? 0
+        : made.holds(made.top) - (middle ? made.holds(trayHigh(d) + d.floor) : 0),
     water,
     steep: made.steep,
     ...(stress === undefined ? {} : { strain: stress }),
@@ -319,8 +384,20 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
 
   function attemptGroup() {
     let all: ReturnType<typeof group> | undefined;
-    attempt(() => (all = group(kernel, d, step)));
+    const trays = middleTray(d) || watering(d) === "saucer";
+    attempt(() => (all = group(kernel, d, step, trays ? trayHigh(d) : 0)));
     return all;
+  }
+  /** What stands beside one of the outer pots, seen from there: the one in the middle and its neighbours. */
+  function beside(full: Manifold, put: ReturnType<typeof group>["put"]): Manifold[] {
+    const home = joined?.away ?? 0;
+    const back = (m: Manifold) =>
+      m.rotate([0, 0, -360 * (joined?.at(0) ?? 0)]).translate([0, home, 0]);
+    const others = [
+      outside(),
+      ...[1, d.around - 1].filter((i) => i % d.around > 0).map((i) => put(full, i)),
+    ];
+    return others.map(back);
   }
 
   /** A plain pot that goes in from above and stands at this height. */
@@ -431,18 +508,22 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       // It hangs from its brim, the other way up.
       add("cup", cup, cup.rotate([180, 0, 0]).translate([0, 0, low + INSERT.floor + 1.6]));
     }
-    // Lies flat; a notch for every centimetre of water, a hole to hang it up.
+    const { flat, upright } = dipstick();
+    // Flat against the side of the tube that faces the middle, clear of the ring.
+    add("dipstick", flat, upright.translate([0, back - STICK.thick, d.floor]));
+  }
+
+  /** Lies flat; a notch for every centimetre of water, a hole to hang it up. */
+  function dipstick(): { flat: Manifold; upright: Manifold } {
     const length = made.top - d.floor + 15;
     let stick = Manifold.cube([length, STICK.wide, STICK.thick]);
     for (let z = 10; z <= d.reservoir + 0.1; z += 10)
       stick = stick.subtract(Manifold.cube([1, 4, 9], true).translate([z, 0, 0]));
     stick = stick.subtract(tube(1.8, 9, length - 5, 4, -1));
-    add(
-      "dipstick",
-      stick.rotate([0, 0, 90]),
-      // Flat against the side of the tube that faces the middle, clear of the ring.
-      stick.rotate([0, -90, 90]).translate([STICK.wide / 2, back - STICK.thick, d.floor]),
-    );
+    return {
+      flat: stick.rotate([0, 0, 90]),
+      upright: stick.rotate([0, -90, 90]).translate([STICK.wide / 2, 0, 0]),
+    };
   }
 }
 

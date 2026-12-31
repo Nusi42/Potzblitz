@@ -62,7 +62,6 @@ test("what cannot join says why, and has no other pots", async () => {
   const d = toDesign({ around: 3, water: "none" });
   assert.ok(grouped(d));
   for (const [own, why] of [
-    [{ water: "saucer" }, "saucer"],
     [{ use: "hang" }, "place"],
     [{ legs: "straight" }, "place"],
     [{ section: "star" }, "round"],

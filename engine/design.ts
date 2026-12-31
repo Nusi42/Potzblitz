@@ -115,6 +115,8 @@ export const onLegs = (d: Pick<Design, "legs" | "use">): boolean =>
   d.legs !== "none" && d.legs !== "feet" && d.use === "stand";
 export const onFeet = (d: Pick<Design, "legs" | "use">): boolean =>
   d.legs === "feet" && d.use === "stand";
+/** How the pots around another are watered. */
+export const AROUND_WATERS = ["same", "none", "saucer", "cord"] as const;
 export const USES = ["stand", "hang", "wall"] as const;
 
 /** How many heights the outline is given at, evenly spaced from the foot to the rim. */
@@ -216,6 +218,11 @@ export interface Design {
   legCount: number;
   legHeight: number;
   use: (typeof USES)[number];
+  /** The holes for cords: how many, how wide, how far below the rim, and thicker around them. */
+  hangCount: number;
+  hangHole: number;
+  hangBelow: number;
+  hangStrong: boolean;
   /** What it is printed in, for how much it weighs and carries. */
   material: Material;
   /** How many pots join it, and how wide they are, as a part of its own diameter. */
@@ -225,6 +232,8 @@ export interface Design {
   aroundOut: number;
   /** Between a dovetail and its slot, on each side, in mm. */
   aroundPlay: number;
+  /** How the others are watered. */
+  aroundWater: (typeof AROUND_WATERS)[number];
   /** Without the hollow, for a slicer's vase mode. */
   solid: boolean;
   picture: Mark;
@@ -315,11 +324,16 @@ export const DEFAULTS: Design = {
   legCount: 4,
   legHeight: 60,
   use: "stand",
+  ...{ hangCount: 3, hangHole: 5, hangBelow: 9 },
+  // As it was before one could choose; the designs of the catalogue have it.
+  hangStrong: false,
   material: "petg",
   around: 0,
   aroundWide: 0.8,
   aroundOut: 0.2,
   aroundPlay: 0.1,
+  // Before there was a choice they were closed.
+  aroundWater: "none",
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,
@@ -378,6 +392,9 @@ export const LIMITS = {
   aroundWide: [0.3, 1.5],
   aroundOut: [0, 0.7],
   aroundPlay: [0, 0.5],
+  hangCount: [3, 5],
+  hangHole: [3, 12],
+  hangBelow: [6, 60],
   legHeight: [15, 200],
   wall: [0.8, 8],
   floor: [0.8, 10],
@@ -396,7 +413,17 @@ export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
   ...["sides", "rimCount", "count", "rows", "seed", "strands", "gap"],
   ...["zoneWaves", "stripeCount", "stripeRows"],
-  ...["restCount", "restRows", "openCount", "openRows", "bands", "tubes", "legCount", "around"],
+  ...[
+    "restCount",
+    "restRows",
+    "openCount",
+    "openRows",
+    "bands",
+    "tubes",
+    "legCount",
+    "around",
+    "hangCount",
+  ],
 ] as NumberKey[];
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;
@@ -427,6 +454,7 @@ export function toDesign(from: unknown): Design {
   out.water = one(WATERS, raw.water, DEFAULTS.water);
   out.open = one(OPENS, raw.open, DEFAULTS.open);
   out.legs = one(LEGS, raw.legs, DEFAULTS.legs);
+  out.aroundWater = one(AROUND_WATERS, raw.aroundWater, DEFAULTS.aroundWater);
   out.material = one(MATERIALS, raw.material, DEFAULTS.material);
   out.use = one(USES, raw.use, DEFAULTS.use);
   out.zoneEdge = one(EDGES, raw.zoneEdge, DEFAULTS.zoneEdge);
@@ -440,6 +468,7 @@ export function toDesign(from: unknown): Design {
   out.leftwards = yes(raw.leftwards, DEFAULTS.leftwards);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);
+  out.hangStrong = yes(raw.hangStrong, DEFAULTS.hangStrong);
   out.solid = yes(raw.solid, DEFAULTS.solid);
   out.picture = toMark(raw.picture, NO_PICTURE, true);
   out.text = toMark(raw.text, NO_TEXT, false);

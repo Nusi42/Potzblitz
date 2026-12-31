@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "صرف اوپر سے گول گملے جڑ سکتے ہیں۔",
   "A pot that leans cannot join others.": "جھکا ہوا گملا دوسروں سے نہیں جڑ سکتا۔",
   "Pots with openings cannot join.": "سوراخوں والے گملے نہیں جڑ سکتے۔",
-  "Pots with a saucer cannot join. Choose another watering.": "طشتری والے گملے نہیں جڑ سکتے۔ کوئی اور آبپاشی چنیں۔",
   "Pots that join": "جڑنے والے گملے",
   "Pots around it": "اس کے گرد گملے",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "یہ اوپر سے ایک دوسرے میں سرکتے ہیں۔ ہر ایک خود بند ہے، اس لیے ان کے بیچ کچھ نہیں رستا، اور مل کر وہ پرنٹ بیڈ سے بڑے ہو سکتے ہیں۔",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "گیلی مٹی سے بھرا تقریباً {0} کلوگرام۔ {1} میں غالباً {2} کلوگرام تک محفوظ، تقریباً {3} کلوگرام سے ٹوٹ سکتا ہے۔",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "گیلی مٹی سے بھرا یہ غالباً محفوظ حد سے بھاری ہے۔ اسے چھوٹا کریں، دیوار موٹی کریں یا ٹانگیں چھوٹی کریں۔",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "گیلی مٹی سے بھرا یہ ٹوٹ سکتا ہے۔ اسے ایسے استعمال نہ کریں: اسے چھوٹا کریں، دیوار موٹی کریں یا ٹانگیں چھوٹی کریں۔",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA دھوپ میں نرم ہو کر جواب دے جاتا ہے۔ باہر PETG بہتر ہے، اور ASA سب سے بہتر۔"
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA دھوپ میں نرم ہو کر جواب دے جاتا ہے۔ باہر PETG بہتر ہے، اور ASA سب سے بہتر۔",
+  "Number of holes": "سوراخوں کی تعداد",
+  "Hole size": "سوراخ کا سائز",
+  "Distance from the rim": "کنارے سے فاصلہ",
+  "Strengthen the holes": "سوراخ مضبوط کریں",
+  "A thicker ring inside the wall around each hole.": "ہر سوراخ کے گرد دیوار کے اندر موٹا حلقہ۔",
+  "Watering of the others": "باقیوں کی آبپاشی",
+  "Like the one in the middle": "درمیان والے جیسا",
+  "A pot is too small for a tray.": "ایک گملا ٹرے کے لیے بہت چھوٹا ہے۔",
+  "The pots around it are too small for a reservoir.": "اردگرد کے گملے ذخیرے کے لیے بہت چھوٹے ہیں۔"
 }

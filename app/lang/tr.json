@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Yalnızca üstten yuvarlak saksılar birleşebilir.",
   "A pot that leans cannot join others.": "Eğik bir saksı başkalarıyla birleşemez.",
   "Pots with openings cannot join.": "Açıklıklı saksılar birleşemez.",
-  "Pots with a saucer cannot join. Choose another watering.": "Tabaklı saksılar birleşemez. Başka bir sulama seçin.",
   "Pots that join": "Birleşen saksılar",
   "Pots around it": "Çevresindeki saksılar",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Yukarıdan birbirine kayarak geçerler. Her biri kendi içinde kapalıdır, bu yüzden aralarından su sızmaz ve birlikte baskı tablasından büyük olabilirler.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Islak toprakla dolu yaklaşık {0} kg. {1} ile büyük olasılıkla {2} kg’a kadar güvenli, yaklaşık {3} kg’dan itibaren kırılabilir.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Islak toprakla doluyken büyük olasılıkla güvenli olandan ağır. Küçültün, duvarını kalınlaştırın veya ayaklarını kısaltın.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Islak toprakla doluyken kırılabilir. Böyle kullanmayın: küçültün, duvarını kalınlaştırın veya ayaklarını kısaltın.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA güneşte yumuşar ve dayanamaz. Dışarıda PETG daha iyi, ASA en iyisidir."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA güneşte yumuşar ve dayanamaz. Dışarıda PETG daha iyi, ASA en iyisidir.",
+  "Number of holes": "Delik sayısı",
+  "Hole size": "Delik boyutu",
+  "Distance from the rim": "Kenardan uzaklık",
+  "Strengthen the holes": "Delikleri güçlendir",
+  "A thicker ring inside the wall around each hole.": "Her deliğin çevresinde duvarın içinde daha kalın bir halka.",
+  "Watering of the others": "Diğerlerinin sulanması",
+  "Like the one in the middle": "Ortadaki gibi",
+  "A pot is too small for a tray.": "Bir saksı tabak için çok küçük.",
+  "The pots around it are too small for a reservoir.": "Çevredeki saksılar su haznesi için çok küçük."
 }

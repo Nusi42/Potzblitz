@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Spojit lze jen květináče shora kulaté.",
   "A pot that leans cannot join others.": "Nakloněný květináč nelze spojit s jinými.",
   "Pots with openings cannot join.": "Květináče s otvory nelze spojit.",
-  "Pots with a saucer cannot join. Choose another watering.": "Květináče s miskou nelze spojit. Zvolte jiné zavlažování.",
   "Pots that join": "Spojované květináče",
   "Pots around it": "Květináče kolem",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Zasouvají se do sebe shora. Každý je sám uzavřený, takže mezi nimi nic neteče, a dohromady mohou být větší než tisková podložka.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Plný mokré zeminy asi {0} kg. Z {1} pravděpodobně bezpečný do {2} kg, může prasknout asi od {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Plný mokré zeminy je těžší, než je pravděpodobně bezpečné. Zmenšete ho, zesilte stěnu nebo zkraťte nohy.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Plný mokré zeminy může prasknout. Takto ho nepoužívejte: zmenšete ho, zesilte stěnu nebo zkraťte nohy.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA na slunci měkne a povolí. Venku je lepší PETG a nejlepší ASA."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA na slunci měkne a povolí. Venku je lepší PETG a nejlepší ASA.",
+  "Number of holes": "Počet otvorů",
+  "Hole size": "Velikost otvoru",
+  "Distance from the rim": "Vzdálenost od okraje",
+  "Strengthen the holes": "Zesílit otvory",
+  "A thicker ring inside the wall around each hole.": "Silnější kroužek uvnitř stěny kolem každého otvoru.",
+  "Watering of the others": "Zavlažování ostatních",
+  "Like the one in the middle": "Jako prostřední",
+  "A pot is too small for a tray.": "Jeden květináč je na misku příliš malý.",
+  "The pots around it are too small for a reservoir.": "Květináče okolo jsou na zásobník příliš malé."
 }

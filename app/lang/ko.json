@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "위에서 보아 둥근 화분만 이을 수 있습니다.",
   "A pot that leans cannot join others.": "기울어진 화분은 다른 화분과 이을 수 없습니다.",
   "Pots with openings cannot join.": "구멍이 있는 화분은 이을 수 없습니다.",
-  "Pots with a saucer cannot join. Choose another watering.": "받침이 있는 화분은 이을 수 없습니다. 다른 급수 방식을 고르세요.",
   "Pots that join": "이어지는 화분",
   "Pots around it": "둘레의 화분 수",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "위에서 밀어 끼웁니다. 각각 따로 막혀 있어 사이로 새지 않으며, 함께하면 출력판보다 클 수 있습니다.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "젖은 흙을 가득 채우면 약 {0} kg. {1}로는 {2} kg까지 안전할 가능성이 높고, 약 {3} kg부터 부러질 수 있습니다.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "젖은 흙을 가득 채우면 안전할 것으로 보이는 무게를 넘습니다. 더 작게, 벽을 더 두껍게, 또는 다리를 더 짧게 하세요.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "젖은 흙을 가득 채우면 부러질 수 있습니다. 이대로 쓰지 말고 더 작게, 벽을 더 두껍게, 또는 다리를 더 짧게 하세요.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA는 햇볕에서 물러져 버티지 못합니다. 실외에서는 PETG가 더 낫고 ASA가 가장 좋습니다."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA는 햇볕에서 물러져 버티지 못합니다. 실외에서는 PETG가 더 낫고 ASA가 가장 좋습니다.",
+  "Number of holes": "구멍 수",
+  "Hole size": "구멍 크기",
+  "Distance from the rim": "테두리에서의 거리",
+  "Strengthen the holes": "구멍 보강",
+  "A thicker ring inside the wall around each hole.": "각 구멍 둘레의 벽 안쪽을 더 두껍게 합니다.",
+  "Watering of the others": "다른 화분의 물주기",
+  "Like the one in the middle": "가운데 화분과 같게",
+  "A pot is too small for a tray.": "화분 하나가 받침을 두기에 너무 작습니다.",
+  "The pots around it are too small for a reservoir.": "둘레의 화분이 저수조를 두기에 너무 작습니다."
 }

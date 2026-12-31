@@ -4,6 +4,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Material as Name } from "../kit/print/estimate.ts";
 import { LEG, PEG } from "./extras.ts";
+import { cordsAt, cordsBelow, HOOK } from "./holes.ts";
 import type { Design } from "./design.ts";
 
 export const MATERIALS = ["pla", "petg", "asa"] as const;
@@ -29,10 +30,6 @@ const MOST = 20;
 const SOIL = 1.2;
 /** In m/s². */
 const G = 9.81;
-
-/** The holes: how wide, how far below the rim, and what a screw's head lies on. */
-export const HOLE = { cord: 2.5, below: 9 };
-export const HOOK = { head: 4.5, neck: 2.3, below: 22, up: 6, step: 1.4 };
 
 /** Two lines are full, and what is between them is mostly air; thin walls have no between. */
 const LINES = 1.9;
@@ -81,7 +78,11 @@ function wallAt(
  */
 export function strain(
   kernel: Kernel,
-  d: Pick<Design, "use" | "solid" | "wall" | "floor" | "diameter">,
+  d: Pick<
+    Design,
+    | ("use" | "solid" | "wall" | "floor" | "diameter" | "height")
+    | ("hangCount" | "hangHole" | "hangBelow")
+  >,
   pot: Manifold,
   top: number,
 ): number | undefined {
@@ -89,7 +90,7 @@ export function strain(
   const { max } = pot.boundingBox();
   const far = d.diameter + 60;
   // The holes and all below them hang from what is around them, and openings leave less of it.
-  const hole = d.use === "hang" ? top - HOLE.below : top - HOOK.below;
+  const hole = d.use === "hang" ? top - cordsBelow(d) : top - HOOK.below;
   let least = Infinity;
   const steps = 40;
   for (let i = 0; i <= steps; i++) {
@@ -98,14 +99,11 @@ export function strain(
   }
   const body = (NOTCH * G * (d.wall / pulled(d.wall))) / Math.max(1e-3, least);
   if (d.use === "hang") {
-    // Of three cords, two may have it all; they come together at 30° from upright.
+    // Two cords may have it all, however many there are; they come together at 30° from upright.
+    const r = d.hangHole / 2;
     const force = G / 2 / Math.cos(Math.PI / 6);
-    const t = Math.min(
-      ...[0, 1, 2].map((i) =>
-        wallAt(kernel, pot, { z: hole, turn: i / 3 + 1 / 6, r: HOLE.cord, far }),
-      ),
-    );
-    return Math.max(body, held(force, t, HOLE.cord));
+    const t = Math.min(...cordsAt(d).map((turn) => wallAt(kernel, pot, { z: hole, turn, r, far })));
+    return Math.max(body, held(force, t, r));
   }
   const at = hole + HOOK.up * HOOK.step;
   const t = wallAt(kernel, pot, { z: at, turn: 0, r: HOOK.neck, far });

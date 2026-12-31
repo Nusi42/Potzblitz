@@ -91,13 +91,13 @@ part of its own. It bends around the wall as often as you like, with a text if y
 
 A round pot in the middle and up to eight around it, cut to its curve: one at its side, one left and one right, or a
 whole flower. They slide together from above. Every one is closed by itself, so nothing has to be sealed, and
-the group can be larger than your print bed. A small fit test shows which clearance suits your printer.
+the group can be larger than your print bed. The ones around it can be closed, stand on trays that are cut to fit, or have reservoirs of their own. A small fit test shows which clearance suits your printer.
 
 <img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; they lie on their print beds." width="100%">
 
 ### Stand, hang, or climb the wall
 
-Legs to turn in, holes for cords, or a flat back with a hook for a screw.
+Legs to turn in, three to five strengthened holes for cords, or a flat back with a hook for a screw. A saucer hangs along.
 
 <img src="docs/media/place.gif" alt="A pot with scales gets long splayed legs, then hangs, then has a flat back for the wall." width="100%">
 

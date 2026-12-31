@@ -3,7 +3,8 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
 import type { Shell } from "./shell.ts";
-import { surface } from "./surface.ts";
+import { cordsAt, HOOK } from "./holes.ts";
+import { FLAT_BACK, surface } from "./surface.ts";
 
 const TURN = 2 * Math.PI;
 /** Room between parts that go into each other, on every side. */
@@ -183,6 +184,7 @@ function raised(
   );
 }
 
+const wrapLow = (d: Design): number => Math.max(12, 0.12 * d.height);
 /** A tray that follows the pot from below and is higher on one side. Its floor's radius too. */
 export function wrapped(
   kernel: Kernel,
@@ -193,10 +195,7 @@ export function wrapped(
   const { Manifold } = kernel;
   const s = surface(d);
   const thick = 2;
-  const [low, rise] = [
-    Math.max(12, 0.12 * d.height),
-    d.trayHigh * Math.min(d.height, 1.5 * d.diameter),
-  ];
+  const [low, rise] = [wrapLow(d), d.trayHigh * Math.min(d.height, 1.5 * d.diameter)];
   const steps = 40;
   // The pot comes from above, so nothing may be narrower than what is below.
   let widest = 0;
@@ -370,4 +369,54 @@ export function tubeHoles(kernel: Kernel, d: Design, made: Shell): Manifold {
       return tubes(kernel)(r, long, ring * Math.sin(w), -ring * Math.cos(w), d.floor);
     }),
   );
+}
+
+/** A saucer with a hole in its rim for each cord of the pot. */
+export function roped(
+  kernel: Kernel,
+  d: Design,
+  saucer: Manifold,
+  floor: number,
+  height: number,
+): Manifold {
+  // A rim that is cut at a slant is lowest at this height.
+  const rim = d.water === "wrap" ? floor + wrapLow(d) : height;
+  const r = Math.min(d.hangHole / 2, 3);
+  const { max } = saucer.boundingBox();
+  const one = kernel.Manifold.cylinder(2 * Math.max(max[0], max[1]), r, r, 24)
+    .rotate([-90, 0, 0])
+    .translate([0, 0, rim - r - 2.5]);
+  return saucer.subtract(
+    kernel.Manifold.union(cordsAt(d).map((turn) => one.rotate([0, 0, 360 * turn]))),
+  );
+}
+
+/** The back of a saucer for the wall: how thick, how wide it goes up, and the room to the pot. */
+const BACK = { thick: 3, wide: 56, room: 0.4 };
+/** A saucer with a flat back, which goes up behind the pot and hangs on the same screw. */
+export function backed(
+  kernel: Kernel,
+  d: Design,
+  saucer: Manifold,
+  floor: number,
+  top: number,
+): Manifold {
+  const { Manifold } = kernel;
+  const from = (FLAT_BACK * d.diameter) / 2 + BACK.room;
+  const { min, max } = saucer.boundingBox();
+  const wide = max[0] - min[0] + 2;
+  const slab = (w: number, high: number) =>
+    Manifold.cube([w, BACK.thick, high]).translate([-w / 2, from, 0]);
+  const z = floor + top - HOOK.below;
+  const hole = (r: number, up: number) =>
+    Manifold.cylinder(BACK.thick + 2, r, r, 32)
+      .rotate([-90, 0, 0])
+      .translate([0, from - 1, z + up]);
+  const holes = [hole(HOOK.head, 0)];
+  for (let i = 1; i <= HOOK.up; i++) holes.push(hole(HOOK.neck, i * HOOK.step));
+  return saucer
+    .trimByPlane([0, -1, 0], -(from + BACK.thick / 2))
+    .add(saucer.hull().intersect(slab(wide, max[2])))
+    .add(slab(Math.min(BACK.wide, 0.5 * d.diameter), floor + top - 4))
+    .subtract(Manifold.union(holes));
 }

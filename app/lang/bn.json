@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "শুধু উপর থেকে গোল টব জোড়া যায়।",
   "A pot that leans cannot join others.": "হেলানো টব অন্যের সঙ্গে জোড়া যায় না।",
   "Pots with openings cannot join.": "ফাঁকওয়ালা টব জোড়া যায় না।",
-  "Pots with a saucer cannot join. Choose another watering.": "পিরিচওয়ালা টব জোড়া যায় না। অন্য সেচ বেছে নিন।",
   "Pots that join": "জোড়া টব",
   "Pots around it": "চারপাশের টব",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "এগুলো উপর থেকে একে অন্যের মধ্যে ঢোকে। প্রতিটি নিজে বন্ধ, তাই মাঝখান দিয়ে কিছু চুইয়ে পড়ে না, আর একসঙ্গে এগুলো প্রিন্ট বেডের চেয়ে বড় হতে পারে।",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "ভেজা মাটি ভরা অবস্থায় প্রায় {0} কেজি। {1} দিয়ে সম্ভবত {2} কেজি পর্যন্ত নিরাপদ, প্রায় {3} কেজি থেকে ভাঙতে পারে।",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "ভেজা মাটি ভরা অবস্থায় এটি সম্ভাব্য নিরাপদ সীমার চেয়ে ভারী। এটি ছোট করুন, দেয়াল মোটা করুন বা পা খাটো করুন।",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "ভেজা মাটি ভরা অবস্থায় এটি ভাঙতে পারে। এভাবে ব্যবহার করবেন না: এটি ছোট করুন, দেয়াল মোটা করুন বা পা খাটো করুন।",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA রোদে নরম হয়ে হার মানে। বাইরে PETG ভালো, আর ASA সবচেয়ে ভালো।"
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA রোদে নরম হয়ে হার মানে। বাইরে PETG ভালো, আর ASA সবচেয়ে ভালো।",
+  "Number of holes": "ছিদ্রের সংখ্যা",
+  "Hole size": "ছিদ্রের মাপ",
+  "Distance from the rim": "কিনারা থেকে দূরত্ব",
+  "Strengthen the holes": "ছিদ্র মজবুত করুন",
+  "A thicker ring inside the wall around each hole.": "প্রতিটি ছিদ্রের চারপাশে দেয়ালের ভেতরে মোটা রিং।",
+  "Watering of the others": "অন্যগুলোর সেচ",
+  "Like the one in the middle": "মাঝেরটির মতো",
+  "A pot is too small for a tray.": "একটি টব ট্রের জন্য খুব ছোট।",
+  "The pots around it are too small for a reservoir.": "চারপাশের টবগুলো জলাধারের জন্য খুব ছোট।"
 }

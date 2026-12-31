@@ -146,6 +146,12 @@ export const WATER: Names<Design["water"]> = {
   cord: t("Reservoir, cords as wicks"),
   tubes: t("Glass tubes in a full pot"),
 };
+export const AROUND_WATER: Names<Design["aroundWater"]> = {
+  same: t("Like the one in the middle"),
+  none: WATER.none,
+  saucer: WATER.saucer,
+  cord: WATER.cord,
+};
 export const OPEN: Names<Design["open"]> = {
   none: t("None"),
   diamonds: t("Diamonds"),

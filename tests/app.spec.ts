@@ -708,18 +708,21 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
     has: page.locator("summary", { hasText: /^Pots that join/ }),
   });
   await group.locator("summary").click();
-  // The saucer is in the way, and says so.
   await page.getByRole("button", { name: "Terracotta" }).click();
-  await page.getByRole("combobox", { name: "Water" }).selectOption("saucer");
-  await expect(group.getByTitle("Choose another watering.")).toBeVisible();
-  await expect(group.getByRole("textbox", { name: "Pots around it" })).toBeDisabled();
-  await page.getByRole("combobox", { name: "Water" }).selectOption("none");
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("none");
+  const others = group.getByRole("combobox", { name: "Watering of the others" });
+  await expect(others).toBeHidden();
   const around = group.getByRole("textbox", { name: "Pots around it" });
   await around.fill("6");
   await around.press("Enter");
   await expect(facts(page)).toHaveText(/together \d{3} × \d{3}\smm/);
   await expect(facts(page)).toContainText("Pot beside it");
   await expect(facts(page)).not.toContainText("does not fit");
+  // They have a watering of their own, whatever the one in the middle has.
+  await others.selectOption("saucer");
+  await expect(facts(page)).toContainText("Saucer");
+  await others.selectOption("none");
+  await expect(facts(page)).not.toContainText("Saucer");
   const fit = group.getByRole("button", { name: "Save fit test" });
   const [test] = await Promise.all([page.waitForEvent("download"), fit.click()]);
   expect(test.suggestedFilename()).toBe("Potzblitz fit test.3mf");
@@ -736,6 +739,11 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
   await expect(material).toHaveValue("petg");
   await expect(facts(page)).toContainText("g PETG");
   await page.getByRole("combobox", { name: "Place" }).selectOption("hang");
+  // How many cords, and how strong their holes are, is chosen right below.
+  const holes = page.getByRole("textbox", { name: "Number of holes" });
+  await holes.fill("4");
+  await holes.press("Enter");
+  await expect(page.getByRole("checkbox", { name: "Strengthen the holes" })).toBeVisible();
   await expect(facts(page)).toContainText(/wet soil about [\d.]+ kg\. In PETG likely safe up to/);
   await expect(page.locator("#notes")).not.toContainText("PLA");
   await material.selectOption("pla");

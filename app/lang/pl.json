@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Łączyć można tylko doniczki okrągłe z góry.",
   "A pot that leans cannot join others.": "Pochylonej doniczki nie można połączyć z innymi.",
   "Pots with openings cannot join.": "Doniczek z otworami nie można łączyć.",
-  "Pots with a saucer cannot join. Choose another watering.": "Doniczek z podstawką nie można łączyć. Wybierz inne nawadnianie.",
   "Pots that join": "Łączone doniczki",
   "Pots around it": "Doniczki wokół",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Wsuwają się w siebie od góry. Każda jest zamknięta, więc nic między nimi nie cieknie, a razem mogą być większe niż stół drukarki.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Pełna mokrej ziemi około {0} kg. Z {1} prawdopodobnie bezpieczna do {2} kg, może pęknąć od około {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Pełna mokrej ziemi jest cięższa, niż jest prawdopodobnie bezpiecznie. Zmniejsz ją, pogrub ściankę albo skróć nogi.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Pełna mokrej ziemi może pęknąć. Nie używaj jej tak: zmniejsz ją, pogrub ściankę albo skróć nogi.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mięknie na słońcu i puszcza. Na zewnątrz lepszy jest PETG, a najlepszy ASA."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mięknie na słońcu i puszcza. Na zewnątrz lepszy jest PETG, a najlepszy ASA.",
+  "Number of holes": "Liczba otworów",
+  "Hole size": "Wielkość otworu",
+  "Distance from the rim": "Odległość od brzegu",
+  "Strengthen the holes": "Wzmocnij otwory",
+  "A thicker ring inside the wall around each hole.": "Grubszy pierścień wewnątrz ścianki wokół każdego otworu.",
+  "Watering of the others": "Nawadnianie pozostałych",
+  "Like the one in the middle": "Jak środkowa",
+  "A pot is too small for a tray.": "Jedna doniczka jest za mała na podstawkę.",
+  "The pots around it are too small for a reservoir.": "Doniczki dookoła są za małe na zbiornik."
 }

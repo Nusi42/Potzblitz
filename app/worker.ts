@@ -58,7 +58,7 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
   if (design.open !== "none" || design.water === "wrap" || grouped(design) || onFeet(design)) {
     const parts = build(
       await kernel(),
-      { ...design, water: design.water === "wrap" ? "wrap" : "none" },
+      { ...design, water: design.water === "wrap" ? "wrap" : "none", aroundWater: "none" },
       step,
     ).parts;
     const pot = parts

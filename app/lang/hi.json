@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "केवल ऊपर से गोल गमले जुड़ सकते हैं।",
   "A pot that leans cannot join others.": "झुका हुआ गमला दूसरों से नहीं जुड़ सकता।",
   "Pots with openings cannot join.": "छेदों वाले गमले नहीं जुड़ सकते।",
-  "Pots with a saucer cannot join. Choose another watering.": "तश्तरी वाले गमले नहीं जुड़ सकते। कोई और सिंचाई चुनें।",
   "Pots that join": "जुड़ने वाले गमले",
   "Pots around it": "इसके चारों ओर गमले",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "वे ऊपर से एक-दूसरे में सरकते हैं। हर एक अपने आप में बंद है, इसलिए उनके बीच कुछ नहीं रिसता, और साथ में वे प्रिंट बेड से बड़े हो सकते हैं।",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "गीली मिट्टी से भरा लगभग {0} किग्रा। {1} में संभवतः {2} किग्रा तक सुरक्षित, लगभग {3} किग्रा से टूट सकता है।",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "गीली मिट्टी से भरा यह संभावित सुरक्षित सीमा से भारी है। इसे छोटा करें, दीवार मोटी करें या पैर छोटे करें।",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "गीली मिट्टी से भरा यह टूट सकता है। इसे ऐसे इस्तेमाल न करें: इसे छोटा करें, दीवार मोटी करें या पैर छोटे करें।",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA धूप में नरम होकर जवाब दे देता है। बाहर PETG बेहतर है, और ASA सबसे अच्छा।"
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA धूप में नरम होकर जवाब दे देता है। बाहर PETG बेहतर है, और ASA सबसे अच्छा।",
+  "Number of holes": "छेदों की संख्या",
+  "Hole size": "छेद का आकार",
+  "Distance from the rim": "किनारे से दूरी",
+  "Strengthen the holes": "छेद मज़बूत करें",
+  "A thicker ring inside the wall around each hole.": "हर छेद के चारों ओर दीवार के अंदर मोटा छल्ला।",
+  "Watering of the others": "बाकी की सिंचाई",
+  "Like the one in the middle": "बीच वाले जैसा",
+  "A pot is too small for a tray.": "एक गमला ट्रे के लिए बहुत छोटा है।",
+  "The pots around it are too small for a reservoir.": "आसपास के गमले जलाशय के लिए बहुत छोटे हैं।"
 }

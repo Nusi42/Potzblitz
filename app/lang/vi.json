@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Chỉ chậu tròn khi nhìn từ trên mới ghép được.",
   "A pot that leans cannot join others.": "Chậu nghiêng không ghép được với chậu khác.",
   "Pots with openings cannot join.": "Chậu có lỗ hở không ghép được.",
-  "Pots with a saucer cannot join. Choose another watering.": "Chậu có đĩa không ghép được. Hãy chọn cách tưới khác.",
   "Pots that join": "Chậu ghép",
   "Pots around it": "Số chậu xung quanh",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Chúng trượt vào nhau từ trên xuống. Mỗi chậu tự kín nên không rò nước ở giữa, và ghép lại có thể lớn hơn bàn in.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Đầy đất ướt khoảng {0} kg. Bằng {1} có lẽ an toàn đến {2} kg, có thể gãy từ khoảng {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Khi đầy đất ướt, nó nặng hơn mức có lẽ an toàn. Hãy làm nó nhỏ hơn, thành dày hơn hoặc chân ngắn hơn.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Khi đầy đất ướt, nó có thể gãy. Đừng dùng như thế này: hãy làm nó nhỏ hơn, thành dày hơn hoặc chân ngắn hơn.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mềm ra dưới nắng và không chịu nổi. Ngoài trời PETG tốt hơn, và ASA là tốt nhất."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mềm ra dưới nắng và không chịu nổi. Ngoài trời PETG tốt hơn, và ASA là tốt nhất.",
+  "Number of holes": "Số lỗ",
+  "Hole size": "Cỡ lỗ",
+  "Distance from the rim": "Khoảng cách từ miệng",
+  "Strengthen the holes": "Gia cố lỗ",
+  "A thicker ring inside the wall around each hole.": "Vòng dày hơn bên trong thành quanh mỗi lỗ.",
+  "Watering of the others": "Tưới các chậu khác",
+  "Like the one in the middle": "Như chậu ở giữa",
+  "A pot is too small for a tray.": "Một chậu quá nhỏ để có đĩa lót.",
+  "The pots around it are too small for a reservoir.": "Các chậu xung quanh quá nhỏ để có ngăn chứa nước."
 }

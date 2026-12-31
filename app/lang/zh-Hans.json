@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "只有俯视为圆形的花盆才能拼接。",
   "A pot that leans cannot join others.": "倾斜的花盆不能与其他花盆拼接。",
   "Pots with openings cannot join.": "镂空的花盆不能拼接。",
-  "Pots with a saucer cannot join. Choose another watering.": "带托盘的花盆不能拼接。请选择其他浇水方式。",
   "Pots that join": "可拼接的花盆",
   "Pots around it": "周围的花盆数",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "它们从上方滑入彼此。每个花盆自身封闭，因此中间不会漏水，拼在一起可以大于打印床。",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "装满湿土约 {0} 公斤。用 {1} 大概在 {2} 公斤以内安全，约 {3} 公斤起可能断裂。",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "装满湿土后，它超过了大概安全的重量。请把它做小、壁加厚或腿缩短。",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "装满湿土后它可能断裂。不要这样使用：请把它做小、壁加厚或腿缩短。",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA 在阳光下会变软失去支撑。户外用 PETG 更好，ASA 最好。"
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA 在阳光下会变软失去支撑。户外用 PETG 更好，ASA 最好。",
+  "Number of holes": "孔数",
+  "Hole size": "孔的大小",
+  "Distance from the rim": "离边缘的距离",
+  "Strengthen the holes": "加固孔",
+  "A thicker ring inside the wall around each hole.": "在每个孔周围的内壁加一圈加厚。",
+  "Watering of the others": "其他花盆的浇水方式",
+  "Like the one in the middle": "与中间的相同",
+  "A pot is too small for a tray.": "有一个花盆太小，放不了托盘。",
+  "The pots around it are too small for a reservoir.": "周围的花盆太小，放不了储水层。"
 }

@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "З’єднати можна лише горщики, круглі зверху.",
   "A pot that leans cannot join others.": "Нахилений горщик не можна з’єднати з іншими.",
   "Pots with openings cannot join.": "Горщики з отворами не можна з’єднати.",
-  "Pots with a saucer cannot join. Choose another watering.": "Горщики з піддоном не можна з’єднати. Виберіть інший полив.",
   "Pots that join": "З’єднувані горщики",
   "Pots around it": "Горщики навколо",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Вони всуваються один в одного згори. Кожен закритий сам по собі, тож між ними нічого не тече, а разом вони можуть бути більшими за стіл принтера.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "З мокрою землею близько {0} кг. З {1}, імовірно, безпечно до {2} кг, може зламатися приблизно від {3} кг.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "З мокрою землею він важчий, ніж імовірно безпечно. Зробіть його меншим, стінку товстішою або ніжки коротшими.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "З мокрою землею він може зламатися. Не використовуйте його так: зробіть його меншим, стінку товстішою або ніжки коротшими.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA розм’якшується на сонці й не витримує. Надворі краще PETG, а найкраще ASA."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA розм’якшується на сонці й не витримує. Надворі краще PETG, а найкраще ASA.",
+  "Number of holes": "Кількість отворів",
+  "Hole size": "Розмір отвору",
+  "Distance from the rim": "Відстань від краю",
+  "Strengthen the holes": "Підсилити отвори",
+  "A thicker ring inside the wall around each hole.": "Товстіше кільце всередині стінки навколо кожного отвору.",
+  "Watering of the others": "Полив інших",
+  "Like the one in the middle": "Як у середнього",
+  "A pot is too small for a tray.": "Один горщик замалий для піддона.",
+  "The pots around it are too small for a reservoir.": "Горщики навколо замалі для резервуара."
 }

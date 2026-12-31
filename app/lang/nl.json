@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Alleen potten die van boven rond zijn, zijn te koppelen.",
   "A pot that leans cannot join others.": "Een hellende pot is niet aan andere te koppelen.",
   "Pots with openings cannot join.": "Potten met openingen zijn niet te koppelen.",
-  "Pots with a saucer cannot join. Choose another watering.": "Potten met een schotel zijn niet te koppelen. Kies een andere bewatering.",
   "Pots that join": "Potten die koppelen",
   "Pots around it": "Potten eromheen",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Ze schuiven van boven in elkaar. Elke pot is op zichzelf dicht, dus er lekt niets tussen, en samen mogen ze groter zijn dan het printbed.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Vol natte aarde ongeveer {0} kg. In {1} waarschijnlijk veilig tot {2} kg, kan breken vanaf ongeveer {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Vol natte aarde is hij zwaarder dan waarschijnlijk veilig is. Maak hem kleiner, de wand dikker of de poten korter.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Vol natte aarde kan hij breken. Gebruik hem zo niet: maak hem kleiner, de wand dikker of de poten korter.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA wordt zacht in de zon en geeft mee. Buiten is PETG beter, en ASA het best."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA wordt zacht in de zon en geeft mee. Buiten is PETG beter, en ASA het best.",
+  "Number of holes": "Aantal gaten",
+  "Hole size": "Grootte van het gat",
+  "Distance from the rim": "Afstand tot de rand",
+  "Strengthen the holes": "Gaten versterken",
+  "A thicker ring inside the wall around each hole.": "Een dikkere ring binnen in de wand rond elk gat.",
+  "Watering of the others": "Bewatering van de andere",
+  "Like the one in the middle": "Zoals die in het midden",
+  "A pot is too small for a tray.": "Een pot is te klein voor een schotel.",
+  "The pots around it are too small for a reservoir.": "De potten eromheen zijn te klein voor een reservoir."
 }

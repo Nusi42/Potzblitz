@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Si possono unire solo vasi rotondi visti dall’alto.",
   "A pot that leans cannot join others.": "Un vaso inclinato non si può unire ad altri.",
   "Pots with openings cannot join.": "I vasi con aperture non si possono unire.",
-  "Pots with a saucer cannot join. Choose another watering.": "I vasi con sottovaso non si possono unire. Scegli un’altra irrigazione.",
   "Pots that join": "Vasi che si uniscono",
   "Pots around it": "Vasi attorno",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "Si incastrano scorrendo dall’alto. Ognuno è chiuso, quindi nulla perde tra loro, e insieme possono superare il piano di stampa.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Pieno di terra bagnata circa {0} kg. In {1} probabilmente sicuro fino a {2} kg, può rompersi da circa {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Pieno di terra bagnata pesa più di quanto sia probabilmente sicuro. Fallo più piccolo, con la parete più spessa o le gambe più corte.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Pieno di terra bagnata può rompersi. Non usarlo così: fallo più piccolo, con la parete più spessa o le gambe più corte.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "Il PLA si ammorbidisce al sole e cede. All’aperto è meglio il PETG, e l’ASA è il migliore."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "Il PLA si ammorbidisce al sole e cede. All’aperto è meglio il PETG, e l’ASA è il migliore.",
+  "Number of holes": "Numero di fori",
+  "Hole size": "Dimensione del foro",
+  "Distance from the rim": "Distanza dal bordo",
+  "Strengthen the holes": "Rinforza i fori",
+  "A thicker ring inside the wall around each hole.": "Un anello più spesso dentro la parete attorno a ogni foro.",
+  "Watering of the others": "Irrigazione degli altri",
+  "Like the one in the middle": "Come quello al centro",
+  "A pot is too small for a tray.": "Un vaso è troppo piccolo per un sottovaso.",
+  "The pots around it are too small for a reservoir.": "I vasi attorno sono troppo piccoli per un serbatoio."
 }

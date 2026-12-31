@@ -277,7 +277,6 @@
   "Only pots that are round from above can join.": "Bara krukor som är runda uppifrån kan fogas ihop.",
   "A pot that leans cannot join others.": "En lutande kruka kan inte fogas ihop med andra.",
   "Pots with openings cannot join.": "Krukor med öppningar kan inte fogas ihop.",
-  "Pots with a saucer cannot join. Choose another watering.": "Krukor med fat kan inte fogas ihop. Välj en annan bevattning.",
   "Pots that join": "Krukor som fogas ihop",
   "Pots around it": "Krukor runt om",
   "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.": "De skjuts ihop uppifrån. Var och en är sluten, så inget läcker mellan dem, och tillsammans kan de vara större än skrivbädden.",
@@ -303,5 +302,14 @@
   "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.": "Full av blöt jord ungefär {0} kg. I {1} troligen säker upp till {2} kg, kan gå sönder från ungefär {3} kg.",
   "Full of wet soil it is heavier than what is likely safe. Make it smaller, its wall thicker or its legs shorter.": "Full av blöt jord är den tyngre än vad som troligen är säkert. Gör den mindre, väggen tjockare eller benen kortare.",
   "Full of wet soil it may break. Do not use it like this: make it smaller, its wall thicker or its legs shorter.": "Full av blöt jord kan den gå sönder. Använd den inte så här: gör den mindre, väggen tjockare eller benen kortare.",
-  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mjuknar i solen och ger efter. Utomhus är PETG bättre och ASA bäst."
+  "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.": "PLA mjuknar i solen och ger efter. Utomhus är PETG bättre och ASA bäst.",
+  "Number of holes": "Antal hål",
+  "Hole size": "Hålens storlek",
+  "Distance from the rim": "Avstånd från kanten",
+  "Strengthen the holes": "Förstärk hålen",
+  "A thicker ring inside the wall around each hole.": "En tjockare ring på väggens insida runt varje hål.",
+  "Watering of the others": "Bevattning av de andra",
+  "Like the one in the middle": "Som den i mitten",
+  "A pot is too small for a tray.": "En kruka är för liten för ett fat.",
+  "The pots around it are too small for a reservoir.": "Krukorna runt om är för små för en vattenbehållare."
 }
