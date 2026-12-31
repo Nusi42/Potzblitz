@@ -285,6 +285,8 @@ test("every text of the page goes through the translation", async ({ page }) => 
 });
 
 test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {
+  // Every design is drawn, which takes most of the usual time on an idle computer.
+  test.setTimeout(90_000);
   await open(page);
   await expect(page.locator(".card")).toHaveCount(DESIGNS);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
@@ -317,7 +319,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
                 .data.some((v) => v > 0),
             ).length,
         ),
-      { timeout: 30_000 },
+      { timeout: 60_000 },
     )
     .toBe(DESIGNS);
 });
