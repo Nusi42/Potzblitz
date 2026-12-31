@@ -8,9 +8,10 @@ import { shell } from "./shell.ts";
 import { straight, surface } from "./surface.ts";
 
 const TURN = 2 * Math.PI;
-/** Between two pots, and around a dovetail in its slot, in mm. */
+/** Between two pots, in mm: more than their first layers are pressed wide. */
 const GAP = 0.4;
-const LOOSE = 0.25;
+/** The first layers are pressed wide: up to here each pot stays so much further away, in mm. */
+const PRESSED = { high: 0.4, by: 0.3 };
 /** A dovetail: how far it stands out, half its width there and at the pot, and its height. */
 const TAIL = { out: 5, tip: 6, root: 3.5, high: 14 };
 const STEPS = 60;
@@ -161,7 +162,14 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
   const mesh = { numProp: 3, vertProperties: made.positions, triVerts: made.triangles };
   let full = new Manifold(new kernel.Mesh(mesh));
   if (own.bands > 0) full = full.subtract(grooved(kernel, own, step));
-  full = mine(full.subtract(near(() => GAP)), GAP / 2);
+  full = full.subtract(near(() => GAP));
+  const low = mine(
+    full.trimByPlane([0, 0, -1], -PRESSED.high).subtract(near(() => GAP + PRESSED.by)),
+    GAP / 2 + PRESSED.by / 2,
+  );
+  full = mine(full, GAP / 2)
+    .trimByPlane([0, 0, 1], PRESSED.high)
+    .add(low);
   const wall = (j: number) => GAP + d.wall * slanted(reach, j, rise);
   const hollow = mine(
     turned([
@@ -192,7 +200,9 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
   const over = (m: Manifold, a: number) =>
     m.rotate([0, 0, (360 * a) / TURN]).translate([0, away, 0]);
   const blocks = Manifold.union(angles.map((a) => over(block, a)));
-  const slots = Manifold.union(angles.map((a) => tail(a, LOOSE, top).translate([0, away, 0])));
+  const slots = Manifold.union(
+    angles.map((a) => tail(a, d.aroundPlay, top).translate([0, away, 0])),
+  );
   const side = full.subtract(hollow.subtract(blocks)).subtract(slots);
   return {
     tails,

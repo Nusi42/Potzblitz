@@ -73,6 +73,7 @@
     "around": 0,
     "aroundWide": 0.8,
     "aroundOut": 0.2,
+    "aroundPlay": 0.15,
     "solid": false,
     "picture": {
       "what": "",

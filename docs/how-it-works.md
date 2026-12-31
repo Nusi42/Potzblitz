@@ -105,7 +105,9 @@ so **every pot is closed by itself** and no seam has to hold water. That is how 
 one large pot of glued pieces would hold water only as long as its seams do.
 
 Dovetails on the middle pot, 14 mm high, slide into slots in the others from above: the cut therefore never gets
-narrower going up. They sit where the pot is widest, begin by 45°, and have 0.25 mm of play. The wall is thicker around the
+narrower going up. They sit where the pot is widest, begin by 45°, and have 0.15 mm of play on each side. In
+prints of KrimsKramsBoxMaker, walls went into slots by hand and held at 0.15, not at 0.1, and were loose from about 0.2. It is a
+setting, since printers differ. The first layers, which are pressed wide, stay 0.3 mm further away. The wall is thicker around the
 slots, inside. Tests put groups together, lift them, pull them, and make sure that no slot goes through.
 **How well they slide has not been tried in print yet.**
 

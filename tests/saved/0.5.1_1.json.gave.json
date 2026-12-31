@@ -107,6 +107,7 @@
     "around": 3,
     "aroundWide": 0.6,
     "aroundOut": 0.4,
+    "aroundPlay": 0.3,
     "solid": false,
     "picture": {
       "what": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",

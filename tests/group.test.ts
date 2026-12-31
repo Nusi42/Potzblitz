@@ -86,3 +86,13 @@ test("a design of several pots closes them, unless the user has chosen a waterin
   assert.equal(dressed(flower, many, of("Moon Jar")).water, "saucer");
   assert.equal(dressed({ ...jar, water: "cup" }, of("Moon Jar"), many).water, "cup");
 });
+
+test("the clearance is what a dovetail has around it", async () => {
+  const k = await freshKernel();
+  const slots = [0, 0.15, 0.4].map((aroundPlay) => {
+    const d = toDesign({ outline: OUTLINES.cylinder, around: 2, aroundPlay });
+    return group(k, d, 3).side.volume();
+  });
+  const [tight = 0, usual = 0, loose = 0] = slots;
+  assert.ok(tight > usual && usual > loose);
+});

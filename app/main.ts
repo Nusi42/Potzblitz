@@ -1045,6 +1045,11 @@ settings.append(
     }),
     number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
     number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
+    number("aroundPlay", t("Clearance of the joints"), {
+      unit: "mm",
+      step: 0.05,
+      ...only(grouped),
+    }),
   ),
   section(
     t("Grooves for filament"),

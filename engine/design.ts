@@ -206,6 +206,8 @@ export interface Design {
   aroundWide: number;
   /** How far the middle of each is out of its edge, as a part of their radius. */
   aroundOut: number;
+  /** Between a dovetail and its slot, on each side, in mm. */
+  aroundPlay: number;
   /** Without the hollow, for a slicer's vase mode. */
   solid: boolean;
   picture: Mark;
@@ -299,6 +301,7 @@ export const DEFAULTS: Design = {
   around: 0,
   aroundWide: 0.8,
   aroundOut: 0.2,
+  aroundPlay: 0.15,
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,
@@ -356,6 +359,7 @@ export const LIMITS = {
   around: [0, 8],
   aroundWide: [0.3, 1.5],
   aroundOut: [0, 0.7],
+  aroundPlay: [0, 0.5],
   legHeight: [15, 200],
   wall: [0.8, 8],
   floor: [0.8, 10],
