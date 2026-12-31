@@ -47,7 +47,7 @@ export const RIM: Names<Design["rim"]> = {
   ears: t("Ears"),
 };
 export const TEXTURE: Names<Design["texture"]> = {
-  none: t("Without"),
+  none: t("None"),
   ribs: t("Ribs"),
   flutes: t("Flutes"),
   pleats: t("Pleats"),
@@ -95,7 +95,7 @@ export const WATER: Names<Design["water"]> = {
   tubes: t("Glass tubes in a full pot"),
 };
 export const OPEN: Names<Design["open"]> = {
-  none: t("Without"),
+  none: t("None"),
   diamonds: t("Diamonds"),
   honeycomb: t("Honeycomb"),
   slots: t("Slots"),
@@ -103,7 +103,7 @@ export const OPEN: Names<Design["open"]> = {
   leaves: t("Leaves"),
 };
 export const LEGS: Names<Design["legs"]> = {
-  none: t("Without"),
+  none: t("None"),
   straight: t("Straight"),
   splayed: t("Splayed"),
 };
@@ -135,7 +135,7 @@ export const COLOUR_FROM: Names<Mark["colourFrom"]> = {
   picture: t("The picture itself"),
 };
 export const STRIPES: Names<Design["stripes"]> = {
-  none: t("Without"),
+  none: t("None"),
   rings: t("Rings"),
   waves: t("Waves"),
   upright: t("Upright"),

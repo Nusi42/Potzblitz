@@ -1,5 +1,6 @@
 // The page: settings on the left, the solid in 3D, and its file.
 import type { PartName } from "../engine/build.ts";
+import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import {
@@ -29,7 +30,9 @@ import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
 import { CREATOR } from "../kit/ui/creator.ts";
-import { button, byId, h } from "../kit/ui/dom.ts";
+import { brand } from "../kit/ui/brand.ts";
+import { exportArea, tooLarge } from "../kit/ui/export.ts";
+import { button, byId, byTag, h } from "../kit/ui/dom.ts";
 import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
 import { setDirection } from "../kit/ui/lang.ts";
@@ -66,6 +69,7 @@ import ownLicense from "../LICENSE?raw";
 import manifoldLicense from "../node_modules/manifold-3d/LICENSE?raw";
 
 setDirection(language);
+const named = brand(byTag("h1"), appIcon);
 const box = (id: string) => byId(id, HTMLElement);
 const icons = iconSet({
   link: {
@@ -249,15 +253,6 @@ const printing = h(
   side("bedDepth", t("Print bed depth")),
   priced.element,
 );
-/** Says which printer it is for, and leads to it in the menu. */
-const toPrinter = button(
-  "",
-  () => {
-    tools.openMenu(true);
-    printers.focus();
-  },
-  { id: "to-printer", "aria-haspopup": "true" },
-);
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: {
@@ -284,7 +279,13 @@ const tools = headTools(box("tools"), dress, {
   settings: [printing],
   more: [],
   about,
+  keys: [],
   say: toast,
+});
+/** Says which printer it is for, and leads to it in the menu. */
+const toPrinter = tools.printerButton(() => {
+  const { printer, bedWidth, bedDepth } = bed.now();
+  return printer || `${bedWidth} × ${bedDepth}\u00a0mm`;
 });
 
 /** What a row sets, for those that a closed group counts when they were changed. */
@@ -324,6 +325,16 @@ const drawn = (key: FigureKey, row: HTMLElement): HTMLElement => {
   row.dataset.key = key;
   return row;
 };
+/** Numbers that are counted up one by one; the others have a slider. */
+const FEW = new Set<string>([
+  "sides",
+  "tubes",
+  "legCount",
+  "bands",
+  "openRows",
+  "colours",
+  "times",
+]);
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   setting(
     drawn(
@@ -334,7 +345,13 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
         (v) => {
           state.change({ [key]: v });
         },
-        { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
+        {
+          min: LIMITS[key][0],
+          max: LIMITS[key][1],
+          step: 1,
+          ...(FEW.has(key) ? { count: t } : {}),
+          ...o,
+        },
       ),
     ),
     (d) => d[key],
@@ -519,7 +536,14 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
           (v) => {
             set({ [key]: v });
           },
-          { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
+          {
+            min: MARK_LIMITS[key][0],
+            max: MARK_LIMITS[key][1],
+            step: 1,
+            when,
+            ...(FEW.has(key) ? { count: t } : {}),
+            ...o,
+          },
         ),
       ),
       (d) => d[which][key],
@@ -793,13 +817,7 @@ settings.append(
         "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
       ),
     }),
-    rows.follows(
-      h("div", { class: "row" }, h("label", { for: "to-printer" }, t("Printer")), toPrinter),
-      () => {
-        const { printer, bedWidth, bedDepth } = bed.now();
-        toPrinter.textContent = printer || `${bedWidth} × ${bedDepth}\u00a0mm`;
-      },
-    ),
+    rows.row(t("Printer"), rows.follows(toPrinter.element, toPrinter.sync)),
   ),
   place,
   watering,
@@ -959,51 +977,31 @@ if (viewer) {
 // Opening a group shows its pictures.
 settings.addEventListener("toggle", drawTiles, true);
 
-const formats = h(
-  "select",
-  { "aria-label": t("File format"), title: t("File format") },
-  ...FORMATS.map((f) => h("option", { value: f }, f.toUpperCase())),
-);
-/** What the parts are saved as, and how they are looked at. */
-let format = FORMATS.find((f) => f === kept("Potzblitz.format")) ?? FORMATS[0];
-formats.value = format;
-formats.addEventListener("change", () => {
-  format = formats.value as Format;
-  keep("Potzblitz.format", format);
-});
-const save3d = button(
-  t("Export"),
-  () => {
-    act(async () => {
-      const done = busy(t("Building the parts…"));
-      save3d.disabled = true;
-      try {
-        const design = state.now;
-        const name = fileName();
-        const file = await writer.ask({ do: "save", design, name, format, bed: bed.now() });
-        saveFile(file);
-      } finally {
-        save3d.disabled = false;
-        done();
-      }
-    });
+const files = exportArea(byTag("footer"), {
+  t,
+  formats: FORMATS.map((value) => ({ value, label: value.toUpperCase() })),
+  storedAs: "Potzblitz.format",
+  name: {
+    get: () => state.now.name,
+    put: (name) => {
+      state.change({ name });
+    },
+    usual: ownName,
+    tip: t("File name"),
   },
-  { class: "main" },
-);
-const workName = h("input", {
-  type: "text",
-  id: "name",
-  dir: "auto",
-  maxlength: 60,
-  autocomplete: "off",
-  spellcheck: false,
-  "aria-label": t("File name"),
-  title: t("File name"),
+  act,
+  run: async (format: Format) => {
+    const done = busy(t("Building the parts…"));
+    try {
+      const design = state.now;
+      const name = fileName();
+      saveFile(await writer.ask({ do: "save", design, name, format, bed: bed.now() }));
+    } finally {
+      done();
+    }
+  },
+  first: undefined,
 });
-workName.addEventListener("input", () => {
-  state.change({ name: workName.value });
-});
-document.querySelector(".export")?.append(workName, formats, save3d);
 
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
@@ -1019,44 +1017,31 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
       return part ? [{ ...part, filament: of[i] ?? 0 }] : [];
     }),
   );
-  const swaps = changesText(filamentChanges(onBed, LAYER), t);
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
   const others = [
     ...new Set(
       parts.filter((p) => !ZONES.some((zone) => zone === p.name)).map((p) => names.PART[p.name]),
     ),
   ];
-  box("facts").replaceChildren(
-    h(
-      "span",
-      {},
-      [
-        size,
-        ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
-        ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
-      ].join(" · "),
-    ),
-    ...(others.length > 1
-      ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
-      : []),
-    h("span", { id: "taken" }, takenText(estimated(taken, layout.plates), price, t)),
-    ...(swaps ? [h("span", { id: "swaps" }, swaps)] : []),
-    ...(layout.tooLarge.length === 0
-      ? []
-      : [
-          h(
-            "span",
-            { class: "warning" },
-            t(
-              "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.",
-            ),
-          ),
-        ]),
-    ...problems.map((p) => h("span", { class: "warning" }, t(p))),
+  files.facts([
+    [
+      size,
+      ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
+      ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
+    ].join(" · "),
+    others.length > 1
+      ? [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · ")
+      : "",
+    takenText(estimated(taken, layout.plates), price, t),
+    changesText(filamentChanges(onBed, LAYER), t),
+  ]);
+  files.notes([
+    ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
+    ...problems.map((p) => ({ text: t(p), wrong: true })),
     ...(steep > STEEP
-      ? [h("span", { class: "warning" }, t("Some places lean out far and may need supports."))]
+      ? [{ text: t("Some places lean out far and may need supports."), wrong: false }]
       : []),
-  );
+  ]);
 }
 
 /** How often it was asked to show something. */
@@ -1064,30 +1049,6 @@ let asked = 0;
 /** What was built last, without the name, which changes nothing of it. */
 let shownFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
-/** Whether the front half is taken away, to look inside. */
-let isCut = false;
-const cutter = button(
-  t("Cut open"),
-  () => {
-    isCut = !isCut;
-    // The cut faces the front.
-    if (isCut) viewer?.look("home");
-    cutOpen();
-  },
-  { id: "cut" },
-);
-function cutOpen(): void {
-  const why =
-    view === "parts"
-      ? t("On the print bed nothing is cut open.")
-      : state.now.solid
-        ? t("In vase mode there is no hollow.")
-        : undefined;
-  cutter.disabled = why !== undefined;
-  cutter.title = why ?? t("Takes the front half away, to look inside");
-  cutter.setAttribute("aria-pressed", String(isCut && !why));
-  if (viewer) viewer.cut = isCut && !why ? [0, -1, 0, 0] : undefined;
-}
 const look = () => {
   if (!built || !viewer) return;
   const { solids, beds } = arranged(built.parts, view, bed.now(), state.now);
@@ -1098,7 +1059,7 @@ const look = () => {
     // On a bed those of all together say nothing.
     measured: view === "parts" ? "first" : "all",
   });
-  cutOpen();
+  looks.sync();
 };
 const views = h(
   "div",
@@ -1120,20 +1081,29 @@ const views = h(
     return element;
   }),
 );
-box("model").append(
-  h("div", { id: "views" }, views, cutter),
-  lookButtons(dress, {
-    canvas: box("view"),
-    keys: "digits",
-    look: (from) => viewer?.look(from),
-    plain: {
-      storedAs: "Potzblitz.plain",
-      show: (plain) => {
-        if (viewer) viewer.plain = plain;
-      },
+const looks = lookButtons(dress, {
+  canvas: box("view"),
+  keys: "digits",
+  look: (from) => viewer?.look(from),
+  plain: {
+    storedAs: "Potzblitz.plain",
+    show: (plain) => {
+      if (viewer) viewer.plain = plain;
     },
-  }).element,
-);
+  },
+  cut: {
+    open: (open) => {
+      if (viewer) viewer.cut = open ? [0, -1, 0, 0] : undefined;
+    },
+    why: () =>
+      view === "parts"
+        ? t("On the print bed nothing is cut open.")
+        : state.now.solid
+          ? t("In vase mode there is no hollow.")
+          : undefined,
+  },
+});
+box("model").append(h("div", { id: "views" }, views), looks.element);
 
 const still = page.steady(settings);
 function show(): void {
@@ -1143,9 +1113,8 @@ function show(): void {
   rows.sync(printing);
   tools.sync();
   inset.show();
-  document.title = state.now.name.trim() ? `${state.now.name.trim()} – Potzblitz` : "Potzblitz";
-  if (workName.value !== state.now.name) workName.value = state.now.name;
-  workName.placeholder = ownName();
+  named(state.now.name);
+  files.sync();
   const wanted = JSON.stringify({ ...state.now, name: "", bed: bed.now() });
   if (wanted === shownFor) return;
   shownFor = wanted;

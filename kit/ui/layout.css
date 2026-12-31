@@ -35,13 +35,45 @@ footer {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 14px;
+  max-height: 40dvh;
+  overflow-y: auto;
   padding: 10px 14px;
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
+/* With a button of the program's own at the beginning. */
+footer:has(> button) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
 .export {
   display: flex;
   gap: 6px;
+}
+#facts {
+  display: grid;
+  align-content: center;
+  /* Two lines from the start, so that the view keeps its size. */
+  min-height: 2.8em;
+}
+#notes {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+#notes:empty {
+  display: none;
+}
+#notes .failed {
+  color: var(--wrong);
+}
+#notes .lead {
+  min-height: 0;
+  padding: 1px 8px;
+  color: var(--text);
+}
+#name {
+  width: 170px;
+  min-width: 0;
 }
 /* A phone: the stage on top, the settings below it. */
 @media (max-width: 760px) {
@@ -58,5 +90,19 @@ footer {
   }
   footer {
     grid-template-columns: minmax(0, 1fr);
+  }
+  footer:has(> button) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  footer:has(> button) > #facts {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+  #facts {
+    min-height: 0;
+    font-size: 12px;
+  }
+  #name {
+    flex: 1;
   }
 }

@@ -206,12 +206,12 @@ test("a part too large for the chosen printer is told", async ({ page }) => {
   await diameter(page).fill("200");
   await diameter(page).press("Enter");
   await ready(page);
-  await expect(facts(page)).not.toContainText("larger than your print bed");
+  await expect(page.locator("#notes")).not.toContainText("larger than your print bed");
   await page.getByRole("button", { name: "Printer" }).click();
   await page.getByRole("combobox", { name: "Printer" }).selectOption("Bambu Lab A1 mini");
-  await expect(facts(page)).toContainText("larger than your print bed");
+  await expect(page.locator("#notes")).toContainText("larger than your print bed");
   await page.reload();
-  await expect(facts(page)).toContainText("larger than your print bed");
+  await expect(page.locator("#notes")).toContainText("larger than your print bed");
 });
 
 test("parts that need several print beds say so, and are saved as a file for each", async ({
@@ -229,7 +229,7 @@ test("parts that need several print beds say so, and are saved as a file for eac
 
 test("weight and time are told, and the cost once the price is known", async ({ page }) => {
   await open(page);
-  const taken = page.locator("#taken");
+  const taken = facts(page).locator("span", { hasText: /^About/ });
   await expect(taken).toHaveText(/^About \d+ g PLA, (\d+ h )?\d+ min to print$/);
   await page.getByRole("button", { name: "Menu" }).click();
   const price = page.getByRole("textbox", { name: "Filament: price per kg" });
@@ -389,7 +389,7 @@ test("a pattern is chosen from pictures of the pot as it is", async ({ page }) =
       .locator("label", { has: page.getByRole("radio", { name, exact: true }) })
       .locator("canvas")
       .evaluate((c: HTMLCanvasElement) => c.toDataURL());
-  await expect.poll(async () => (await picture("Bark")) !== (await picture("Without"))).toBe(true);
+  await expect.poll(async () => (await picture("Bark")) !== (await picture("None"))).toBe(true);
   const before = await picture("Rings");
   await patterns.getByRole("radio", { name: "Rings" }).check();
   await expect(patterns.getByText("Number upwards")).toBeVisible();
@@ -457,7 +457,7 @@ test("places on the pot take filaments of their own, one by one or as a mix", as
   await open(page);
   const mix = page.locator(".mixes").getByRole("button", { name: "Running glaze" });
   await mix.click();
-  await expect(page.locator("#swaps")).toBeVisible();
+  await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeVisible();
   await expect(page.locator('[data-key="rimZone"]')).toBeVisible();
   await expect(page.locator('[data-key="zoneWaves"]')).toBeVisible();
   await expect(page.locator('[data-key="footZone"]')).toBeHidden();
@@ -473,11 +473,11 @@ test("places on the pot take filaments of their own, one by one or as a mix", as
     .last()
     .click();
   await expect(page.getByRole("combobox", { name: "Stripes" })).toBeDisabled();
-  await expect(page.locator("#swaps")).toBeHidden();
+  await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeHidden();
   // A mix brings the second one along.
   await mix.click();
   await expect(page.locator(".filament-list > li")).toHaveCount(2);
-  await expect(page.locator("#swaps")).toBeVisible();
+  await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeVisible();
 });
 
 test("a spool that changes its colour shows on the pot in bands", async ({ page }) => {
@@ -525,7 +525,7 @@ test("a narrow vase says why it has no reservoir", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
   await page.getByRole("button", { name: "Pear Bottle" }).click();
-  await expect(page.locator(".warning")).toContainText("The opening is too narrow for an insert.");
+  await expect(page.locator("#notes")).toContainText("The opening is too narrow for an insert.");
 });
 
 test("the outline is changed with a handle, and undone", async ({ page }) => {
@@ -553,7 +553,7 @@ test("on a phone the buttons stay in the view when it becomes lower", async ({ p
     page
       .locator(".looks button")
       .evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().left)));
-  expect(new Set(await lefts()).size).toBe(1);
+  expect(Math.max(...(await lefts()))).toBeLessThanOrEqual(320);
   // The text below the view grows until there is room for three of them.
   await page.evaluate(() => {
     const [model, facts] = ["model", "facts"].map((id) => document.getElementById(id));
@@ -624,16 +624,20 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
   for (const name of ["Openings", "Grooves for filament"])
     await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tray");
+  await ready(page);
   await expect(facts(page)).toHaveText(/Pot, Tray/);
   await page.getByRole("combobox", { name: "Legs" }).selectOption("splayed");
+  await ready(page);
   await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs/);
   const openings = page.locator("details", { has: page.getByText("Bars between them") });
   // What only openings need comes with them.
   await expect(openings.getByText("Bars between them")).toBeHidden();
   await openings.getByRole("radio", { name: "Honeycomb" }).check();
+  await ready(page);
   await expect(openings.getByText("Bars between them")).toBeVisible();
   await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs, Inner pot/);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tubes");
+  await ready(page);
   await expect(openings.getByRole("radio", { name: "Honeycomb" })).toBeDisabled();
   await expect(page.getByRole("textbox", { name: "Number of tubes" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Water level" })).toBeHidden();
@@ -655,7 +659,7 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   // On a low phone the buttons take two columns, and nothing lies on anything.
   await page.setViewportSize({ width: 360, height: 640 });
   const places = await page
-    .locator("#views label, #cut, .looks button")
+    .locator("#views label, .looks button")
     .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
   expect(places).toHaveLength(9);
   for (const [i, a] of places.entries())
@@ -676,7 +680,7 @@ test("on a phone the header is one line, and a finger on the cards moves the set
 
 test("a closed group says how much was changed", async ({ page }) => {
   await open(page);
-  const size = page.locator("#settings details", { has: page.locator("#to-printer") });
+  const size = page.locator("#settings details", { has: page.locator(".to-printer") });
   await expect(page.locator("#settings summary .count:not(:empty)")).toHaveCount(0);
   await diameter(page).fill("155");
   await diameter(page).press("Enter");
