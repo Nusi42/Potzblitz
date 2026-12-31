@@ -207,7 +207,6 @@
   "All filaments in turn": "Lần lượt mọi sợi nhựa",
   "Width": "Độ rộng",
   "Turns around the pot": "Số vòng quanh chậu",
-  "Filament changes with one nozzle: about {0}": "Số lần đổi sợi với một đầu phun: khoảng {0}",
   "Upright": "Dọc",
   "Checks": "Ô vuông",
   "Drips": "Giọt chảy",
@@ -223,7 +222,6 @@
   "Sunset": "Hoàng hôn",
   "Ocean": "Đại dương",
   "Forest": "Rừng",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Số lần đổi sợi với một đầu phun: khoảng {0}, thêm {1} g và {2} giờ",
   "Drop a design or a picture": "Thả một thiết kế hoặc hình ảnh",
   "Plant pots of several kinds, made with this program": "Nhiều loại chậu cây, làm bằng chương trình này"
 }

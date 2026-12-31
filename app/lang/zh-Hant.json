@@ -207,7 +207,6 @@
   "All filaments in turn": "所有線材輪流",
   "Width": "寬度",
   "Turns around the pot": "繞花盆圈數",
-  "Filament changes with one nozzle: about {0}": "單噴嘴換料次數：約 {0}",
   "Upright": "直條",
   "Checks": "格子",
   "Drips": "流滴",
@@ -223,7 +222,6 @@
   "Sunset": "日落",
   "Ocean": "海洋",
   "Forest": "森林",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "單噴嘴換料次數：約 {0}，另需 {1} g 和 {2} 小時",
   "Drop a design or a picture": "拖放設計或圖片",
   "Plant pots of several kinds, made with this program": "用本程式製作的多種花盆"
 }

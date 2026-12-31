@@ -207,7 +207,6 @@
   "All filaments in turn": "Alla filament i tur och ordning",
   "Width": "Bredd",
   "Turns around the pot": "Varv runt krukan",
-  "Filament changes with one nozzle: about {0}": "Filamentbyten med ett munstycke: ungefär {0}",
   "Upright": "Lodräta",
   "Checks": "Rutor",
   "Drips": "Droppar",
@@ -223,7 +222,6 @@
   "Sunset": "Solnedgång",
   "Ocean": "Hav",
   "Forest": "Skog",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Filamentbyten med ett munstycke: ungefär {0}, {1} g och {2} h extra",
   "Drop a design or a picture": "Släpp en design eller en bild",
   "Plant pots of several kinds, made with this program": "Krukor av flera slag, gjorda med det här programmet"
 }

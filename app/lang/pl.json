@@ -207,7 +207,6 @@
   "All filaments in turn": "Wszystkie filamenty po kolei",
   "Width": "Szerokość",
   "Turns around the pot": "Obroty wokół doniczki",
-  "Filament changes with one nozzle: about {0}": "Zmiany filamentu z jedną dyszą: około {0}",
   "Upright": "Pionowe",
   "Checks": "Kratka",
   "Drips": "Krople",
@@ -223,7 +222,6 @@
   "Sunset": "Zachód słońca",
   "Ocean": "Ocean",
   "Forest": "Las",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Zmiany filamentu z jedną dyszą: około {0}, dodatkowo {1} g i {2} h",
   "Drop a design or a picture": "Upuść projekt lub obraz",
   "Plant pots of several kinds, made with this program": "Różne doniczki wykonane tym programem"
 }

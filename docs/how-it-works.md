@@ -122,7 +122,7 @@ their group is open, and anew when the pot has changed.
 Places on the pot can have filaments of their own (`engine/zones.ts`): what stands out of the pattern, the
 rim, the foot, the inside, and stripes. Each is cut out of the finished pot, in this order, and becomes a
 body that lies in the rest without a gap. How often a printer with one nozzle changes the filament is counted layer
-by layer (`changes` in `engine/takes.ts`).
+by layer (`filamentChanges` of the kit).
 
 A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
 

@@ -64,5 +64,7 @@
   "Finish": "Povrch",
   "Matt": "Matný",
   "Silk": "Hedvábný",
-  "Translucent": "Průsvitný"
+  "Translucent": "Průsvitný",
+  "Filament changes with one nozzle: about {0}": "Výměny filamentu s jednou tryskou: asi {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Výměny filamentu s jednou tryskou: asi {0}, navíc {1} g a {2} h"
 }

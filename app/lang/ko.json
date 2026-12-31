@@ -207,7 +207,6 @@
   "All filaments in turn": "모든 필라멘트 차례로",
   "Width": "너비",
   "Turns around the pot": "화분을 도는 횟수",
-  "Filament changes with one nozzle: about {0}": "노즐 하나일 때 필라멘트 교체: 약 {0}회",
   "Upright": "세로",
   "Checks": "체크",
   "Drips": "흘러내림",
@@ -223,7 +222,6 @@
   "Sunset": "노을",
   "Ocean": "바다",
   "Forest": "숲",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "노즐 하나일 때 필라멘트 교체: 약 {0}회, {1} g와 {2}시간 추가",
   "Drop a design or a picture": "디자인이나 그림을 놓으세요",
   "Plant pots of several kinds, made with this program": "이 프로그램으로 만든 여러 가지 화분"
 }

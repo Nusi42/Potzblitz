@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { recordings } from "../../kit/config/playwright.ts";
+import { GPU, recordings } from "../../kit/config/playwright.ts";
 
-export default defineConfig(recordings);
+// The look of a print is slow without a graphics card.
+export default defineConfig(recordings, { use: { launchOptions: GPU } });

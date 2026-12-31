@@ -5,7 +5,6 @@ import { build } from "../engine/build.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { worn } from "../engine/filaments.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
-import { changes } from "../engine/takes.ts";
 import { mixed, MIXES, type Mix } from "../engine/zones.ts";
 
 const three = [
@@ -86,22 +85,4 @@ test("every mix gives a pot of several filaments, and leaves nothing of the mix 
       mix,
     );
   }
-});
-
-test("filament changes are counted by layer", () => {
-  const box = (low: number, high: number, filament: number) => {
-    const positions = new Float32Array(
-      [low, high].flatMap((z) => [0, 0, z, 9, 0, z, 9, 9, z, 0, 9, z]),
-    );
-    const triangles = new Uint32Array([
-      ...[0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4],
-      ...[1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7],
-    ]);
-    return { positions, triangles, filament };
-  };
-  assert.equal(changes([[box(0, 10, 0)]], 0.2), 0);
-  assert.equal(changes([[box(0, 10, 0), box(10, 20, 1)]], 0.2), 1);
-  // Both in each of ten layers: one change in each.
-  assert.equal(changes([[box(0, 2, 0), box(0, 2, 1)]], 0.2), 10);
-  assert.equal(changes([[box(0, 2, 0)], [box(0, 2, 1)]], 0.2), 0);
 });

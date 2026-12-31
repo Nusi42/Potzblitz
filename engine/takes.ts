@@ -61,38 +61,3 @@ export function taken(parts: readonly Part[], d: Look): Taken {
 /** Each print bed is a print of its own, with its time to heat up. */
 export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate =>
   estimate(laid, beds, laid / (60 * minutes));
-
-/** What one change of the filament takes, as Bambu Studio said about four pots with 12 to 642. */
-export const CHANGE = { grams: 0.4, minutes: 1.9 };
-
-/** How often a printer with one nozzle changes the filament on the beds: things that lie on
- * them, each in bodies with the number of their filament. */
-export function changes(
-  beds: readonly (readonly (Triangles & { filament: number })[])[],
-  layer: number,
-): number {
-  let sum = 0;
-  for (const bodies of beds) {
-    if (new Set(bodies.map((b) => b.filament)).size < 2) continue;
-    // Which filaments each layer has, a bit for each.
-    const has: number[] = [];
-    for (const { positions: p, triangles: t, filament } of bodies)
-      for (let i = 0; i < t.length; i += 3) {
-        const z = [0, 1, 2].map((k) => p[3 * (t[i + k] ?? 0) + 2] ?? 0);
-        const to = Math.max(...z) / layer - 0.5;
-        // A closed body is in a layer where a triangle goes through its middle.
-        for (let n = Math.max(0, Math.ceil(Math.min(...z) / layer - 0.5)); n < to; n++)
-          has[n] = (has[n] ?? 0) | (1 << filament);
-      }
-    // It goes on with the filament it ended with, where the next layer has that.
-    let last = 0;
-    for (const now of has) {
-      if (!now) continue;
-      const all = Array.from({ length: 31 }, (_, i) => 1 << i).filter((bit) => now & bit);
-      sum += all.length - (last === 0 || now & last ? 1 : 0);
-      const ends = all.filter((bit) => bit !== last || all.length === 1);
-      last = ends.at(-1) ?? 0;
-    }
-  }
-  return sum;
-}

@@ -207,7 +207,6 @@
   "All filaments in turn": "Усі філаменти по черзі",
   "Width": "Ширина",
   "Turns around the pot": "Оберти навколо горщика",
-  "Filament changes with one nozzle: about {0}": "Змін філаменту з одним соплом: близько {0}",
   "Upright": "Вертикальні",
   "Checks": "Клітинка",
   "Drips": "Патьоки",
@@ -223,7 +222,6 @@
   "Sunset": "Захід сонця",
   "Ocean": "Океан",
   "Forest": "Ліс",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Змін філаменту з одним соплом: близько {0}, ще {1} г і {2} год",
   "Drop a design or a picture": "Перетягніть сюди проєкт або зображення",
   "Plant pots of several kinds, made with this program": "Горщики різних видів, зроблені цією програмою"
 }

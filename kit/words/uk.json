@@ -64,5 +64,7 @@
   "Finish": "Поверхня",
   "Matt": "Матова",
   "Silk": "Шовкова",
-  "Translucent": "Напівпрозора"
+  "Translucent": "Напівпрозора",
+  "Filament changes with one nozzle: about {0}": "Змін філаменту з одним соплом: близько {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Змін філаменту з одним соплом: близько {0}, ще {1} г і {2} год"
 }

@@ -64,5 +64,7 @@
   "Finish": "Wykończenie",
   "Matt": "Matowe",
   "Silk": "Jedwabiste",
-  "Translucent": "Półprzezroczyste"
+  "Translucent": "Półprzezroczyste",
+  "Filament changes with one nozzle: about {0}": "Zmiany filamentu z jedną dyszą: około {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Zmiany filamentu z jedną dyszą: około {0}, dodatkowo {1} g i {2} h"
 }

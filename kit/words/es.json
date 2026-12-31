@@ -64,5 +64,7 @@
   "Finish": "Acabado",
   "Matt": "Mate",
   "Silk": "Seda",
-  "Translucent": "Translúcido"
+  "Translucent": "Translúcido",
+  "Filament changes with one nozzle: about {0}": "Cambios de filamento con una boquilla: unos {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Cambios de filamento con una boquilla: unos {0}, con {1} g y {2} h más"
 }

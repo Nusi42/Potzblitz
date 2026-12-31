@@ -39,7 +39,7 @@ const mix = (page: Page, name: string) =>
 test("hero", async ({ page }) => {
   const r = await open(page, { outline: TUB, texture: "none", filaments: FOUR, style: "Plain" });
   await r.start(700);
-  await r.click(tile(page, "From above", "Flower"), 600);
+  await r.click(tile(page, "Shape", "Flower"), 600);
   await r.slide(slider(page, "twist"), 110, 700);
   await r.click(tile(page, "Rim", "Waves"), 600);
   await r.click(mix(page, "Spiral"), 900);

@@ -207,7 +207,6 @@
   "All filaments in turn": "すべてのフィラメントを順番に",
   "Width": "幅",
   "Turns around the pot": "鉢を回る回数",
-  "Filament changes with one nozzle: about {0}": "ノズル1つでのフィラメント交換：約{0}回",
   "Upright": "縦",
   "Checks": "市松",
   "Drips": "しずく",
@@ -223,7 +222,6 @@
   "Sunset": "夕焼け",
   "Ocean": "海",
   "Forest": "森",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "ノズル1つでのフィラメント交換：約{0}回、さらに{1} gと{2}時間",
   "Drop a design or a picture": "デザインか画像をドロップ",
   "Plant pots of several kinds, made with this program": "このプログラムで作ったいろいろな植木鉢"
 }

@@ -64,5 +64,7 @@
   "Finish": "Ytfinish",
   "Matt": "Matt",
   "Silk": "Silke",
-  "Translucent": "Genomlysande"
+  "Translucent": "Genomlysande",
+  "Filament changes with one nozzle: about {0}": "Filamentbyten med ett munstycke: ungefär {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Filamentbyten med ett munstycke: ungefär {0}, {1} g och {2} h extra"
 }

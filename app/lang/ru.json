@@ -207,7 +207,6 @@
   "All filaments in turn": "Все филаменты по очереди",
   "Width": "Ширина",
   "Turns around the pot": "Обороты вокруг горшка",
-  "Filament changes with one nozzle: about {0}": "Смен филамента с одним соплом: около {0}",
   "Upright": "Вертикальные",
   "Checks": "Клетка",
   "Drips": "Потёки",
@@ -223,7 +222,6 @@
   "Sunset": "Закат",
   "Ocean": "Океан",
   "Forest": "Лес",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Смен филамента с одним соплом: около {0}, ещё {1} г и {2} ч",
   "Drop a design or a picture": "Перетащите сюда проект или картинку",
   "Plant pots of several kinds, made with this program": "Горшки разных видов, сделанные этой программой"
 }

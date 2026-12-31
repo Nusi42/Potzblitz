@@ -64,5 +64,7 @@
   "Finish": "표면 질감",
   "Matt": "무광",
   "Silk": "실크",
-  "Translucent": "반투명"
+  "Translucent": "반투명",
+  "Filament changes with one nozzle: about {0}": "노즐 하나일 때 필라멘트 교체: 약 {0}회",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "노즐 하나일 때 필라멘트 교체: 약 {0}회, {1} g와 {2}시간 추가"
 }

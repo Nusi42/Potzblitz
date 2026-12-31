@@ -38,11 +38,12 @@ import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
-import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
+import { changesText, onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
-import { CHANGE, changes, estimated } from "../engine/takes.ts";
+import { estimated } from "../engine/takes.ts";
+import { filamentChanges } from "../kit/print/estimate.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
@@ -924,18 +925,6 @@ workName.addEventListener("input", () => {
 });
 document.querySelector(".export")?.append(workName, formats, save3d);
 
-/** How often the filament is changed, and what that takes where it is much. */
-function swapped(times: number): string {
-  const hours = Math.round((times * CHANGE.minutes) / 60);
-  return hours < 1
-    ? t("Filament changes with one nozzle: about {0}", times)
-    : t(
-        "Filament changes with one nozzle: about {0}, for {1} g and {2} h more",
-        times,
-        Number((times * CHANGE.grams).toPrecision(2)),
-        hours,
-      );
-}
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
@@ -950,7 +939,7 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
       return part ? [{ ...part, filament: of[i] ?? 0 }] : [];
     }),
   );
-  const swaps = Number(changes(onBed, LAYER).toPrecision(2));
+  const swaps = changesText(filamentChanges(onBed, LAYER), t);
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
   const others = [
     ...new Set(
@@ -971,7 +960,7 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
       ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
       : []),
     h("span", { id: "taken" }, takenText(estimated(taken, layout.plates), price, t)),
-    ...(swaps < 1 ? [] : [h("span", { id: "swaps" }, swapped(swaps))]),
+    ...(swaps ? [h("span", { id: "swaps" }, swaps)] : []),
     ...(layout.tooLarge.length === 0
       ? []
       : [

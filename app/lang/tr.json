@@ -207,7 +207,6 @@
   "All filaments in turn": "Tüm filamentler sırayla",
   "Width": "Genişlik",
   "Turns around the pot": "Saksı çevresinde tur",
-  "Filament changes with one nozzle: about {0}": "Tek nozulla filament değişimi: yaklaşık {0}",
   "Upright": "Dikey",
   "Checks": "Kareler",
   "Drips": "Damlalar",
@@ -223,7 +222,6 @@
   "Sunset": "Gün batımı",
   "Ocean": "Okyanus",
   "Forest": "Orman",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Tek nozulla filament değişimi: yaklaşık {0}, {1} g ve {2} sa fazlası",
   "Drop a design or a picture": "Bir tasarım ya da resim bırakın",
   "Plant pots of several kinds, made with this program": "Bu programla yapılmış çeşitli saksılar"
 }

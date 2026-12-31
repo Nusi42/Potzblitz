@@ -64,5 +64,7 @@
   "Finish": "Oberfläche",
   "Matt": "Matt",
   "Silk": "Seidenglanz",
-  "Translucent": "Durchscheinend"
+  "Translucent": "Durchscheinend",
+  "Filament changes with one nozzle: about {0}": "Filamentwechsel mit einer Düse: etwa {0}",
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Filamentwechsel mit einer Düse: etwa {0}, dafür {1} g und {2} h mehr"
 }

@@ -207,7 +207,6 @@
   "All filaments in turn": "Tous les filaments à tour de rôle",
   "Width": "Largeur",
   "Turns around the pot": "Tours autour du pot",
-  "Filament changes with one nozzle: about {0}": "Changements de filament avec une buse : environ {0}",
   "Upright": "Verticales",
   "Checks": "Damier",
   "Drips": "Coulures",
@@ -223,7 +222,6 @@
   "Sunset": "Coucher de soleil",
   "Ocean": "Océan",
   "Forest": "Forêt",
-  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Changements de filament avec une buse : environ {0}, soit {1} g et {2} h de plus",
   "Drop a design or a picture": "Déposez un modèle ou une image",
   "Plant pots of several kinds, made with this program": "Pots de plusieurs sortes, faits avec ce programme"
 }
