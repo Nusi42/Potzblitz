@@ -123,7 +123,7 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
   filament by hand, each one gets a print bed of its own
 - **23 languages**, light and dark, undo for everything
 
-The parts fit each other by calculation, but nobody has test-printed them yet. Begin with a small one, and
+The joints of pots that join were tried in print with the fit test; all other parts fit by calculation only. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,
 [tell us](https://github.com/Nusi42/Potzblitz/issues).
 

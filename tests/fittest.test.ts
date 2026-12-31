@@ -44,7 +44,7 @@ test("its files are named by the clearance, and are printed in one filament", as
   const bed = { bedWidth: 220, bedDepth: 220 };
   const parts = fitTest(k, d);
   const names = [...(await unzip((await fileOf("stl", "Fit", parts, bed, d)).bytes)).keys()];
-  const values = [0.05, 0.1, 0.15, 0.2, 0.25].map((v) => `Fit clearance ${v}.stl`);
+  const values = [0, 0.05, 0.1, 0.15, 0.2].map((v) => `Fit clearance ${v}.stl`);
   assert.deepEqual(names, ["Fit dovetail.stl", ...values]);
   assert.equal(
     (await fileOf("3mf", "Fit", parts, { ...bed, oneFilament: true }, d)).name,

@@ -319,7 +319,7 @@ export const DEFAULTS: Design = {
   around: 0,
   aroundWide: 0.8,
   aroundOut: 0.2,
-  aroundPlay: 0.15,
+  aroundPlay: 0.1,
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,

@@ -9,7 +9,7 @@ const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Desig
 
 /** What the pot is for and how it is printed. */
 const KEPT = [
-  ...["name", "use", "material", "wall", "floor", "solid"],
+  ...["name", "use", "material", "aroundPlay", "wall", "floor", "solid"],
   ...["picture", "text", "tubes", "tubeWidth", "legs", "legCount", "legHeight"],
 ] as readonly (keyof Design)[];
 /** How it is watered: a few designs bring what they need. */

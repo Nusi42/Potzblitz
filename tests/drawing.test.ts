@@ -132,6 +132,9 @@ test("a design brings its colours, unless the user has filaments of their own", 
   // So do places the user chose, on a design that has none itself.
   const dipped = { ...plainOne, footZone: 0.4, wears: { ...plainOne.wears, foot: 1 } };
   assert.equal(dressed(dipped, plainOne, styled("Moon Jar")).wears.foot, 1);
+  // What suits the printer stays, too.
+  const fits = { ...plainOne, aroundPlay: 0.05 };
+  assert.equal(dressed(fits, plainOne, styled("Daisy Chain")).aroundPlay, 0.05);
   // A drawing is never lost.
   assert.deepEqual(dressed(drawn({}), plainOne, styled("Doric")).drawing, drawn({}).drawing);
 });

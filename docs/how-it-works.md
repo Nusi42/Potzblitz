@@ -131,11 +131,12 @@ so **every pot is closed by itself** and no seam has to hold water. That is how 
 one large pot of glued pieces would hold water only as long as its seams do.
 
 Dovetails on the middle pot, 14 mm high, slide into slots in the others from above: the cut therefore never gets
-narrower going up. They sit where the pot is widest, begin by 45°, and have 0.15 mm of play on each side. In
-prints of KrimsKramsBoxMaker, walls went into slots by hand and held at 0.15, not at 0.1, and were loose from about 0.2. It is a
-setting, since printers differ. The first layers, which are pressed wide, stay 0.3 mm further away. The wall is thicker around the
+narrower going up. They sit where the pot is widest, begin by 45°, and have 0.1 mm of play on each side. In a fit test,
+printed in PLA on one printer, a dovetail went all the way down at every value: at 0.05 with a slight drag of the layers and no wobble,
+at 0.1 smoothly with a trace of it, and from 0.15 on it was loose. The usual value is 0.1 since two dovetails have to go in at once. It is a
+setting that stays with the user from design to design, since printers differ. The first layers, which are pressed wide, stay 0.3 mm further away. The wall is thicker around the
 slots, inside. Tests put groups together, lift them, pull them, and make sure that no slot goes through.
-**How well they slide has not been tried in print yet.**
+**Whole pots have not been put together in print yet.**
 
 `engine/fittest.ts` makes a small print to find the clearance: one dovetail, and its slot with five clearances
 around the one that is set, each written on its piece. Both come from the function that makes those of the pots,
