@@ -462,9 +462,10 @@ const filaments = filamentList({
   t,
   all: () => state.now.filaments,
   change: changeFilament,
-  add: () => {
-    state.change({ filaments: [...state.now.filaments, plain(CREAM)] });
+  added: (colour) => {
+    state.change({ filaments: [...state.now.filaments, plain(colour)] });
   },
+  bare: undefined,
   remove: (i) => {
     const wears = Object.fromEntries(
       Object.entries(state.now.wears).map(([part, n]) => [
@@ -990,7 +991,6 @@ const files = exportArea(byTag("footer"), {
       state.change({ name });
     },
     usual: ownName,
-    tip: t("File name"),
   },
   act,
   run: async (format: Format) => {
