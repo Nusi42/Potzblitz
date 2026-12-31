@@ -1013,6 +1013,52 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   await expect(said).toBeVisible();
 });
 
+test("quick strokes and pulls are taken back one by one", async ({ page }) => {
+  await open(page);
+  await page.locator("#settings summary", { hasText: /^Shape$/ }).click();
+  await page.locator("#settings summary", { hasText: /^Pattern$/ }).click();
+  await page.getByRole("radio", { name: "My own" }).check({ force: true });
+  await ready(page);
+  const undo = page.getByRole("button", { name: "Undo" });
+  const clear = page.getByRole("button", { name: "Clear" });
+  const canvas = page.locator("canvas.drawing");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("no canvas");
+  for (const y of [0.4, 0.6]) {
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * y, { steps: 3 });
+    await page.mouse.up();
+  }
+  await clear.click();
+  await expect(clear).toBeDisabled();
+  // Back come both strokes, then only the first, then none.
+  await undo.click();
+  await expect(clear).toBeEnabled();
+  await undo.click();
+  await expect(clear).toBeEnabled();
+  await undo.click();
+  await expect(clear).toBeDisabled();
+  const value = (n: number) =>
+    page.getByRole("slider", { name: `Outline ${n}`, exact: true }).getAttribute("aria-valuenow");
+  const before = [await value(3), await value(7)];
+  for (const n of [3, 7]) {
+    const dot = page.getByRole("slider", { name: `Outline ${n}`, exact: true });
+    await dot.scrollIntoViewIfNeeded();
+    const at = await dot.boundingBox();
+    if (!at) throw new Error("no dot");
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x - 12, at.y + at.height / 2, { steps: 2 });
+    await page.mouse.up();
+  }
+  await expect.poll(() => value(7)).not.toBe(before[1]);
+  await undo.click();
+  await expect.poll(() => value(7)).toBe(before[1]);
+  expect(await value(3)).not.toBe(before[0]);
+});
+
 test("a text behind a low pot stays on the drawing when the pot grows and shrinks", async ({
   page,
 }) => {

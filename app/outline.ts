@@ -10,7 +10,8 @@ const [WIDE, HIGH, EDGE] = [240, 170, 10];
 export function outlineEditor(o: {
   label: string;
   get: () => Design;
-  put: (outline: number[]) => void;
+  /** Changes under the same tag that follow each other at once are one step to undo; "" is one of its own. */
+  put: (outline: number[], tag: string) => void;
 }) {
   const box = h("div", { class: "outline" });
   const element = h(
@@ -21,10 +22,10 @@ export function outlineEditor(o: {
   );
   const half = WIDE / 2 - EDGE;
   const y = (v: number) => HIGH - EDGE - v * (HIGH - 2 * EDGE);
-  const set = (i: number, r: number) => {
+  const set = (i: number, r: number, tag: string) => {
     const outline = [...o.get().outline];
     outline[i] = Math.min(1, Math.max(NARROWEST, Number(r.toFixed(3))));
-    o.put(outline);
+    o.put(outline, tag);
   };
   /** The corners of the body, seen from the front. */
   const around = (design: Design) => {
@@ -67,7 +68,7 @@ export function outlineEditor(o: {
         const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
         if (way === undefined) return;
         e.preventDefault();
-        set(i, r + way * 0.02);
+        set(i, r + way * 0.02, `outline.${i}`);
       });
       root.append(handle);
       knots.push(handle);
@@ -101,7 +102,7 @@ export function outlineEditor(o: {
         },
         (letGo) => {
           held = false;
-          if (letGo && now !== r) set(i, now);
+          if (letGo && now !== r) set(i, now, "");
           show();
         },
       );

@@ -122,7 +122,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
   there. That is a cautious calculation and not a promise; never hang a pot above people
 - **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ; if you change the
   filament by hand, each one gets a print bed of its own
-- **23 languages**, light and dark, undo for everything
+- **23 languages**, millimetres or inches, light and dark, undo for everything
 
 Joined pots, trays, the reservoir, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,

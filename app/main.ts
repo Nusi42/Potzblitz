@@ -839,14 +839,15 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
 const outline = outlineEditor({
   label: t("Outline"),
   get: () => state.now,
-  put: (o) => {
-    state.change({ outline: o });
+  put: (outline, tag) => {
+    state.change({ outline }, tag);
   },
 });
 const drawing = drawingEditor({
   get: () => state.now,
+  // Each stroke is a step of its own, however soon the next one follows.
   put: (part) => {
-    state.change(part);
+    state.change(part, "");
   },
 });
 const settings = box("settings");
