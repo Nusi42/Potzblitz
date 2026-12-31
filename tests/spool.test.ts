@@ -58,7 +58,7 @@ test("the colour goes on along the spool, over all parts and beds", () => {
 test("a design keeps such a filament, and refuses what is none", () => {
   const { cycle, metres } = SPOOLS.rainbow;
   const [f] = toDesign({ filaments: [{ colour: "#E03A3E", cycle, metres }] }).filaments;
-  assert.deepEqual(f, { name: "", colour: "#e03a3e", cycle: [...cycle], metres });
+  assert.deepEqual(f, { name: "", colour: "#e03a3e", cycle: [...cycle], metres, finish: "matt" });
   const [odd] = toDesign({
     filaments: [{ colour: "#112233", cycle: ["red", 3], metres: -5 }],
   }).filaments;

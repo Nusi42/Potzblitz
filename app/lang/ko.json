@@ -5,7 +5,6 @@
   "Export": "내보내기",
   "File format": "파일 형식",
   "Building the parts…": "부품을 만드는 중…",
-  "Drop a file here": "여기에 파일을 놓으세요",
   "Kind of design": "디자인 종류",
   "All designs": "모든 디자인",
   "In vase mode there is no hollow.": "꽃병 모드에는 빈 공간이 없습니다.",
@@ -224,9 +223,7 @@
   "Sunset": "노을",
   "Ocean": "바다",
   "Forest": "숲",
-  "Colour {0} of {1}": "색 {0}/{1}",
-  "Take this colour out": "이 색 삭제",
-  "It changes its colour…": "여기서 색이 바뀝니다…",
-  "Add a colour": "색 추가",
-  "Length of a colour": "색 하나의 길이"
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "노즐 하나일 때 필라멘트 교체: 약 {0}회, {1} g와 {2}시간 추가",
+  "Drop a design or a picture": "디자인이나 그림을 놓으세요",
+  "Plant pots of several kinds, made with this program": "이 프로그램으로 만든 여러 가지 화분"
 }

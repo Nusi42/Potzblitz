@@ -90,7 +90,10 @@ holds the user's filaments and which part is printed in which; they keep their n
 A picture is split into these filaments, or into colours of its own, which come after them.
 The parts lie on as few beds of the chosen printer as they need (`kit/print/plates.ts`), and each
 bed is a 3MF of its own, several in a ZIP. As STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
-object.
+object. An OBJ holds all parts by their names, without colours.
+
+A saved design names its program (`toFile`), and `fromFile` refuses the files of others. What is
+missing in a file, or cannot be, is as usual.
 
 Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
 line it took its own colours instead of those in the file. That is why a part's name says its
@@ -120,6 +123,8 @@ Places on the pot can have filaments of their own (`engine/zones.ts`): what stan
 rim, the foot, the inside, and stripes. Each is cut out of the finished pot, in this order, and becomes a
 body that lies in the rest without a gap. How often a printer with one nozzle changes the filament is counted layer
 by layer (`changes` in `engine/takes.ts`).
+
+A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
 
 A filament that changes its colour along the spool shows in bands (`engine/spool.ts`): what each part takes is spread
 over its layers by their area, all that lies on a print bed takes from the spool layer by layer, and the

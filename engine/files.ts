@@ -2,6 +2,7 @@
 import { usualColour } from "../kit/print/colour.ts";
 import { layOut, type Footprint, type Layout } from "../kit/print/plates.ts";
 import type { Bed } from "../kit/print/printers.ts";
+import { writeObj } from "../kit/print/obj.ts";
 import { writeStl } from "../kit/print/stl.ts";
 import { write3mf, type Thing } from "../kit/print/threemf.ts";
 import { zip, type ZipEntry } from "../kit/print/zip.ts";
@@ -11,7 +12,7 @@ import { worn } from "./filaments.ts";
 
 type Design = Pick<Whole, "filaments" | "wears">;
 
-export const FORMATS = ["3mf", "stl"] as const;
+export const FORMATS = ["3mf", "stl", "obj"] as const;
 export type Format = (typeof FORMATS)[number];
 
 type Flat = Pick<Part, "inPot" | "positions">;
@@ -116,4 +117,13 @@ export const fileOf = (
   parts: readonly Part[],
   bed: Bed,
   d: Design,
-): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bed, d) : asStl(name, parts));
+): Promise<ZipEntry> => {
+  switch (format) {
+    case "3mf":
+      return as3mf(name, parts, bed, d);
+    case "stl":
+      return asStl(name, parts);
+    case "obj":
+      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potzblitz", parts) });
+  }
+};

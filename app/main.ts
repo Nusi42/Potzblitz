@@ -1,7 +1,15 @@
 // The page: settings on the left, the solid in 3D, and its file.
 import type { PartName } from "../engine/build.ts";
+import aboutPicture from "../docs/media/about.png?inline";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
+import {
+  LIMITS,
+  toDesign,
+  type Design,
+  type NumberKey,
+  fromFile,
+  toFile,
+} from "../engine/design.ts";
 import {
   AS_POT,
   plain,
@@ -31,10 +39,10 @@ import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
-import { afterRemoval, filamentList } from "../kit/ui/filaments.ts";
+import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
-import { changes, estimated } from "../engine/takes.ts";
+import { CHANGE, changes, estimated } from "../engine/takes.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
@@ -58,6 +66,9 @@ import manifoldLicense from "../node_modules/manifold-3d/LICENSE?raw";
 setDirection(language);
 const box = (id: string) => byId(id, HTMLElement);
 const icons = iconSet({
+  link: {
+    d: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
+  },
   dice: {
     d: "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01",
   },
@@ -115,10 +126,10 @@ const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
 const fileName = () => state.now.name.replace(/[\\/:*?"<>|]/g, "").trim() || ownName();
 
 const save = () => {
-  saveJson(`${fileName()}.json`, state.now);
+  saveJson(`${fileName()}.json`, toFile(state.now));
 };
 const openDesign = async (file: File) => {
-  await state.open(toDesign(await openJson(file)));
+  await state.open(fromFile(await openJson(file)));
 };
 const open = () => {
   act(async () => {
@@ -126,7 +137,7 @@ const open = () => {
     if (file) await openDesign(file);
   });
 };
-document.body.dataset.drop = t("Drop a file here");
+document.body.dataset.drop = t("Drop a design or a picture");
 page.acceptFiles((file) => {
   act(async () => {
     if (!file.type.startsWith("image/")) return openDesign(file);
@@ -149,6 +160,7 @@ const wear = (design: Design) => {
     ...{ stripeCount, stripeRows, stripeWide, stripeTurns },
   };
   act(() => state.open(dressed));
+  toast(t("Done. Undo brings your design back."));
 };
 const designs = gallery({
   chosen: () => state.now.style,
@@ -176,7 +188,7 @@ const drawTiles = () => {
 const about = byId("about", HTMLDialogElement);
 aboutBox(about, {
   name: "Potzblitz",
-  picture: undefined,
+  picture: { src: aboutPicture, alt: t("Plant pots of several kinds, made with this program") },
   lines: [t("Version {0}", VERSION), t("Made by {0}", CREATOR)],
   text: [
     [
@@ -243,7 +255,9 @@ const toPrinter = button(
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: () => {
-    act(() => state.open(first));
+    // The filaments are in the printer, whatever is designed.
+    const { filaments } = state.now;
+    act(() => state.open(toDesign({ ...first, filaments })));
     toast(t("Done. Undo brings your design back."));
   },
   open: { tip: t("Open design file…"), run: open },
@@ -326,23 +340,43 @@ const shaped = (d: Design) => d.section !== "round";
 const patterned = (d: Design) => d.texture !== "none";
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
 
-/** What a filament is called. */
-const called = ({ name }: Filament, i: number) => name || t("Filament {0}", i + 1);
+/** A row that chooses a filament by its colour. */
+const filamentRow = (
+  part: PartName,
+  label: string,
+  o: RowOptions & { asPot?: boolean } = {},
+): HTMLElement => {
+  const { asPot, ...options } = o;
+  const choice = filamentChoice({
+    id: `wears-${part}`,
+    label,
+    t,
+    all: () => state.now.filaments,
+    none: asPot
+      ? {
+          label: t("As the pot"),
+          icon: () => icons.icon("link"),
+          colours: () => {
+            const f = state.now.filaments[state.now.wears.pot];
+            return f ? (f.cycle.length > 1 ? f.cycle : [f.colour]) : [];
+          },
+        }
+      : undefined,
+    get: () => state.now.wears[part],
+    put: (i) => {
+      state.change({ wears: { ...state.now.wears, [part]: i } });
+    },
+    narrow: false,
+  });
+  return rows.row(label, rows.follows(choice.element, choice.sync), options);
+};
 /** Which filament a part is printed in, while there is such a part and a choice. */
 const wornBy = (part: PartName, label: string) =>
-  rows.list<string>(
-    label,
-    () => state.now.filaments.map((f, i) => [String(i), called(f, i)] as const),
-    () => String(state.now.wears[part]),
-    (v) => {
-      state.change({ wears: { ...state.now.wears, [part]: Number(v) } });
-    },
-    {
-      when: () =>
-        state.now.filaments.length > 1 &&
-        built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
-    },
-  );
+  filamentRow(part, label, {
+    when: () =>
+      state.now.filaments.length > 1 &&
+      built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
+  });
 function changeFilament(i: number, to: Partial<Filament>): void {
   const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
   state.change({ filaments: all });
@@ -388,6 +422,12 @@ const filaments = filamentList({
   most: MOST_FILAMENTS,
   more: (i) => [readySpools(i)],
   form: () => "",
+  finishes: {
+    of: (i) => state.now.filaments[i]?.finish ?? "matt",
+    put: (i, finish) => {
+      changeFilament(i, { finish });
+    },
+  },
   turns: {
     of: (i) => state.now.filaments[i] ?? plain(CREAM),
     put: (i, to) => {
@@ -405,18 +445,11 @@ const zoneIn = (
     ...o
   }: RowOptions & { label?: string; missing?: () => string | undefined } = {},
 ) =>
-  rows.list<string>(
-    label ?? names.PART[zone],
-    () => [
-      ...(WEARS[zone] === AS_POT ? [[String(AS_POT), t("As the pot")] as const] : []),
-      ...state.now.filaments.map((f, i) => [String(i), called(f, i)] as const),
-    ],
-    () => String(state.now.wears[zone]),
-    (v) => {
-      state.change({ wears: { ...state.now.wears, [zone]: Number(v) } });
-    },
-    { blocked: () => oneFilament() ?? missing?.(), ...o },
-  );
+  filamentRow(zone, label ?? names.PART[zone], {
+    blocked: () => oneFilament() ?? missing?.(),
+    asPot: WEARS[zone] === AS_POT,
+    ...o,
+  });
 /** Why the pot has no places in other filaments now. */
 const oneFilament = () =>
   state.now.solid
@@ -606,6 +639,22 @@ const place = group(
   number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
+const shape = group(
+  { title: t("Shape"), storedAs: openAs("shape"), open: false },
+  drawn("outline", rows.follows(outline.element, outline.show)),
+  drawn("smooth", onOff("smooth", t("Curved outline"))),
+  tiles.row("section", t("From above"), names.SECTION),
+  number("sides", t("Corners"), {
+    ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
+  }),
+  number("sharp", t("Strength"), {
+    times: 100,
+    unit: "%",
+    ...only(shaped),
+  }),
+  drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
+  number("twist", t("Twist"), { unit: "°" }),
+);
 const onPot = group(
   { title: t("Filaments on the pot"), storedAs: openAs("onPot"), open: true },
   rows.follows(h("div", { class: "mixes" }, ...mixes.map((m) => m.button)), () => {
@@ -695,22 +744,7 @@ settings.append(
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
       .map((part) => wornBy(part, names.PART[part])),
   ),
-  group(
-    { title: t("Shape"), storedAs: openAs("shape"), open: false },
-    drawn("outline", rows.follows(outline.element, outline.show)),
-    drawn("smooth", onOff("smooth", t("Curved outline"))),
-    tiles.row("section", t("From above"), names.SECTION),
-    number("sides", t("Corners"), {
-      ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
-    }),
-    number("sharp", t("Strength"), {
-      times: 100,
-      unit: "%",
-      ...only(shaped),
-    }),
-    drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
-    number("twist", t("Twist"), { unit: "°" }),
-  ),
+  shape,
   group(
     { title: t("Rim"), storedAs: openAs("rim"), open: false },
     tiles.row("rim", t("Shape"), names.RIM),
@@ -815,10 +849,10 @@ const inset = new Inset({
 });
 box("stage").append(inset.element);
 
-/** Where the settings of a part are; those of the pot are everywhere. */
-const settingsOf = (part: PartName): HTMLDetailsElement | undefined =>
+/** Where the settings of a part are; of the pot, those of its shape. */
+const settingsOf = (part: PartName): HTMLDetailsElement =>
   part === "pot"
-    ? undefined
+    ? shape
     : part === "legs"
       ? place
       : part in marks
@@ -829,7 +863,8 @@ const settingsOf = (part: PartName): HTMLDetailsElement | undefined =>
 if (viewer) {
   viewer.aimAt = ({ part }) => {
     const name = built?.parts[part]?.name;
-    return name && settingsOf(name) && { parts: [part], title: names.PART[name] };
+    // The pot is nearly everything there is to see: it keeps its colour.
+    return name && { parts: name === "pot" ? [] : [part], title: names.PART[name] };
   };
   viewer.choose = ({ part }) => {
     const name = built?.parts[part]?.name;
@@ -889,6 +924,18 @@ workName.addEventListener("input", () => {
 });
 document.querySelector(".export")?.append(workName, formats, save3d);
 
+/** How often the filament is changed, and what that takes where it is much. */
+function swapped(times: number): string {
+  const hours = Math.round((times * CHANGE.minutes) / 60);
+  return hours < 1
+    ? t("Filament changes with one nozzle: about {0}", times)
+    : t(
+        "Filament changes with one nozzle: about {0}, for {1} g and {2} h more",
+        times,
+        Number((times * CHANGE.grams).toPrecision(2)),
+        hours,
+      );
+}
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
@@ -924,9 +971,7 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
       ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
       : []),
     h("span", { id: "taken" }, takenText(estimated(taken, layout.plates), price, t)),
-    ...(swaps < 1
-      ? []
-      : [h("span", { id: "swaps" }, t("Filament changes with one nozzle: about {0}", swaps))]),
+    ...(swaps < 1 ? [] : [h("span", { id: "swaps" }, swapped(swaps))]),
     ...(layout.tooLarge.length === 0
       ? []
       : [
@@ -1029,6 +1074,7 @@ function show(): void {
   rows.sync(printing);
   tools.sync();
   inset.show();
+  document.title = state.now.name.trim() ? `${state.now.name.trim()} – Potzblitz` : "Potzblitz";
   if (workName.value !== state.now.name) workName.value = state.now.name;
   workName.placeholder = ownName();
   const wanted = JSON.stringify({ ...state.now, name: "", bed: bed() });

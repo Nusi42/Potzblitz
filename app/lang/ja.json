@@ -5,7 +5,6 @@
   "Export": "書き出し",
   "File format": "ファイル形式",
   "Building the parts…": "パーツを作成中…",
-  "Drop a file here": "ここにファイルをドロップ",
   "Kind of design": "デザインの種類",
   "All designs": "すべてのデザイン",
   "In vase mode there is no hollow.": "花瓶モードでは空洞がありません。",
@@ -224,9 +223,7 @@
   "Sunset": "夕焼け",
   "Ocean": "海",
   "Forest": "森",
-  "Colour {0} of {1}": "色 {0}/{1}",
-  "Take this colour out": "この色を削除",
-  "It changes its colour…": "ここで色が変わります…",
-  "Add a colour": "色を追加",
-  "Length of a colour": "1色の長さ"
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "ノズル1つでのフィラメント交換：約{0}回、さらに{1} gと{2}時間",
+  "Drop a design or a picture": "デザインか画像をドロップ",
+  "Plant pots of several kinds, made with this program": "このプログラムで作ったいろいろな植木鉢"
 }

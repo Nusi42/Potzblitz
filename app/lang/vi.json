@@ -5,7 +5,6 @@
   "Export": "Xuất tệp",
   "File format": "Định dạng tệp",
   "Building the parts…": "Đang tạo các phần…",
-  "Drop a file here": "Thả tệp vào đây",
   "Kind of design": "Loại thiết kế",
   "All designs": "Tất cả thiết kế",
   "In vase mode there is no hollow.": "Ở chế độ bình hoa không có khoang rỗng.",
@@ -224,9 +223,7 @@
   "Sunset": "Hoàng hôn",
   "Ocean": "Đại dương",
   "Forest": "Rừng",
-  "Colour {0} of {1}": "Màu {0} trên {1}",
-  "Take this colour out": "Xóa màu này",
-  "It changes its colour…": "Nó đổi màu…",
-  "Add a colour": "Thêm màu",
-  "Length of a colour": "Chiều dài mỗi màu"
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Số lần đổi sợi với một đầu phun: khoảng {0}, thêm {1} g và {2} giờ",
+  "Drop a design or a picture": "Thả một thiết kế hoặc hình ảnh",
+  "Plant pots of several kinds, made with this program": "Nhiều loại chậu cây, làm bằng chương trình này"
 }

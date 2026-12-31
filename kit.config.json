@@ -1,6 +1,7 @@
 {
   "name": "Potzblitz",
   "id": "potzblitz",
+  "website": "https://nusi42.github.io/Potzblitz/",
   "release": {
     "site": "dist",
     "notes": {

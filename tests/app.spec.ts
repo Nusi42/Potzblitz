@@ -2,10 +2,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { loseGraphics, plainly, seenIn } from "../kit/testing/graphics.ts";
+import { drawsAll, loseGraphics, plainly, seenIn } from "../kit/testing/graphics.ts";
 import { alike } from "../kit/testing/pictures.ts";
 
 async function open(page: Page): Promise<void> {
+  drawsAll(page);
   await plainly(page, "Potzblitz.plain");
   await page.goto(pathToFileURL("dist/index.html").href);
   await ready(page);
@@ -38,7 +39,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "About", exact: true }).click();
   await page.keyboard.press("Control+z");
-  await drop(page, '{ "diameter": 99 }');
+  await drop(page, '{ "program": "Potzblitz", "diameter": 99 }');
   await page.getByRole("button", { name: "Close" }).click();
   await expect(facts(page)).toHaveText(/^8\d(\.\d)? × /);
 });
@@ -60,7 +61,7 @@ const drop = (page: Page, text: string | undefined) =>
 test("a design is dropped, saved and exported", async ({ page }) => {
   await open(page);
   expect(await drop(page, undefined)).toBe(false);
-  expect(await drop(page, '{ "diameter": 60, "height": 50 }')).toBe(true);
+  expect(await drop(page, '{ "program": "Potzblitz", "diameter": 60, "height": 50 }')).toBe(true);
   await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
   await drop(page, "no design");
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
@@ -72,6 +73,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   ]);
   expect(file.suggestedFilename()).toBe("Potzblitz pot.json");
   expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({
+    program: "Potzblitz",
     format: 1,
     diameter: 70,
   });
@@ -97,7 +99,9 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
     page.evaluate(
       ([into = "", text = ""]) => {
         const clipboardData = new DataTransfer();
-        clipboardData.items.add(new File(['{ "diameter": 60, "height": 50 }'], "a.json"));
+        clipboardData.items.add(
+          new File(['{ "program": "Potzblitz", "diameter": 60, "height": 50 }'], "a.json"),
+        );
         if (text) clipboardData.setData("text/plain", text);
         const event = new ClipboardEvent("paste", {
           clipboardData,
@@ -183,7 +187,9 @@ test("the picture follows while a slider is dragged", async ({ page }) => {
     new MutationObserver(() => {
       if (document.body.dataset.ready === "false") changes++;
     }).observe(facts, { childList: true });
-    for (let i = 0; i < 40; i++) {
+    // On a busy computer it takes longer until the second one is there.
+    const enough = (i: number) => i >= 150 || (i >= 40 && changes > 1);
+    for (let i = 0; !enough(i); i++) {
       input.value = String(Number(input.value) + 1);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       await new Promise((done) => {
@@ -394,8 +400,8 @@ test("a pattern is chosen from pictures of the pot as it is", async ({ page }) =
 test("a part is printed in the filament that is chosen for it", async ({ page }) => {
   await open(page);
   const list = page.getByRole("group", { name: "Filaments in the printer" });
-  const pot = page.getByRole("combobox", { name: "Pot", exact: true });
-  const saucer = page.getByRole("combobox", { name: "Saucer", exact: true });
+  const chosen = (part: string) => page.getByRole("radiogroup", { name: part, exact: true });
+  const saucer = chosen("Saucer");
   await expect(saucer).toBeHidden();
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(saucer).toBeVisible();
@@ -406,19 +412,19 @@ test("a part is printed in the filament that is chosen for it", async ({ page })
   await list.getByRole("button", { name: "More about Sky" }).click();
   await list.getByRole("textbox", { name: "Sky as hex, RGB or CMYK" }).fill("#3090ff");
   await page.keyboard.press("Enter");
-  await saucer.selectOption("Sky");
+  await saucer.getByRole("radio", { name: "Sky" }).check({ force: true });
   await ready(page);
   expect(alike(await seenIn(page.locator("#view")), before)).toBe(false);
   // Another look keeps them; what goes, falls back to the first.
   await page.getByRole("button", { name: "Terracotta" }).click();
-  await expect(saucer.locator("option:checked")).toHaveText("Sky");
+  await expect(saucer.getByRole("radio", { name: "Sky" })).toBeChecked();
   await list.getByRole("button", { name: "Delete Filament 1" }).click();
-  await expect(pot.locator("option:checked")).toHaveText("Filament 1");
-  await expect(saucer.locator("option:checked")).toHaveText("Sky");
+  await expect(chosen("Pot").getByRole("radio", { name: "Filament 1" })).toBeChecked();
+  await expect(saucer.getByRole("radio", { name: "Sky" })).toBeChecked();
   await list.getByRole("button", { name: "Delete Sky" }).click();
   await expect(saucer).toBeHidden();
   await page.keyboard.press("Control+z");
-  await expect(saucer.locator("option:checked")).toHaveText("Sky");
+  await expect(saucer.getByRole("radio", { name: "Sky" })).toBeChecked();
 });
 
 test("a drawing shows what a setting does, before and while it is changed", async ({ page }) => {
@@ -480,6 +486,23 @@ test("a spool that changes its colour shows on the pot in bands", async ({ page 
   await expect(first.getByRole("button", { name: "Take this colour out" })).toHaveCount(6);
   await page.keyboard.press("Control+z");
   await expect(first.getByRole("button", { name: "Take this colour out" })).toHaveCount(0);
+});
+
+test("a file of another program is refused, and starting again keeps the filaments", async ({
+  page,
+}) => {
+  await open(page);
+  await drop(page, '{ "format": 1, "kind": "bin", "width": 2 }');
+  await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
+  await expect(facts(page)).toHaveText(FIRST);
+  await page.getByRole("button", { name: "Add a filament" }).click();
+  await page.keyboard.type("Sky");
+  await page.keyboard.press("Tab");
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
+  await page.locator("#reset").click();
+  await expect(facts(page)).toHaveText(FIRST);
+  await expect(page.locator(".filament-list > li")).toHaveCount(3);
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {

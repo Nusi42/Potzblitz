@@ -62,6 +62,9 @@ export function taken(parts: readonly Part[], d: Look): Taken {
 export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate =>
   estimate(laid, beds, laid / (60 * minutes));
 
+/** What one change of the filament takes, as Bambu Studio said about four pots with 12 to 642. */
+export const CHANGE = { grams: 0.4, minutes: 1.9 };
+
 /** How often a printer with one nozzle changes the filament on the beds: things that lie on
  * them, each in bodies with the number of their filament. */
 export function changes(

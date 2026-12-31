@@ -1,4 +1,5 @@
 // The user's filaments, and which part is printed in which of them.
+import { FINISHES, type Finish } from "../kit/print/colour.ts";
 import type { Part, PartName } from "./build.ts";
 
 export interface Filament {
@@ -10,8 +11,15 @@ export interface Filament {
   cycle: readonly string[];
   /** Metres from one colour of the cycle to the next. */
   metres: number;
+  finish: Finish;
 }
-export const plain = (colour: string): Filament => ({ name: "", colour, cycle: [], metres: 5 });
+export const plain = (colour: string): Filament => ({
+  name: "",
+  colour,
+  cycle: [],
+  metres: 5,
+  finish: "matt",
+});
 /** More colours along a spool than this are not told apart. */
 const MOST_COLOURS = 12;
 /** For each part the place of its filament in the list. */
@@ -35,7 +43,7 @@ export const WEARS: Readonly<Wears> = {
 export function toFilaments(from: unknown): Filament[] {
   const all = Array.isArray(from) ? (from as unknown[]) : [];
   const out = all.slice(0, MOST_FILAMENTS).flatMap((one): Filament[] => {
-    const { name, colour, cycle, metres } = (one ?? {}) as Record<string, unknown>;
+    const { name, colour, cycle, metres, finish } = (one ?? {}) as Record<string, unknown>;
     const isColour = (v: unknown): v is string =>
       typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
     if (!isColour(colour)) return [];
@@ -47,6 +55,7 @@ export function toFilaments(from: unknown): Filament[] {
         colour: colour.toLowerCase(),
         cycle: turns.length > 1 ? turns.slice(0, MOST_COLOURS).map((c) => c.toLowerCase()) : [],
         metres: Math.min(100, Math.max(0.1, long)),
+        finish: FINISHES.find((f) => f === finish) ?? "matt",
       },
     ];
   });

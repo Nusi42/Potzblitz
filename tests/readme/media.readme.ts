@@ -1,0 +1,144 @@
+// The scenes of the README's animations, played on the built page.
+import { test, type Page } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+import { Recorder } from "../../kit/readme/recorder.ts";
+
+const FILE = pathToFileURL("dist/index.html").href;
+const filament = (name: string, colour: string) => ({ name, colour });
+const FOUR = [
+  filament("Terracotta", "#c4694a"),
+  filament("Cream", "#f4efe6"),
+  filament("Petrol", "#2f6f73"),
+  filament("Ochre", "#e0a83c"),
+];
+const TUB = [0.8, 0.93, 0.98, 1, 1, 0.99, 0.96, 0.92, 0.88];
+
+/** Opens the page with a design; what is not said is as usual. */
+async function open(page: Page, design?: object): Promise<Recorder> {
+  await page.addInitScript(
+    (kept) => {
+      if (kept) localStorage.setItem("Potzblitz.design", kept);
+    },
+    design && JSON.stringify({ format: 1, height: 125, diameter: 135, ...design }),
+  );
+  await page.goto(FILE);
+  await page.waitForFunction(() => document.body.dataset.ready === "true");
+  return new Recorder(page, { ready: 'body[data-ready="true"]', view: 820 });
+}
+const group = (page: Page, title: string) =>
+  page.locator("#settings details", { has: page.locator("summary", { hasText: title }) }).first();
+const list = (page: Page, name: string) => page.getByRole("combobox", { name, exact: true });
+const card = (page: Page, name: string) => page.locator(`.card[data-name="${name}"]`);
+const tile = (page: Page, title: string, name: string) =>
+  group(page, title).getByRole("radio", { name, includeHidden: true });
+const slider = (page: Page, key: string) =>
+  page.locator(`[data-key="${key}"] input[type=range]`).first();
+const mix = (page: Page, name: string) =>
+  page.locator(".mixes").getByRole("button", { name, exact: true });
+
+test("hero", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "none", filaments: FOUR, style: "Plain" });
+  await r.start(700);
+  await r.click(tile(page, "From above", "Flower"), 600);
+  await r.slide(slider(page, "twist"), 110, 700);
+  await r.click(tile(page, "Rim", "Waves"), 600);
+  await r.click(mix(page, "Spiral"), 900);
+  await r.choose(list(page, "Water"), "Holes and saucer", 700);
+  await r.turn(170, -40, 14, 500);
+  await r.turn(-60, 60, 8, 500);
+  await r.click(page.getByRole("radio", { name: "Print bed" }), 1500);
+  r.save("hero");
+});
+
+test("designs", async ({ page }) => {
+  const r = await open(page);
+  await r.start();
+  const kinds = page.getByRole("combobox", { name: "Kind of design" });
+  await r.click(card(page, "Beehive"), 700);
+  await r.choose(kinds, "Woven", 500);
+  await r.click(page.locator(".card:visible").nth(1), 900);
+  await r.choose(kinds, "Faces", 500);
+  await r.click(card(page, "Cat"), 1000);
+  const dice = page.locator(".kinds button");
+  for (let i = 0; i < 4; i++) await r.click(dice, 900);
+  r.save("designs");
+});
+
+test("patterns", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "none", style: "Plain" });
+  await r.start();
+  for (const name of ["Knit", "Honeycomb", "Scales", "Weave", "Sea waves", "Maze"])
+    await r.click(tile(page, "Pattern", name), 900);
+  await r.slide(slider(page, "depth"), 6, 1200);
+  r.save("patterns");
+});
+
+test("filaments", async ({ page }) => {
+  const r = await open(page, {
+    ...{ outline: TUB, texture: "knit", count: 24, rows: 12, depth: 4, style: "Knit" },
+    filaments: FOUR,
+  });
+  await r.start();
+  for (const name of ["Two-tone pattern", "Dipped", "Running glaze", "Waves", "Checks"])
+    await r.click(mix(page, name), 1000);
+  await r.click(mix(page, "All filaments in turn"), 900);
+  await r.turn(150, 0, 12, 1200);
+  r.save("filaments");
+});
+
+test("spool", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "ribs", count: 40, style: "Ribs" });
+  await r.start();
+  const first = page.locator(".filament-list > li").first();
+  await r.click(first.getByRole("button", { name: /^More about/ }), 500);
+  for (const name of ["Rainbow", "Sunset", "Ocean"])
+    await r.click(first.getByRole("button", { name }), 1100);
+  await r.turn(130, 20, 10, 1200);
+  r.save("spool");
+});
+
+test("water", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "none", style: "Plain" });
+  await r.start();
+  await r.click(page.locator("#cut"), 700);
+  for (const name of ["Holes and saucer", "Hidden tray, turned shut", "Reservoir, soil as a wick"])
+    await r.choose(list(page, "Water"), name, 1500);
+  await r.slide(slider(page, "reservoir"), 55, 1300);
+  await r.choose(list(page, "Water"), "Glass tubes in a full pot", 1500);
+  r.save("water");
+});
+
+/** A bird, drawn for this. */
+const BIRD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M20 118C48 60 108 44 142 76L182 84 148 104C142 156 78 172 48 138L8 152Z" fill="#2f6f73"/>
+  <path d="M62 116C82 88 112 92 122 112 108 138 78 142 62 116Z" fill="#e0a83c"/>
+  <circle cx="136" cy="84" r="6" fill="#f4efe6"/>
+</svg>`;
+test("picture", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "none", filaments: FOUR.toReversed() });
+  await r.start();
+  const chosen = page.waitForEvent("filechooser");
+  await r.click(page.getByRole("button", { name: "Choose a picture…", includeHidden: true }), 200);
+  await (
+    await chosen
+  ).setFiles({ name: "bird.svg", mimeType: "image/svg+xml", buffer: Buffer.from(BIRD) });
+  await r.shot(900);
+  const picture = group(page, "Picture");
+  await r.choose(picture.getByRole("combobox", { name: "Turn it into" }), "Colours", 1100);
+  await r.slide(slider(page, "picture.size"), 70, 800);
+  await r.slide(slider(page, "picture.times"), 3, 800);
+  await r.type(page.getByRole("textbox", { name: "Text", includeHidden: true }), "Tweet!", 900);
+  await r.turn(150, 0, 12, 1200);
+  r.save("picture");
+});
+
+test("place", async ({ page }) => {
+  const r = await open(page, { outline: TUB, texture: "scales", count: 16, rows: 9, depth: 4 });
+  await r.start();
+  await r.choose(list(page, "Legs"), "Splayed", 1100);
+  await r.slide(slider(page, "legHeight"), 95, 1000);
+  await r.choose(list(page, "Place"), "Hanging", 1200);
+  await r.choose(list(page, "Place"), "On the wall", 900);
+  await r.turn(120, 0, 10, 1200);
+  r.save("place");
+});

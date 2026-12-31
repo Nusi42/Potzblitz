@@ -1,7 +1,7 @@
 // The ways to look at the parts: put together, as they lie on the print bed, or the pot alone.
 import type { Part, PartName } from "../engine/build.ts";
 import type { Design } from "../engine/design.ts";
-import { TERRACOTTA, worn } from "../engine/filaments.ts";
+import { plain, TERRACOTTA, worn } from "../engine/filaments.ts";
 import { laidOut, onBeds } from "../engine/files.ts";
 import { byLayer, LAYER, layerColours } from "../engine/spool.ts";
 import { laidFor } from "../engine/takes.ts";
@@ -38,12 +38,15 @@ export const forView = (part: Part, d: Design): Seen => ({
 
 /** Where the layers of a part went that is not put in the way it was printed. */
 const GREW: { [name in PartName]?: Shown["grew"] } = { cup: [0, 0, -1], dipstick: [0, -1, 0] };
-const shownAs = (colour: Shown["colour"], { positions, triangles, ups, edges }: Ready): Shown => ({
+const shownAs = (
+  paint: Pick<Shown, "colour" | "finish">,
+  { positions, triangles, ups, edges }: Ready,
+): Shown => ({
   positions,
   triangles,
   ups,
   edges,
-  colour,
+  ...paint,
 });
 const by = ([x, y, z]: readonly [number, number, number]) => [
   ...[1, 0, 0, 0],
@@ -66,9 +69,10 @@ export function arranged(
     onBeds(parts, layout),
     all,
   );
-  const colourOf = (part: Seen) => {
+  const colourOf = (part: Seen): Pick<Shown, "colour" | "finish"> => {
     const i = parts.indexOf(part);
-    return spooled[i] ?? all[of[i] ?? 0]?.colour ?? TERRACOTTA;
+    const { colour, finish } = all[of[i] ?? 0] ?? plain(TERRACOTTA);
+    return { colour: spooled[i] ?? colour, finish };
   };
   if (view === "together") {
     const solids = parts.map((part) => {

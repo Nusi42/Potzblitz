@@ -23,9 +23,9 @@ Fixes go into the newest release and
 the `main` branch; older releases are not patched.
 
 The parts most worth a look are the readers of files that come from
-elsewhere: the STL models to cut out (`kit/print/stl.ts`), and the designs that
-come from a file or a link (`engine/design.ts`, `app/plan-model.ts`). A damaged or crafted file must give an
+elsewhere: the designs (`engine/design.ts`) and the pictures, which the browser
+decodes (`kit/ui/pictures.ts`). A damaged or crafted file must give an
 error, never a crash or worse.
 
-Potzblitz builds everything on your own computer. Designs and models
+Potzblitz builds everything on your own computer. Designs and pictures
 are never sent anywhere; the page loads nothing from the network. Please test only on your own computer.

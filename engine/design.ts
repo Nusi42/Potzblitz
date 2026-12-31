@@ -256,6 +256,21 @@ const WHOLE: readonly NumberKey[] = [
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;
 
+/** What a file of a design says it is from. */
+export const PROGRAM = "Potzblitz";
+export const toFile = (d: Design) => ({ program: PROGRAM, ...d });
+/** The design in a file; one of another program is refused. */
+export function fromFile(from: unknown): Design {
+  const { program, outline } = (typeof from === "object" && from !== null ? from : {}) as Record<
+    string,
+    unknown
+  >;
+  // Files did not always name their program, but always had an outline.
+  const own = program === PROGRAM || (program === undefined && Array.isArray(outline));
+  if (!own) throw new Error("This file holds no design of this program.");
+  return toDesign(from);
+}
+
 /** A design from anywhere, such as a file: what is missing or cannot be is as usual. */
 export function toDesign(from: unknown): Design {
   const raw = (typeof from === "object" && from !== null ? from : {}) as Record<string, unknown>;

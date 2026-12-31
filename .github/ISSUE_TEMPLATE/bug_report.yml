@@ -29,7 +29,7 @@ body:
     id: design
     attributes:
       label: Design
-      description: "Press **Copy link** and paste it here, or drop in the file that **Keep…** saves."
+      description: "Press **Save**, zip the file and drop it in here. It holds your picture, if there is one on the pot."
     validations:
       required: true
   - type: textarea
@@ -37,8 +37,8 @@ body:
     attributes:
       label: What did you do?
       placeholder: |
-        1. Set the lid to Sliding and the width to 1.5
-        2. Save as 3MF and open it in the slicer
+        1. Choose Chunky Knit and Holes and saucer
+        2. Export as 3MF and open it in the slicer
     validations:
       required: true
   - type: textarea

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t d">
+  <title id="t">Potzblitz</title>
+  <desc id="d">Lightning strikes an empty terracotta pot, and a plant shoots up out of it, next to the word Potzblitz: plant pots and vases, quick as a flash.</desc>
+  <style>
+    text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .bolt { animation: bolt 7s linear infinite; }
+    .flash { animation: flash 7s linear infinite; }
+    .grow { transform-origin: 735px 178px; animation: grow 7s cubic-bezier(.3,1.5,.5,1) infinite; }
+    .l2 { animation-delay: .09s; } .l3 { animation-delay: .18s; } .l4 { animation-delay: .27s; }
+    .pot { transform-origin: 735px 270px; animation: jump 7s ease-out infinite; }
+    .cells { animation: slide 14s linear infinite; }
+    @keyframes bolt { 0%, 9% { opacity: 0; } 9.5% { opacity: 1; } 11% { opacity: .15; } 12% { opacity: 1; } 16%, 100% { opacity: 0; } }
+    @keyframes flash { 0%, 9% { opacity: 0; } 9.5% { opacity: .5; } 11% { opacity: .1; } 12% { opacity: .4; } 20%, 100% { opacity: 0; } }
+    @keyframes grow { 0%, 13% { transform: scale(0); } 24%, 92% { transform: none; } 98%, 100% { transform: scale(0); } }
+    @keyframes jump { 0%, 10% { transform: none; } 12% { transform: scale(1.06, .92); } 15% { transform: scale(.97, 1.05); } 19%, 100% { transform: none; } }
+    @keyframes slide { to { transform: translate(42px, 42px); } }
+    @media (prefers-reduced-motion: reduce) { .bolt, .flash, .grow, .pot, .cells { animation: none; } .bolt, .flash { opacity: 0; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22262d"/><stop offset="1" stop-color="#121418"/></linearGradient>
+    <radialGradient id="warm"><stop offset="0" stop-color="#c4694a" stop-opacity=".34"/><stop offset="1" stop-color="#c4694a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9805f"/><stop offset=".45" stop-color="#c4694a"/><stop offset="1" stop-color="#8f4229"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc985"/><stop offset="1" stop-color="#4e7f45"/></linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+    <clipPath id="card"><rect width="960" height="300" rx="18"/></clipPath>
+    <clipPath id="body"><path d="M668 196H802L786 262Q784 270 776 270H694Q686 270 684 262Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="960" height="300" fill="url(#bg)"/>
+    <rect class="cells" x="-42" y="-42" width="1044" height="384" fill="url(#grid)"/>
+    <ellipse cx="735" cy="190" rx="280" ry="160" fill="url(#warm)"/>
+    <rect class="flash" width="960" height="300" fill="#fff6d0" opacity="0"/>
+
+    <text x="56" y="146" font-size="78" font-weight="800" fill="#f5f2ec" textLength="392" lengthAdjust="spacingAndGlyphs">Potz<tspan fill="#f4d35e" font-weight="300">blitz</tspan></text>
+    <text x="59" y="196" font-size="20" fill="#a0a7b1">Plant pots and vases, quick as a flash.</text>
+
+    <path class="grow" d="M735 184C733 150 736 110 735 66" fill="none" stroke="#5c8f50" stroke-width="6" stroke-linecap="round"/>
+    <path class="grow l2" d="M735 170C690 168 652 142 644 98 694 96 730 124 735 170Z" fill="url(#leaf)"/>
+    <path class="grow l3" d="M735 158C780 152 814 124 820 80 772 80 738 110 735 158Z" fill="url(#leaf)"/>
+    <path class="grow l4" d="M735 112C706 104 694 74 702 38 736 48 748 78 735 112Z" fill="url(#leaf)"/>
+    <g class="pot">
+      <path d="M668 196H802L786 262Q784 270 776 270H694Q686 270 684 262Z" fill="url(#clay)"/>
+      <path clip-path="url(#body)" d="M660 226 677 212 694 226 711 212 728 226 745 212 762 226 779 212 796 226 813 212M660 246 677 232 694 246 711 232 728 246 745 232 762 246 779 232 796 246 813 232" fill="none" stroke="#f4efe6" stroke-width="6"/>
+      <rect x="656" y="174" width="158" height="26" rx="5" fill="url(#clay)"/>
+      <rect x="656" y="196" width="158" height="4" fill="#000" opacity=".18"/>
+    </g>
+    <path class="bolt" d="M764-10 716 78H744L712 172 786 62H754L800-10Z" fill="#f4d35e" opacity="0"/>
+  </g>
+</svg>

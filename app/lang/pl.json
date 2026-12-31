@@ -5,7 +5,6 @@
   "Export": "Eksportuj",
   "File format": "Format pliku",
   "Building the parts…": "Tworzenie części…",
-  "Drop a file here": "Upuść tutaj plik",
   "Kind of design": "Rodzaj projektu",
   "All designs": "Wszystkie projekty",
   "In vase mode there is no hollow.": "W trybie wazy nie ma wnętrza.",
@@ -224,9 +223,7 @@
   "Sunset": "Zachód słońca",
   "Ocean": "Ocean",
   "Forest": "Las",
-  "Colour {0} of {1}": "Kolor {0} z {1}",
-  "Take this colour out": "Usuń ten kolor",
-  "It changes its colour…": "Zmienia swój kolor…",
-  "Add a colour": "Dodaj kolor",
-  "Length of a colour": "Długość koloru"
+  "Filament changes with one nozzle: about {0}, for {1} g and {2} h more": "Zmiany filamentu z jedną dyszą: około {0}, dodatkowo {1} g i {2} h",
+  "Drop a design or a picture": "Upuść projekt lub obraz",
+  "Plant pots of several kinds, made with this program": "Różne doniczki wykonane tym programem"
 }
