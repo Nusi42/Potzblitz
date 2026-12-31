@@ -84,8 +84,9 @@ or with a reservoir that waters by itself, through soil or cords, with a dipstic
 
 A picture becomes a shape, lines, dots, a relief, or is split into the filaments you have, each a
 part of its own. It bends around the wall as often as you like, with a text if you have something to say.
+Drag both to their place on the wall laid flat.
 
-<img src="docs/media/picture.gif" alt="A picture of a bird goes on a pot, is split into three filaments, gets larger and is repeated around it, with the word Tweet!" width="100%">
+<img src="docs/media/picture.gif" alt="A picture of a bird goes on a pot, is split into three filaments, is dragged to its place and pulled larger, and is repeated around it, with the word Tweet!" width="100%">
 
 ### Several that join
 

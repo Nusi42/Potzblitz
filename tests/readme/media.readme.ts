@@ -200,7 +200,19 @@ test("picture", async ({ page }) => {
   await r.shot(900);
   const picture = group(page, "Picture");
   await r.choose(picture.getByRole("combobox", { name: "Turn it into" }), "Colours", 1100);
-  await r.slide(slider(page, "picture.size"), 70, 800);
+  await picture.locator(".flat").scrollIntoViewIfNeeded();
+  /** Takes something on the wall laid flat and pulls it so far. */
+  const pull = async (what: string, x: number, y: number, hold: number) => {
+    const target = picture.locator(`${what}:visible`).first();
+    const at = await target.boundingBox();
+    if (!at) throw new Error(`no ${what}`);
+    const from = { x: at.x + at.width / 2, y: at.y + at.height / 2 };
+    await r.moveTo(target);
+    await r.drag(from, { x: from.x + x, y: from.y + y }, 8, hold);
+  };
+  await pull(".grip", -26, -10, 900);
+  await pull(".grip", 26, 2, 600);
+  await pull(".handle", 14, -14, 900);
   const more = page.locator('[data-key="picture.times"] button').last();
   await r.click(more, 500);
   await r.click(more, 800);
