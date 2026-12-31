@@ -194,7 +194,8 @@ colour. A file with a coloured picture also looked right in its window. **Other
 slicers have not been tried yet.**
 
 The printer and its bed (`UserBed` of the kit) belong to the user, not to a design: they are kept apart
-from it, and lie in the menu. The page warns when a part does not fit on the bed.
+from it, and lie in the menu. The page warns when a part does not fit on the bed. The menu also has the unit: lengths are shown and
+typed in millimetres or inches, while a design and its files always hold millimetres.
 
 Weight, time and cost are rough: `engine/takes.ts` counts what is just below
 every surface as full and the rest as 15 % infill, and in vase mode one line around and a thin floor.

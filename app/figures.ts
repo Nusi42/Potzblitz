@@ -20,6 +20,7 @@ import {
   type Kind,
   type Look,
 } from "../kit/ui/drawings.ts";
+import { exactly, long } from "./length.ts";
 
 /** What a row of settings is about. */
 export type FigureKey =
@@ -28,7 +29,6 @@ type Shape = SVGElement;
 type Draw = (d: Design) => Shape[];
 
 const TURN = 2 * Math.PI;
-const mm = (v: number, digits = 1) => `${Number(v.toFixed(digits))}\u00a0mm`;
 const percent = (v: number) => `${Math.round(100 * v)}\u00a0%`;
 const steps = (n: number) => Array.from({ length: n + 1 }, (_, i) => i / n);
 const line = (points: readonly (readonly [number, number])[], closed = false) =>
@@ -136,7 +136,7 @@ const relief: Draw = (d) => {
   return [
     path("lit", line([[12, ground], ...wave, [150, ground]], true)),
     rect("body", 12, ground, 138, 134 - ground),
-    ...upright(ground, ground - d.depth * scale * (top > 0.1 ? 1 : -1), 162, mm(d.depth)),
+    ...upright(ground, ground - d.depth * scale * (top > 0.1 ? 1 : -1), 162, long(d.depth)),
   ];
 };
 
@@ -155,7 +155,7 @@ const rim =
       ...(which === "rimHeight"
         ? [
             path("guide", `M${left} ${ground}H${left + wide + 8}`),
-            ...upright(ground, ground - d.rimHeight * scale, left + wide + 10, mm(d.rimHeight)),
+            ...upright(ground, ground - d.rimHeight * scale, left + wide + 10, long(d.rimHeight)),
           ]
         : [word(WIDE / 2, 126, `${d.rimCount}\u00a0×`)]),
     ];
@@ -182,7 +182,7 @@ const tubes =
         : [
             // The one in front, measured at the side of the pot.
             path("guide", `M${x} ${y + far - r}H172M${x} ${y + far + r}H172`),
-            ...upright(y + far - r, y + far + r, 172, mm(d.tubeWidth)),
+            ...upright(y + far - r, y + far + r, 172, long(d.tubeWidth)),
           ]),
     ];
   };
@@ -218,7 +218,7 @@ const legs =
       leg(1),
       leg(-1),
       path("guide", `M${f.x + wide} ${top}H${f.beside + out}M${f.x} ${ground}H${f.beside + out}`),
-      ...upright(top, ground, f.beside + out, mm(d.legHeight)),
+      ...upright(top, ground, f.beside + out, long(d.legHeight)),
     ];
   };
 
@@ -233,7 +233,7 @@ const bars: Draw = (d) => {
     rect("opening", from - wide, 48, wide, 80),
     rect("opening", from + bar, 48, wide, 80),
     rect("lit", from, 48, bar, 80),
-    ...across(from, from + bar, 38, mm(d.bar)),
+    ...across(from, from + bar, 38, long(d.bar)),
   ];
 };
 
@@ -247,7 +247,7 @@ const reservoir: Draw = (d) => {
     s.room,
     s.slice("lit", s.floor, s.floor + deep, s.wall),
     path("guide", `M${s.x} ${low}H${s.beside + 6}M${s.x} ${high}H${s.beside + 6}`),
-    ...upright(high, low, s.beside, mm(deep)),
+    ...upright(high, low, s.beside, long(deep)),
   ];
 };
 
@@ -264,7 +264,7 @@ const bands =
       ...(which === "bands"
         ? [word(beside, HIGH / 2 + 5, `${at.length}\u00a0×`, "start")]
         : which === "bandGap"
-          ? upright(y(second), y(first), beside, mm(d.bandGap))
+          ? upright(y(second), y(first), beside, long(d.bandGap))
           : upright(y(middle), y(0), beside, percent(d.bandsUp))),
     ];
   };
@@ -282,7 +282,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
     return [
       path("guide", `M${x} ${y(0)}H${beside + 6}M${x} ${y(d.height)}H${beside + 6}`),
       body,
-      ...upright(y(d.height), y(0), beside, mm(d.height)),
+      ...upright(y(d.height), y(0), beside, long(d.height)),
     ];
   },
   diameter: (d) => {
@@ -296,7 +296,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
         "dim",
         `M${x - widest} ${up}H${x + widest}M${x - widest} ${up - 5}v10M${x + widest} ${up - 5}v10`,
       ),
-      word(x, between(20, up + (up > HIGH / 2 ? -9 : 20), HIGH - 6), mm(d.diameter)),
+      word(x, between(20, up + (up > HIGH / 2 ? -9 : 20), HIGH - 6), long(d.diameter)),
     ];
   },
   wall: (d) => {
@@ -307,7 +307,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       s.room,
       s.slice("body", 0, s.floor),
       path("guide", `M${s.x + s.half(at) - s.wall / 2} ${s.y(at)}H${s.beside}`),
-      word(s.beside + 4, s.y(at) + 5, mm(d.wall), "start"),
+      word(s.beside + 4, s.y(at) + 5, long(d.wall), "start"),
     ];
   },
   floor: (d) => {
@@ -318,7 +318,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       s.room,
       s.slice("lit", 0, s.floor),
       path("guide", `M${s.x + s.half(0) - 4} ${up}H${s.beside}`),
-      word(s.beside + 4, Math.min(HIGH - 8, up + 5), mm(d.floor), "start"),
+      word(s.beside + 4, Math.min(HIGH - 8, up + 5), long(d.floor), "start"),
     ];
   },
   reservoir,
@@ -369,7 +369,7 @@ const MARKS: Record<MarkNumber, ((d: Design, m: Mark) => Shape[]) | undefined> =
     return [
       body,
       rect("lit", at - wide / 2, y - high / 2, wide, high),
-      ...upright(y - high / 2, y + high / 2, beside, mm(Math.min(m.size, 0.94 * d.height))),
+      ...upright(y - high / 2, y + high / 2, beside, long(Math.min(m.size, 0.94 * d.height))),
     ];
   },
   up: (d, m) => {
@@ -390,7 +390,7 @@ const MARKS: Record<MarkNumber, ((d: Design, m: Mark) => Shape[]) | undefined> =
     return [
       rect("body", 12, face, 138, 136 - face),
       rect(m.look === "engraved" ? "room" : "lit", 42, out ? face - high : face, wide, high),
-      ...upright(out ? face - high : face, out ? face : face + high, 162, mm(deep, 2)),
+      ...upright(out ? face - high : face, out ? face : face + high, 162, exactly(deep)),
     ];
   },
 };

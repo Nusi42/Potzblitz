@@ -5,6 +5,7 @@ import { NO_PICTURE, NO_TEXT } from "../engine/marks.ts";
 import type { Design } from "../engine/design.ts";
 import { THUMB } from "../engine/thumb.ts";
 import { button, h } from "../kit/ui/dom.ts";
+import { oneStop } from "../kit/ui/onestop.ts";
 import type { RowOptions, Rows } from "../kit/ui/rows.ts";
 import { Superseded } from "../kit/work/desk.ts";
 import { options, type Names } from "./names.ts";
@@ -111,6 +112,7 @@ export class Tiles {
       return { element, canvas, of, why };
     });
     const row = h("div", { class: "mixes" }, ...made.map((m) => m.element));
+    oneStop(row, "button");
     this.sets.push({
       row,
       tiles: made.map(({ canvas, of }) => ({ canvas, of })),

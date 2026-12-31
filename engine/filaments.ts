@@ -38,9 +38,11 @@ export const usualOn = (dark: boolean): readonly Filament[] =>
   (dark ? [CREAM, SLATE] : [SLATE, CREAM]).map(plain);
 export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
-/** Whether nobody has chosen these, neither the user nor a design. */
+/** All that one can begin with. */
+export const USUAL = [FILAMENTS, usualOn(true), usualOn(false)] as const;
+/** Whether nobody has touched these, not even a name or a price. */
 export const isUsual = (all: readonly Filament[]): boolean =>
-  [FILAMENTS, usualOn(true), usualOn(false)].some((one) => sameFilaments(one, all));
+  USUAL.some((one) => sameFilaments(one, all));
 export const WEARS: Readonly<Wears> = {
   ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
   ...{ insert: 0, stand: 0, cup: 0, dipstick: 0 },

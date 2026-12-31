@@ -22,6 +22,7 @@ import {
   MOST_FILAMENTS,
   sameFilaments,
   TERRACOTTA,
+  USUAL,
   usualOn,
   WEARS,
   worn,
@@ -42,7 +43,7 @@ import { brand } from "../kit/ui/brand.ts";
 import { exportArea, tooLarge } from "../kit/ui/export.ts";
 import { fitTestRow } from "../kit/ui/fittest.ts";
 import { button, byId, byTag, h } from "../kit/ui/dom.ts";
-import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
+import { fileName as asFile, openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
 import { setDirection } from "../kit/ui/lang.ts";
 import * as page from "../kit/ui/page.ts";
@@ -54,7 +55,15 @@ import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts"
 import { changesText, onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
-import { filamentBeds, headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
+import { foldable } from "../kit/ui/fold.ts";
+import { chosenByUser } from "../kit/print/colour.ts";
+import {
+  filamentBeds,
+  headTools,
+  lengthChoice,
+  lookButtons,
+  printerList,
+} from "../kit/ui/tools.ts";
 import { estimated, LAYER } from "../engine/takes.ts";
 import { filamentChanges } from "../kit/print/estimate.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
@@ -71,6 +80,7 @@ import { drawingEditor } from "./drawn.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
+import { exactly, long, sizes, unit, useUnit } from "./length.ts";
 import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
 import { flatWall } from "./flat.ts";
@@ -101,7 +111,7 @@ const painter = new Desk<Request, Answers>(() => new EngineWorker(), { answers: 
 /** For the pictures of what can be chosen. */
 const looker = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 const writer = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
-const rows = new Rows((name) => t("Help: {0}", name));
+const rows = new Rows({ t });
 
 /** Runs what a button asks for and says what went wrong. */
 function act(work: () => Promise<void>): void {
@@ -113,7 +123,7 @@ function act(work: () => Promise<void>): void {
 let viewer: SolidsView | undefined;
 try {
   viewer = new SolidsView(byId("view", HTMLCanvasElement));
-  viewer.measure = (mm) => `${Number(mm.toFixed(1))}\u00a0mm`;
+  viewer.measure = long;
 } catch (e) {
   toast(t(messageOf(e)));
 }
@@ -140,16 +150,18 @@ const state = await OpenWork.start<Design>({
   steps: 100,
   quiet: 0,
   lost: () => {
-    toast(t("The browser cannot keep your work for the next visit. Use “Save”."));
+    toast(t("The browser cannot keep your work for the next visit. Use “Save”."), "lasting");
   },
-  changed: () => {
+  changed: (_, by) => {
+    // What it says is about what was there before.
+    if (by !== "amend") toast.clear();
     show();
   },
 });
 let built: Shaped | undefined;
 /** What files are called. */
 const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
-const fileName = () => state.now.name.replace(/[\\/:*?"<>|]/g, "").trim() || ownName();
+const fileName = () => asFile(state.now.name, ownName());
 
 const save = () => {
   saveJson(`${fileName()}.json`, file.write(state.now));
@@ -188,8 +200,8 @@ const wear = (design: Design) => {
   act(async () => {
     await state.open(next);
     lastWorn = JSON.stringify({ ...state.now, name: "" });
+    if (!untouched) toast(t("Done. Undo brings your design back."));
   });
-  if (!untouched) toast(t("Done. Undo brings your design back."));
 };
 const designs = gallery({
   chosen: () => state.now.style,
@@ -266,7 +278,7 @@ const side = (key: "bedWidth" | "bedDepth", label: string) =>
     (v) => {
       bed.change({ [key]: v });
     },
-    { min: BED_LIMITS[0], max: BED_LIMITS[1], step: 1, far: 420, unit: "mm" },
+    { min: BED_LIMITS[0], max: BED_LIMITS[1], step: 1, far: 420, length: unit },
   );
 const bedForEach = filamentBeds(t, {
   get: () => bed.now().oneFilament,
@@ -288,6 +300,16 @@ const printing = h(
   rows.follows(bedForEach.element, bedForEach.sync),
   priced.element,
 );
+const units = lengthChoice(t, {
+  get: unit,
+  put: (to) => {
+    useUnit(to);
+    show();
+    if (!built) return;
+    look();
+    describe(built);
+  },
+});
 /** Filaments that nobody has chosen go with the page; all others stay, as those of a file do. */
 let wasDark = isDark();
 function recolour(): void {
@@ -323,7 +345,7 @@ const tools = headTools(box("tools"), dress, {
       tiles.repaint();
     },
   },
-  settings: [printing],
+  settings: [printing, units.element],
   more: [],
   about,
   keys: [],
@@ -332,7 +354,7 @@ const tools = headTools(box("tools"), dress, {
 /** Says which printer it is for, and leads to it in the menu. */
 const toPrinter = tools.printerButton(() => {
   const { printer, bedWidth, bedDepth } = bed.now();
-  return printer || `${bedWidth} × ${bedDepth}\u00a0mm`;
+  return printer || sizes([bedWidth, bedDepth]);
 });
 
 /** What a row sets, for those that a closed group counts when they were changed. */
@@ -400,7 +422,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
           min: LIMITS[key][0],
           max: LIMITS[key][1],
           step: 1,
-          ...(FEW.has(key) ? { count: t } : {}),
+          ...(FEW.has(key) ? { count: true as const } : {}),
           ...o,
         },
       ),
@@ -465,7 +487,6 @@ const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) 
 const hangs = (d: Design) => d.use === "hang" && !d.solid;
 const noHollow = t("In vase mode there is no hollow.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
-const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 const face = (d: Design) => d.texture === "none" || FACES.includes(d.texture);
 const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
 const hiddenTray = (d: Design) => d.water === "tray" && !d.solid;
@@ -626,7 +647,11 @@ function putOn(which: "picture" | "text", what: string): void {
   const { solid, filaments, wears, [which]: was } = state.now;
   const isNew = was.what.trim() === "" && what.trim() !== "";
   const own =
-    isNew && was.look === "raised" && !solid && filaments.length > 1 && !isUsual(filaments);
+    isNew &&
+    was.look === "raised" &&
+    !solid &&
+    filaments.length > 1 &&
+    chosenByUser(filaments, USUAL);
   state.change({
     [which]: { ...was, what, ...(own ? { look: "raisedPart" as const } : {}) },
     ...(own && wears[which] === wears.pot
@@ -659,7 +684,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
             step: 1,
             when,
             // "around" are degrees here, not pots.
-            ...(key === "times" || key === "colours" ? { count: t } : {}),
+            ...(key === "times" || key === "colours" ? { count: true as const } : {}),
             ...o,
           },
         ),
@@ -784,22 +809,22 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
     wornBy(which, t("Filament")),
     rows.follows(flat.element, flat.show),
     number("size", t("Height"), {
-      unit: "mm",
+      length: unit,
       far: 150,
       used: () => {
         const flat = built?.flat[which];
         if (!flat) return undefined;
         const really = 2 * placed(state.now, mark(), flat.size).half;
-        return really < mark().size - 0.5 ? mm(Math.round(really)) : undefined;
+        return really < mark().size - 0.5 ? long(Math.round(really)) : undefined;
       },
     }),
     number("depth", t("Depth"), {
-      unit: "mm",
+      length: unit,
       step: 0.1,
       far: 3,
       used: () => {
         const used = depthOf(state.now, mark());
-        return used < mark().depth ? `${Number(used.toFixed(2))} mm` : undefined;
+        return used < mark().depth ? exactly(used) : undefined;
       },
     }),
     number("up", t("Position in height"), { times: 100, unit: "%" }),
@@ -839,18 +864,18 @@ const watering = section(
     unless((d) => !d.solid, noHollow),
   ),
   number("reservoir", t("Water level"), {
-    unit: "mm",
+    length: unit,
     far: 80,
     ...only((d) => reservoir(d) || hiddenTray(d)),
     used: () => {
       const deep = trayWater(state.now);
-      return state.now.water === "tray" && deep !== state.now.reservoir ? mm(deep) : undefined;
+      return state.now.water === "tray" && deep !== state.now.reservoir ? long(deep) : undefined;
     },
   }),
   onOff("overflow", t("Overflow hole"), only(reservoir)),
   number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapped) }),
   number("tubes", t("Number of tubes"), only(tubes)),
-  number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
+  number("tubeWidth", t("Tube diameter"), { length: unit, step: 0.5, ...only(tubes) }),
 );
 const place = section(
   t("Place"),
@@ -863,14 +888,14 @@ const place = section(
     unless((d) => !d.solid, noHollow),
   ),
   number("hangCount", t("Number of holes"), only(hangs)),
-  number("hangHole", t("Hole size"), { unit: "mm", step: 0.5, ...only(hangs) }),
+  number("hangHole", t("Hole size"), { length: unit, step: 0.5, ...only(hangs) }),
   number("hangBelow", t("Distance from the rim"), {
-    unit: "mm",
+    length: unit,
     ...only(hangs),
     // Too close to it they would tear out.
     used: () => {
       const really = cordsBelow(state.now);
-      return really === state.now.hangBelow ? undefined : mm(really);
+      return really === state.now.hangBelow ? undefined : long(really);
     },
   }),
   onOff("hangStrong", t("Strengthen the holes"), {
@@ -884,7 +909,7 @@ const place = section(
     unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
   ),
   number("legCount", t("Number of legs"), only(onLegs)),
-  number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(onLegs) }),
+  number("legHeight", t("Leg height"), { length: unit, far: 120, ...only(onLegs) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
 const shape = section(
@@ -995,8 +1020,8 @@ settings.append(
     t("Size"),
     "size",
     true,
-    number("height", t("Height"), { unit: "mm", far: 300 }),
-    number("diameter", t("Diameter"), { unit: "mm", far: 300 }),
+    number("height", t("Height"), { length: unit, far: 300 }),
+    number("diameter", t("Diameter"), { length: unit, far: 300 }),
     onOff("solid", t("Vase mode"), {
       help: t(
         "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
@@ -1029,7 +1054,7 @@ settings.append(
     number("rimCount", t("Number"), {
       ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
     }),
-    number("rimHeight", t("Height"), { unit: "mm", ...only((d) => d.rim !== "flat") }),
+    number("rimHeight", t("Height"), { length: unit, ...only((d) => d.rim !== "flat") }),
   ),
   section(
     t("Pattern"),
@@ -1069,7 +1094,7 @@ settings.append(
     }),
     number("drawAround", t("Position around"), { unit: "°", ...repeats("up", "once") }),
     number("depth", t("Depth"), {
-      unit: "mm",
+      length: unit,
       step: 0.5,
       ...only(patterned),
       blocked: () => (flush(state.now) ? t("The pattern lies flush in the wall.") : undefined),
@@ -1125,7 +1150,7 @@ settings.append(
       [
         ["openCount", t("Number around"), {}],
         ["openRows", t("Number upwards"), {}],
-        ["bar", t("Bars between them"), { unit: "mm", step: 0.1 }],
+        ["bar", t("Bars between them"), { length: unit, step: 0.1 }],
       ] as const
     ).map(([key, label, o]) =>
       number(key, label, {
@@ -1160,7 +1185,7 @@ settings.append(
     number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
     list("aroundWater", t("Watering of the others"), names.AROUND_WATER, only(grouped)),
     number("aroundPlay", t("Clearance of the joints"), {
-      unit: "mm",
+      length: unit,
       step: 0.05,
       ...only(grouped),
     }),
@@ -1180,7 +1205,7 @@ settings.append(
       },
     }),
     number("bandGap", t("Distance"), {
-      unit: "mm",
+      length: unit,
       far: 25,
       ...only((d) => d.bands > 1),
     }),
@@ -1198,12 +1223,12 @@ settings.append(
     "wall",
     false,
     number("wall", t("Wall thickness"), {
-      unit: "mm",
+      length: unit,
       step: 0.1,
       ...unless((d) => !d.solid, noHollow),
     }),
     number("floor", t("Floor thickness"), {
-      unit: "mm",
+      length: unit,
       step: 0.1,
       ...unless((d) => !d.solid, noHollow),
     }),
@@ -1240,6 +1265,7 @@ if (viewer) {
     const name = built?.parts[part]?.name;
     const its = name && settingsOf(name);
     if (!its) return;
+    folding.open();
     its.open = true;
     its.scrollIntoView({ block: "start", behavior: "smooth" });
   };
@@ -1248,6 +1274,7 @@ if (viewer) {
 // Opening a group shows its pictures.
 settings.addEventListener("toggle", drawTiles, true);
 
+const folding = foldable(byTag("main"), { t, part: "pot", share: () => 0.48 });
 const files = exportArea(byTag("footer"), {
   t,
   formats: FORMATS.map((value) => ({ value, label: value.toUpperCase() })),
@@ -1264,7 +1291,7 @@ const files = exportArea(byTag("footer"), {
     const design = state.now;
     await written({ do: "save", design, name: fileName(), format, bed: bed.now() });
   },
-  first: undefined,
+  first: folding.button,
 });
 /** Has a file made, and saves it. */
 async function written(q: Extract<Request, { do: "save" | "fit" }>): Promise<void> {
@@ -1312,7 +1339,7 @@ function describe(shaped: Shaped): void {
       return part ? [{ ...part, filament: of[i] ?? 0 }] : [];
     }),
   );
-  const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
+  const size = pot ? sizes(pot.size) : "";
   const others = [
     ...new Set(
       parts.filter((p) => !ZONES.some((zone) => zone === p.name)).map((p) => names.PART[p.name]),
@@ -1334,7 +1361,7 @@ function describe(shaped: Shaped): void {
       size,
       ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
       ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
-      ...(all ? [t("together {0}", `${all.join(" × ")}\u00a0mm`)] : []),
+      ...(all ? [t("together {0}", sizes(all))] : []),
     ].join(" · "),
     others.length > 1
       ? [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · ")

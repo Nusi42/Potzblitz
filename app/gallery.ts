@@ -2,6 +2,7 @@
 import { CATALOGUE, KINDS, type Kind, type Style } from "../engine/catalogue.ts";
 import { THUMB } from "../engine/thumb.ts";
 import { h } from "../kit/ui/dom.ts";
+import { oneStop } from "../kit/ui/onestop.ts";
 import { t } from "./lang.ts";
 import { KIND } from "./names.ts";
 import { paint, type Painted } from "./paint.ts";
@@ -42,7 +43,12 @@ export function gallery(o: {
     const kind = kinds.value as Kind | "";
     for (const { style, card } of cards) card.hidden = kind !== "" && style.kind !== kind;
   });
-  const strip = h("div", { class: "cards" }, ...cards.map((c) => c.card));
+  const strip = h(
+    "div",
+    { class: "cards", role: "group", "aria-label": t("Design") },
+    ...cards.map((c) => c.card),
+  );
+  oneStop(strip, "button");
   const element = h(
     "div",
     { class: "gallery" },

@@ -262,7 +262,7 @@ test("a design has a name, and its file too", async ({ page }) => {
   await page.getByRole("textbox", { name: "File name" }).fill("Basil: 1/2");
   const file = page.waitForEvent("download", { timeout: 15_000 });
   await page.getByRole("button", { name: "Export" }).click();
-  expect((await file).suggestedFilename()).toBe("Basil 12.3mf");
+  expect((await file).suggestedFilename()).toBe("Basil 1 2.3mf");
   await page.reload();
   await expect(page.getByRole("textbox", { name: "File name" })).toHaveValue("Basil: 1/2");
 });
@@ -706,6 +706,8 @@ test("a finger pulls the outline, from beside a handle too, and still scrolls", 
 test("on a phone the buttons stay in the view when it becomes lower", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);
+  await expect(page.getByRole("button", { name: "Front" })).toBeHidden();
+  await page.getByRole("button", { name: "Look from", exact: true }).click();
   const lefts = () =>
     page
       .locator(".looks button")
@@ -728,6 +730,8 @@ test("on a phone nothing over the view lies on anything else", async ({ page }) 
   ] as const) {
     await page.setViewportSize({ width, height });
     await open(page);
+    const looks = page.getByRole("button", { name: "Look from", exact: true });
+    if (await looks.isVisible()) await looks.click();
     const covered = await page.locator("#views label, .looks button").evaluateAll((all) =>
       all.flatMap((e) => {
         const { left, top, width, height } = e.getBoundingClientRect();
@@ -846,7 +850,7 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
   const holes = page.getByRole("textbox", { name: "Number of holes" });
   await holes.fill("4");
   await holes.press("Enter");
-  await expect(page.getByRole("checkbox", { name: "Strengthen the holes" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Strengthen the holes" })).toBeVisible();
   await expect(facts(page)).toContainText(/wet soil about [\d.]+ kg\. In PETG likely safe up to/);
   await expect(page.locator("#notes")).not.toContainText("PLA");
   await material.selectOption("pla");
@@ -1102,10 +1106,11 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
   // On a low phone the buttons take two columns, and nothing lies on anything.
   await page.setViewportSize({ width: 360, height: 640 });
+  await page.locator(".looks button").first().click();
   const places = await page
     .locator("#views label, .looks button")
     .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
-  expect(places).toHaveLength(9);
+  expect(places).toHaveLength(10);
   for (const [i, a] of places.entries())
     for (const b of places.slice(i + 1))
       expect(
@@ -1120,6 +1125,49 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   expect(cards[0]).toBeLessThanOrEqual(0);
   expect(cards[1]).toBeGreaterThan(1000);
   await context.close();
+});
+
+test("lengths are in inches for those who want them, in files never", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.locator("#unit").getByText("in", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(facts(page)).toHaveText(/× 4\.92\sin/);
+  await diameter(page).fill("4 1/2");
+  await diameter(page).press("Enter");
+  await expect(diameter(page)).toHaveValue("4.5");
+  const [saved] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Save", exact: true }).click(),
+  ]);
+  const kept = JSON.parse(readFileSync(await saved.path(), "utf8")) as object;
+  expect(JSON.stringify(kept)).toContain('"diameter":114.3');
+  await page.reload();
+  await expect(facts(page)).toHaveText(/\sin/);
+});
+
+test("the designs are one stop for Tab, and the arrow keys go through them", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Surprise me" }).focus();
+  await page.keyboard.press("Tab");
+  const focused = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.name);
+  expect(await focused()).toBe("Soft Serve");
+  await page.keyboard.press("ArrowRight");
+  expect(await focused()).not.toBe("Soft Serve");
+  await page.keyboard.press("Tab");
+  expect(await focused()).toBeUndefined();
+});
+
+test("on a phone the settings fold away and come back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await open(page);
+  const height = async () => (await page.locator("#view").boundingBox())?.height ?? 0;
+  const before = await height();
+  await page.locator("#fold").click();
+  await expect(diameter(page)).toBeHidden();
+  await expect.poll(height).toBeGreaterThan(before + 150);
+  await page.locator("#fold").click();
+  await expect(diameter(page)).toBeVisible();
 });
 
 test("a closed group says how much was changed", async ({ page }) => {
