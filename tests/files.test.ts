@@ -167,6 +167,17 @@ test("each filament has a print bed of its own, if asked for", async () => {
   assert.deepEqual([...(await unzip(file.bytes)).keys()], ["Test-plate-1.3mf", "Test-plate-2.3mf"]);
 });
 
+test("pots that are alike have names of their own in a ZIP", async () => {
+  const k = await freshKernel();
+  const d = toDesign({ around: 3, water: "none" });
+  const { bytes } = await fileOf("stl", "Test", build(k, d, 4).parts, bed(220), d);
+  const names = [...(await unzip(bytes)).keys()];
+  assert.deepEqual(
+    names,
+    ["pot", "side 1", "side 2", "side 3"].map((n) => `Test ${n}.stl`),
+  );
+});
+
 test("STL files come alone, or as a ZIP with a name for each part", async () => {
   const k = await freshKernel();
   const one = await fileOf("stl", "Test", build(k, plain, 3).parts, bed(220), plain);

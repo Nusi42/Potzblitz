@@ -17,6 +17,8 @@ export type PartName =
   | Zone;
 export interface Part extends Triangles {
   name: PartName;
+  /** What it is called in a file, if that is not its name. */
+  called?: string;
   size: [number, number, number];
   /** Of a coloured picture. */
   colour?: string;

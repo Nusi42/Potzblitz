@@ -71,6 +71,19 @@ export const onBeds = <P extends Flat>(
       .flatMap((item) => (groups[item.thing] ?? []).map((part) => parts.indexOf(part))),
   );
 
+/** What each part is called in a file; those by themselves with a number where several are alike. */
+function titles(parts: readonly Part[]): string[] {
+  const names = parts.map((p) => p.called ?? p.name);
+  const alone = names.filter((_, i) => !parts[i]?.inPot);
+  const seen = new Map<string, number>();
+  return names.map((name, i) => {
+    if (parts[i]?.inPot || alone.indexOf(name) === alone.lastIndexOf(name)) return name;
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return `${name} ${n}`;
+  });
+}
+
 /** One file for each print bed, with a filament for each colour; several in a ZIP. */
 async function as3mf(
   name: string,
@@ -80,11 +93,13 @@ async function as3mf(
 ): Promise<ZipEntry> {
   const { all, of } = worn(parts, d);
   const { groups, layout } = laidOut(parts, bed, d);
+  const called = titles(parts);
+  const title = (p: Part) => called[parts.indexOf(p)] ?? p.name;
   const things = groups.map((group): Thing => ({
-    name: group[0]?.name ?? "",
+    name: group[0] ? title(group[0]) : "",
     bodies: group.map((p) => ({
       // Slicers may show the filaments that are loaded instead of these colours.
-      name: p.colour ? `${p.name} ${p.colour}` : p.name,
+      name: p.colour ? `${title(p)} ${p.colour}` : title(p),
       filament: (of[parts.indexOf(p)] ?? 0) + 1,
       positions: p.positions,
       triangles: p.triangles,
@@ -112,10 +127,12 @@ async function as3mf(
 async function asStl(name: string, parts: readonly Part[]): Promise<ZipEntry> {
   // Parts in a pot or a tray come after it, numbered, with their colour.
   let host = "";
+  const called = titles(parts);
   const files = parts.map((p, i) => {
-    if (!p.inPot) host = p.name;
+    const own = called[i] ?? p.name;
+    if (!p.inPot) host = own;
     return {
-      name: `${name} ${p.inPot ? `${host} ${i} ` : ""}${p.name}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
+      name: `${name} ${p.inPot ? `${host} ${i} ` : ""}${own}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
       bytes: writeStl("Potzblitz", [p]),
     };
   });
@@ -137,7 +154,10 @@ export const fileOf = (
       return as3mf(name, parts, bed, d);
     case "stl":
       return asStl(name, parts);
-    case "obj":
-      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potzblitz", parts) });
+    case "obj": {
+      const called = titles(parts);
+      const bodies = parts.map((p, i) => ({ ...p, name: called[i] ?? p.name }));
+      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potzblitz", bodies) });
+    }
   }
 };
