@@ -4,6 +4,7 @@
 // beside and with other light: that smooths the edges and gives the true shadows. The first
 // is as near to those as it can be, or the shadows would flicker with every move.
 import { FINISHES, type Finish } from "../print/colour.ts";
+import { LINE, type Runs } from "../print/spool.ts";
 import type { Mesh } from "./meshes.ts";
 import { program } from "./program.ts";
 import { multiply, type Matrix } from "./space.ts";
@@ -43,6 +44,45 @@ void main() { place = at; normal = up.xyz; gl_Position = view * stand * vec4(at,
 /** A print is cut into at most one tile more than this, each way. */
 const MOST_SEAMS = 32;
 
+/** Two directions across the one the layers grew. The same in `runsIn`. */
+function acrossOf([x, y, z]: Readonly<V3>): [V3, V3] {
+  const [p, q, r] = Math.abs(x) < 0.7 ? [0, z, -y] : [-z, 0, x];
+  const long = Math.hypot(p, q, r);
+  const a: V3 = [p / long, q / long, r / long];
+  return [a, [y * a[2] - z * a[1], z * a[0] - x * a[2], x * a[1] - y * a[0]]];
+}
+/**
+ * For a shader: the colour of a place in a layer. On a wall only the outermost line is seen,
+ * which goes once around the part, from the back on; on what lies flat the lines lie beside
+ * each other, over all that is left of the layer.
+ */
+export const RUNS = `
+uniform sampler2D bands; // the layers side by side, what each takes from the spool upwards
+uniform vec4 around; // the part's middle across the layers, and half its size
+vec3 a_across(vec3 grew) {
+  return normalize(abs(grew.x) < 0.7 ? cross(grew, vec3(1, 0, 0)) : cross(grew, vec3(0, 1, 0)));
+}
+vec3 sampled(int layer, float at) {
+  float y = clamp(at, 0.0, 1.0) * float(textureSize(bands, 0).y - 1);
+  int low = int(floor(y));
+  vec3 one = texelFetch(bands, ivec2(layer, low), 0).rgb;
+  if (y == float(low)) return one;
+  return mix(one, texelFetch(bands, ivec2(layer, low + 1), 0).rgb, y - float(low));
+}
+vec3 painted(vec3 at, vec3 grew, int layer, float side) {
+  ivec2 size = textureSize(bands, 0);
+  int n = clamp(layer, 0, size.x - 1);
+  if (size.y == 1) return sampled(n, 0.0);
+  vec3 a = a_across(grew);
+  vec2 on = vec2(dot(at, a), dot(at, cross(grew, a))) - around.xy;
+  float outer = texelFetch(bands, ivec2(n, 0), 0).a;
+  outer *= outer;
+  float turn = length(on) > 1e-4 ? atan(-on.y, -on.x) / 6.283185 + 0.5 : 0.5;
+  // Crosswise from layer to layer.
+  float beside = (on.x + on.y * float((layer & 1) * 2 - 1)) / max(around.z + around.w, 1e-4) * 0.5 + 0.5;
+  return mix(sampled(n, mix(outer, 1.0, clamp(beside, 0.0, 1.0))), sampled(n, turn * outer), side);
+}`;
+
 /** The finishes in the shader, by their names in capitals. */
 const FINISH = FINISHES.map((name, i) => `#define ${name.toUpperCase()} ${i}`).join("\n");
 
@@ -51,6 +91,7 @@ precision highp float; precision highp sampler2DShadow; precision highp sampler2
 #define MOST_SEAMS ${MOST_SEAMS}
 #define SKIES ${SKIES}
 #define SPREAD ${SPREAD}
+#define LINE ${LINE}
 in vec3 place; in vec3 normal; // as the solid has them itself, before it is stood anywhere
 uniform mat4 sunView, skyView, stand;
 uniform vec3 colour, eye, sun, sky, centre, table;
@@ -61,7 +102,8 @@ uniform sampler2D sunDepth; uniform vec2 spread[SPREAD]; // where on the lamp, i
 uniform float off, reach, over;
 uniform vec3 grew; // the way the layers grew
 uniform vec3 layers; // where they begin that way, how high the first one is, and the others
-uniform bool banded; uniform sampler2D bands; // a colour for each layer
+uniform bool banded; // the filament changes its colour, see RUNS
+${RUNS}
 uniform int finish; // the place in FINISHES
 uniform vec2 seams[MOST_SEAMS]; uniform ivec2 seamCount;
 uniform bool ground; uniform vec4 bed; uniform float square; // its middle and half its size; none is a table
@@ -157,14 +199,14 @@ void main() {
     float f = high < layers.y ? high / layers.y : 1.0 + (high - layers.y) / layers.z;
     float w = fwidth(dot(at, grew)) / layers.z, seen = 1.0 - smoothstep(0.45, 1.3, w);
     vec3 paint = colour;
-    if (banded) paint = texelFetch(bands, ivec2(clamp(int(floor(f)), 0, textureSize(bands, 0).x - 1), 0), 0).rgb;
+    if (banded) paint = painted(at, grew, int(floor(f)), side);
     own = pow(mix(paint, glowing, on ? glow : 0.0), vec3(2.2));
     float t = fract(f) * 2.0 - 1.0;
     float strand = floor(f);
     // Strands beside each other on what lies flat, crosswise from layer to layer.
-    vec3 a = normalize(abs(grew.x) < 0.7 ? cross(grew, vec3(1, 0, 0)) : cross(grew, vec3(0, 1, 0)));
+    vec3 a = a_across(grew);
     vec3 across = normalize(a + cross(grew, a) * (mod(strand, 2.0) * 2.0 - 1.0));
-    float g = dot(at, across) / 0.42, wg = fwidth(g);
+    float g = dot(at, across) / LINE, wg = fwidth(g);
     float seenFlat = (1.0 - smoothstep(0.22, 0.75, wg)) * (1.0 - side);
     float tg = fract(g) * 2.0 - 1.0;
     n = normalize(n + way * 0.95 * t * t * t * side * seen + mat3(stand) * across * 0.35 * tg * tg * tg * seenFlat);
@@ -241,7 +283,7 @@ export interface Body {
   faces: Mesh;
   /** Turns and moves it to where it stands, without another size; undefined leaves it. */
   stand: Matrix | undefined;
-  /** Red, green and blue from 0 to 1, or a colour for each layer, see `bandsOf`. */
+  /** Red, green and blue from 0 to 1, or colours for its layers, see `bandsOf` and `runsOf`. */
   colour: V3 | Bands;
   /** What its surface is like; matt unless it says so. */
   finish?: Finish | undefined;
@@ -259,18 +301,49 @@ export interface Body {
 /** The colours of a print whose filament changes, from the first layer up. */
 export interface Bands {
   picture: WebGLTexture;
+  /** Where the solid's middle is across its layers, and half its size there. */
+  around: readonly [number, number, number, number];
 }
-export function bandsOf(gl: WebGL2RenderingContext, colours: readonly V3[]): Bands {
+/** One colour for each layer. */
+export const bandsOf = (gl: WebGL2RenderingContext, colours: readonly V3[]): Bands => ({
+  picture: layersOf(gl, {
+    layers: colours.length,
+    steps: 1,
+    data: new Uint8Array(colours.flatMap((c) => [...c.map((v) => Math.round(v * 255)), 255])),
+  }),
+  around: [0, 0, 0, 0],
+});
+/** The colours along the filament in each layer of a solid that grew this way. */
+export function runsOf(
+  gl: WebGL2RenderingContext,
+  runs: Runs,
+  positions: Float32Array,
+  grew: Readonly<V3>,
+): Bands {
+  const [a, b] = acrossOf(grew).map((way) => {
+    let [low, high] = [Infinity, -Infinity];
+    for (let i = 0; i < positions.length; i += 3) {
+      const at =
+        (positions[i] ?? 0) * way[0] +
+        (positions[i + 1] ?? 0) * way[1] +
+        (positions[i + 2] ?? 0) * way[2];
+      low = Math.min(low, at);
+      high = Math.max(high, at);
+    }
+    return low > high ? [0, 0] : [(low + high) / 2, (high - low) / 2];
+  }) as [[number, number], [number, number]];
+  return { picture: layersOf(gl, runs), around: [a[0], b[0], a[1], b[1]] };
+}
+function layersOf(gl: WebGL2RenderingContext, { layers, steps, data }: Runs): WebGLTexture {
   const most = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-  if (colours.length === 0 || colours.length > most)
-    throw new Error(`cannot show ${colours.length} colours one above the other`);
+  if (layers === 0 || layers > most)
+    throw new Error(`cannot show ${layers} colours one above the other`);
   const picture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, picture);
-  const data = new Uint8Array(colours.flatMap((c) => [...c.map((v) => Math.round(v * 255)), 255]));
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, colours.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, layers, steps, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  return { picture };
+  return picture;
 }
 
 /** A print bed: its middle and its size, in mm. */
@@ -760,7 +833,8 @@ export class Studio {
     gl.uniform1i(at("banded"), banded ? 1 : 0);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, banded ? colour.picture : null);
-    if (!banded) gl.uniform3fv(at("colour"), colour);
+    if (banded) gl.uniform4fv(at("around"), colour.around);
+    else gl.uniform3fv(at("colour"), colour);
     gl.uniform1i(at("finish"), FINISHES.indexOf(body.finish ?? "matt"));
     gl.uniform3fv(at("grew"), layers.grew);
     gl.uniform3f(at("layers"), layers.from, layers.first, layers.height);

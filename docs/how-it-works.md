@@ -221,7 +221,8 @@ A filament is matt, slightly glossy, silk or translucent. That is only for the v
 
 A filament that changes its colour along the spool shows in bands (`kit/print/spool.ts`): what each part takes is spread
 over its layers by their outlines, floors and infill, all that lies on a print bed takes from the spool layer by layer, and the
-next bed goes on where the one before ended. What is purged when the printer changes to such a filament counts, too. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
+next bed goes on where the one before ended. The colour changes within a layer, too: once around the outside of a wall it is only what the
+outermost line takes, a few centimetres of filament, and on a floor all that the layer takes, across its lines. What is purged when the printer changes to such a filament counts, too. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
 
 A setting that is used or pointed at shows a small drawing of what it does (`app/figures.ts`): a number
 is measured in the pot as it is, and what changes the shape is shown before and now.

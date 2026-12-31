@@ -6,7 +6,7 @@ import { laidOut, onBeds, type PrintBed } from "../engine/files.ts";
 import { LAYER, laidFor, SHELL } from "../engine/takes.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
 import { PURGED } from "../kit/print/estimate.ts";
-import { byLayer, layerColours } from "../kit/print/spool.ts";
+import { byLayer, layerColours, type Laid } from "../kit/print/spool.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
 import type { Shown } from "../kit/view/solids.ts";
@@ -19,7 +19,7 @@ export type Seen = Omit<Part, "fits"> &
   Ready & {
     fits: readonly [number, number, number] | Ready;
     /** What each layer of it takes, in mm³, and in which it begins. */
-    laid: Float32Array;
+    laid: Laid;
     from: number;
   };
 

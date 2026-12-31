@@ -13,10 +13,13 @@ test("each layer takes its share of the filament", async () => {
   const [pot] = build(await freshKernel(), d, 1).parts;
   assert.ok(pot);
   const laid = laidFor(pot, d);
-  const layers = byLayer(pot, laid, { layer: LAYER, shell: SHELL, vase: false });
+  const { all: layers, outer } = byLayer(pot, laid, { layer: LAYER, shell: SHELL, vase: false });
   assert.equal(layers.length, Math.round(d.height / LAYER));
   const sum = (from: number, to: number) => layers.slice(from, to).reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(sum(0, layers.length) / laid - 1) < 1e-3);
+  // Of a wall only the lines at its two surfaces are seen, not the whole layer.
+  const seen = outer[300] ?? 0;
+  assert.ok(seen > 0.2 && seen < 0.6, `${seen}`);
   // The floor takes more than the wall, and the wall more where it is wider.
   assert.ok(sum(0, 5) > 4 * sum(100, 105));
   assert.ok(sum(500, 550) > 1.4 * sum(50, 100));
@@ -38,6 +41,22 @@ test("a rainbow runs on with what is purged, but only where filaments take turns
     )[0];
   assert.notDeepEqual(colours(1, PURGED), colours(1, 0));
   assert.deepEqual(colours(0, PURGED), colours(0, 0));
+});
+
+test("the colour changes within a layer, the more the shorter it is on the spool", async () => {
+  const d = toDesign({ diameter: 200, height: 60 });
+  const [pot] = build(await freshKernel(), d, 1.5).parts;
+  assert.ok(pot);
+  const laid = byLayer(pot, laidFor(pot, d), { layer: LAYER, shell: SHELL, vase: false });
+  const across = (metres: number) => {
+    const spool = { colour: "#ff0000", cycle: ["#ff0000", "#0000ff"], metres };
+    const runs = layerColours([{ laid, from: 0, filament: 0 }], [[0]], [spool], 0)[0];
+    if (!runs) return assert.fail();
+    const red = Array.from({ length: runs.steps }, (_, i) => runs.data[4 * i * runs.layers] ?? 0);
+    return Math.max(...red) - Math.min(...red);
+  };
+  assert.ok(across(0.2) > 200);
+  assert.ok(across(50) < 40);
 });
 
 test("a design keeps such a filament, and refuses what is none", () => {
