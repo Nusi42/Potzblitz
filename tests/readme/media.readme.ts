@@ -133,13 +133,14 @@ test("drawn", async ({ page }) => {
 test("joined", async ({ page }) => {
   const r = await open(page, {
     ...{ outline: TUB, texture: "none", water: "none", height: 100, diameter: 130 },
-    ...{ filaments: FOUR, wears: { side: 1 } },
+    ...{ filaments: FOUR, wears: { side: 1, saucer: 2 } },
   });
   await r.start();
   const more = page.locator('[data-key="around"] button').last();
   await r.click(more, 900);
   for (let i = 0; i < 5; i++) await r.click(more, 450);
   await r.slide(slider(page, "aroundWide"), 0.65, 900);
+  await r.choose(list(page, "Watering of the others"), "Holes and saucer", 1100);
   await r.turn(120, -50, 10, 700);
   await r.click(page.getByRole("radio", { name: "Print bed" }), 1500);
   r.save("joined");
