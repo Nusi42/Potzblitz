@@ -13,6 +13,8 @@ export interface Surface {
   outer(a: number, v: number): number;
   /** How much of the pattern is there, 0 to 1, or of one of its inks. */
   much(a: number, v: number, ink?: number): number;
+  /** Above 0 where the pattern may be, and below where it may not. */
+  cover(a: number, v: number): number;
   z(a: number, v: number): number;
 }
 
@@ -271,23 +273,31 @@ export function surface(d: Design): Surface {
   // Above a plain foot it comes out by 45°, which prints without supports.
   const soft = Math.max(1, d.depth);
   const middle = d.patternAround / 360;
-  const plain = (a: number, v: number) => {
+  /** Above 0 where the pattern is, below where it is not, and how far away its border is. */
+  const cover = (a: number, v: number) => {
     let much = 1;
     if (d.plain > 0 || d.plainTilt > 0) {
       const border = d.plain + d.plainTilt * (0.5 + 0.5 * Math.sin(TURN * (a - middle)));
       const above = ((v - border) * d.height) / soft;
-      much = Math.max(0, d.patternBelow ? -above : above);
+      much = d.patternBelow ? -above : above;
     }
     if (d.patternWide < 1) {
       const off = Math.abs(a - middle - Math.round(a - middle));
       much = Math.min(much, ((d.patternWide / 2 - off) * Math.PI * d.diameter) / soft);
     }
-    return Math.max(0, much);
+    return much;
   };
+  const other = PATTERNS[d.rest];
+  const else_ = { ...d, count: d.restCount, rows: d.restRows };
+  const rest = (a: number, v: number) =>
+    d.rest === "none"
+      ? 0
+      : other(fract(a), v, else_) *
+        Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, Math.max(0, -cover(a, v)));
   const fade = (a: number, v: number) =>
-    Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, plain(a, v));
+    Math.max(0, Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, cover(a, v)));
   const faceted = (a: number, v: number) => {
-    const much = Math.min(1, plain(a, v));
+    const much = Math.min(1, cover(a, v));
     const r = free(a, v);
     return much > 0 && cut ? r + (cut(a, v) - r) * much : r;
   };
@@ -298,8 +308,14 @@ export function surface(d: Design): Surface {
     turned,
     base,
     much,
+    cover,
     outer: (a, v) =>
-      flat(cut ? faceted(a, v) : free(a, v) + (out > 0 ? out * much(a, v) : 0), a, v),
+      flat(
+        (cut ? faceted(a, v) : free(a, v) + (out > 0 ? out * much(a, v) : 0)) +
+          d.depth * rest(a, v),
+        a,
+        v,
+      ),
     z: (a, v) => v * d.height + rimAt(d, a) * d.rimHeight * v ** 3,
   };
 }

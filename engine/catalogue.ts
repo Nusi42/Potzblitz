@@ -30,6 +30,7 @@ export const OUTLINES = {
   diamond: [0.45, 0.6, 0.75, 0.9, 1, 0.9, 0.8, 0.7, 0.6],
   waves: [0.8, 0.98, 0.86, 0.72, 0.84, 1, 0.88, 0.72, 0.86],
   pagoda: [0.9, 1, 0.68, 0.88, 0.6, 0.78, 0.52, 0.68, 0.74],
+  flask: [0.94, 1, 1, 1, 1, 0.98, 0.72, 0.36, 0.36],
   tray: [0.93, 0.95, 0.96, 0.97, 0.98, 0.99, 1, 1, 1],
 } satisfies Record<string, number[]>;
 
@@ -794,5 +795,71 @@ export const CATALOGUE: readonly Style[] = [
   style("drawn", "One Stroke", "moon", 150, 145, {
     ...{ texture: "drawn", drawing: DRAWINGS.brushwork, repeat: "once", count: 3, rows: 1 },
     ...{ inlaid: true, wears: PATTERN, colours: [CREAM, INK] },
+  }),
+  // What two patterns, cells, deep relief and a bowl with a pattern can do.
+  style("grooves", "Skyline", "flask", 95, 210, {
+    ...{ texture: "flutes", count: 44, depth: 3, plain: 0.72, patternBelow: true },
+  }),
+  style("grooves", "Handshake", "tub", 150, 130, {
+    texture: "lenses",
+    count: 14,
+    rows: 2,
+    depth: 5,
+  }),
+  style("grooves", "Zipper", "ball", 150, 135, { texture: "lenses", count: 24, rows: 1, depth: 4 }),
+  style("woven", "Rope Trick", "cylinder", 125, 120, {
+    ...{ texture: "rope", count: 50, rows: 13, depth: 3.2 },
+  }),
+  style("wild", "Moonshot", "bowl", 150, 115, { texture: "craters", count: 6, rows: 2, depth: 6 }),
+  style("wild", "Do Not Hug", "pot", 120, 115, {
+    texture: "thorns",
+    count: 11,
+    rows: 6,
+    depth: 12,
+  }),
+  style("geometric", "Stock Exchange", "cylinder", 130, 135, {
+    ...{ texture: "stepped", count: 8, rows: 6, depth: 6 },
+  }),
+  style("colourful", "Odyssey", "tub", 150, 135, {
+    ...{ texture: "meander", count: 15, rows: 5, depth: 2.4, plain: 0.6 },
+    ...{ rest: "flutes", restCount: 60 },
+    ...{ colours: [NAVY, CREAM], wears: { pattern: 1 } },
+  }),
+  style("nature", "Rock Bottom", "tub", 150, 110, {
+    ...{ section: "pebble", texture: "pebbles", count: 6, rows: 2, depth: 13, seed: 8 },
+  }),
+  style("openwork", "Bare Bones", "tub", 150, 130, {
+    ...{ open: "cells", openCount: 18, openRows: 3, bar: 5, seed: 4 },
+  }),
+  style("openwork", "Cell Phone", "cylinder", 130, 130, {
+    ...{ open: "cells", openCount: 13, openRows: 5, bar: 4.5 },
+  }),
+  style("openwork", "Half Open", "tulip", 145, 140, {
+    ...{ open: "diamonds", openCount: 22, openRows: 9, bar: 2.6, openWithin: true },
+    ...{ texture: "hammered", count: 20, rows: 14, depth: 0.6, plain: 0.2, plainTilt: 0.5 },
+  }),
+  style("faces", "Inner Peace", "cylinder", 125, 140, { texture: "calm", depth: 14 }),
+  style("faces", "Saw Nothing", "cylinder", 125, 140, { texture: "unseen", depth: 14 }),
+  style("faces", "Heard Nothing", "cylinder", 125, 140, { texture: "unheard", depth: 14 }),
+  style("faces", "Said Nothing", "cylinder", 125, 140, { texture: "unsaid", depth: 14 }),
+  style("lopsided", "Hatched", "pot", 135, 125, {
+    ...{ texture: "cracks", count: 13, rows: 8, depth: 1.8, water: "wrap", trayPattern: true },
+    ...{ colours: [CREAM, SAGE], wears: { saucer: 1 } },
+  }),
+  style("lopsided", "Sidecar", "ball", 145, 125, {
+    ...{ texture: "diamonds", count: 30, rows: 16, depth: 4, water: "wrap", trayHigh: 0.55 },
+    ...{ colours: [SAND, WALNUT], wears: { saucer: 1 } },
+  }),
+  style("lopsided", "Undertow", "tub", 150, 115, {
+    ...{ texture: "pleats", count: 44, depth: 3.5, twist: 60, water: "wrap", trayHigh: 0.45 },
+    ...{ colours: [INK, SAGE], wears: { saucer: 1 } },
+  }),
+  style("lopsided", "Second Opinion", "tub", 140, 130, {
+    ...{ texture: "lenses", count: 14, rows: 2, depth: 4, plain: 0.25, plainTilt: 0.45 },
+    ...{ rest: "rings", restRows: 18 },
+  }),
+  style("lopsided", "Mixed Feelings", "cylinder", 125, 130, {
+    ...{ texture: "stepped", count: 10, rows: 6, depth: 4, patternWide: 0.5, patternAround: 45 },
+    ...{ rest: "ribs", restCount: 44 },
   }),
 ];

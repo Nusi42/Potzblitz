@@ -146,12 +146,57 @@ export function drained(kernel: Kernel, pot: Manifold, r: number, z: number, dee
   return pot.subtract(kernel.Manifold.union(all));
 }
 
+/** A full body whose radius changes with the angle and the height. */
+function raised(
+  { Manifold, Mesh }: Kernel,
+  high: number,
+  step: number,
+  widest: number,
+  radius: (a: number, z: number) => number,
+): Manifold {
+  const n = Math.ceil((TURN * widest) / step);
+  const rows = Math.ceil(high / step);
+  const at: number[] = [];
+  const triangles: number[] = [];
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i < n; i++) {
+      const [w, z] = [i / n, (high * j) / rows];
+      const r = radius(w, z);
+      at.push(r * Math.sin(TURN * w), -r * Math.cos(TURN * w), z);
+    }
+  at.push(0, 0, 0, 0, 0, high);
+  const [low, up] = [n * (rows + 1), n * (rows + 1) + 1];
+  for (let i = 0; i < n; i++) {
+    const k = (i + 1) % n;
+    triangles.push(low, k, i, up, n * rows + i, n * rows + k);
+    for (let j = 1; j <= rows; j++) {
+      const [a, b] = [(j - 1) * n, j * n];
+      triangles.push(a + i, a + k, b + k, a + i, b + k, b + i);
+    }
+  }
+  return new Manifold(
+    new Mesh({
+      numProp: 3,
+      vertProperties: new Float32Array(at),
+      triVerts: new Uint32Array(triangles),
+    }),
+  );
+}
+
 /** A tray that follows the pot from below and is higher on one side. Its floor's radius too. */
-export function wrapped(kernel: Kernel, d: Design, floor: number): { tray: Manifold; r: number } {
+export function wrapped(
+  kernel: Kernel,
+  d: Design,
+  floor: number,
+  step: number,
+): { tray: Manifold; r: number } {
   const { Manifold } = kernel;
   const s = surface(d);
   const thick = 2;
-  const [low, rise] = [Math.max(12, 0.12 * d.height), Math.min(0.4 * d.height, 0.6 * d.diameter)];
+  const [low, rise] = [
+    Math.max(12, 0.12 * d.height),
+    d.trayHigh * Math.min(d.height, 1.5 * d.diameter),
+  ];
   const steps = 40;
   // The pot comes from above, so nothing may be narrower than what is below.
   let widest = 0;
@@ -167,12 +212,24 @@ export function wrapped(kernel: Kernel, d: Design, floor: number): { tray: Manif
   const last = wide[steps] ?? 0;
   const turn = (profile: [number, number][]) => Manifold.revolve([profile], sides(last));
   const r = (wide[0] ?? 0) + thick;
-  const whole = turn([
-    [0, 0],
-    [r, 0],
-    ...wide.map((w, j): [number, number] => [w + thick, z(j)]),
-    [0, z(steps)],
-  ]).subtract(
+  // The pattern of the pot goes on around it, without the border that it has there.
+  const all = surface({ ...d, plain: 0, plainTilt: 0, patternWide: 1, inlaid: false });
+  const full = floor + (low + rise) * 1.1;
+  const outside = d.trayPattern
+    ? raised(kernel, full, step, last + thick, (a, h) => {
+        const t = Math.min(steps, Math.max(0, ((h - floor) / (full - floor)) * steps));
+        const [i, j] = [Math.floor(t), Math.ceil(t)];
+        const w = (wide[i] ?? last) + ((wide[j] ?? last) - (wide[i] ?? last)) * (t - i);
+        const v = Math.min(0.97, Math.max(0, h) / d.height);
+        return w + thick + d.depth * all.much(a, v);
+      })
+    : turn([
+        [0, 0],
+        [r, 0],
+        ...wide.map((w, j): [number, number] => [w + thick, z(j)]),
+        [0, z(steps)],
+      ]);
+  const whole = outside.subtract(
     turn([
       [0, floor],
       ...wide.map((w, j): [number, number] => [w, z(j)]),

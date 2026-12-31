@@ -129,3 +129,57 @@ test("a design brings its colours, unless the user has filaments of their own", 
   // A drawing is never lost.
   assert.deepEqual(dressed(drawn({}), plainOne, styled("Doric")).drawing, drawn({}).drawing);
 });
+
+test("a second pattern begins where the first ends", () => {
+  const d = toDesign({ texture: "ribs", plain: 0.5, rest: "rings", restRows: 7, depth: 3 });
+  const s = surface(d);
+  const out = (v: number) =>
+    Array.from({ length: 200 }, (_, i) => s.outer(i / 200, v) - s.base(i / 200, v));
+  const spread = (v: number) => Math.max(...out(v)) - Math.min(...out(v));
+  assert.ok(spread(0.8) > 2, "ribs above");
+  assert.ok(spread(0.25) < 1e-9 && Math.max(...out(0.5 / 7)) > 2, "rings below");
+});
+
+test("cells leave a wall that holds together, and stop at the border of the pattern", async () => {
+  const k = await freshKernel();
+  const d = toDesign({ open: "cells", openCount: 14, openRows: 4, water: "saucer", height: 110 });
+  const volume = (own: Partial<Design>) => {
+    const [pot] = build(k, toDesign({ ...d, ...own }), 2.5).parts;
+    const solid = solidOf(k, pot ?? assert.fail());
+    assert.equal(solid.decompose().length, 1);
+    return solid.volume();
+  };
+  const whole = volume({ open: "none" });
+  const all = volume({});
+  const part = volume({ texture: "ribs", depth: 0, plain: 0.5, openWithin: true });
+  assert.ok(all < 0.75 * whole, String(all / whole));
+  assert.ok(part > all && part < 0.95 * whole, String(part / whole));
+});
+
+test("a tray with the pattern lets the pot in, and is as high as it should be", async () => {
+  const k = await freshKernel();
+  for (const trayHigh of [0.2, 0.7]) {
+    const d = toDesign({ texture: "thorns", count: 9, rows: 5, depth: 8, water: "wrap", trayHigh });
+    const [plainTray, tray] = [false, true].map((trayPattern) => {
+      const { parts } = build(k, { ...d, trayPattern }, 2.5);
+      const [pot, saucer] = ["pot", "saucer"].map((n) => parts.find((p) => p.name === n));
+      if (!pot || !saucer || "positions" in saucer.fits) return assert.fail();
+      const [x, y, z] = saucer.fits;
+      const placed = solidOf(k, saucer).translate([x, y, z]);
+      assert.ok(placed.intersect(solidOf(k, pot)).volume() < 1);
+      return solidOf(k, saucer).volume();
+    });
+    assert.ok((tray ?? 0) > 1.1 * (plainTray ?? 0));
+  }
+});
+
+test("a design brings its tray, unless the user has chosen a watering", () => {
+  const [plainOne, bowl] = [styled("Terracotta"), styled("Undertow")];
+  const one = dressed(plainOne, plainOne, bowl);
+  assert.equal(one.water, "wrap");
+  assert.equal(one.wears.saucer, 1);
+  const back = dressed(one, bowl, plainOne);
+  assert.equal(back.water, "saucer");
+  assert.equal(back.wears.saucer, 0);
+  assert.equal(dressed({ ...plainOne, water: "cup" }, plainOne, bowl).water, "cup");
+});

@@ -96,6 +96,16 @@ export const TEXTURE: Names<Design["texture"]> = {
   veins: t("Veins"),
   contours: t("Contour lines"),
   vine: t("Climbing plant"),
+  lenses: t("Lenses"),
+  rope: t("Rope"),
+  craters: t("Craters"),
+  thorns: t("Thorns"),
+  stepped: t("Stepped diamonds"),
+  meander: t("Meander"),
+  calm: t("Calm face"),
+  unseen: t("Sees nothing"),
+  unheard: t("Hears nothing"),
+  unsaid: t("Says nothing"),
   drawn: t("My own"),
 };
 export const LEANING: Names<Design["leaning"]> = {
@@ -132,6 +142,7 @@ export const OPEN: Names<Design["open"]> = {
   slots: t("Slots"),
   rounds: t("Circles"),
   leaves: t("Leaves"),
+  cells: t("Cells"),
 };
 export const LEGS: Names<Design["legs"]> = {
   none: t("None"),

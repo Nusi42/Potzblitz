@@ -13,7 +13,8 @@ angle and height. It is the product of what is chosen:
 
 So everything goes with everything. What cannot be made this way is a handle or a spout.
 A **plain foot** leaves the pattern out below; it comes out above by 45°. Its border may be slanted,
-the pattern may be below it instead of above, and it may go only part of the way around.
+the pattern may be below it instead of above, and it may go only part of the way around. Where it
+is not, **another pattern** can be.
 
 A pot that **leans** is made upright and bent when it is done (`aside`): each height moves aside as a
 whole, never by more than 45°. The foot stays where it is, so a saucer fits. What has to go in from
@@ -45,7 +46,8 @@ In vase mode there is no hollow: the slicer draws the one wall.
 
 `engine/openings.ts` draws one opening for each place in the rows, as wide as the wall is
 there, moves its edges in by half a bar and bends it through the wall. So bars are about equally
-wide everywhere. Openings begin above the water, keep away from the holes to hang the pot by,
+wide everywhere. **Cells** are what is nearest to each of some strewn points, less half a bar, with
+round corners. Openings can stop where the pattern does. They begin above the water, keep away from the holes to hang the pot by,
 and leave the wall closed behind a picture or a text. Unless it has a tray to drain into or a
 reservoir with an insert, an open pot comes with a closed **inner pot**.
 
@@ -88,7 +90,8 @@ Other ways, in `engine/extras.ts`:
   outside, so both parts print without supports. Three lugs go down through gates; 40° further
   the pattern lines up and it is shut. The plug begins above the water.
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
-  at a slant.
+  at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
+  chosen another watering.
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one.
 - **Glass tubes**: the pot is full, with holes down to the floor.
@@ -144,6 +147,9 @@ rim, the foot, the inside, and stripes. Each is cut out of the finished pot, in 
 body that lies in the rest without a gap. How often a printer with one nozzle changes the filament is counted layer
 by layer (`filamentChanges` of the kit). A pattern can also lie **flush** in the wall: then it does not stand out, and its places are
 cut 0.8 mm deep and filled. A drawing and terrazzo take several filaments.
+
+The small pictures of the catalogue are not cut: `painted` tells for each pixel which filament is
+there, and a test compares it with what is cut.
 
 A design of the catalogue may bring its filaments (`app/wear.ts`), which its small picture shows. It does so only while the user has
 not chosen any of their own; otherwise only those that are missing are added. A drawing of the user is never lost to a design.

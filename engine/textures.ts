@@ -272,8 +272,137 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     }
     return most;
   },
+  lenses: (a, v, d) => {
+    // Ribs that swing towards one neighbour and then towards the other.
+    const x = 2 * a * d.count;
+    const swing = 0.36 * Math.sin(2 * Math.PI * v * d.rows);
+    const at = (k: number) => k + (k % 2 ? -swing : swing);
+    let k = Math.floor(x);
+    if (x < at(k)) k--;
+    else if (x >= at(k + 1)) k++;
+    const t = (x - at(k)) / (at(k + 1) - at(k));
+    return Math.abs(2 * t - 1) ** 1.6;
+  },
+  rope: (a, v, d) => {
+    const y = fract(v * d.rows);
+    const coil = Math.sqrt(1 - (2 * y - 1) ** 2);
+    return coil * (0.6 + 0.4 * Math.sqrt(wave(a * d.count + 0.9 * y)));
+  },
+  craters: (a, v, d) => {
+    let much = 0.55 + 0.12 * (noise(a * d.count * 4, v * d.rows * 4, d.count * 4, d.seed) - 0.5);
+    for (const [k, high] of [
+      [1, 1],
+      [2, 0.5],
+      [5, 0.25],
+    ] as const) {
+      const [n, x, y] = [d.count * k, a * d.count * k, v * d.rows * k];
+      const [wide, tall] = [(Math.PI * d.diameter) / n, d.height / d.rows / k];
+      const [i, j] = [Math.floor(x), Math.floor(y)];
+      for (let q = j - 1; q <= j + 1; q++)
+        for (let p = i - 1; p <= i + 1; p++) {
+          const of = (seed: number) => chance(((p % n) + n) % n, q, d.seed + 31 * k + seed);
+          const r = (0.22 + 0.33 * of(1) ** 2) * Math.min(wide, tall);
+          const off = Math.hypot(
+            (p + 0.2 + 0.6 * of(2) - x) * wide,
+            (q + 0.2 + 0.6 * of(3) - y) * tall,
+          );
+          const t = off / r;
+          if (t < 1) much += high * (0.65 * t ** 4 - 0.45);
+          else if (t < 1.5) much += high * 0.2 * (1 - 2 * (t - 1)) ** 2;
+        }
+    }
+    return clamp(much);
+  },
+  thorns: (a, v, d) => {
+    const [x, y] = comb(a, v, d);
+    // The tip is above the middle, so that it leans out less below.
+    const up = y - 0.12;
+    return clamp(1 - Math.hypot(x, up * (up > 0 ? 1.15 : 0.7)) / 0.46) ** 1.5;
+  },
+  stepped: (a, v, d) => {
+    const [x, y] = [a * d.count, (v * d.rows) / 2];
+    return Math.floor(5 * Math.min(tent(x + y), tent(x - y))) / 4;
+  },
+  meander: (a, v, d) => {
+    // One line that turns in and out again, on a grid of six by six.
+    const [x, y] = [6 * fract(a * d.count), 6 * fract(v * d.rows)];
+    const lines = [
+      ...[0, 6].map((o) => [o, 1, 1 + o, 1]),
+      ...[-6, 0, 6].map((o) => [o + 1, 1, o + 1, 5]),
+      ...[0, 6].map((o) => [o + 1, 5, o + 5, 5]),
+      ...[0, 6].map((o) => [o + 5, 5, o + 5, 3]),
+      ...[0, 6].map((o) => [o + 5, 3, o + 3, 3]),
+      [-1, 1, 7, 1],
+    ];
+    let least = 9;
+    for (const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] of lines) {
+      const dx = Math.max(Math.min(x0, x1) - x, 0, x - Math.max(x0, x1));
+      const dy = Math.max(Math.min(y0, y1) - y, 0, y - Math.max(y0, y1));
+      least = Math.min(least, Math.max(dx, dy));
+    }
+    return step(0.56, 0.4, least);
+  },
+  calm: face((x, y) => head(x, y)),
+  unseen: face((x, y) =>
+    // Two hands from below, with the fingers together over the eyes.
+    Math.max(head(x, y), hand(Math.abs(x), y, [1.25, -0.35], [0.2, 0.5])),
+  ),
+  unheard: face((x, y) => Math.max(head(x, y), hand(Math.abs(x), y, [1.5, -0.75], [1.12, 0.6]))),
+  unsaid: face((x, y) =>
+    Math.max(
+      head(x, y),
+      hand(x, y, [1.2, -0.95], [-0.45, -0.5]),
+      hand(-x, y, [1.2, -1.15], [-0.1, -0.75]) - 0.06,
+    ),
+  ),
   drawn: (a, v, d) => inkAt(d, a, v),
 };
+
+const hill = (x: number, y: number, w: number, h: number) =>
+  Math.exp(-((x / w) ** 2 + (y / h) ** 2));
+/** A sleeping face, 0 to 1, about 2 wide and 3 high. */
+function head(x: number, y: number): number {
+  const s = Math.abs(x);
+  const round = Math.sqrt(Math.max(0, 1 - (x / 1.2) ** 2 - ((y + 0.02) / 1.5) ** 2));
+  if (round === 0) return 0;
+  const long = clamp((0.62 - y) / 0.85);
+  const ridge = y < 0.75 && y > -0.35 ? Math.exp(-((x / (0.09 + 0.09 * long)) ** 2)) : 0;
+  const nose = ridge * step(0.75, 0.3, y) * step(-0.32, -0.2, y) * (0.1 + 0.2 * long);
+  const brow = 0.1 * hill(s - 0.48, y - 0.56 + 0.35 * (s - 0.48) ** 2, 0.4, 0.13);
+  const socket = 0.12 * hill(s - 0.46, y - 0.3, 0.3, 0.17);
+  const lid =
+    0.13 * Math.sqrt(Math.max(0, 1 - ((s - 0.47) / 0.27) ** 2 - ((y - 0.24) / 0.17) ** 2));
+  const lash = 0.09 * line2(s - 0.47, y - 0.17 - 0.9 * (s - 0.47) ** 2, 0.26, 0.035);
+  const wing = 0.07 * hill(s - 0.17, y + 0.2, 0.09, 0.09);
+  const bow = 0.05 * Math.cos(Math.min(3, 9 * s));
+  const upper = 0.12 * hill(x, y + 0.56 + 0.02 * bow, 0.27, 0.075);
+  const lower = 0.14 * hill(x, y + 0.75, 0.22, 0.085);
+  const mouth = 0.08 * line2(x, y + 0.65 - 0.25 * s * s, 0.34, 0.03);
+  const chin = 0.09 * hill(x, y + 1.12, 0.28, 0.2);
+  const cheek = 0.07 * hill(s - 0.62, y + 0.12, 0.3, 0.3);
+  const all = nose + brow + lid + wing + upper + lower + chin + cheek - socket - lash - mouth;
+  return clamp(0.55 * round ** 0.7 + all * Math.min(1, 2 * round));
+}
+/** A thin line of half this length, soft at its ends. */
+const line2 = (x: number, y: number, half: number, thick: number) =>
+  Math.exp(-((y / thick) ** 2)) * step(half, half * 0.75, Math.abs(x));
+/** A hand from its wrist to the tips of its fingers, which lie side by side. */
+function hand(x: number, y: number, from: readonly number[], to: readonly number[]): number {
+  const [x0 = 0, y0 = 0] = from;
+  const [x1 = 0, y1 = 0] = to;
+  const long = Math.hypot(x1 - x0, y1 - y0);
+  const [ux, uy] = [(x1 - x0) / long, (y1 - y0) / long];
+  const [t, side] = [(x - x0) * ux + (y - y0) * uy, (x - x0) * -uy + (y - y0) * ux];
+  const pill = (off: number, a: number, b: number, r: number) => {
+    const beyond = Math.max(a - t, 0, t - b);
+    return Math.sqrt(Math.max(0, 1 - (beyond ** 2 + (side - off) ** 2) / r ** 2));
+  };
+  const reaches = [0.86, 1, 0.97, 0.8];
+  const fingers = reaches.map((r, i) => pill((i - 1.5) * 0.2, 0.3 * long, r * long - 0.1, 0.115));
+  const palm = pill(0, -0.5 * long, 0.36 * long, 0.42);
+  const most = Math.max(...fingers);
+  return Math.max(most > 0 ? 0.72 + 0.28 * most : 0, palm > 0 ? 0.6 + 0.32 * palm ** 0.6 : 0);
+}
 
 /** An even line where something is 0, in mm however fast it changes there. */
 function line(at: (a: number, v: number) => number, a: number, v: number, d: Design): number {

@@ -43,16 +43,26 @@ const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
 const make = async (d: Design, step: number) =>
   build(await kernel(), d, step, d.picture.what ? await pixelsOf(d.picture.what) : undefined);
 
-/** A small picture of the pot alone, or of its rim. */
+/** Where its corners are when all is put together. */
+const inPlace = ({ positions, fits }: Built["parts"][number]): Float32Array =>
+  "positions" in fits ? fits.positions : positions.map((v, i) => v + (fits[i % 3] ?? 0));
+
+/** A small picture of the pot, or of its rim. */
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
   // Openings are cut, which takes the kernel.
-  if (design.open !== "none") {
-    const parts = build(await kernel(), { ...design, water: "none" }, step).parts;
-    const pot = parts.filter((p, i) => i === 0 || p.inPot);
+  if (design.open !== "none" || design.water === "wrap") {
+    const parts = build(
+      await kernel(),
+      { ...design, water: design.water === "wrap" ? "wrap" : "none" },
+      step,
+    ).parts;
+    const pot = parts
+      .filter((p, i) => i === 0 || p.inPot || p.name === "saucer")
+      .map((p) => ({ ...p, positions: inPlace(p) }));
     const { all, of } = worn(pot, design);
     const picture = thumb(pot, THUMB, tilt);
-    return coloured(design)
+    return new Set(of).size > 1
       ? { ...picture, colours: of.map((i) => all[i]?.colour ?? "") }
       : { light: picture.light };
   }

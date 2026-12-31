@@ -73,6 +73,16 @@
       "veins",
       "contours",
       "vine",
+      "lenses",
+      "rope",
+      "craters",
+      "thorns",
+      "stepped",
+      "meander",
+      "calm",
+      "unseen",
+      "unheard",
+      "unsaid",
       "drawn"
     ],
     "water": [
@@ -108,7 +118,8 @@
       "honeycomb",
       "slots",
       "rounds",
-      "leaves"
+      "leaves",
+      "cells"
     ],
     "legs": [
       "none",
@@ -262,6 +273,18 @@
     "openRows": [
       1,
       30
+    ],
+    "restCount": [
+      1,
+      120
+    ],
+    "restRows": [
+      1,
+      80
+    ],
+    "trayHigh": [
+      0.1,
+      0.8
     ],
     "bar": [
       1.2,

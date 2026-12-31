@@ -33,20 +33,26 @@ it is a coincidence, the _Blitz_ is a promise: every change is a new pot a momen
 
 ## A tour
 
-### A hundred and ten to begin with
+### More than a hundred and seventy to begin with
 
-Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, and pots that look back
-at you. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
+Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, some in several colours, some
+that lean or change their mind halfway, and pots that look back at you. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
 traits of several and leave alone what you decided about water and filaments.
 
 <img src="docs/media/designs.gif" alt="Designs are picked from small pictures: a beehive, a woven pot, a cat; then the dice make new ones." width="100%">
 
-### Thirty-six patterns, on your own pot
+### More than fifty patterns, on your own pot
 
 Patterns, sections and rims are chosen from pictures of your pot with each of them, so you see what
 a click does before you click. Numbers show a small drawing of what they measure.
 
 <img src="docs/media/patterns.gif" alt="The pattern of a pot changes from knit to honeycomb, scales, weave, sea waves and a maze, which then gets deeper." width="100%">
+
+### Or draw your own
+
+Take a brush, a spray can or an eraser and draw on one tile. What leaves it comes in again on the other
+side. Repeat it all around, in one row or one column, diagonally as garlands that climb the pot, or leave it there
+once. Each stroke can have a filament of its own, standing out or flush in the wall.
 
 ### Every filament in its place
 
@@ -87,12 +93,13 @@ Legs to turn in, holes for cords, or a flat back with a hook for a screw.
 
 ## What it makes
 
-- **Shape**: pull the outline, choose one of ten sections, twist it, cut the rim in seven ways
-- **Patterns**: 36, from knitted to cracked, as deep and as dense as you like
+- **Shape**: pull the outline, choose one of twelve sections, twist it, cut the rim in seven ways
+- **Patterns**: 53, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
+  second one where the first ends
 - **Pictures and text** around the wall: raised, engraved, flush, as a relief or split into filaments
 - **Filaments**: up to 16 with names, matt, silk or translucent, plain or changing along the spool; for
   each part, and for the pattern, the rim, the foot, the inside and stripes
-- **Openings**: diamonds, honeycomb, slots, circles or leaves, with an inner pot for the soil
+- **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, with an inner pot for the soil
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
 - **Watering**: seven ways, from closed to a reservoir with wicks, dipstick and overflow
 - **Place**: standing, on legs, hanging, or flat against a wall

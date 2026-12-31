@@ -290,7 +290,9 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
   await expect(facts(page)).toContainText("Dipstick");
   await page.getByRole("combobox", { name: "Kind of design" }).selectOption("woven");
-  await expect(page.locator(".card:visible")).toHaveCount(9);
+  await expect(page.locator(".card:visible")).toHaveCount(
+    CATALOGUE.filter((s) => s.kind === "woven").length,
+  );
   const jumper = page.getByRole("button", { name: "Grandma's Jumper" });
   await jumper.click();
   await expect(jumper).toHaveAttribute("aria-pressed", "true");
@@ -408,7 +410,7 @@ test("a pattern is chosen from pictures of the pot as it is", async ({ page }) =
   await expect.poll(async () => (await picture("Bark")) !== (await picture("None"))).toBe(true);
   const before = await picture("Rings");
   await patterns.getByRole("radio", { name: "Rings" }).check();
-  await expect(patterns.getByText("Number upwards")).toBeVisible();
+  await expect(patterns.getByText("Number upwards").first()).toBeVisible();
   // Another pot has other pictures.
   await diameter(page).fill("70");
   await diameter(page).press("Enter");

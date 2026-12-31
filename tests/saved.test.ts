@@ -129,6 +129,14 @@ function* unusual(): Generator<Design> {
     ...{ patternWide: 0.7, patternAround: 60, inlaid: true, zoneTilt: 0.5 },
     ...{ repeat: "diagonal", shift: 0.25, strands: 3, gap: 2, leftwards: true },
     ...{ drawUp: 0.4, drawAround: 20, drawing: DRAWN },
+    ...{
+      rest: "rope",
+      restCount: 30,
+      restRows: 9,
+      openWithin: true,
+      trayHigh: 0.5,
+      trayPattern: true,
+    },
     ...marks,
   });
   yield toDesign({

@@ -225,7 +225,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       wall: Math.max(1.6, d.wall),
       floor,
     };
-    const around = wrap ? extras.wrapped(kernel, d, floor) : undefined;
+    const around = wrap ? extras.wrapped(kernel, d, floor, step) : undefined;
     let below = around?.tray ?? solid(shell(plate, Math.max(1.2, step)));
     let feet: ReturnType<typeof extras.legs> | undefined;
     if (legged)

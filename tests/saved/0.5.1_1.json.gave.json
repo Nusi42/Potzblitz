@@ -38,6 +38,9 @@
     "patternWide": 0.7,
     "patternAround": 60,
     "inlaid": true,
+    "rest": "rope",
+    "restCount": 30,
+    "restRows": 9,
     "drawing": [
       {
         "tool": "brush",
@@ -83,6 +86,7 @@
     "open": "slots",
     "openCount": 14,
     "openRows": 4,
+    "openWithin": true,
     "bar": 4,
     "bands": 2,
     "bandGap": 9,
@@ -92,6 +96,8 @@
     "water": "cup",
     "reservoir": 25,
     "overflow": true,
+    "trayHigh": 0.5,
+    "trayPattern": true,
     "tubes": 4,
     "tubeWidth": 22,
     "legs": "none",
@@ -178,8 +184,8 @@
     }
   },
   "figures": {
-    "width": 147.7009506225586,
-    "depth": 97.28131103515625,
+    "width": 151.09823608398438,
+    "depth": 98.94083404541016,
     "height": 149
   }
 }

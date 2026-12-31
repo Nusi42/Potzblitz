@@ -1,6 +1,7 @@
 // Openings through the wall, in rows around it, with bars of an even width between them.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
+import { chance } from "./chance.ts";
 import { surface } from "./surface.ts";
 
 type Point = [number, number];
@@ -35,6 +36,8 @@ function inset(points: Point[], by: number): Point[] | undefined {
 function shapeOf(open: Design["open"], w: number, h: number): Point[] {
   const x = w / 2;
   switch (open) {
+    // Those of cells are made below, each from its neighbours.
+    case "cells":
     case "none":
       return [];
     case "diamonds":
@@ -81,6 +84,51 @@ function shapeOf(open: Design["open"], w: number, h: number): Point[] {
 /** Rows that reach into each other, each moved on by half an opening. */
 const STAGGERED: readonly Design["open"][] = ["diamonds", "honeycomb", "rounds"];
 
+/** What is nearest to one of the points strewn over the rows, less half a bar, with round corners. */
+function cell(d: Design, i: number, j: number, w: number, h: number): [x: number, y: number][] {
+  const point = (p: number, q: number): Point => {
+    const column = ((p % d.openCount) + d.openCount) % d.openCount;
+    const off = (seed: number) => 0.15 + 0.7 * chance(column, q, d.seed + seed);
+    return [(p + off(0) + (q % 2 ? 0.5 : 0) - i) * w, (q + off(7919) - j - 0.5) * h];
+  };
+  const [px, py] = point(i, j);
+  let shape: Point[] = [
+    [px - 2 * w, -h / 2],
+    [px + 2 * w, -h / 2],
+    [px + 2 * w, h / 2],
+    [px - 2 * w, h / 2],
+  ];
+  // The first row and the last end evenly, the others where their neighbours begin.
+  if (j > 0) shape = shape.map(([x, y]) => [x, y < 0 ? -2 * h : y]);
+  if (j < d.openRows - 1) shape = shape.map(([x, y]) => [x, y > 0 ? 2 * h : y]);
+  for (let q = Math.max(0, j - 2); q <= Math.min(d.openRows - 1, j + 2); q++)
+    for (let p = i - 3; p <= i + 3; p++) {
+      if (p === i && q === j) continue;
+      const [x, y] = point(p, q);
+      const long = Math.hypot(x - px, y - py) || 1;
+      const [nx, ny] = [(x - px) / long, (y - py) / long];
+      const far = nx * (px + x) * 0.5 + ny * (py + y) * 0.5 - d.bar / 2;
+      const out = ([x, y]: Point) => nx * x + ny * y - far;
+      shape = shape.flatMap((a, k): Point[] => {
+        const b = shape[(k + 1) % shape.length] ?? a;
+        const [s, t] = [out(a), out(b)];
+        const cut: Point = [
+          a[0] + ((b[0] - a[0]) * s) / (s - t),
+          a[1] + ((b[1] - a[1]) * s) / (s - t),
+        ];
+        return [...(s <= 0 ? [a] : []), ...(s < 0 !== t < 0 ? [cut] : [])];
+      });
+    }
+  for (let n = 0; n < 3; n++)
+    shape = shape.flatMap((a, k): Point[] => {
+      const b = shape[(k + 1) % shape.length] ?? a;
+      return [0.25, 0.75].map((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    });
+  const [xs, ys] = [shape.map((p) => p[0]), shape.map((p) => p[1])];
+  const size = (all: number[]) => Math.max(...all) - Math.min(...all);
+  return shape.length > 2 && size(xs) > 1.5 && size(ys) > 1.5 ? shape : [];
+}
+
 /** What to cut out of the wall between two heights; undefined if no opening has room. */
 export function openings(
   { CrossSection }: Kernel,
@@ -110,8 +158,11 @@ export function openings(
         return Math.abs(off) < c.wide + w / 2 / around && Math.abs(z - c.z) < c.high + reach;
       });
       if (hidden) continue;
-      const hole = inset(shapeOf(d.open, w, h), d.bar / 2);
-      if (hole) all.push(hole.map(([x, y]) => [(a + x / around) * flat, z + y]));
+      const hole =
+        d.open === "cells" ? cell(d, i, j, w, h) : inset(shapeOf(d.open, w, h), d.bar / 2);
+      const outside = ([x, y]: Point) => s.cover(a + x / around, (z + y) / d.height) < 0;
+      if (hole && hole.length > 0 && !(d.openWithin && hole.some(outside)))
+        all.push(hole.map(([x, y]) => [(a + x / around) * flat, z + y]));
     }
   }
   if (all.length === 0) return undefined;

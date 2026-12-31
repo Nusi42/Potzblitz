@@ -3,7 +3,15 @@ import type { PartName } from "../engine/build.ts";
 import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import { DEFAULTS, LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
+import {
+  DEFAULTS,
+  FACES,
+  LIMITS,
+  RESTS,
+  toDesign,
+  type Design,
+  type NumberKey,
+} from "../engine/design.ts";
 import {
   AS_POT,
   plain,
@@ -356,7 +364,8 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     ),
     (d) => d[key],
   );
-type Choice = "leaning" | "repeat" | "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
+type Choice =
+  "rest" | "leaning" | "repeat" | "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -377,7 +386,9 @@ const list = <K extends Choice>(
   );
 const onOff = (
   key:
-    ("smooth" | "overflow" | "solid" | "stripesInTurn") | ("inlaid" | "patternBelow" | "leftwards"),
+    | ("smooth" | "overflow" | "solid" | "stripesInTurn")
+    | ("inlaid" | "patternBelow" | "leftwards")
+    | ("openWithin" | "trayPattern"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -402,7 +413,7 @@ const noHollow = t("In vase mode there is no hollow.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
 const standsOnLegs = (d: Design) => d.legs !== "none" && d.use === "stand";
 const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
-const face = (d: Design) => ["none", "happy", "sleepy", "grumpy", "cat"].includes(d.texture);
+const face = (d: Design) => d.texture === "none" || FACES.includes(d.texture);
 const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
 const hiddenTray = (d: Design) => d.water === "tray" && !d.solid;
 const leans = (d: Design) => d.leaning !== "none" && (d.solid || !straight(d));
@@ -410,6 +421,24 @@ const drawnOn = (d: Design) => d.texture === "drawn";
 const repeats = (...all: Design["repeat"][]) => only((d) => drawnOn(d) && all.includes(d.repeat));
 const shaped = (d: Design) => d.section !== "round";
 const patterned = (d: Design) => d.texture !== "none";
+/** Whether there are places without the pattern. */
+const bordered = (d: Design) =>
+  patterned(d) && (d.plain > 0 || d.plainTilt > 0 || d.patternWide < 1);
+const wrapped = (d: Design) => d.water === "wrap" && !d.solid;
+/** The patterns that are the same all around, or from the foot to the rim. */
+const ROUND: readonly Design["texture"][] = ["rings", "terraces"];
+const UPRIGHT: readonly Design["texture"][] = ["ribs", "flutes", "pleats", "drape"];
+const RESTS_NAMED = Object.fromEntries(RESTS.map((rest) => [rest, names.TEXTURE[rest]])) as Record<
+  Design["rest"],
+  string
+>;
+/** Those in which chance has a part. */
+const CHANCE: readonly Design["texture"][] = [
+  ...(["cracks", "pebbles", "facets", "bark", "hammered", "maze"] as const),
+  ...(["spots", "terrazzo", "veins", "contours", "craters"] as const),
+];
+const byChance = (d: Design) =>
+  CHANCE.includes(d.texture) || (bordered(d) && CHANCE.includes(d.rest));
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
 
 /** A row that chooses a filament by its colour. */
@@ -713,6 +742,7 @@ const watering = section(
     },
   }),
   onOff("overflow", t("Overflow hole"), only(reservoir)),
+  number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapped) }),
   number("tubes", t("Number of tubes"), only(tubes)),
   number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
 );
@@ -895,15 +925,12 @@ settings.append(
         (state.now.texture === "gem" || state.now.texture === "facets") && state.now.count < 3
           ? "3"
           : undefined,
-      ...only((d) => !face(d) && !["rings", "terraces"].includes(d.texture)),
+      ...only((d) => !face(d) && !ROUND.includes(d.texture)),
     }),
     number("rows", t("Number upwards"), {
       far: 40,
       ...only(
-        (d) =>
-          !face(d) &&
-          !["ribs", "flutes", "pleats", "drape"].includes(d.texture) &&
-          !(drawnOn(d) && d.repeat === "diagonal"),
+        (d) => !face(d) && !UPRIGHT.includes(d.texture) && !(drawnOn(d) && d.repeat === "diagonal"),
       ),
     }),
     number("shift", t("Move each row on"), { times: 100, unit: "%", ...repeats("all") }),
@@ -938,13 +965,22 @@ settings.append(
       unit: "°",
       ...only((d) => patterned(d) && (d.patternWide < 1 || d.plainTilt > 0)),
     }),
+    list("rest", t("Pattern on the rest"), RESTS_NAMED, only(bordered)),
+    number("restCount", t("Number around"), {
+      far: 60,
+      ...only((d) => bordered(d) && d.rest !== "none" && !ROUND.includes(d.rest)),
+    }),
+    number("restRows", t("Number upwards"), {
+      far: 40,
+      ...only((d) => bordered(d) && d.rest !== "none" && !UPRIGHT.includes(d.rest)),
+    }),
     number("seed", t("Variant"), {
       far: 50,
-      ...only(
-        (d) =>
-          ["cracks", "pebbles", "facets", "bark", "hammered", "maze"].includes(d.texture) ||
-          ["spots", "terrazzo", "veins", "contours"].includes(d.texture),
-      ),
+      ...only(byChance),
+    }),
+    onOff("trayPattern", t("The tray has the pattern, too"), {
+      when: () => wrapped(state.now) && patterned(state.now),
+      blocked: () => (faceted(state.now) ? t("Flat faces are the wall itself.") : undefined),
     }),
   ),
   section(
@@ -971,6 +1007,15 @@ settings.append(
         ...o,
         ...only(opened),
       }),
+    ),
+    number("seed", t("Variant"), {
+      far: 50,
+      ...only((d) => opened(d) && d.open === "cells" && !byChance(d)),
+    }),
+    onOff(
+      "openWithin",
+      t("Only where the pattern is"),
+      only((d) => opened(d) && bordered(d)),
     ),
   ),
   section(

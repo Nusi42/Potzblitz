@@ -69,10 +69,36 @@ export const TEXTURES = [
   "veins",
   "contours",
   "vine",
+  "lenses",
+  "rope",
+  "craters",
+  "thorns",
+  "stepped",
+  "meander",
+  "calm",
+  "unseen",
+  "unheard",
+  "unsaid",
   "drawn",
 ] as const;
+/** The patterns that are a face, which there is once, in front. */
+export const FACES: readonly Design["texture"][] = [
+  ...(["happy", "sleepy", "grumpy", "cat"] as const),
+  ...(["calm", "unseen", "unheard", "unsaid"] as const),
+];
+const SINGLE = ["facets", "gem", "drawn", ...FACES];
+/** What can be where the pattern is not. */
+export const RESTS = TEXTURES.filter((t) => !SINGLE.includes(t));
 export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes"] as const;
-export const OPENS = ["none", "diamonds", "honeycomb", "slots", "rounds", "leaves"] as const;
+export const OPENS = [
+  "none",
+  "diamonds",
+  "honeycomb",
+  "slots",
+  "rounds",
+  "leaves",
+  "cells",
+] as const;
 export const LEGS = ["none", "straight", "splayed"] as const;
 export const USES = ["stand", "hang", "wall"] as const;
 
@@ -126,6 +152,10 @@ export interface Design {
   patternAround: number;
   /** In a filament of its own it lies flush in the wall. */
   inlaid: boolean;
+  /** Another pattern on the other side of the border, as deep as the first. */
+  rest: (typeof TEXTURES)[number];
+  restCount: number;
+  restRows: number;
   /** What the user drew for the pattern "drawn", and how it is repeated. */
   drawing: readonly Stroke[];
   repeat: (typeof REPEATS)[number];
@@ -142,6 +172,8 @@ export interface Design {
   open: (typeof OPENS)[number];
   openCount: number;
   openRows: number;
+  /** Only where the pattern is. */
+  openWithin: boolean;
   bar: number;
   /** Grooves to press filament into, the mm between them, and where their middle is. */
   bands: number;
@@ -158,6 +190,9 @@ export interface Design {
   reservoir: number;
   /** A hole in the wall that lets out what is too much. */
   overflow: boolean;
+  /** How high a tray that wraps around rises, as a part of the pot, and whether it has the pattern. */
+  trayHigh: number;
+  trayPattern: boolean;
   tubes: number;
   /** The outside of a tube in mm. */
   tubeWidth: number;
@@ -224,6 +259,9 @@ export const DEFAULTS: Design = {
   patternWide: 1,
   patternAround: 0,
   inlaid: false,
+  rest: "none",
+  restCount: 24,
+  restRows: 8,
   drawing: [],
   repeat: "all",
   shift: 0,
@@ -235,6 +273,7 @@ export const DEFAULTS: Design = {
   open: "none",
   openCount: 16,
   openRows: 5,
+  openWithin: false,
   bar: 3,
   bands: 0,
   bandGap: 5,
@@ -244,6 +283,8 @@ export const DEFAULTS: Design = {
   water: "none",
   reservoir: 30,
   overflow: false,
+  trayHigh: 0.4,
+  trayPattern: false,
   tubes: 3,
   tubeWidth: 20,
   legs: "none",
@@ -294,6 +335,9 @@ export const LIMITS = {
   drawAround: [-180, 180],
   openCount: [3, 60],
   openRows: [1, 30],
+  restCount: [1, 120],
+  restRows: [1, 80],
+  trayHigh: [0.1, 0.8],
   bar: [1.2, 15],
   bands: [0, 30],
   bandGap: [3, 50],
@@ -319,7 +363,7 @@ export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
   ...["sides", "rimCount", "count", "rows", "seed", "strands", "gap"],
   ...["zoneWaves", "stripeCount", "stripeRows"],
-  ...["openCount", "openRows", "bands", "tubes", "legCount"],
+  ...["restCount", "restRows", "openCount", "openRows", "bands", "tubes", "legCount"],
 ] as NumberKey[];
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;
@@ -355,6 +399,9 @@ export function toDesign(from: unknown): Design {
   out.stripes = one(STRIPES, raw.stripes, DEFAULTS.stripes);
   out.stripesInTurn = yes(raw.stripesInTurn, DEFAULTS.stripesInTurn);
   out.patternBelow = yes(raw.patternBelow, DEFAULTS.patternBelow);
+  out.openWithin = yes(raw.openWithin, DEFAULTS.openWithin);
+  out.trayPattern = yes(raw.trayPattern, DEFAULTS.trayPattern);
+  out.rest = one(RESTS, raw.rest, DEFAULTS.rest);
   out.inlaid = yes(raw.inlaid, DEFAULTS.inlaid);
   out.leftwards = yes(raw.leftwards, DEFAULTS.leftwards);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);

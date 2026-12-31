@@ -38,6 +38,9 @@
     "patternWide": 1,
     "patternAround": 0,
     "inlaid": false,
+    "rest": "none",
+    "restCount": 24,
+    "restRows": 8,
     "drawing": [
       {
         "tool": "brush",
@@ -83,6 +86,7 @@
     "open": "none",
     "openCount": 16,
     "openRows": 5,
+    "openWithin": false,
     "bar": 3,
     "bands": 0,
     "bandGap": 5,
@@ -92,6 +96,8 @@
     "water": "none",
     "reservoir": 30,
     "overflow": true,
+    "trayHigh": 0.4,
+    "trayPattern": false,
     "tubes": 3,
     "tubeWidth": 20,
     "legs": "none",

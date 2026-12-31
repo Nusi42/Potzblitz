@@ -1,6 +1,6 @@
 // What a design of the catalogue changes, and what stays as the user has it.
 import { CATALOGUE } from "../engine/catalogue.ts";
-import type { Design } from "../engine/design.ts";
+import { DEFAULTS, type Design } from "../engine/design.ts";
 import { AS_POT, FILAMENTS, type Filament, type Wears } from "../engine/filaments.ts";
 import { ZONES } from "../engine/zones.ts";
 
@@ -9,9 +9,11 @@ const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Desig
 
 /** What the pot is for and how it is printed. */
 const KEPT = [
-  ...["name", "water", "reservoir", "overflow", "use", "wall", "floor", "solid"],
+  ...["name", "use", "wall", "floor", "solid"],
   ...["picture", "text", "tubes", "tubeWidth", "legs", "legCount", "legHeight"],
 ] as readonly (keyof Design)[];
+/** How it is watered: a few designs bring a tray that wraps around. */
+const WATERING = ["water", "reservoir", "overflow", "trayHigh", "trayPattern"] as const;
 /** Where on the pot its filaments are. */
 const PLACES = [
   ...["rimZone", "footZone", "zoneEdge", "zoneWaves", "zoneTilt", "inlaid"],
@@ -36,6 +38,14 @@ const brought = (filaments: readonly Filament[]) =>
 /** The next design, dressed as the pot of now; `was` is the one of the catalogue it came from. */
 export function dressed(now: Design, was: Design, next: Design): Design {
   const out: Design = { ...next, ...pick(now, KEPT) };
+  if (next.water !== "wrap" || !same(pick(now, WATERING), pick(was, WATERING))) {
+    Object.assign(out, pick(now, WATERING));
+    // The tray goes with the design that brought it, and leaves a usual one.
+    if (was.water === "wrap" && now.water === "wrap") {
+      const usual = { ...pick(DEFAULTS, WATERING), water: "saucer" } as const;
+      if (same(pick(now, WATERING), pick(was, WATERING))) Object.assign(out, usual);
+    }
+  }
   // A drawing is work: another design does not take it away.
   if (next.drawing.length === 0) out.drawing = now.drawing;
   if (brought(now.filaments)) out.filaments = next.filaments;
@@ -45,10 +55,13 @@ export function dressed(now: Design, was: Design, next: Design): Design {
   const zones = mine ? now.wears : next.wears;
   const wears: Wears = { ...now.wears, pot: zones.pot };
   for (const zone of ZONES) wears[zone] = zones[zone];
-  // What is printed beside the pot has the pot's filament, unless it was given another.
-  for (const part of Object.keys(wears) as (keyof Wears)[])
-    if (part !== "pot" && !ZONES.some((zone) => zone === part) && now.wears[part] === now.wears.pot)
-      wears[part] = zones.pot;
+  // What is printed beside the pot has the pot's filament or what the design says, unless it was
+  // given another.
+  for (const part of Object.keys(wears) as (keyof Wears)[]) {
+    if (part === "pot" || ZONES.some((zone) => zone === part)) continue;
+    const asWas = now.wears[part] === now.wears.pot || now.wears[part] === was.wears[part];
+    if (asWas) wears[part] = mine ? zones.pot : zones[part];
+  }
   for (const part of Object.keys(wears) as (keyof Wears)[])
     wears[part] = Math.min(wears[part], out.filaments.length - 1);
   out.wears = wears;
