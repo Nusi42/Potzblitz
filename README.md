@@ -1,40 +1,152 @@
-# Potzblitz
+<!-- The GitHub front page centres its banner and shows its images at full width, which only HTML can do; the banner image is the title. -->
+<!-- markdownlint-disable MD033 MD041 -->
 
-Plant pots and vases for your 3D printer: a hundred and ten designs to begin with, and every one can
-be changed or mixed by chance. One HTML file, nothing to install, works without a network.
+<p align="center">
+  <img src="docs/media/banner.svg" alt="Potzblitz: lightning strikes an empty terracotta pot, and a plant shoots up out of it. Plant pots and vases, quick as a flash." width="100%">
+</p>
 
-- **Designs**: classic vessels, grooves, geometric, woven, openwork, nature, wild ones, and faces
-- **Shape**: pull the outline, choose how it looks from above, twist it, cut the rim
+<p align="center">
+  <b>Design plant pots and vases, see them in 3D as they come off the printer, and print them in the filaments you have.</b><br>
+  one HTML file · nothing to install · works offline and on a phone · 3MF, STL, OBJ
+</p>
+
+<p align="center">
+  <a href="https://nusi42.github.io/Potzblitz/"><b>Open it in your browser</b></a>
+</p>
+
+<p align="center">
+  <a href="#a-tour">Tour</a> ·
+  <a href="#what-it-makes">Features</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#how-it-is-built">Architecture</a> ·
+  <a href="#license">License</a>
+</p>
+
+---
+
+<img src="docs/media/hero.gif" alt="A plain pot becomes a flower seen from above, is twisted, gets a wavy rim, spiral stripes in a second filament and a saucer, is turned around, and lies on the print bed." width="100%">
+
+## Why “Potzblitz”?
+
+_Potzblitz!_ is what Germans in old comics shout when something surprises them. The _Pott_ in
+it is a coincidence, the _Blitz_ is a promise: every change is a new pot a moment later.
+
+## A tour
+
+### A hundred and ten to begin with
+
+Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, and pots that look back
+at you. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
+traits of several and leave alone what you decided about water and filaments.
+
+<img src="docs/media/designs.gif" alt="Designs are picked from small pictures: a beehive, a woven pot, a cat; then the dice make new ones." width="100%">
+
+### Thirty-six patterns, on your own pot
+
+Patterns, sections and rims are chosen from pictures of your pot with each of them, so you see what
+a click does before you click. Numbers show a small drawing of what they measure.
+
+<img src="docs/media/patterns.gif" alt="The pattern of a pot changes from knit to honeycomb, scales, weave, sea waves and a maze, which then gets deeper." width="100%">
+
+### Every filament in its place
+
+The stitches in one filament and the ground in another. A foot as if dipped in paint, glaze that
+runs down from the rim, a coloured inside, rings, waves, spirals, checks. Take a ready mix or set each place yourself. The page
+tells you how often your printer will change the filament for it, and what that takes: rings cost next to nothing, checks
+cost more than the pot.
+
+<img src="docs/media/filaments.gif" alt="A knitted pot gets a two-tone pattern, a dipped foot, a running glaze, waves, checks, and rings in four filaments in turn." width="100%">
+
+### Rainbow spools
+
+Some filaments change their colour every few metres. Say which colours, in which order and how long
+each is, and see where on the pot the bands will come out, over all print beds.
+
+<img src="docs/media/spool.gif" alt="A ribbed pot in a rainbow filament, then in one like a sunset and one like the sea." width="100%">
+
+### Water, or the lack of it
+
+Closed for a vase or a cachepot, with holes and a saucer, with a tray that hides in the foot and turns shut,
+or with a reservoir that waters by itself, through soil or cords, with a dipstick and an overflow.
+**Cut open** shows what is going on in there. Glass tubes for cuttings fit, too.
+
+<img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, and glass tubes." width="100%">
+
+### Your picture on it
+
+A picture becomes a shape, lines, dots, a relief, or is split into the filaments you have, each a
+part of its own. It bends around the wall as often as you like, with a text if you have something to say.
+
+<img src="docs/media/picture.gif" alt="A picture of a bird goes on a pot, is split into three filaments, gets larger and is repeated around it, with the word Tweet!" width="100%">
+
+### Stand, hang, or climb the wall
+
+Legs to turn in, holes for cords, or a flat back with a hook for a screw.
+
+<img src="docs/media/place.gif" alt="A pot with scales gets long splayed legs, then hangs, then has a flat back for the wall." width="100%">
+
+## What it makes
+
+- **Shape**: pull the outline, choose one of ten sections, twist it, cut the rim in seven ways
 - **Patterns**: 36, from knitted to cracked, as deep and as dense as you like
-- **Pictures and text** around the wall: raised, engraved, as a relief, or split into the
-  colours of a picture, each a part of its own
-- **Your filaments**, up to 16 with names: the pot, the saucer, the legs and every other part in the
-  one you choose, and a picture split into those you have
+- **Pictures and text** around the wall: raised, engraved, flush, as a relief or split into filaments
+- **Filaments**: up to 16 with names, matt, silk or translucent, plain or changing along the spool; for
+  each part, and for the pattern, the rim, the foot, the inside and stripes
 - **Openings**: diamonds, honeycomb, slots, circles or leaves, with an inner pot for the soil
-- **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to
-  press filament into
-- **Watering**: closed, with holes and a saucer, a tray that wraps around or one that hides in
-  the foot and turns shut, or with a reservoir that waters by itself,
-  through soil or cords, with a dipstick and an overflow
-- **Glass tubes** for cuttings
+- **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
+- **Watering**: seven ways, from closed to a reservoir with wicks, dipstick and overflow
 - **Place**: standing, on legs, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall
-- **23 languages**, light and dark
+- **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds
+- **Before you slice**: size, volume, weight, print time, cost, filament changes, and warnings when a part is
+  too large for your printer or leans out too far
+- **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ
+- **23 languages**, light and dark, undo for everything
 
-Patterns, sections, rims and openings are chosen from pictures of your own pot with each of them.
-The view shows the parts as they come off the printer, with their layers: put together, cut open or
-on the print bed, with their sizes beside them. A button shows them plainly instead. A click on
-a part leads to its settings. Choose your printer in the menu, and the page warns when a part is too large for its bed.
-Weight, print time and cost are told
-roughly before you slice; the price of your filament goes into the menu.
-Export gives a 3MF for each print bed, with a filament for each colour, or STL files. The parts have not been tried in print
-yet: test a small one, and fill it with water before you trust it with your furniture.
+The parts fit each other by calculation, but not all of them have been printed yet. Test a small one, and
+fill it with water before you trust it with your furniture. If something leaks or jams,
+[tell us](https://github.com/Nusi42/Potzblitz/issues).
+
+## Getting started
+
+Open [**the website**](https://nusi42.github.io/Potzblitz/).
+Once it was open, it also works there without a network.
+
+Or keep it as a file:
+
+1. Download
+   [**Potzblitz.html**](https://github.com/Nusi42/Potzblitz/releases/latest/download/Potzblitz.html)
+   from the latest release.
+2. Open it in a browser.
+
+That was the installation. Everything is computed on your device; nothing is
+sent anywhere, and the file needs no network. What changed in each version is in
+[HISTORY.md](HISTORY.md).
 
 ## How it is built
 
-How a design becomes a solid: [docs/how-it-works.md](docs/how-it-works.md). `engine/` turns a design into solids and knows nothing of the page; `app/` is the
-page; `kit/` is a copy of parts shared with other programs, never changed here. Vite
-puts it all into one file. You need Node 24 or newer:
+```mermaid
+flowchart LR
+  subgraph file [Potzblitz.html]
+    page["The page<br/>settings, designs"]
+    viewer["3D view<br/>(WebGL 2)"]
+    subgraph worker [Worker]
+      engine["engine/<br/>design to solids"]
+      kernel["Manifold<br/>(WebAssembly)"]
+    end
+  end
+  files["3MF · STL · OBJ"]
+  page -- design --> engine
+  engine <--> kernel
+  engine -- triangles --> viewer
+  engine --> files
+```
+
+`engine/` turns a design into solids and files and knows nothing of the page; `app/` is the page;
+`kit/` is a copy of parts shared with other programs, never changed here. Vite puts it all into one
+file. How a design becomes a solid: [docs/how-it-works.md](docs/how-it-works.md).
+
+To work on it you need Node 24 or newer:
 
 ```sh
 npm ci                            # also turns on the git hooks
@@ -44,7 +156,15 @@ npm run build                     # dist/index.html, the whole program
 npm run check                     # every check there is
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/releasing.md](docs/releasing.md).
+The animations on this page are recorded from the program itself with
+`npm run readme:media`. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/releasing.md](docs/releasing.md).
+
+## Credits
+
+[Manifold](https://github.com/elalish/manifold) computes the solids. All designs were made for this
+program; its sisters are [KrimsKramsBoxMaker](https://github.com/Nusi42/KrimsKramsBoxMaker) for boxes and
+[Sculptix](https://github.com/Nusi42/Sculptix) for reliefs. The fonts and their licences are listed under **About**.
 
 ## License
 
