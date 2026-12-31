@@ -156,10 +156,16 @@
 }
 
 /* A phone held upright: the pot above, the settings below. */
-@media (max-width: 700px) {
-  /* Room for all buttons to look from, below each other. */
-  #model {
-    min-height: 246px;
+@media (max-width: 760px) {
+  /* The buttons to look from may take two columns. */
+  #views {
+    max-width: calc(100% - 116px);
+  }
+  #views label {
+    flex: 0 1 auto;
+    text-align: center;
+    padding-inline: 8px;
+    font-size: 13px;
   }
   header {
     padding: 6px 8px;
@@ -177,23 +183,8 @@
     max-height: none;
     overflow: auto hidden;
   }
-  main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 46% minmax(0, 1fr);
-  }
-  /* What it is on a line of its own, above the file. */
-  footer {
-    grid-template-columns: minmax(0, 1fr);
-  }
   #name {
     flex: 1;
     width: 0;
-  }
-  #stage {
-    grid-row: 1;
-  }
-  #settings {
-    grid-row: 2;
-    border-inline-end: 0;
   }
 }

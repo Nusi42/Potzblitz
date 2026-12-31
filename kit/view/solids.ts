@@ -9,7 +9,7 @@ import { firstHit, regionAt, type Region, type Solid } from "./pick.ts";
 import { program, survivesLoss, webgl } from "./program.ts";
 import type { Ready } from "./ready.ts";
 import { lens, multiply, onCanvas, type Matrix } from "./space.ts";
-import { Studio, type Scene } from "./studio.ts";
+import { Studio, type Plane, type Scene } from "./studio.ts";
 
 const VERTEX = `#version 300 es
 uniform mat4 view; uniform float nearer;
@@ -80,8 +80,6 @@ interface Drawn {
   colour: string;
   grew: Readonly<V3>;
 }
-/** Which way a plane looks, and how far from 0, 0, 0 it lies that way, in mm. */
-export type Plane = readonly [x: number, y: number, z: number, far: number];
 
 /** A place on a solid, and what it belongs to there. */
 export interface Hit {
@@ -434,19 +432,27 @@ export class SolidsView {
 
   private scene([width, height]: readonly [number, number]): Scene {
     const { ground } = this.shown ?? {};
+    const layer = ground?.layer ?? 0.2;
     const colour = this.colours();
     return {
       bodies: this.drawn.map((d, i) => ({
         faces: d.faces,
+        stand: undefined,
         colour: colour(d.colour),
-        grew: d.grew,
+        layers: {
+          grew: d.grew,
+          from: d.grew[2] > 0.5 ? this.lowest[2] : 0,
+          first: layer,
+          height: layer,
+        },
+        cut: this.cutAt,
+        seams: undefined,
         ...this.glow(i),
       })),
       low: this.lowest,
       high: this.highest,
-      layer: ground?.layer ?? 0.2,
       square: ground?.square ?? 10,
-      bed: ground?.bed,
+      beds: ground?.bed ? [{ middle: [0, 0], size: ground.bed }] : [],
       table: colour("--table"),
       glowing: colour("--part-glow"),
       lens: this.lens(width / height),
@@ -454,7 +460,7 @@ export class SolidsView {
       eye: this.eye(),
       turn: this.turn,
       tilt: this.tilt,
-      cut: this.cutAt,
+      lamp: undefined,
       lines: (view) => {
         this.paintLines(view, colour("--soft"), this.sizes);
       },

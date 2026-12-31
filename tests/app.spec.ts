@@ -491,11 +491,18 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   await open(page);
   expect((await page.locator("header").boundingBox())?.height).toBeLessThan(64);
   await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
-  const end = async (of: string) => {
-    const box = await page.locator(of).boundingBox();
-    return box ? box.y + box.height : NaN;
-  };
-  expect(await end("#plain")).toBeLessThanOrEqual(await end("#model"));
+  // On a low phone the buttons take two columns, and nothing lies on anything.
+  await page.setViewportSize({ width: 360, height: 640 });
+  const places = await page
+    .locator("#views label, #cut, .looks button")
+    .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
+  expect(places).toHaveLength(9);
+  for (const [i, a] of places.entries())
+    for (const b of places.slice(i + 1))
+      expect(
+        a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top || b.bottom <= a.top,
+      ).toBe(true);
+  await page.setViewportSize({ width: 360, height: 740 });
   // The chosen design is in sight, and the cards go on to the side only.
   await expect(page.locator('.card[aria-pressed="true"]')).toBeInViewport({ ratio: 0.9 });
   const cards = await page
