@@ -7,7 +7,7 @@ import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
 import { inkAt, MOST_PLACES, REPEATS, toDrawing } from "../engine/drawing.ts";
-import { FILAMENTS, plain } from "../engine/filaments.ts";
+import { FILAMENTS, plain, usualOn } from "../engine/filaments.ts";
 import { aside, surface } from "../engine/surface.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
@@ -116,6 +116,12 @@ test("a design brings its colours, unless the user has filaments of their own", 
   const back = dressed(one, blue, styled("Moon Jar"));
   assert.deepEqual(back.filaments, FILAMENTS);
   assert.equal(back.wears.pattern, -1);
+  // On a page they are those that stand out from it, which nobody has chosen either.
+  for (const dark of [true, false]) {
+    const there = dressed(one, blue, styled("Moon Jar"), usualOn(dark));
+    assert.deepEqual(there.filaments, usualOn(dark));
+    assert.deepEqual(dressed(there, plainOne, blue, usualOn(dark)).filaments, blue.filaments);
+  }
   // The user's own stay, and what they lack is added.
   const own = { ...plainOne, filaments: [plain("#123456")], wears: { ...DEFAULTS.wears, text: 0 } };
   const worn = dressed(own, plainOne, blue);

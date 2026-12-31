@@ -30,7 +30,17 @@ export const AS_POT = -1;
 export const MOST_FILAMENTS = 16;
 export const TERRACOTTA = "#c4694a";
 export const CREAM = "#f4efe6";
+export const SLATE = "#43484e";
+/** What a file has that names none, and a design of the catalogue that brings none. */
 export const FILAMENTS: readonly Filament[] = [plain(TERRACOTTA), plain(CREAM)];
+/** What one begins with: a pot that stands out from a dark or a light page, and its opposite. */
+export const usualOn = (dark: boolean): readonly Filament[] =>
+  (dark ? [CREAM, SLATE] : [SLATE, CREAM]).map(plain);
+export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);
+/** Whether nobody has chosen these, neither the user nor a design. */
+export const isUsual = (all: readonly Filament[]): boolean =>
+  [FILAMENTS, usualOn(true), usualOn(false)].some((one) => sameFilaments(one, all));
 export const WEARS: Readonly<Wears> = {
   ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
   ...{ insert: 0, stand: 0, cup: 0, dipstick: 0 },

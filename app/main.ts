@@ -18,8 +18,11 @@ import {
   AS_POT,
   plain,
   CREAM,
+  isUsual,
   MOST_FILAMENTS,
+  sameFilaments,
   TERRACOTTA,
+  usualOn,
   WEARS,
   worn,
   type Filament,
@@ -116,11 +119,18 @@ const SIDE = 600;
 const file = designFile(VERSION);
 /** What a first visit begins with. */
 const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
+const THEME = "Potzblitz.theme";
+/** Whether the page is dark, also before the header has set it. */
+function isDark(): boolean {
+  const theme = document.documentElement.dataset.theme ?? kept(THEME);
+  if (theme === "dark" || theme === "light") return theme === "dark";
+  return matchMedia("(prefers-color-scheme: dark)").matches;
+}
 const state = await OpenWork.start<Design>({
   store: browserStore("Potzblitz"),
   key: "design",
   earlier: undefined,
-  first: () => first,
+  first: () => ({ ...first, filaments: usualOn(isDark()) }),
   pack: file.write,
   unpack: (kept) => file.read(kept).design,
   fit: toDesign,
@@ -164,7 +174,7 @@ page.acceptFiles((file) => {
 
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
-  act(() => state.open(dressed(state.now, asChosen(), design)));
+  act(() => state.open(dressed(state.now, asChosen(), design, usualOn(isDark()))));
   toast(t("Done. Undo brings your design back."));
 };
 const designs = gallery({
@@ -262,12 +272,23 @@ const printing = h(
   rows.follows(bedForEach.element, bedForEach.sync),
   priced.element,
 );
+/** Filaments that nobody has chosen go with the page; all others stay, as those of a file do. */
+let wasDark = isDark();
+function recolour(): void {
+  const dark = isDark();
+  if (dark === wasDark) return;
+  const { filaments, wears } = state.now;
+  if (wears.pot === 0 && sameFilaments(filaments, usualOn(wasDark)))
+    state.change({ filaments: usualOn(dark) });
+  wasDark = dark;
+}
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: {
     run: () => {
       // The filaments are in the printer, whatever is designed.
-      const { filaments } = state.now;
+      const own = state.now.filaments;
+      const filaments = isUsual(own) ? usualOn(isDark()) : own;
       const fresh = toDesign({ ...first, filaments });
       if (JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
       act(() => state.open(fresh));
@@ -278,8 +299,9 @@ const tools = headTools(box("tools"), dress, {
   save: { tip: t("Keep the design as a file to open again"), run: save },
   language: { now: language, change: changeLanguage },
   theme: {
-    storedAs: "Potzblitz.theme",
+    storedAs: THEME,
     shown: () => {
+      recolour();
       viewer?.draw();
       designs.repaint();
       tiles.repaint();

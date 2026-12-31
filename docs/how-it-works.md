@@ -180,6 +180,10 @@ there, and a test compares it with what is cut.
 A design of the catalogue may bring its filaments (`app/wear.ts`), which its small picture shows. It does so only while the user has
 not chosen any of their own; otherwise only those that are missing are added. A drawing of the user is never lost to a design.
 
+Who begins gets a light pot on a dark page and a dark one on a light page, with the other as the second filament
+(`usualOn`). As long as nobody has chosen filaments, they change with the page and with a reset. An opened file and a kept
+design keep theirs; what a file means that names none is `FILAMENTS`, and stays.
+
 A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
 
 A filament that changes its colour along the spool shows in bands (`kit/print/spool.ts`): what each part takes is spread

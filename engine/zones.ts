@@ -3,7 +3,7 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
-import { CREAM, plain } from "./filaments.ts";
+import { CREAM, plain, SLATE } from "./filaments.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
 import { inks } from "./textures.ts";
 
@@ -67,7 +67,10 @@ export type Mix = keyof typeof MIXES;
 /** What a mix changes of a design; the first filament that is not the pot's is added. */
 export function mixed(d: Design, mix: Mix): Partial<Design> {
   const { zones, ...own }: { zones: Zone[] } & Partial<Design> = MIXES[mix];
-  const filaments = d.filaments.length > 1 ? d.filaments : [...d.filaments, plain(CREAM)];
+  const filaments =
+    d.filaments.length > 1
+      ? d.filaments
+      : [...d.filaments, plain(d.filaments[0]?.colour === CREAM ? SLATE : CREAM)];
   const other = (d.wears.pot + 1) % filaments.length;
   const wears = { ...d.wears, ...{ pattern: -1, rim: -1, foot: -1, inside: -1 }, stripes: other };
   for (const zone of zones) wears[zone] = other;

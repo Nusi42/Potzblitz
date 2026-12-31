@@ -1,7 +1,7 @@
 // What a design of the catalogue changes, and what stays as the user has it.
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, type Design } from "../engine/design.ts";
-import { AS_POT, FILAMENTS, type Filament, type Wears } from "../engine/filaments.ts";
+import { AS_POT, isUsual, sameFilaments, type Filament, type Wears } from "../engine/filaments.ts";
 import { ZONES } from "../engine/zones.ts";
 
 const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Design, K> =>
@@ -36,10 +36,19 @@ export const coloured = (d: Design): boolean =>
 
 /** Whether these are filaments that a design brought, not those the user has set. */
 const brought = (filaments: readonly Filament[]) =>
-  same(filaments, FILAMENTS) || CATALOGUE.some(({ design }) => same(filaments, design.filaments));
+  isUsual(filaments) || CATALOGUE.some(({ design }) => sameFilaments(filaments, design.filaments));
 
-/** The next design, dressed as the pot of now; `was` is the one of the catalogue it came from. */
-export function dressed(now: Design, was: Design, next: Design): Design {
+/**
+ * The next design, dressed as the pot of now; `was` is the one of the catalogue it came from, and
+ * `usual` the filaments of a design that brings none.
+ */
+export function dressed(
+  now: Design,
+  was: Design,
+  next: Design,
+  usual: readonly Filament[] = next.filaments,
+): Design {
+  const theirs = isUsual(next.filaments) ? usual : next.filaments;
   const out: Design = { ...next, ...pick(now, KEPT) };
   // Little feet belong to a figure, and go with it.
   if (next.legs === "feet") out.legs = "feet";
@@ -51,8 +60,8 @@ export function dressed(now: Design, was: Design, next: Design): Design {
     Object.assign(out, brings(was) && asWas ? USUAL : watered);
   // A drawing is work: another design does not take it away.
   if (next.drawing.length === 0) out.drawing = now.drawing;
-  if (brought(now.filaments)) out.filaments = next.filaments;
-  else out.filaments = [...now.filaments, ...next.filaments.slice(now.filaments.length)];
+  if (brought(now.filaments)) out.filaments = theirs;
+  else out.filaments = [...now.filaments, ...theirs.slice(now.filaments.length)];
   const mine = !coloured(next) && !asIn(now, was);
   if (mine) Object.assign(out, pick(now, PLACES), { filaments: now.filaments });
   const zones = mine ? now.wears : next.wears;

@@ -509,6 +509,33 @@ test("a spool that changes its colour shows on the pot in bands", async ({ page 
   await expect(first.getByRole("button", { name: "Take this colour out" })).toHaveCount(0);
 });
 
+test("the usual pot stands out from the page, and a chosen colour stays", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await open(page);
+  const colour = () => page.evaluate(() => document.body.style.getPropertyValue("--part"));
+  const [light, dark] = ["#f4efe6", "#43484e"];
+  expect(await colour()).toBe(light);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(colour).toBe(dark);
+  await page.getByRole("button", { name: "Moon Jar" }).click();
+  await expect(facts(page)).not.toHaveText(FIRST);
+  expect(await colour()).toBe(dark);
+  // What was kept opens as it was, whatever the page is by then.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(colour).toBe(light);
+  await drop(page, saved({ diameter: 60, filaments: [{ colour: dark }, { colour: light }] }));
+  await expect.poll(colour).toBe(dark);
+  await page.reload();
+  await ready(page);
+  expect(await colour()).toBe(dark);
+  // One that was chosen stays with every page.
+  await drop(page, saved({ diameter: 60, filaments: [{ colour: "#2f6f73" }] }));
+  await expect.poll(colour).toBe("#2f6f73");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await colour()).toBe("#2f6f73");
+});
+
 test("a file of another program is refused, and starting again keeps the filaments", async ({
   page,
 }) => {
