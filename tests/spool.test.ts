@@ -17,9 +17,9 @@ test("each layer takes its share of the filament", async () => {
   assert.equal(layers.length, Math.round(d.height / LAYER));
   const sum = (from: number, to: number) => layers.slice(from, to).reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(sum(0, layers.length) / laid - 1) < 1e-3);
-  // Of a wall only the lines at its two surfaces are seen, not the whole layer.
+  // Of a wall only the outermost line is seen from outside, not the whole layer.
   const seen = outer[300] ?? 0;
-  assert.ok(seen > 0.2 && seen < 0.6, `${seen}`);
+  assert.ok(seen > 0.1 && seen < 0.3, `${seen}`);
   // The floor takes more than the wall, and the wall more where it is wider.
   assert.ok(sum(0, 5) > 4 * sum(100, 105));
   assert.ok(sum(500, 550) > 1.4 * sum(50, 100));
