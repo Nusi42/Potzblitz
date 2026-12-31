@@ -35,6 +35,7 @@ import { aboutBox, linkOut } from "../kit/ui/about.ts";
 import { CREATOR } from "../kit/ui/creator.ts";
 import { brand } from "../kit/ui/brand.ts";
 import { exportArea, tooLarge } from "../kit/ui/export.ts";
+import { fitTestRow } from "../kit/ui/fittest.ts";
 import { button, byId, byTag, h } from "../kit/ui/dom.ts";
 import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
@@ -1052,6 +1053,9 @@ settings.append(
       step: 0.05,
       ...only(grouped),
     }),
+    rows.shownWhen(fitTestRow({ t, id: "fit-around", act, save: saveFitTest }), () =>
+      grouped(state.now),
+    ),
   ),
   section(
     t("Grooves for filament"),
@@ -1146,17 +1150,25 @@ const files = exportArea(byTag("footer"), {
   },
   act,
   run: async (format: Format) => {
-    const done = busy(t("Building the parts…"));
-    try {
-      const design = state.now;
-      const name = fileName();
-      saveFile(await writer.ask({ do: "save", design, name, format, bed: bed.now() }));
-    } finally {
-      done();
-    }
+    const design = state.now;
+    await written({ do: "save", design, name: fileName(), format, bed: bed.now() });
   },
   first: undefined,
 });
+/** Has a file made, and saves it. */
+async function written(q: Extract<Request, { do: "save" | "fit" }>): Promise<void> {
+  const done = busy(t("Building the parts…"));
+  try {
+    saveFile(await writer.ask(q));
+  } finally {
+    done();
+  }
+}
+/** A small print for the clearance of the joints, in the format that is chosen for the pot. */
+async function saveFitTest(): Promise<void> {
+  const [design, format] = [state.now, files.format()];
+  await written({ do: "fit", design, name: "Potzblitz fit test", format, bed: bed.now() });
+}
 
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>

@@ -9,11 +9,13 @@ import { straight, surface } from "./surface.ts";
 
 const TURN = 2 * Math.PI;
 /** Between two pots, in mm: more than their first layers are pressed wide. */
-const GAP = 0.4;
+export const GAP = 0.4;
 /** The first layers are pressed wide: up to here each pot stays so much further away, in mm. */
-const PRESSED = { high: 0.4, by: 0.3 };
+export const PRESSED = { high: 0.4, by: 0.3 };
 /** A dovetail: how far it stands out, half its width there and at the pot, and its height. */
-const TAIL = { out: 5, tip: 6, root: 3.5, high: 14 };
+export const TAIL = { out: 5, tip: 6, root: 3.5, high: 14 };
+/** The wall around a slot: behind it, and at its sides. */
+export const WALLED = { behind: 2.5, beside: 3 };
 const STEPS = 60;
 
 /** Why nothing can stand around this pot, if so. */
@@ -69,6 +71,38 @@ const slanted = (r: readonly number[], j: number, step: number) => {
   return Math.min(2.5, Math.hypot(1, slope));
 };
 
+/**
+ * A dovetail that looks to the front, so much larger all around, up to a height. `r` is where the
+ * outside of the pot is, `back` where it begins inside, and `top` where it ends itself.
+ */
+export function dovetail(
+  kernel: Kernel,
+  { r, back, top }: { r: number; back: number; top: number },
+  more: number,
+  up: number,
+): Manifold {
+  const end = r + GAP + TAIL.out + more;
+  // From its own width at the pot it gets wider by the same all the way.
+  const wide = (y: number) =>
+    TAIL.root + more + ((TAIL.tip - TAIL.root) * Math.max(0, y - r)) / (GAP + TAIL.out);
+  const low = top - TAIL.high - more;
+  // Seen from above; it has a waist, which a hull would fill.
+  const shape: [number, number][] = [
+    [-wide(r), -back],
+    [-wide(r), -r],
+    [-wide(end), -end],
+    [wide(end), -end],
+    [wide(r), -r],
+    [wide(r), -back],
+  ];
+  // Below it goes back to the wall by 45°, which prints without supports.
+  const deep = end - back;
+  return new kernel.CrossSection([shape])
+    .extrude(up - low + deep)
+    .translate([0, 0, low - deep])
+    .trimByPlane([0, Math.SQRT1_2, Math.SQRT1_2], (low - end) * Math.SQRT1_2);
+}
+
 export interface Group {
   /** The dovetails to add to the pot in the middle. */
   tails: Manifold;
@@ -119,30 +153,13 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
     const [c, s] = [Math.cos(wedge), Math.sin(wedge)];
     return m.trimByPlane([-c, -s, 0], by - s * away).trimByPlane([c, -s, 0], by - s * away);
   };
-  /** A dovetail in front of the middle pot, so much larger, up to a height. */
-  const tail = (a: number, more: number, up: number) => {
-    const [r0, r1] = [0.6 * most, most + GAP + TAIL.out + more];
-    // From its own width at the pot it gets wider by the same all the way.
-    const wide = (r: number) =>
-      TAIL.root + more + ((TAIL.tip - TAIL.root) * Math.max(0, r - most)) / (GAP + TAIL.out);
-    const low = at - TAIL.high - more;
-    // Seen from above; it has a waist, which a hull would fill.
-    const shape: [number, number][] = [
-      [-wide(most), -r0],
-      [-wide(most), -most],
-      [-wide(r1), -r1],
-      [wide(r1), -r1],
-      [wide(most), -most],
-      [wide(most), -r0],
-    ];
-    // Below it goes back to the wall by 45°, which prints without supports.
-    const deep = r1 - r0;
-    return new kernel.CrossSection([shape])
-      .extrude(up - low + deep)
-      .translate([0, 0, low - deep])
-      .trimByPlane([0, Math.SQRT1_2, Math.SQRT1_2], (low - r1) * Math.SQRT1_2)
-      .rotate([0, 0, (360 * a) / TURN]);
-  };
+  /** A dovetail of the middle pot, so much larger, up to a height. */
+  const tail = (a: number, more: number, up: number) =>
+    dovetail(kernel, { r: most, back: 0.6 * most, top: at }, more, up).rotate([
+      0,
+      0,
+      (360 * a) / TURN,
+    ]);
   const inside = turned([
     [0, -1],
     ...mid.narrow.map((r, j): [number, number] => [Math.max(1, r - d.wall / 2), j * rise]),
@@ -184,7 +201,7 @@ export function group(kernel: Kernel, d: Design, step: number): Group {
     GAP / 2 + d.wall,
   );
   // Around each slot the wall is thicker, beginning by 45° as well.
-  const [deep, w] = [most + GAP + TAIL.out + 2.5, TAIL.tip + 3];
+  const [deep, w] = [most + GAP + TAIL.out + WALLED.behind, TAIL.tip + WALLED.beside];
   const block = Manifold.cube([2 * w, 0.6 * deep, top])
     .translate([-w, -deep, at - TAIL.high - 3])
     .add(

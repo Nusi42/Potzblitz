@@ -91,7 +91,7 @@ part of its own. It bends around the wall as often as you like, with a text if y
 
 A round pot in the middle and up to eight around it, cut to its curve: one at its side, one left and one right, or a
 whole flower. They slide together from above. Every one is closed by itself, so nothing has to be sealed, and
-the group can be larger than your print bed.
+the group can be larger than your print bed. A small fit test shows which clearance suits your printer.
 
 <img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; they lie on their print beds." width="100%">
 

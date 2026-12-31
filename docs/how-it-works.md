@@ -116,6 +116,10 @@ setting, since printers differ. The first layers, which are pressed wide, stay 0
 slots, inside. Tests put groups together, lift them, pull them, and make sure that no slot goes through.
 **How well they slide has not been tried in print yet.**
 
+`engine/fittest.ts` makes a small print to find the clearance: one dovetail, and its slot with five clearances
+around the one that is set, each written on its piece. Both come from the function that makes those of the pots,
+stand on the bed the same way, and have the same wall around the slot.
+
 The others have no reservoir; that is for the one in the middle.
 
 ## Surprise

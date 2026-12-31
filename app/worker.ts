@@ -3,6 +3,7 @@ import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { onFeet, type Design } from "../engine/design.ts";
+import { fitTest } from "../engine/fittest.ts";
 import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
@@ -22,6 +23,7 @@ import { forView, type Seen } from "./arranged.ts";
 export type Request =
   | { do: "build"; design: Design }
   | { do: "save"; design: Design; name: string; format: Format; bed: PrintBed }
+  | { do: "fit"; design: Design; name: string; format: Format; bed: PrintBed }
   | { do: "thumbs"; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 /** What was built, its parts as the view needs them. */
@@ -32,6 +34,7 @@ export type Shaped = Omit<Built, "parts"> & {
 export interface Answers {
   build: Shaped;
   save: ZipEntry;
+  fit: ZipEntry;
   thumbs: Painted[];
   looks: Painted[];
 }
@@ -99,6 +102,8 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
       const { parts } = await make(q.design, fine(q.design));
       return fileOf(q.format, q.name, parts, q.bed, q.design);
     }
+    case "fit":
+      return fileOf(q.format, q.name, fitTest(await kernel(), q.design), q.bed, q.design);
     case "thumbs":
       return Promise.all(CATALOGUE.slice(q.from, q.to).map(({ design }) => pictured(design)));
     case "looks":

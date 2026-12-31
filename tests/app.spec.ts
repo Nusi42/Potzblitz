@@ -693,6 +693,13 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await expect(facts(page)).toHaveText(/together \d{3} × \d{3}\smm/);
   await expect(facts(page)).toContainText("Pot beside it");
   await expect(facts(page)).not.toContainText("does not fit");
+  const fit = group.getByRole("button", { name: "Save fit test" });
+  const [test] = await Promise.all([page.waitForEvent("download"), fit.click()]);
+  expect(test.suggestedFilename()).toBe("Potzblitz fit test.3mf");
+  await expect(fit).toBeEnabled();
+  await around.fill("0");
+  await around.press("Enter");
+  await expect(fit).toBeHidden();
 });
 
 test("nothing is wider than a phone", async ({ page }) => {
