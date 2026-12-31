@@ -1,10 +1,10 @@
 // The catalogue as pictures to choose from.
 import { CATALOGUE, KINDS, type Kind, type Style } from "../engine/catalogue.ts";
 import { THUMB } from "../engine/thumb.ts";
-import { rgbOf } from "../kit/print/colour.ts";
 import { h } from "../kit/ui/dom.ts";
 import { t } from "./lang.ts";
 import { KIND } from "./names.ts";
+import { paint } from "./paint.ts";
 
 export function gallery(o: {
   chosen: () => string;
@@ -34,18 +34,9 @@ export function gallery(o: {
     });
     return { style, canvas, card };
   });
-  const paint = (i: number) => {
-    const context = cards[i]?.canvas.getContext("2d");
-    const light = drawn[i];
-    if (!context || !light) return;
-    const rgb = rgbOf(getComputedStyle(document.body).getPropertyValue("--part").trim());
-    const image = context.createImageData(THUMB, THUMB);
-    light.forEach((v, p) => {
-      if (v === 0) return;
-      for (let k = 0; k < 3; k++) image.data[4 * p + k] = ((rgb[k] ?? 0) * v) / 235;
-      image.data[4 * p + 3] = 255;
-    });
-    context.putImageData(image, 0, 0);
+  const show = (i: number) => {
+    const canvas = cards[i]?.canvas;
+    if (canvas) paint(canvas, drawn[i]);
   };
   kinds.addEventListener("change", () => {
     const kind = kinds.value as Kind | "";
@@ -63,7 +54,7 @@ export function gallery(o: {
       const some = await o.thumbs(from, from + 6);
       some.forEach((light, i) => {
         drawn[from + i] = light;
-        paint(from + i);
+        show(from + i);
       });
     }
   };
@@ -82,7 +73,7 @@ export function gallery(o: {
     },
     repaint: () => {
       cards.forEach((_, i) => {
-        paint(i);
+        show(i);
       });
     },
     show: () => {

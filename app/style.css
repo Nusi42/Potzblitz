@@ -52,6 +52,47 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* Choices as pictures; the same small cards as the designs. */
+.tiles .segments {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  border: 0;
+  background: none;
+}
+.tiles .segments label {
+  padding: 4px 2px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+.tiles .segments label:has(:checked) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  color: inherit;
+}
+.tiles .segments label > span {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 2px;
+  height: 100%;
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.tiles canvas {
+  width: 56px;
+  height: 56px;
+}
+/* Each says its name itself. */
+.tiles .word {
+  display: none;
+}
 .outline svg {
   display: block;
   width: 100%;
@@ -130,10 +171,6 @@
   /* What it is on a line of its own, above the file. */
   footer {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* Beside the choice of the view there is no room for them. */
-  .looks {
-    flex-direction: column;
   }
   #name {
     flex: 1;

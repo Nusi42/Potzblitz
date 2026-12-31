@@ -6,7 +6,7 @@ import type { Mark } from "../engine/marks.ts";
 import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
 
-type Names<K extends string> = Record<K, string>;
+export type Names<K extends string> = Record<K, string>;
 
 export const KIND: Names<Kind> = {
   classic: t("Classic"),

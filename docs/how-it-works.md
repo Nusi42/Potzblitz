@@ -102,6 +102,10 @@ from it, and lie in the menu. The page warns when a part does not fit on the bed
 in the 3MF (`onBed`). They are not spread over several plates yet; parts that need more than one
 are drawn beyond its rim.
 
+The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the pot of now, each with
+one of the values. They are drawn without a graphics card in a worker of their own, only while
+their group is open, and anew when the pot has changed.
+
 While a slider moves, the worker finishes what it does and then takes the newest design, so that
 the picture follows.
 

@@ -310,6 +310,28 @@ test("a part leads to its settings, and the sizes are beside it", async ({ page 
   await expect(watering).toHaveAttribute("open");
 });
 
+test("a pattern is chosen from pictures of the pot as it is", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Terracotta" }).click();
+  const patterns = page.locator("details", {
+    has: page.locator("summary", { hasText: /^Pattern$/ }),
+  });
+  await patterns.locator("summary").click();
+  const picture = (name: string) =>
+    patterns
+      .locator("label", { has: page.getByRole("radio", { name, exact: true }) })
+      .locator("canvas")
+      .evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await expect.poll(async () => (await picture("Bark")) !== (await picture("Without"))).toBe(true);
+  const before = await picture("Rings");
+  await patterns.getByRole("radio", { name: "Rings" }).check();
+  await expect(patterns.getByText("Number upwards")).toBeVisible();
+  // Another pot has other pictures.
+  await diameter(page).fill("70");
+  await diameter(page).press("Enter");
+  await expect.poll(async () => (await picture("Rings")) === before).toBe(false);
+});
+
 test("a surprise keeps the watering, and is undone", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
@@ -415,11 +437,11 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
   const openings = page.locator("details", { has: page.getByText("Bars between them") });
   // What only openings need comes with them.
   await expect(openings.getByText("Bars between them")).toBeHidden();
-  await openings.getByRole("combobox", { name: "Shape" }).selectOption("honeycomb");
+  await openings.getByRole("radio", { name: "Honeycomb" }).check();
   await expect(openings.getByText("Bars between them")).toBeVisible();
   await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs, Inner pot/);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tubes");
-  await expect(openings.getByRole("combobox", { name: "Shape" })).toBeDisabled();
+  await expect(openings.getByRole("radio", { name: "Honeycomb" })).toBeDisabled();
   await expect(page.getByRole("textbox", { name: "Number of tubes" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Water level" })).toBeHidden();
 });

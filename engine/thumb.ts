@@ -2,8 +2,8 @@
 // all of it at once.
 import { areaVector, type Triangles } from "../kit/print/stl.ts";
 
-/** The side of a picture of the catalogue in pixels. */
-export const THUMB = 112;
+/** The side of a small picture in pixels: about three times what it is shown at, so that it is smooth. */
+export const THUMB = 224;
 
 /** How bright each pixel is, 1 to 255 from the top left; 0 where nothing is. */
 export function thumb(m: Triangles, side: number, tilt = 0.35): Uint8Array {
@@ -71,6 +71,16 @@ export function thumb(m: Triangles, side: number, tilt = 0.35): Uint8Array {
           out[i] = shade;
         }
       }
+  }
+  return out;
+}
+
+/** The middle of the upper half of a picture, `side` wide: a look at the rim from close by. */
+export function rimOf(light: Uint8Array, side: number): Uint8Array {
+  const out = new Uint8Array(side * side);
+  for (let y = 0; y < side; y++) {
+    const from = y * 2 * side + side / 2;
+    out.set(light.subarray(from, from + side), y * side);
   }
   return out;
 }

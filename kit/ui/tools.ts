@@ -219,10 +219,14 @@ function languageList(
   return list;
 }
 
-/** Buttons that look at the solids from where one wants, and their keys 1 to 4 while the view is shown. */
+/**
+ * Buttons that look at the solids from where one wants, and their keys while the view is
+ * shown: 1 to 4, or with Shift where the digits alone mean something else.
+ */
 export function lookButtons(
   { icons: { icon }, t }: Dress,
   canvas: HTMLElement,
+  keys: "digits" | "with Shift",
   look: (from: Direction) => void,
 ): HTMLElement {
   const all: [Direction, name: string, tip: string][] = [
@@ -236,14 +240,18 @@ export function lookButtons(
     const { target } = e;
     if (target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement) return;
     if (target instanceof HTMLInputElement && /^(text|number|search)$/.test(target.type)) return;
-    const from = all[Number(e.key) - 1];
+    // With Shift, each keyboard has other signs on its digits.
+    const digit =
+      keys === "digits" ? e.key : e.shiftKey ? /^Digit(\d)$/.exec(e.code)?.[1] : undefined;
+    const from = all[Number(digit) - 1];
     if (from) look(from[0]);
   });
   return h(
     "div",
     { class: "looks", role: "group", "aria-label": t("Look from") },
-    ...all.map(([from, name, tip], i) =>
-      button(
+    ...all.map(([from, name, tip], i) => {
+      const key = keys === "digits" ? String(i + 1) : `Shift+${i + 1}`;
+      return button(
         icon(from === "home" ? "cube" : from),
         () => {
           look(from);
@@ -251,10 +259,10 @@ export function lookButtons(
         {
           class: "square",
           "aria-label": name,
-          "aria-keyshortcuts": String(i + 1),
-          title: `${tip} (${i + 1})`,
+          "aria-keyshortcuts": key,
+          title: `${tip} (${key})`,
         },
-      ),
-    ),
+      );
+    }),
   );
 }

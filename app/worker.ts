@@ -5,7 +5,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import { fileOf, type Format } from "../engine/files.ts";
 import { shell } from "../engine/shell.ts";
-import { thumb, THUMB } from "../engine/thumb.ts";
+import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { messageOf } from "../kit/work/message.ts";
@@ -14,11 +14,13 @@ import type { ZipEntry } from "../kit/print/zip.ts";
 export type Request =
   | { do: "build"; design: Design }
   | { do: "save"; design: Design; name: string; format: Format; bedWidth: number }
-  | { do: "thumbs"; from: number; to: number };
+  | { do: "thumbs"; from: number; to: number }
+  | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 export interface Answers {
   build: Built;
   save: ZipEntry;
   thumbs: Uint8Array[];
+  looks: Uint8Array[];
 }
 
 const kernel = async () => loadKernel(new Uint8Array(await (await fetch(wasmUrl)).arrayBuffer()));
@@ -29,6 +31,15 @@ const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
 const make = async (d: Design, step: number) =>
   build(await kernel(), d, step, d.picture.what ? await pixelsOf(d.picture.what) : undefined);
 
+/** A small picture of the pot alone, or of its rim. */
+async function pictured(design: Design, tilt?: number, rim = false): Promise<Uint8Array> {
+  const step = Math.max(design.diameter, design.height) / 70;
+  // Openings are cut, which takes the kernel.
+  const [pot] = design.open === "none" ? [] : build(await kernel(), design, step).parts;
+  const solid = pot ?? shell(design, step);
+  return rim ? rimOf(thumb(solid, 2 * THUMB, tilt), THUMB) : thumb(solid, THUMB, tilt);
+}
+
 async function answer(q: Request): Promise<Answers[Request["do"]]> {
   switch (q.do) {
     case "build":
@@ -38,14 +49,9 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
       return fileOf(q.format, q.name, parts, q.bedWidth);
     }
     case "thumbs":
-      return Promise.all(
-        CATALOGUE.slice(q.from, q.to).map(async ({ design }) => {
-          const step = Math.max(design.diameter, design.height) / 70;
-          // Openings are cut, which takes the kernel.
-          const [pot] = design.open === "none" ? [] : build(await kernel(), design, step).parts;
-          return thumb(pot ?? shell(design, step), THUMB);
-        }),
-      );
+      return Promise.all(CATALOGUE.slice(q.from, q.to).map(({ design }) => pictured(design)));
+    case "looks":
+      return Promise.all(q.designs.map((design) => pictured(design, q.tilt, q.rim)));
   }
 }
 

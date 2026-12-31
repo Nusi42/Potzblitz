@@ -1,0 +1,107 @@
+// Choices as pictures of the pot as it is now, each with one of the values: one sees what a
+// choice does before making it.
+import { NO_PICTURE, NO_TEXT } from "../engine/marks.ts";
+import type { Design } from "../engine/design.ts";
+import { THUMB } from "../engine/thumb.ts";
+import { h } from "../kit/ui/dom.ts";
+import type { RowOptions, Rows } from "../kit/ui/rows.ts";
+import { Superseded } from "../kit/work/desk.ts";
+import { options, type Names } from "./names.ts";
+import { paint } from "./paint.ts";
+
+export type Pictured = "section" | "rim" | "texture" | "open";
+/** From how high it is looked at, in radians: a section is seen from above. */
+const TILT: Record<Pictured, number> = { section: 1.1, rim: 0.6, texture: 0.35, open: 0.35 };
+/** How many are drawn before the page shows them. */
+const SOME = 6;
+
+/** The pot alone and closed: what goes into it or on it is not chosen here. */
+const plainly = (d: Design): Design => ({
+  ...d,
+  ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
+  ...{ water: "none", use: "stand", legs: "none", bands: 0 },
+});
+
+export class Tiles {
+  private readonly sets: {
+    key: Pictured;
+    row: HTMLElement;
+    tiles: { value: string; canvas: HTMLCanvasElement; light?: Uint8Array }[];
+    /** What its pictures show, or will. */
+    drawn: string;
+  }[] = [];
+  private readonly o: {
+    rows: Rows;
+    now: () => Design;
+    put: (part: Partial<Design>) => void;
+    /** Draws them; a newer question takes the place of one that waits. */
+    draw: (designs: Design[], how: { tilt: number; rim: boolean }) => Promise<Uint8Array[]>;
+  };
+  private running = false;
+
+  constructor(o: Tiles["o"]) {
+    this.o = o;
+  }
+
+  row<K extends Pictured>(
+    key: K,
+    label: string,
+    names: Names<Design[K]>,
+    o: RowOptions = {},
+  ): HTMLElement {
+    const tiles = options<Design[K]>(names).map(([value, name]) => {
+      const canvas = h("canvas", { width: THUMB, height: THUMB });
+      return { value, canvas, label: name, inside: h("span", {}, canvas, h("span", {}, name)) };
+    });
+    const row = this.o.rows.choice<Design[K]>(
+      label,
+      tiles,
+      () => this.o.now()[key],
+      (value) => {
+        this.o.put({ [key]: value });
+      },
+      o,
+    );
+    row.classList.add("wide", "tiles");
+    this.sets.push({ key, row, tiles, drawn: "" });
+    return row;
+  }
+
+  repaint(): void {
+    for (const { tiles } of this.sets) for (const t of tiles) paint(t.canvas, t.light);
+  }
+
+  /** Draws those anew that are in an open group and show another pot than the one of now. */
+  async refresh(): Promise<void> {
+    if (this.running) return;
+    this.running = true;
+    try {
+      for (;;) {
+        const now = plainly(this.o.now());
+        const shows = (key: Pictured) => JSON.stringify({ ...now, [key]: "" });
+        const set = this.sets.find((s) => s.row.checkVisibility() && s.drawn !== shows(s.key));
+        if (!set) return;
+        const { key, tiles } = set;
+        const wanted = shows(key);
+        for (let from = 0; from < tiles.length; from += SOME) {
+          const some = tiles.slice(from, from + SOME);
+          const designs = some.map(({ value }) => ({ ...now, [key]: value }));
+          const drawn = await this.o.draw(designs, { tilt: TILT[key], rim: key === "rim" });
+          some.forEach((tile, i) => {
+            const light = drawn[i];
+            if (!light) return;
+            tile.light = light;
+            paint(tile.canvas, light);
+          });
+          // The pot was changed meanwhile: begin anew with that one.
+          if (JSON.stringify({ ...plainly(this.o.now()), [key]: "" }) !== wanted) break;
+          if (from + SOME >= tiles.length) set.drawn = wanted;
+        }
+      }
+    } catch (e) {
+      if (!(e instanceof Superseded)) throw e;
+    } finally {
+      this.running = false;
+    }
+  }
+}

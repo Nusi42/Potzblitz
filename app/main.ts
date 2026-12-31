@@ -30,6 +30,7 @@ import { arranged, VIEWS, type View } from "./arranged.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
+import { Tiles } from "./tiles.ts";
 import { outlineEditor } from "./outline.ts";
 import type { Answers, Request } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
@@ -49,6 +50,8 @@ const busy = page.busyLine(box("working"), { after: 1000 });
 const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 /** Beside the first, so that pictures of the catalogue never keep a pot waiting. */
 const painter = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
+/** For the pictures of what can be chosen. */
+const looker = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 const writer = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
 const rows = new Rows((name) => t("Help: {0}", name));
 
@@ -96,7 +99,7 @@ const save = () => {
   saveJson(`${fileName()}.json`, state.now);
 };
 const openDesign = async (file: File) => {
-  state.open(toDesign(await openJson(file)));
+  await state.open(toDesign(await openJson(file)));
 };
 const open = () => {
   act(async () => {
@@ -117,11 +120,12 @@ page.acceptFiles((file) => {
 const wear = (design: Design) => {
   const { name, water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
   const { tubes, tubeWidth, legs, legCount, legHeight } = state.now;
-  state.open({
+  const worn = {
     ...design,
     ...{ name, water, reservoir, overflow, use, wall, floor, solid, picture, text },
     ...{ tubes, tubeWidth, legs, legCount, legHeight },
-  });
+  };
+  act(() => state.open(worn));
 };
 const designs = gallery({
   chosen: () => state.now.style,
@@ -133,6 +137,18 @@ const designs = gallery({
   }),
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
 });
+
+const tiles = new Tiles({
+  rows,
+  now: () => state.now,
+  put: (part) => {
+    state.change(part);
+  },
+  draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
+});
+const drawTiles = () => {
+  act(() => tiles.refresh());
+};
 
 const about = byId("about", HTMLDialogElement);
 aboutBox(about, {
@@ -195,7 +211,7 @@ const toPrinter = button(
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: () => {
-    state.open(first);
+    act(() => state.open(first));
     toast(t("Done. Undo brings your design back."));
   },
   open: { tip: t("Open design file…"), run: open },
@@ -206,6 +222,7 @@ const tools = headTools(box("tools"), dress, {
     shown: () => {
       viewer?.draw();
       designs.repaint();
+      tiles.repaint();
     },
   },
   settings: [printing],
@@ -223,7 +240,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     },
     { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
   );
-type Choice = "section" | "morph" | "rim" | "texture" | "water" | "use" | "open" | "legs";
+type Choice = "morph" | "water" | "use" | "legs";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -452,7 +469,7 @@ settings.append(
     { title: t("Shape"), storedAs: openAs("shape"), open: false },
     rows.follows(outline.element, outline.show),
     onOff("smooth", t("Curved outline")),
-    list("section", t("From above"), names.SECTION),
+    tiles.row("section", t("From above"), names.SECTION),
     number("sides", t("Corners"), {
       ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
     }),
@@ -466,7 +483,7 @@ settings.append(
   ),
   group(
     { title: t("Rim"), storedAs: openAs("rim"), open: false },
-    list("rim", t("Shape"), names.RIM),
+    tiles.row("rim", t("Shape"), names.RIM),
     number("rimCount", t("Number"), {
       ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
     }),
@@ -474,7 +491,7 @@ settings.append(
   ),
   group(
     { title: t("Pattern"), storedAs: openAs("pattern"), open: false },
-    list("texture", t("Pattern"), names.TEXTURE),
+    tiles.row("texture", t("Pattern"), names.TEXTURE),
     number("count", t("Number around"), {
       far: 60,
       ...only((d) => !face(d) && !["rings", "terraces"].includes(d.texture)),
@@ -502,7 +519,7 @@ settings.append(
   ),
   group(
     { title: t("Openings"), storedAs: openAs("open"), open: false },
-    list(
+    tiles.row(
       "open",
       t("Shape"),
       names.OPEN,
@@ -580,6 +597,9 @@ if (viewer) {
     its.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 }
+
+// Opening a group shows its pictures.
+settings.addEventListener("toggle", drawTiles, true);
 
 const formats = h(
   "select",
@@ -701,7 +721,7 @@ const views = h(
 );
 box("model").append(
   views,
-  lookButtons(dress, box("view"), (from) => viewer?.look(from)),
+  lookButtons(dress, box("view"), "digits", (from) => viewer?.look(from)),
 );
 
 const still = page.steady(settings);
@@ -725,7 +745,9 @@ function show(): void {
       built = await desk.ask({ do: "build", design: state.now });
       look();
       describe(built);
-      if (mine === asked) document.body.dataset.ready = "true";
+      if (mine !== asked) return;
+      document.body.dataset.ready = "true";
+      drawTiles();
     } catch (e) {
       if (mine === asked) shownFor = "";
       throw e;
