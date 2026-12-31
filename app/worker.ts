@@ -5,7 +5,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import { fileOf, type Format } from "../engine/files.ts";
 import { shell } from "../engine/shell.ts";
-import { printed } from "../engine/takes.ts";
+import { taken, type Taken } from "../engine/takes.ts";
 import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
@@ -22,8 +22,7 @@ export type Request =
 /** What was built, its parts as the view needs them. */
 export type Shaped = Omit<Built, "parts"> & {
   parts: Seen[];
-  /** What is laid down for them, in mm³. */
-  printed: number;
+  taken: Taken;
 };
 export interface Answers {
   build: Shaped;
@@ -53,7 +52,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
   switch (q.do) {
     case "build": {
       const built = await make(q.design, coarse(q.design));
-      return { ...built, parts: built.parts.map(forView), printed: printed(built.parts, q.design) };
+      return { ...built, parts: built.parts.map(forView), taken: taken(built.parts, q.design) };
     }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));

@@ -429,6 +429,24 @@ test("the outline is changed with a handle, and undone", async ({ page }) => {
   await expect(handle).toHaveAttribute("aria-valuenow", "64");
 });
 
+test("on a phone the buttons stay in the view when it becomes lower", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page);
+  const lefts = () =>
+    page
+      .locator(".looks button")
+      .evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().left)));
+  expect(new Set(await lefts()).size).toBe(1);
+  // The text below the view grows until there is room for three of them.
+  await page.evaluate(() => {
+    const [model, facts] = ["model", "facts"].map((id) => document.getElementById(id));
+    if (!model || !facts) throw new Error("no view");
+    facts.style.minHeight = `${facts.offsetHeight + model.offsetHeight - 170}px`;
+  });
+  await expect.poll(async () => new Set(await lefts()).size).toBe(2);
+  expect(Math.max(...(await lefts()))).toBeLessThanOrEqual(320);
+});
+
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

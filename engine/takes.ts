@@ -1,34 +1,61 @@
-// How much the parts take to print, roughly.
-import { measured, printedVolume } from "../kit/print/estimate.ts";
+// How much the parts take to print, roughly. The numbers come from what Bambu Studio said about
+// pots of this program, with the standard settings of an X1C and layers of 0.2 mm.
+import { estimate, measured, type Estimate } from "../kit/print/estimate.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Part } from "./build.ts";
 import type { Design } from "./design.ts";
 
-/** Vase mode lays one line around, and a floor of some layers, in mm. */
-const LINE = 0.45;
-const VASE_FLOOR = 1;
+/** So many mm below every surface are full, and this share of the rest. */
+const SHELL = 0.95;
+const INFILL = 0.15;
+/** In vase mode: how thick the one line around counts, and the floor, in mm. */
+const LINE = 0.377;
+const VASE_FLOOR = 0.6;
+/** What is laid down in mm³ per second: a plain wall goes fast, a pattern brakes at every turn. */
+const FLOW = { plain: 12, patterned: 8, vase: 6.5 };
 
 /** A filled solid that the slicer prints as one thin wall, open at the top, in mm³. */
 export function asVase({ positions: p, triangles: t }: Triangles): number {
-  let top = -Infinity;
-  for (let i = 2; i < p.length; i += 3) top = Math.max(top, p[i] ?? 0);
   let laid = 0;
   for (let i = 0; i < t.length; i += 3) {
     const at = (corner: number, axis: number) => p[3 * (t[i + corner] ?? 0) + axis] ?? 0;
     const side = (corner: number) => [0, 1, 2].map((axis) => at(corner, axis) - at(0, axis));
     const [ux = 0, uy = 0, uz = 0] = side(1);
     const [vx = 0, vy = 0, vz = 0] = side(2);
-    const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
-    const flat = (z: number) => [0, 1, 2].every((corner) => Math.abs(at(corner, 2) - z) < 0.01);
-    if (!flat(top)) laid += area * (flat(0) ? VASE_FLOOR : LINE);
+    const [x, y, z] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    // Where the wall leans, a line covers more of it.
+    laid += (Math.hypot(x, y) / 2) * LINE;
+    const onBed = [0, 1, 2].every((corner) => Math.abs(at(corner, 2)) < 0.01);
+    if (onBed) laid += (Math.abs(z) / 2) * VASE_FLOOR;
   }
   return laid;
 }
 
-/** What is laid down for all parts, in mm³. */
-export const printed = (parts: readonly Part[], { solid }: Pick<Design, "solid">): number =>
-  parts.reduce((sum, part) => {
-    if (solid && part.name === "pot") return sum + asVase(part);
+export interface Taken {
+  /** What is laid down for all parts, in mm³, and how long that takes, in minutes. */
+  laid: number;
+  minutes: number;
+}
+
+type Look = Pick<Design, "solid" | "texture" | "twist" | "section">;
+export function taken(parts: readonly Part[], d: Look): Taken {
+  const plain = d.texture === "none" && d.twist === 0 && d.section !== "wavy";
+  const out = { laid: 0, minutes: 0 };
+  for (const part of parts) {
+    // The pot and its foot have the pattern, the rest never has.
+    const seen = part.name === "pot" || part.name === "tray";
+    const vase = d.solid && part.name === "pot";
     const { volume, surface } = measured(part);
-    return sum + printedVolume(volume, surface);
-  }, 0);
+    const shell = Math.min(volume, surface * SHELL);
+    const laid = vase ? asVase(part) : shell + (volume - shell) * INFILL;
+    out.laid += laid;
+    out.minutes += laid / FLOW[vase ? "vase" : seen && !plain ? "patterned" : "plain"] / 60;
+  }
+  return out;
+}
+
+/** Each print bed is a print of its own, with its time to heat up. */
+export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate => ({
+  ...estimate(laid, beds),
+  time: estimate(0, beds).time + minutes,
+});

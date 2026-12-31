@@ -20,7 +20,7 @@ import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
-import { estimate } from "../kit/print/estimate.ts";
+import { estimated } from "../engine/takes.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -661,7 +661,7 @@ document.querySelector(".export")?.append(workName, formats, save3d);
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
-function describe({ parts, holds, water, steep, problems, printed }: Shaped): void {
+function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
   const [pot] = parts;
   const { layout } = laidOut(parts, bed());
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
@@ -679,7 +679,7 @@ function describe({ parts, holds, water, steep, problems, printed }: Shaped): vo
     ...(parts.length > 1
       ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
       : []),
-    h("span", { id: "taken" }, takenText(estimate(printed, layout.plates), price, t)),
+    h("span", { id: "taken" }, takenText(estimated(taken, layout.plates), price, t)),
     ...(layout.tooLarge.length === 0
       ? []
       : [
