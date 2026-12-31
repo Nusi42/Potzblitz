@@ -114,6 +114,9 @@
   width: 100%;
   max-width: 280px;
   margin: auto;
+  cursor: ew-resize;
+  /* On the shapes in it this does nothing. */
+  touch-action: pan-y;
 }
 .outline polygon {
   fill: var(--part);
@@ -121,12 +124,10 @@
 }
 .outline circle {
   fill: var(--accent);
-  /* Room for a finger. */
-  stroke: transparent;
-  stroke-width: 8;
-  pointer-events: all;
-  cursor: ew-resize;
-  touch-action: none;
+}
+.outline .held {
+  stroke: var(--accent);
+  stroke-width: 5;
 }
 .picture {
   display: flex;

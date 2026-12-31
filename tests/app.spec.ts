@@ -655,6 +655,52 @@ test("the outline is changed with a handle, and undone", async ({ page }) => {
   await expect(handle).toHaveAttribute("aria-valuenow", "64");
 });
 
+test("a finger pulls the outline, from beside a handle too, and still scrolls", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await open(page);
+  await page.locator("summary", { hasText: "Shape" }).tap();
+  const handle = page.getByRole("slider", { name: "Outline 9" });
+  await handle.scrollIntoViewIfNeeded();
+  const touch = await context.newCDPSession(page);
+  const drag = async (aside: number, x: number, y: number) => {
+    const at = await handle.boundingBox();
+    if (!at) throw new Error("the handle is not there");
+    const from = { x: at.x + at.width / 2 + aside, y: at.y + at.height / 2 };
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", part: number) =>
+      touch.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: from.x + part * x, y: from.y + part * y }],
+      });
+    await send("touchStart", 0);
+    for (let i = 1; i <= 10; i++) await send("touchMove", i / 10);
+    await send("touchEnd", 1);
+  };
+  const value = async () => Number(await handle.getAttribute("aria-valuenow"));
+  const first = await value();
+  await drag(0, 25, 3);
+  await expect.poll(value).toBeGreaterThan(first + 10);
+  const wider = await value();
+  // It goes as far as the finger does, and does not jump to it.
+  await drag(-40, -12, 0);
+  await expect.poll(value).toBeLessThan(wider - 5);
+  const now = await value();
+  expect(now).toBeGreaterThan(wider - 20);
+  // Up and down is for the settings.
+  const place = async () => (await handle.boundingBox())?.y ?? 0;
+  const before = await place();
+  await drag(0, 0, -90);
+  await expect.poll(place).toBeLessThan(before - 30);
+  expect(await value()).toBe(now);
+  await context.close();
+});
+
 test("on a phone the buttons stay in the view when it becomes lower", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

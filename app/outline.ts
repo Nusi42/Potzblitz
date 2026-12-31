@@ -39,6 +39,7 @@ export function outlineEditor(o: {
     });
     const body = svg("polygon", { points: around(design) });
     root.append(body);
+    const knots: SVGElement[] = [];
     for (let i = 0; i < KNOTS; i++) {
       const r = design.outline[i] ?? 1;
       const handle = svg("circle", {
@@ -52,27 +53,6 @@ export function outlineEditor(o: {
         "aria-valuemax": 100,
         "aria-valuenow": Math.round(100 * r),
       });
-      handle.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        let now = r;
-        // The outline follows while it is held, the pot when it is let go.
-        follow(
-          handle,
-          e,
-          (m) => {
-            const at = placeIn(root, m);
-            if (!at) return;
-            now = Math.min(1, Math.max(NARROWEST, Math.abs(at.x - WIDE / 2) / half));
-            handle.setAttribute("cx", String(WIDE / 2 + half * now));
-            const draft = design.outline.map((old, k) => (k === i ? now : old));
-            body.setAttribute("points", around({ ...design, outline: draft }));
-          },
-          (letGo) => {
-            if (letGo && now !== r) set(i, now);
-            else show();
-          },
-        );
-      });
       handle.addEventListener("keydown", (e) => {
         const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
         if (way === undefined) return;
@@ -80,7 +60,40 @@ export function outlineEditor(o: {
         set(i, r + way * 0.02);
       });
       root.append(handle);
+      knots.push(handle);
     }
+    // A finger is wider than the room between two of them: wherever it goes down, it has the
+    // nearest one, which goes as far as the finger does.
+    root.addEventListener("pointerdown", (e) => {
+      const from = placeIn(root, e);
+      if (!from || e.button !== 0) return;
+      e.preventDefault();
+      const up = (HIGH - EDGE - from.y) / (HIGH - 2 * EDGE);
+      const i = Math.min(KNOTS - 1, Math.max(0, Math.round(up * (KNOTS - 1))));
+      const handle = knots[i];
+      if (!handle) return;
+      const r = design.outline[i] ?? 1;
+      const side = from.x < WIDE / 2 ? -1 : 1;
+      let now = r;
+      handle.classList.add("held");
+      // The outline follows while it is held, the pot when it is let go.
+      follow(
+        handle,
+        e,
+        (m) => {
+          const at = placeIn(root, m);
+          if (!at) return;
+          now = Math.min(1, Math.max(NARROWEST, r + (side * (at.x - from.x)) / half));
+          handle.setAttribute("cx", String(WIDE / 2 + half * now));
+          const draft = design.outline.map((old, k) => (k === i ? now : old));
+          body.setAttribute("points", around({ ...design, outline: draft }));
+        },
+        (letGo) => {
+          if (letGo && now !== r) set(i, now);
+          else show();
+        },
+      );
+    });
     redraw(box, root);
   };
   return { element: box, show };
