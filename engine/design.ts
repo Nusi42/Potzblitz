@@ -1,5 +1,6 @@
 // What is designed. The engine knows nothing of the page.
 
+import { FILAMENTS, toFilaments, toWears, WEARS, type Filament, type Wears } from "./filaments.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
 /** What is seen from above. */
@@ -133,6 +134,9 @@ export interface Design {
   solid: boolean;
   picture: Mark;
   text: Mark;
+  /** Those in the printer, and which of them each part is printed in. */
+  filaments: readonly Filament[];
+  wears: Readonly<Wears>;
 }
 
 export const DEFAULTS: Design = {
@@ -178,6 +182,8 @@ export const DEFAULTS: Design = {
   solid: false,
   picture: NO_PICTURE,
   text: NO_TEXT,
+  filaments: FILAMENTS,
+  wears: WEARS,
 };
 
 export const LIMITS = {
@@ -244,6 +250,8 @@ export function toDesign(from: unknown): Design {
   out.solid = yes(raw.solid, DEFAULTS.solid);
   out.picture = toMark(raw.picture, NO_PICTURE, true);
   out.text = toMark(raw.text, NO_TEXT, false);
+  out.filaments = toFilaments(raw.filaments);
+  out.wears = toWears(raw.wears, out.filaments.length);
   const { outline } = raw;
   const fits = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
   out.outline =

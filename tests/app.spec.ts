@@ -215,7 +215,8 @@ test("parts that need several print beds say so, and are saved as a file for eac
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await ready(page);
   await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
-  const saved = page.waitForEvent("download");
+  // Two fine solids: seconds, and more beside other browsers.
+  const saved = page.waitForEvent("download", { timeout: 15_000 });
   await page.getByRole("button", { name: "Export" }).click();
   expect((await saved).suggestedFilename()).toMatch(/\.zip$/);
 });
@@ -388,6 +389,35 @@ test("a pattern is chosen from pictures of the pot as it is", async ({ page }) =
   await diameter(page).fill("70");
   await diameter(page).press("Enter");
   await expect.poll(async () => (await picture("Rings")) === before).toBe(false);
+});
+
+test("a part is printed in the filament that is chosen for it", async ({ page }) => {
+  await open(page);
+  const list = page.getByRole("group", { name: "Filaments in the printer" });
+  const pot = page.getByRole("combobox", { name: "Pot", exact: true });
+  const saucer = page.getByRole("combobox", { name: "Saucer", exact: true });
+  await expect(saucer).toBeHidden();
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await expect(saucer).toBeVisible();
+  const before = await seenIn(page.locator("#view"));
+  await list.getByRole("button", { name: "Add a filament" }).click();
+  await page.keyboard.type("Sky");
+  await page.keyboard.press("Tab");
+  await list.getByRole("textbox", { name: "Sky as hex, RGB or CMYK" }).fill("#3090ff");
+  await page.keyboard.press("Enter");
+  await saucer.selectOption("Sky");
+  await ready(page);
+  expect(alike(await seenIn(page.locator("#view")), before)).toBe(false);
+  // Another look keeps them; what goes, falls back to the first.
+  await page.getByRole("button", { name: "Terracotta" }).click();
+  await expect(saucer.locator("option:checked")).toHaveText("Sky");
+  await list.getByRole("button", { name: "Delete Filament 1" }).click();
+  await expect(pot.locator("option:checked")).toHaveText("Filament 1");
+  await expect(saucer.locator("option:checked")).toHaveText("Sky");
+  await list.getByRole("button", { name: "Delete Sky" }).click();
+  await expect(saucer).toBeHidden();
+  await page.keyboard.press("Control+z");
+  await expect(saucer.locator("option:checked")).toHaveText("Sky");
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {

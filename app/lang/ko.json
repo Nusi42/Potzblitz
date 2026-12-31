@@ -190,5 +190,10 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D 보기. 드래그로 회전, 스크롤로 확대/축소, 오른쪽 버튼 드래그로 이동합니다. 화살표 키와 더하기/빼기 키도 쓸 수 있습니다.",
   "Cut open": "단면",
   "Takes the front half away, to look inside": "앞쪽 절반을 없애 안쪽을 보여 줍니다",
-  "On the print bed nothing is cut open.": "프린트 베드에서는 단면을 표시하지 않습니다."
+  "On the print bed nothing is cut open.": "프린트 베드에서는 단면을 표시하지 않습니다.",
+  "Filaments in the printer": "프린터의 필라멘트",
+  "Colours come from": "색 출처",
+  "My filaments": "내 필라멘트",
+  "The picture itself": "그림 자체",
+  "Filament": "필라멘트"
 }

@@ -8,6 +8,8 @@ be changed or mixed by chance. One HTML file, nothing to install, works without 
 - **Patterns**: 36, from knitted to cracked, as deep and as dense as you like
 - **Pictures and text** around the wall: raised, engraved, as a relief, or split into the
   colours of a picture, each a part of its own
+- **Your filaments**, up to 16 with names: the pot, the saucer, the legs and every other part in the
+  one you choose, and a picture split into those you have
 - **Openings**: diamonds, honeycomb, slots, circles or leaves, with an inner pot for the soil
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to
   press filament into

@@ -129,6 +129,10 @@ export const VIEW: Names<View> = {
   parts: t("Print bed"),
   pot: t("Pot alone"),
 };
+export const COLOUR_FROM: Names<Mark["colourFrom"]> = {
+  filaments: t("My filaments"),
+  picture: t("The picture itself"),
+};
 export const PART: Names<PartName> = {
   pot: t("Pot"),
   picture: t("Picture"),

@@ -1,5 +1,6 @@
 // Choices as pictures of the pot as it is now, each with one of the values: one sees what a
 // choice does before making it.
+import { WEARS } from "../engine/filaments.ts";
 import { NO_PICTURE, NO_TEXT } from "../engine/marks.ts";
 import type { Design } from "../engine/design.ts";
 import { THUMB } from "../engine/thumb.ts";
@@ -19,6 +20,8 @@ const SOME = 6;
 const plainly = (d: Design): Design => ({
   ...d,
   ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
+  // They are painted in the colour of the pot afterwards.
+  ...{ filaments: [], wears: WEARS },
   ...{ water: "none", use: "stand", legs: "none", bands: 0 },
 });
 

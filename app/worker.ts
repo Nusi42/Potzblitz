@@ -56,7 +56,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
     }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      return fileOf(q.format, q.name, parts, q.bed);
+      return fileOf(q.format, q.name, parts, q.bed, q.design);
     }
     case "thumbs":
       return Promise.all(CATALOGUE.slice(q.from, q.to).map(({ design }) => pictured(design)));

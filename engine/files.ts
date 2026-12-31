@@ -5,14 +5,14 @@ import { writeStl } from "../kit/print/stl.ts";
 import { write3mf, type Thing } from "../kit/print/threemf.ts";
 import { zip, type ZipEntry } from "../kit/print/zip.ts";
 import type { Part } from "./build.ts";
+import type { Design as Whole } from "./design.ts";
+import { worn } from "./filaments.ts";
+
+type Design = Pick<Whole, "filaments" | "wears">;
 
 export const FORMATS = ["3mf", "stl"] as const;
 export type Format = (typeof FORMATS)[number];
 
-/** What the pot is shown in by a slicer. */
-const POT = "#e8743b";
-/** Of a part that has a colour of its own, but no particular one. */
-export const OWN = "#f4efe6";
 type Flat = Pick<Part, "inPot" | "positions">;
 /** Each part that is printed by itself, with those that lie in it. */
 function together<P extends Flat>(parts: readonly P[]): P[][] {
@@ -50,30 +50,29 @@ export function laidOut<P extends Flat>(
 }
 
 /** One file for each print bed, with a filament for each colour; several in a ZIP. */
-async function as3mf(name: string, parts: readonly Part[], bed: Bed): Promise<ZipEntry> {
-  const colours = [...new Set(parts.filter((p) => p.inPot).map((p) => p.colour ?? OWN))];
+async function as3mf(name: string, parts: readonly Part[], bed: Bed, d: Design): Promise<ZipEntry> {
+  const { all, of } = worn(parts, d);
   const { groups, layout } = laidOut(parts, bed);
   const things = groups.map((group): Thing => ({
     name: group[0]?.name ?? "",
     bodies: group.map((p) => ({
       // Slicers may show the filaments that are loaded instead of these colours.
       name: p.colour ? `${p.name} ${p.colour}` : p.name,
-      filament: p.inPot ? colours.indexOf(p.colour ?? OWN) + 2 : 1,
+      filament: (of[parts.indexOf(p)] ?? 0) + 1,
       positions: p.positions,
       triangles: p.triangles,
     })),
   }));
-  const filaments = [POT, ...colours].map((colour, i) => ({
-    number: i + 1,
-    name: `Filament ${i + 1}`,
-    colour,
-  }));
+  // They keep the numbers they have in the list, which are those in the printer.
+  const filaments = all.flatMap(({ name, colour }, i) =>
+    of.includes(i) ? [{ number: i + 1, name: name || `Filament ${i + 1}`, colour }] : [],
+  );
   const files = await Promise.all(
     Array.from({ length: layout.plates }, async (_, plate) => {
       const title = layout.plates > 1 ? `${name}-plate-${plate + 1}` : name;
       const items = layout.items.filter((item) => item.plate === plate);
-      const all = { program: "Potzblitz", title, filaments, things, items, changes: [] };
-      return { name: `${title}.3mf`, bytes: await write3mf(all) };
+      const file = { program: "Potzblitz", title, filaments, things, items, changes: [] };
+      return { name: `${title}.3mf`, bytes: await write3mf(file) };
     }),
   );
   const [only] = files;
@@ -102,4 +101,5 @@ export const fileOf = (
   name: string,
   parts: readonly Part[],
   bed: Bed,
-): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bed) : asStl(name, parts));
+  d: Design,
+): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bed, d) : asStl(name, parts));

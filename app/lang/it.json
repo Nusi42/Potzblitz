@@ -190,5 +190,10 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Trascina per ruotare, usa la rotella per lo zoom, trascina con il tasto destro per spostare; funzionano anche le frecce e i tasti più e meno.",
   "Cut open": "In sezione",
   "Takes the front half away, to look inside": "Toglie la metà anteriore per guardare all'interno",
-  "On the print bed nothing is cut open.": "Sul piano di stampa non si taglia nulla."
+  "On the print bed nothing is cut open.": "Sul piano di stampa non si taglia nulla.",
+  "Filaments in the printer": "Filamenti nella stampante",
+  "Colours come from": "Origine dei colori",
+  "My filaments": "I miei filamenti",
+  "The picture itself": "L'immagine stessa",
+  "Filament": "Filamento"
 }

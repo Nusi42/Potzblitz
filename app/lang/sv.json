@@ -190,5 +190,10 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-vy. Dra för att rotera, scrolla för att zooma, högerdra för att flytta; piltangenter, plus och minus fungerar också.",
   "Cut open": "Uppskuren",
   "Takes the front half away, to look inside": "Tar bort den främre halvan så att insidan syns",
-  "On the print bed nothing is cut open.": "På byggplattan skärs inget upp."
+  "On the print bed nothing is cut open.": "På byggplattan skärs inget upp.",
+  "Filaments in the printer": "Filament i skrivaren",
+  "Colours come from": "Färgerna kommer från",
+  "My filaments": "Mina filament",
+  "The picture itself": "Själva bilden",
+  "Filament": "Filament"
 }

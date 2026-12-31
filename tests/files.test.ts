@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { toDesign } from "../engine/design.ts";
+import { worn } from "../engine/filaments.ts";
 import { fileOf, laidOut } from "../engine/files.ts";
 import { freshKernel } from "../engine/testing.ts";
 import type { Pixels } from "../kit/print/picture.ts";
@@ -25,6 +26,7 @@ const design = toDesign({
     ...plain.picture,
     what: "data:image/png;base64,AAAA",
     convert: "colours",
+    colourFrom: "picture",
     look: "inlay",
   },
   text: { ...plain.text, what: "Up", look: "raisedPart" },
@@ -37,7 +39,7 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   const { parts, problems } = build(await freshKernel(), design, 3, pixels);
   assert.deepEqual(problems, []);
   // Large enough for all of them.
-  const file = await fileOf("3mf", "Test", parts, bed(400));
+  const file = await fileOf("3mf", "Test", parts, bed(400), design);
   assert.equal(file.name, "Test.3mf");
   const files = await unzip(file.bytes);
   const read = (name: string) => new TextDecoder().decode(files.get(name) ?? assert.fail(name));
@@ -102,6 +104,41 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   }
 });
 
+test("each part has the filament that was chosen, and a picture those it is split into", async () => {
+  const filaments = [
+    { name: "Black", colour: "#101010" },
+    { name: "Red", colour: "#d01e1e" },
+    { name: "", colour: "#2030c0" },
+  ];
+  const d = toDesign({
+    ...design,
+    filaments,
+    wears: { pot: 0, tray: 2, legs: 7, text: 1 },
+    picture: { ...design.picture, colourFrom: "filaments" },
+  });
+  assert.equal(d.wears.legs, 0, "there is no such filament");
+  const { parts } = build(await freshKernel(), d, 3, pixels);
+  const { all, of } = worn(parts, d);
+  assert.deepEqual(all, filaments, "no colour besides them");
+  const by = (name: string) => of.filter((_, i) => parts[i]?.name === name);
+  assert.deepEqual([by("pot"), by("tray"), by("legs")], [[0], [2], [0]]);
+  assert.deepEqual(new Set(by("text")), new Set([1]));
+  // The red around the blue counts as its ground, which is left out.
+  assert.deepEqual(new Set(by("picture")), new Set([2]));
+
+  const file = await fileOf("3mf", "Test", parts, bed(400), d);
+  const xml = new TextDecoder().decode((await unzip(file.bytes)).get("3D/3dmodel.model"));
+  const named = [...xml.matchAll(/<base name="([^"]+)" displaycolor="([^"]+)"/g)];
+  assert.deepEqual(
+    named.map((m) => [m[1], m[2]]),
+    [
+      ["Black", "#101010"],
+      ["Red", "#D01E1E"],
+      ["Filament 3", "#2030C0"],
+    ],
+  );
+});
+
 test("parts that need several print beds come as a file for each", async () => {
   const { parts } = build(await freshKernel(), design, 3, pixels);
   const side = Math.max(...parts.flatMap((p) => p.size.slice(0, 2))) + 10;
@@ -109,7 +146,7 @@ test("parts that need several print beds come as a file for each", async () => {
   assert.ok(layout.plates > 1);
   assert.deepEqual(layout.tooLarge, []);
   assert.equal(layout.items.length, groups.length);
-  const all = await fileOf("3mf", "Test", parts, bed(side));
+  const all = await fileOf("3mf", "Test", parts, bed(side), design);
   assert.equal(all.name, "Test.zip");
   assert.deepEqual(
     [...(await unzip(all.bytes)).keys()],
@@ -119,10 +156,10 @@ test("parts that need several print beds come as a file for each", async () => {
 
 test("STL files come alone, or as a ZIP with a name for each part", async () => {
   const k = await freshKernel();
-  const one = await fileOf("stl", "Test", build(k, plain, 3).parts, bed(220));
+  const one = await fileOf("stl", "Test", build(k, plain, 3).parts, bed(220), plain);
   assert.equal(one.name, "Test.stl");
   const { parts } = build(k, design, 3, pixels);
-  const all = await fileOf("stl", "Test", parts, bed(220));
+  const all = await fileOf("stl", "Test", parts, bed(220), design);
   assert.equal(all.name, "Test.zip");
   const names = [...(await unzip(all.bytes)).keys()];
   assert.equal(new Set(names).size, parts.length);

@@ -190,5 +190,10 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D pohled. Tažením otáčíte, kolečkem přibližujete, tažením pravým tlačítkem posouváte; fungují i šipky a plus a minus.",
   "Cut open": "V řezu",
   "Takes the front half away, to look inside": "Odebere přední polovinu, aby bylo vidět dovnitř",
-  "On the print bed nothing is cut open.": "Na tiskové podložce se nic nerozřezává."
+  "On the print bed nothing is cut open.": "Na tiskové podložce se nic nerozřezává.",
+  "Filaments in the printer": "Filamenty v tiskárně",
+  "Colours come from": "Odkud vzít barvy",
+  "My filaments": "Moje filamenty",
+  "The picture itself": "Ze samotného obrázku",
+  "Filament": "Filament"
 }

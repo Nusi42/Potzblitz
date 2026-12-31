@@ -85,7 +85,9 @@ catalogue. Of up to twelve such mixes it takes the first that hardly leans out, 
 ## Export
 
 `engine/files.ts` writes one 3MF: the pot with what has a colour of its own is one object, every
-other part another one beside it. Filament 1 is the pot's, each further colour has the next one.
+other part another one beside it. `engine/filaments.ts`
+holds the user's filaments and which part is printed in which; they keep their numbers in the file.
+A picture is split into these filaments, or into colours of its own, which come after them.
 The parts lie on as few beds of the chosen printer as they need (`kit/print/plates.ts`), and each
 bed is a 3MF of its own, several in a ZIP. As STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
 object.

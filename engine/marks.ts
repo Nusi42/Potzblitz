@@ -2,7 +2,7 @@
 // shape, and raised, engraved, or parts of their own for other colours.
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { signedArea, type Art } from "../kit/print/outline.ts";
-import { trace, type Pixels } from "../kit/print/picture.ts";
+import { trace, type PictureOptions, type Pixels } from "../kit/print/picture.ts";
 import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
@@ -11,13 +11,17 @@ import { surface } from "./surface.ts";
 export const LOOKS = ["raised", "engraved", "inlay", "raisedPart"] as const;
 export const CONVERTS = ["shape", "edges", "dots", "steps", "colours"] as const;
 
+export const COLOURS_FROM = ["filaments", "picture"] as const;
+
 export interface Mark {
   /** The picture as a data: address, or the text; empty for none. */
   what: string;
   font: (typeof FONTS)[number]["value"];
   convert: (typeof CONVERTS)[number];
   invert: boolean;
-  /** At most so many colours of a picture that is split into them. */
+  /** What a picture is split into: the filaments there are, or colours of its own. */
+  colourFrom: (typeof COLOURS_FROM)[number];
+  /** At most so many colours of its own. */
   colours: number;
   look: (typeof LOOKS)[number];
   /** Its height, and how far it stands out or goes in, in mm. */
@@ -34,6 +38,7 @@ const MARK: Mark = {
   font: "rounded",
   convert: "shape",
   invert: false,
+  colourFrom: "filaments",
   colours: 4,
   look: "raised",
   size: 50,
@@ -77,6 +82,9 @@ export function toMark(from: unknown, usual: Mark, picture: boolean): Mark {
   out.font = FONTS.find((f) => f.value === raw.font)?.value ?? usual.font;
   out.convert = CONVERTS.find((c) => c === raw.convert) ?? usual.convert;
   out.look = LOOKS.find((l) => l === raw.look) ?? usual.look;
+  // Before there was a choice they were the picture's own.
+  if (typeof raw.convert === "string")
+    out.colourFrom = COLOURS_FROM.find((c) => c === raw.colourFrom) ?? "picture";
   if (typeof raw.invert === "boolean") out.invert = raw.invert;
   return out;
 }
@@ -99,11 +107,12 @@ export interface Marked {
   own: { solid: Manifold; colour?: string }[];
 }
 
-function artOf(m: Mark, pixels: Pixels | undefined): Art | undefined {
+function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined {
   if (!pixels) return textArt(m.what.trim(), m.font);
-  return trace(pixels, {
+  const from = d.filaments.map((f) => f.colour);
+  const options: PictureOptions = {
     convert: m.convert,
-    colourFrom: "picture",
+    colourFrom: m.colourFrom,
     colours: m.colours,
     background: true,
     channel: "brightness",
@@ -125,7 +134,8 @@ function artOf(m: Mark, pixels: Pixels | undefined): Art | undefined {
     cropRight: 0,
     cropTop: 0,
     cropBottom: 0,
-  });
+  };
+  return trace(pixels, options, from);
 }
 
 /** How large a mark gets and where its middle is. */
@@ -142,7 +152,7 @@ function placed(d: Design, m: Mark, art: Art) {
 
 /** Where openings would leave a mark without a wall behind it. */
 export function covers(d: Design, m: Mark, pixels: Pixels | undefined): Closed[] {
-  const art = m.what.trim() === "" ? undefined : artOf(m, pixels);
+  const art = m.what.trim() === "" ? undefined : artOf(d, m, pixels);
   if (!art) return [];
   const { half, z, wide } = placed(d, m, art);
   return Array.from({ length: m.times }, (_, i) => ({
@@ -163,7 +173,7 @@ export function marked(
   step: number,
 ): Marked {
   if (m.what.trim() === "") return { pot, own: [] };
-  const art = artOf(m, pixels);
+  const art = artOf(d, m, pixels);
   if (!art) throw new Error("There is nothing to print in this picture or text.");
   const { CrossSection, Manifold } = kernel;
   const s = surface(d);

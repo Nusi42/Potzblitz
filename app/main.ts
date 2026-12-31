@@ -2,6 +2,13 @@
 import type { PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
+import {
+  CREAM,
+  MOST_FILAMENTS,
+  TERRACOTTA,
+  type Filament,
+  type Wears,
+} from "../engine/filaments.ts";
 import { FORMATS, laidOut, type Format } from "../engine/files.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
@@ -19,6 +26,7 @@ import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
+import { afterRemoval, filamentList } from "../kit/ui/filaments.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
 import { estimated } from "../engine/takes.ts";
 import { SolidsView } from "../kit/view/solids.ts";
@@ -93,6 +101,7 @@ const state = await OpenWork.start<Design>({
     show();
   },
 });
+let built: Shaped | undefined;
 /** What files are called. */
 const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
 const fileName = () => state.now.name.replace(/[\\/:*?"<>|]/g, "").trim() || ownName();
@@ -121,11 +130,11 @@ page.acceptFiles((file) => {
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
   const { name, water, reservoir, overflow, use, wall, floor, solid, picture, text } = state.now;
-  const { tubes, tubeWidth, legs, legCount, legHeight } = state.now;
+  const { tubes, tubeWidth, legs, legCount, legHeight, filaments, wears } = state.now;
   const worn = {
     ...design,
     ...{ name, water, reservoir, overflow, use, wall, floor, solid, picture, text },
-    ...{ tubes, tubeWidth, legs, legCount, legHeight },
+    ...{ tubes, tubeWidth, legs, legCount, legHeight, filaments, wears },
   };
   act(() => state.open(worn));
 };
@@ -293,6 +302,49 @@ const shaped = (d: Design) => d.section !== "round";
 const patterned = (d: Design) => d.texture !== "none";
 const opened = (d: Design) => d.open !== "none" && !d.solid && d.water !== "tubes";
 
+/** What a filament is called. */
+const called = ({ name }: Filament, i: number) => name || t("Filament {0}", i + 1);
+/** Which filament a part is printed in, while there is such a part and a choice. */
+const wornBy = (part: PartName, label: string) =>
+  rows.list<string>(
+    label,
+    () => state.now.filaments.map((f, i) => [String(i), called(f, i)] as const),
+    () => String(state.now.wears[part]),
+    (v) => {
+      state.change({ wears: { ...state.now.wears, [part]: Number(v) } });
+    },
+    {
+      when: () =>
+        state.now.filaments.length > 1 &&
+        built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
+    },
+  );
+const filaments = filamentList({
+  id: "filament",
+  label: t("Filaments in the printer"),
+  icons,
+  t,
+  all: () => state.now.filaments,
+  change: (i, to) => {
+    const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
+    state.change({ filaments: all });
+  },
+  add: () => {
+    state.change({ filaments: [...state.now.filaments, { name: "", colour: CREAM }] });
+  },
+  remove: (i) => {
+    const wears = Object.fromEntries(
+      Object.entries(state.now.wears).map(([part, n]) => [part, afterRemoval(n, i, 0)]),
+    ) as Wears;
+    state.change({ filaments: state.now.filaments.filter((_, k) => k !== i), wears });
+  },
+  least: 1,
+  most: MOST_FILAMENTS,
+  more: undefined,
+  form: () => "",
+  cycle: () => [],
+});
+
 const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLDetailsElement {
@@ -336,8 +388,17 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
         },
         { when },
       ),
+      rows.list(
+        t("Colours come from"),
+        () => names.options(names.COLOUR_FROM),
+        () => mark().colourFrom,
+        (colourFrom) => {
+          set({ colourFrom });
+        },
+        { when: () => when() && mark().convert === "colours" },
+      ),
       number("colours", t("Number of colours"), {
-        when: () => when() && mark().convert === "colours",
+        when: () => when() && mark().convert === "colours" && mark().colourFrom === "picture",
       }),
       rows.onOff(
         t("Swap dark and light"),
@@ -384,6 +445,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       },
       { when },
     ),
+    wornBy(which, t("Filament")),
     number("size", t("Height"), { unit: "mm", far: 150 }),
     number("depth", t("Depth"), {
       unit: "mm",
@@ -476,6 +538,13 @@ settings.append(
   ),
   place,
   watering,
+  group(
+    { title: t("Filaments in the printer"), storedAs: openAs("filaments"), open: true },
+    rows.follows(filaments.element, filaments.sync),
+    ...(Object.keys(names.PART) as PartName[])
+      .filter((part) => !(part in marks))
+      .map((part) => wornBy(part, names.PART[part])),
+  ),
   group(
     { title: t("Shape"), storedAs: openAs("shape"), open: false },
     rows.follows(outline.element, outline.show),
@@ -698,7 +767,6 @@ function describe({ parts, holds, water, steep, problems, taken }: Shaped): void
   );
 }
 
-let built: Shaped | undefined;
 /** How often it was asked to show something. */
 let asked = 0;
 /** What was built last, without the name, which changes nothing of it. */
@@ -732,7 +800,7 @@ function cutOpen(): void {
 }
 const look = () => {
   if (!built || !viewer) return;
-  const { solids, beds } = arranged(built.parts, view, bed());
+  const { solids, beds } = arranged(built.parts, view, bed(), state.now);
   viewer.show(solids, {
     square: 10,
     layer: LAYER,
@@ -789,6 +857,13 @@ function show(): void {
   const wanted = JSON.stringify({ ...state.now, name: "", bed: bed() });
   if (wanted === shownFor) return;
   shownFor = wanted;
+  const { filaments, wears } = state.now;
+  const colour = filaments[wears.pot]?.colour ?? TERRACOTTA;
+  if (document.body.style.getPropertyValue("--part") !== colour) {
+    document.body.style.setProperty("--part", colour);
+    designs.repaint();
+    tiles.repaint();
+  }
   document.body.dataset.ready = "false";
   const mine = ++asked;
   act(async () => {
@@ -796,6 +871,8 @@ function show(): void {
     try {
       // While a slider moves, each finished one is shown, and then the newest.
       built = await desk.ask({ do: "build", design: state.now });
+      // Which parts there are is known only now.
+      rows.sync(settings);
       look();
       describe(built);
       if (mine !== asked) return;

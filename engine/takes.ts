@@ -1,13 +1,12 @@
 // How much the parts take to print, roughly. The numbers come from what Bambu Studio said about
 // pots of this program, with the standard settings of an X1C and layers of 0.2 mm.
-import { estimate, measured, type Estimate } from "../kit/print/estimate.ts";
+import { estimate, measured, printedVolume, type Estimate } from "../kit/print/estimate.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Part } from "./build.ts";
 import type { Design } from "./design.ts";
 
-/** So many mm below every surface are full, and this share of the rest. */
+/** So many mm below every surface are full. */
 const SHELL = 0.95;
-const INFILL = 0.15;
 /** In vase mode: how thick the one line around counts, and the floor, in mm. */
 const LINE = 0.377;
 const VASE_FLOOR = 0.6;
@@ -46,8 +45,7 @@ export function taken(parts: readonly Part[], d: Look): Taken {
     const seen = part.name === "pot" || part.name === "tray";
     const vase = d.solid && part.name === "pot";
     const { volume, surface } = measured(part);
-    const shell = Math.min(volume, surface * SHELL);
-    const laid = vase ? asVase(part) : shell + (volume - shell) * INFILL;
+    const laid = vase ? asVase(part) : printedVolume(volume, surface, SHELL);
     out.laid += laid;
     out.minutes += laid / FLOW[vase ? "vase" : seen && !plain ? "patterned" : "plain"] / 60;
   }
@@ -55,7 +53,5 @@ export function taken(parts: readonly Part[], d: Look): Taken {
 }
 
 /** Each print bed is a print of its own, with its time to heat up. */
-export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate => ({
-  ...estimate(laid, beds),
-  time: estimate(0, beds).time + minutes,
-});
+export const estimated = ({ laid, minutes }: Taken, beds: number): Estimate =>
+  estimate(laid, beds, laid / (60 * minutes));

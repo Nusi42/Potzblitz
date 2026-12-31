@@ -1,6 +1,8 @@
 // The ways to look at the parts: put together, as they lie on the print bed, or the pot alone.
 import type { Part, PartName } from "../engine/build.ts";
-import { laidOut, OWN } from "../engine/files.ts";
+import type { Design } from "../engine/design.ts";
+import { TERRACOTTA, worn } from "../engine/filaments.ts";
+import { laidOut } from "../engine/files.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
 import type { Bed } from "../kit/print/printers.ts";
 import type { Triangles } from "../kit/print/stl.ts";
@@ -24,12 +26,12 @@ export const forView = (part: Part): Seen => ({
 
 /** Where the layers of a part went that is not put in the way it was printed. */
 const GREW: { [name in PartName]?: Shown["grew"] } = { cup: [0, 0, -1], dipstick: [0, -1, 0] };
-const shownAs = (part: Seen, { positions, triangles, ups, edges }: Ready): Shown => ({
+const shownAs = (colour: string, { positions, triangles, ups, edges }: Ready): Shown => ({
   positions,
   triangles,
   ups,
   edges,
-  colour: part.inPot ? (part.colour ?? OWN) : "--part",
+  colour,
 });
 const by = ([x, y, z]: readonly [number, number, number]) => [
   ...[1, 0, 0, 0],
@@ -43,12 +45,16 @@ export function arranged(
   parts: readonly Seen[],
   view: View,
   bed: Bed,
+  design: Pick<Design, "filaments" | "wears">,
 ): { solids: Shown[]; beds: ReturnType<typeof bedsOf> } {
+  const { all, of } = worn(parts, design);
+  const colourOf = (part: Seen) => all[of[parts.indexOf(part)] ?? 0]?.colour ?? TERRACOTTA;
   if (view === "together") {
     const solids = parts.map((part) => {
-      if (!("positions" in part.fits)) return shownAs(part, moved<Ready>(part, by(part.fits)));
+      if (!("positions" in part.fits))
+        return shownAs(colourOf(part), moved<Ready>(part, by(part.fits)));
       const grew = GREW[part.name];
-      return { ...shownAs(part, part.fits), ...(grew ? { grew } : {}) };
+      return { ...shownAs(colourOf(part), part.fits), ...(grew ? { grew } : {}) };
     });
     return { solids, beds: [] };
   }
@@ -60,11 +66,11 @@ export function arranged(
       const on = beds[item?.plate ?? 0];
       if (!item || !on) return [];
       const place = stand(item, on);
-      return group.map((part) => shownAs(part, moved<Ready>(part, place)));
+      return group.map((part) => shownAs(colourOf(part), moved<Ready>(part, place)));
     });
     return { solids, beds };
   }
   const next = parts.findIndex((p, i) => i > 0 && !p.inPot);
   const pot = parts.slice(0, next > 0 ? next : undefined);
-  return { solids: pot.map((part) => shownAs(part, part)), beds: [] };
+  return { solids: pot.map((part) => shownAs(colourOf(part), part)), beds: [] };
 }

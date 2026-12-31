@@ -190,5 +190,10 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D ভিউ। ঘোরাতে টানুন, জুম করতে স্ক্রল করুন, সরাতে ডান বোতাম চেপে টানুন; অ্যারো কি, প্লাস ও মাইনাসও কাজ করে।",
   "Cut open": "কেটে দেখুন",
   "Takes the front half away, to look inside": "ভেতরটা দেখতে সামনের অর্ধেক সরিয়ে দেয়",
-  "On the print bed nothing is cut open.": "প্রিন্ট বেডে কিছু কেটে দেখানো হয় না।"
+  "On the print bed nothing is cut open.": "প্রিন্ট বেডে কিছু কেটে দেখানো হয় না।",
+  "Filaments in the printer": "প্রিন্টারের ফিলামেন্ট",
+  "Colours come from": "রং কোথা থেকে",
+  "My filaments": "আমার ফিলামেন্ট",
+  "The picture itself": "ছবি থেকেই",
+  "Filament": "ফিলামেন্ট"
 }
