@@ -2,3 +2,5 @@
 HISTORY.md
 # Local notes, never committed.
 *.local.md
+tests/saved/
+tests/choices.json

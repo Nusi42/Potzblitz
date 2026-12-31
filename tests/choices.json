@@ -1,0 +1,297 @@
+{
+  "choices": {
+    "section": [
+      "round",
+      "polygon",
+      "star",
+      "flower",
+      "shell",
+      "wavy",
+      "gear",
+      "oval",
+      "heart",
+      "drop"
+    ],
+    "morph": [
+      "all",
+      "top",
+      "bottom",
+      "middle"
+    ],
+    "rim": [
+      "flat",
+      "waves",
+      "petals",
+      "zigzag",
+      "battlement",
+      "slant",
+      "ears"
+    ],
+    "texture": [
+      "none",
+      "ribs",
+      "flutes",
+      "pleats",
+      "sway",
+      "chevrons",
+      "rings",
+      "terraces",
+      "ripples",
+      "diamonds",
+      "lattice",
+      "quilt",
+      "scales",
+      "bubbles",
+      "dimples",
+      "studs",
+      "bricks",
+      "weave",
+      "knit",
+      "honeycomb",
+      "cracks",
+      "pebbles",
+      "facets",
+      "gem",
+      "bark",
+      "hammered",
+      "drape",
+      "leaves",
+      "cactus",
+      "bamboo",
+      "seigaiha",
+      "maze",
+      "stars",
+      "happy",
+      "sleepy",
+      "grumpy",
+      "cat"
+    ],
+    "water": [
+      "none",
+      "saucer",
+      "wrap",
+      "tray",
+      "cup",
+      "cord",
+      "tubes"
+    ],
+    "open": [
+      "none",
+      "diamonds",
+      "honeycomb",
+      "slots",
+      "rounds",
+      "leaves"
+    ],
+    "legs": [
+      "none",
+      "straight",
+      "splayed"
+    ],
+    "use": [
+      "stand",
+      "hang",
+      "wall"
+    ],
+    "zoneEdge": [
+      "straight",
+      "waves",
+      "zigzag",
+      "drips"
+    ],
+    "stripes": [
+      "none",
+      "rings",
+      "waves",
+      "upright",
+      "checks"
+    ],
+    "look": [
+      "raised",
+      "engraved",
+      "inlay",
+      "raisedPart"
+    ],
+    "convert": [
+      "shape",
+      "edges",
+      "dots",
+      "steps",
+      "colours"
+    ],
+    "colourFrom": [
+      "filaments",
+      "picture"
+    ],
+    "font": [
+      "strokes",
+      "rounded",
+      "sans",
+      "narrow",
+      "slab",
+      "hand",
+      "stencil"
+    ],
+    "finish": [
+      "matt",
+      "silk",
+      "translucent"
+    ]
+  },
+  "limits": {
+    "height": [
+      30,
+      500
+    ],
+    "diameter": [
+      30,
+      500
+    ],
+    "sides": [
+      2,
+      24
+    ],
+    "sharp": [
+      0,
+      1
+    ],
+    "twist": [
+      -720,
+      720
+    ],
+    "rimCount": [
+      1,
+      40
+    ],
+    "rimHeight": [
+      0,
+      60
+    ],
+    "count": [
+      3,
+      120
+    ],
+    "rows": [
+      1,
+      80
+    ],
+    "depth": [
+      0,
+      15
+    ],
+    "seed": [
+      1,
+      999
+    ],
+    "plain": [
+      0,
+      0.8
+    ],
+    "openCount": [
+      3,
+      60
+    ],
+    "openRows": [
+      1,
+      30
+    ],
+    "bar": [
+      1.2,
+      15
+    ],
+    "bands": [
+      0,
+      30
+    ],
+    "bandGap": [
+      3,
+      50
+    ],
+    "bandsUp": [
+      0,
+      1
+    ],
+    "tubes": [
+      1,
+      12
+    ],
+    "tubeWidth": [
+      8,
+      60
+    ],
+    "legCount": [
+      3,
+      6
+    ],
+    "legHeight": [
+      15,
+      200
+    ],
+    "wall": [
+      0.8,
+      8
+    ],
+    "floor": [
+      0.8,
+      10
+    ],
+    "reservoir": [
+      10,
+      120
+    ],
+    "rimZone": [
+      0.02,
+      0.9
+    ],
+    "footZone": [
+      0.02,
+      0.9
+    ],
+    "zoneWaves": [
+      2,
+      60
+    ],
+    "stripeCount": [
+      1,
+      40
+    ],
+    "stripeRows": [
+      1,
+      40
+    ],
+    "stripeWide": [
+      0.05,
+      1
+    ],
+    "stripeTurns": [
+      -3,
+      3
+    ]
+  },
+  "mark": {
+    "colours": [
+      2,
+      8
+    ],
+    "size": [
+      4,
+      300
+    ],
+    "depth": [
+      0.2,
+      5
+    ],
+    "around": [
+      -180,
+      180
+    ],
+    "up": [
+      0,
+      1
+    ],
+    "times": [
+      1,
+      24
+    ]
+  }
+}

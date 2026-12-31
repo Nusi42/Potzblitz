@@ -48,7 +48,7 @@ export interface Style {
   design: Design;
 }
 
-type Own = Partial<Omit<Design, "outline" | "style" | "format">>;
+type Own = Partial<Omit<Design, "outline" | "style">>;
 /** The size is the widest diameter by the height, in mm. */
 const style = (
   kind: Kind,

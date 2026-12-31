@@ -39,11 +39,14 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "About", exact: true }).click();
   await page.keyboard.press("Control+z");
-  await drop(page, '{ "program": "Potzblitz", "diameter": 99 }');
+  await drop(page, SMALL);
   await page.getByRole("button", { name: "Close" }).click();
   await expect(facts(page)).toHaveText(/^8\d(\.\d)? × /);
 });
 
+const saved = (design: object, format = 1) =>
+  JSON.stringify({ program: "Potzblitz", format, version: "0.5.0", design });
+const SMALL = saved({ diameter: 60, height: 50 });
 /** Drops a file, or a text when it is undefined. */
 const drop = (page: Page, text: string | undefined) =>
   page.evaluate((text) => {
@@ -61,7 +64,7 @@ const drop = (page: Page, text: string | undefined) =>
 test("a design is dropped, saved and exported", async ({ page }) => {
   await open(page);
   expect(await drop(page, undefined)).toBe(false);
-  expect(await drop(page, '{ "program": "Potzblitz", "diameter": 60, "height": 50 }')).toBe(true);
+  expect(await drop(page, SMALL)).toBe(true);
   await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
   await drop(page, "no design");
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
@@ -75,7 +78,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({
     program: "Potzblitz",
     format: 1,
-    diameter: 70,
+    design: { diameter: 70 },
   });
   await ready(page);
   const format = page.getByRole("combobox", { name: "File format" });
@@ -97,11 +100,9 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
   await open(page);
   const paste = (into: string, text: string) =>
     page.evaluate(
-      ([into = "", text = ""]) => {
+      ([into = "", text = "", small = ""]) => {
         const clipboardData = new DataTransfer();
-        clipboardData.items.add(
-          new File(['{ "program": "Potzblitz", "diameter": 60, "height": 50 }'], "a.json"),
-        );
+        clipboardData.items.add(new File([small], "a.json"));
         if (text) clipboardData.setData("text/plain", text);
         const event = new ClipboardEvent("paste", {
           clipboardData,
@@ -111,7 +112,7 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
         document.querySelector(into)?.dispatchEvent(event);
         return event.defaultPrevented;
       },
-      [into, text],
+      [into, text, SMALL],
     );
   expect(await paste("#settings input:not([type=range])", "words")).toBe(false);
   await expect(facts(page)).toHaveText(FIRST);
@@ -473,6 +474,7 @@ test("places on the pot take filaments of their own, one by one or as a mix", as
     .last()
     .click();
   await expect(page.getByRole("combobox", { name: "Stripes" })).toBeDisabled();
+  await ready(page);
   await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeHidden();
   // A mix brings the second one along.
   await mix.click();
@@ -496,6 +498,14 @@ test("a file of another program is refused, and starting again keeps the filamen
   await open(page);
   await drop(page, '{ "format": 1, "kind": "bin", "width": 2 }');
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
+  await drop(page, saved({ diameter: 60 }, 99));
+  await expect(page.locator("#toast")).toHaveText(
+    "This file needs a newer version of this program.",
+  );
+  await expect(facts(page)).toHaveText(FIRST);
+  await drop(page, saved({ diameter: 60, height: 50, glow: true }));
+  await expect(page.locator("#toast")).toHaveText(/left out or changed: glow$/);
+  await page.keyboard.press("Control+z");
   await expect(facts(page)).toHaveText(FIRST);
   await page.getByRole("button", { name: "Add a filament" }).click();
   await page.keyboard.type("Sky");

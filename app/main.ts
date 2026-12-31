@@ -3,15 +3,7 @@ import type { PartName } from "../engine/build.ts";
 import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import {
-  DEFAULTS,
-  LIMITS,
-  toDesign,
-  type Design,
-  type NumberKey,
-  fromFile,
-  toFile,
-} from "../engine/design.ts";
+import { DEFAULTS, LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import {
   AS_POT,
   plain,
@@ -57,6 +49,7 @@ import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
 import { BED_LIMITS, UserBed } from "../kit/work/bed.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
+import { designFile } from "./design-file.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
@@ -106,15 +99,16 @@ try {
 }
 /** The longer side of a picture as a design keeps it, in pixels. */
 const SIDE = 600;
+const file = designFile(VERSION);
 /** What a first visit begins with. */
 const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
 const state = await OpenWork.start<Design>({
   store: browserStore("Potzblitz"),
   key: "design",
-  earlier: "Potzblitz.design",
+  earlier: undefined,
   first: () => first,
-  pack: (design) => design,
-  unpack: toDesign,
+  pack: file.write,
+  unpack: (kept) => file.read(kept).design,
   fit: toDesign,
   steps: 100,
   quiet: 0,
@@ -131,10 +125,13 @@ const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
 const fileName = () => state.now.name.replace(/[\\/:*?"<>|]/g, "").trim() || ownName();
 
 const save = () => {
-  saveJson(`${fileName()}.json`, toFile(state.now));
+  saveJson(`${fileName()}.json`, file.write(state.now));
 };
-const openDesign = async (file: File) => {
-  await state.open(fromFile(await openJson(file)));
+const openDesign = async (from: File) => {
+  const { design, lost } = file.read(await openJson(from));
+  await state.open(design);
+  if (lost.length > 0)
+    toast(t("Not known to this version, so left out or changed: {0}", lost.join(", ")));
 };
 const open = () => {
   act(async () => {

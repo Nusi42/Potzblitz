@@ -81,7 +81,8 @@ export class Rows {
     const field = control.matches("input,select,button")
       ? control
       : (control.querySelector<HTMLElement>("input:not([type=range]),select") ?? control);
-    const id = `row${this.count++}`;
+    // One that has an id of its own is found by it elsewhere.
+    const id = field.id || `row${this.count++}`;
     if (!many) field.id = id;
     const { blocked, used, when } = o;
     const help = o.help === undefined && !blocked ? undefined : this.explained(label, o.help ?? "");

@@ -15,14 +15,25 @@ const TUB = [0.8, 0.93, 0.98, 1, 1, 0.99, 0.96, 0.92, 0.88];
 
 /** Opens the page with a design; what is not said is as usual. */
 async function open(page: Page, design?: object): Promise<Recorder> {
-  await page.addInitScript(
-    (kept) => {
-      if (kept) localStorage.setItem("Potzblitz.design", kept);
-    },
-    design && JSON.stringify({ format: 1, height: 125, diameter: 135, ...design }),
-  );
+  const ready = () => page.waitForFunction(() => document.body.dataset.ready === "true");
   await page.goto(FILE);
-  await page.waitForFunction(() => document.body.dataset.ready === "true");
+  await ready();
+  if (design) {
+    // It comes as a file; loaded anew, the page has nothing to undo.
+    const file = {
+      ...{ program: "Potzblitz", format: 1, version: "0.5.0" },
+      design: { height: 125, diameter: 135, ...design },
+    };
+    await page.evaluate((text) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([text], "a.json"));
+      document.body.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true }));
+    }, JSON.stringify(file));
+    await page.waitForFunction(() => document.body.dataset.ready === "false");
+    await ready();
+    await page.reload();
+    await ready();
+  }
   return new Recorder(page, { ready: 'body[data-ready="true"]', view: 820 });
 }
 const group = (page: Page, title: string) =>
@@ -126,7 +137,9 @@ test("picture", async ({ page }) => {
   const picture = group(page, "Picture");
   await r.choose(picture.getByRole("combobox", { name: "Turn it into" }), "Colours", 1100);
   await r.slide(slider(page, "picture.size"), 70, 800);
-  await r.slide(slider(page, "picture.times"), 3, 800);
+  const more = page.locator('[data-key="picture.times"] button').last();
+  await r.click(more, 500);
+  await r.click(more, 800);
   await r.type(page.getByRole("textbox", { name: "Text", includeHidden: true }), "Tweet!", 900);
   await r.turn(150, 0, 12, 1200);
   r.save("picture");

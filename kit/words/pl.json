@@ -86,5 +86,7 @@
   "Turn the view": "Obróć widok",
   "Cut open": "W przekroju",
   "On the print bed nothing is cut open.": "Na stole drukarki nic nie jest przecinane.",
-  "Takes the front half away, to look inside": "Usuwa przednią połowę, aby zajrzeć do środka"
+  "Takes the front half away, to look inside": "Usuwa przednią połowę, aby zajrzeć do środka",
+  "This file needs a newer version of this program.": "Ten plik wymaga nowszej wersji programu.",
+  "Not known to this version, so left out or changed: {0}": "Nieznane w tej wersji, więc pominięte lub zmienione: {0}"
 }
