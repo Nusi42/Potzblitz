@@ -75,11 +75,23 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     page.keyboard.press("Control+s"),
   ]);
   expect(file.suggestedFilename()).toBe("Potzblitz pot.json");
-  expect(JSON.parse(readFileSync(await file.path(), "utf8"))).toMatchObject({
+  const text = readFileSync(await file.path(), "utf8");
+  expect(JSON.parse(text)).toMatchObject({
     program: "Potzblitz",
     format: 1,
     design: { diameter: 70 },
   });
+  // Opened again it is the same, and nothing of it was left out.
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
+  await expect(facts(page)).toHaveText(/^90 × /);
+  await page.evaluate(() => {
+    const toast = document.getElementById("toast");
+    if (toast) toast.textContent = "";
+  });
+  await drop(page, text);
+  await expect(facts(page)).toHaveText(/^70 × 70 × 50\smm/);
+  await expect(page.locator("#toast")).toHaveText("");
   await ready(page);
   const format = page.getByRole("combobox", { name: "File format" });
   await expect(format).toHaveValue("3mf");

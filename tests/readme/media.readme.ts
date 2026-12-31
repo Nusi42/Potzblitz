@@ -55,8 +55,8 @@ test("hero", async ({ page }) => {
   await r.click(tile(page, "Rim", "Waves"), 600);
   await r.click(mix(page, "Spiral"), 900);
   await r.choose(list(page, "Water"), "Holes and saucer", 700);
-  await r.turn(170, -40, 14, 500);
-  await r.turn(-60, 60, 8, 500);
+  await r.turn(170, -40, 10, 500);
+  await r.turn(-60, 60, 6, 500);
   await r.click(page.getByRole("radio", { name: "Print bed" }), 1500);
   r.save("hero");
 });
