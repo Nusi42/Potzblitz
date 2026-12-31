@@ -312,5 +312,14 @@
   "Like the one in the middle": "Ortadaki gibi",
   "A pot is too small for a tray.": "Bir saksı tabak için çok küçük.",
   "The pots around it are too small for a reservoir.": "Çevredeki saksılar su haznesi için çok küçük.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "Düz açılmış duvar. Taşımak için sürükleyin, boyut için bir tutamacı çekin."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "Düz açılmış duvar. Taşımak için sürükleyin, boyut için bir tutamacı çekin.",
+  "Left out: {0}.": "Dışarıda bırakıldı: {0}.",
+  "Make the pot or its outline wider.": "Saksıyı veya dış hattını genişletin.",
+  "Make the pot higher, or lower the water level.": "Saksıyı yükseltin veya su seviyesini düşürün.",
+  "Choose another place or watering.": "Başka bir yer veya sulama seçin.",
+  "Make the pot higher.": "Saksıyı yükseltin.",
+  "Choose fewer of them, or make the pot wider.": "Daha az seçin veya saksıyı genişletin.",
+  "Make the pot larger.": "Saksıyı büyütün.",
+  "Pull a dot to change the outline.": "Dış hattı değiştirmek için bir noktayı çekin.",
+  "Reservoir": "Su haznesi"
 }

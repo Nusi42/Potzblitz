@@ -369,7 +369,7 @@ const MARKS: Record<MarkNumber, ((d: Design, m: Mark) => Shape[]) | undefined> =
     return [
       body,
       rect("lit", at - wide / 2, y - high / 2, wide, high),
-      ...upright(y - high / 2, y + high / 2, beside, mm(m.size)),
+      ...upright(y - high / 2, y + high / 2, beside, mm(Math.min(m.size, 0.94 * d.height))),
     ];
   },
   up: (d, m) => {

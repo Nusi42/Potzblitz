@@ -312,5 +312,14 @@
   "Like the one in the middle": "Seperti yang di tengah",
   "A pot is too small for a tray.": "Satu pot terlalu kecil untuk tatakan.",
   "The pots around it are too small for a reservoir.": "Pot di sekelilingnya terlalu kecil untuk tandon air.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "Dinding yang dibentangkan. Seret untuk memindahkan, tarik gagang untuk mengubah ukuran."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "Dinding yang dibentangkan. Seret untuk memindahkan, tarik gagang untuk mengubah ukuran.",
+  "Left out: {0}.": "Dihilangkan: {0}.",
+  "Make the pot or its outline wider.": "Lebarkan pot atau garis luarnya.",
+  "Make the pot higher, or lower the water level.": "Tinggikan pot atau turunkan permukaan air.",
+  "Choose another place or watering.": "Pilih tempat atau pengairan lain.",
+  "Make the pot higher.": "Tinggikan pot.",
+  "Choose fewer of them, or make the pot wider.": "Pilih lebih sedikit atau lebarkan pot.",
+  "Make the pot larger.": "Perbesar pot.",
+  "Pull a dot to change the outline.": "Tarik sebuah titik untuk mengubah garis luar.",
+  "Reservoir": "Penampung air"
 }

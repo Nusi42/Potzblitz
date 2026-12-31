@@ -15,7 +15,7 @@
     "check:clean": "node kit/tools/check-clean.mjs --all",
     "check:shipped": "node kit/tools/check-shipped.mjs",
     "format": "prettier --write .",
-    "test": "node --test \"tests/*.test.ts\"",
+    "test": "node --test --test-concurrency=4 \"tests/*.test.ts\"",
     "test:app": "vite build && playwright test",
     "readme:media": "vite build && playwright test --config tests/readme/playwright.config.ts",
     "release-notes:catchup": "powershell -ExecutionPolicy Bypass -File kit/tools/release/run-release-notes-catchup.ps1",

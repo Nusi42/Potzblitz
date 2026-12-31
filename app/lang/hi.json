@@ -312,5 +312,14 @@
   "Like the one in the middle": "बीच वाले जैसा",
   "A pot is too small for a tray.": "एक गमला ट्रे के लिए बहुत छोटा है।",
   "The pots around it are too small for a reservoir.": "आसपास के गमले जलाशय के लिए बहुत छोटे हैं।",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "दीवार, सपाट फैलाई हुई। खिसकाने के लिए खींचें, आकार बदलने के लिए हैंडल खींचें।"
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "दीवार, सपाट फैलाई हुई। खिसकाने के लिए खींचें, आकार बदलने के लिए हैंडल खींचें।",
+  "Left out: {0}.": "छोड़ा गया: {0}।",
+  "Make the pot or its outline wider.": "गमले या उसकी रूपरेखा को चौड़ा करें।",
+  "Make the pot higher, or lower the water level.": "गमला ऊँचा करें या पानी का स्तर घटाएँ।",
+  "Choose another place or watering.": "कोई दूसरी जगह या सिंचाई चुनें।",
+  "Make the pot higher.": "गमला ऊँचा करें।",
+  "Choose fewer of them, or make the pot wider.": "संख्या घटाएँ या गमला चौड़ा करें।",
+  "Make the pot larger.": "गमला बड़ा करें।",
+  "Pull a dot to change the outline.": "रूपरेखा बदलने के लिए कोई बिंदु खींचें।",
+  "Reservoir": "जलाशय"
 }

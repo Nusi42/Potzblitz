@@ -312,5 +312,14 @@
   "Like the one in the middle": "中央の鉢と同じ",
   "A pot is too small for a tray.": "鉢が小さすぎて受け皿を付けられません。",
   "The pots around it are too small for a reservoir.": "まわりの鉢が小さすぎて貯水できません。",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "平らに広げた壁です。ドラッグで移動、ハンドルを引くと大きさが変わります。"
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "平らに広げた壁です。ドラッグで移動、ハンドルを引くと大きさが変わります。",
+  "Left out: {0}.": "省かれたもの：{0}。",
+  "Make the pot or its outline wider.": "鉢か輪郭の幅を広げてください。",
+  "Make the pot higher, or lower the water level.": "鉢を高くするか、水位を下げてください。",
+  "Choose another place or watering.": "別の置き場所か水やりを選んでください。",
+  "Make the pot higher.": "鉢を高くしてください。",
+  "Choose fewer of them, or make the pot wider.": "数を減らすか、鉢の幅を広げてください。",
+  "Make the pot larger.": "鉢を大きくしてください。",
+  "Pull a dot to change the outline.": "点を引くと輪郭が変わります。",
+  "Reservoir": "貯水部"
 }

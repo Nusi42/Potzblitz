@@ -208,6 +208,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: 6px;
+  touch-action: pan-y;
 }
 .flat svg {
   display: block;
@@ -229,7 +230,6 @@
 .flat .says {
   position: absolute;
   bottom: 1px;
-  left: 50%;
   padding-inline-start: 4px;
   font-size: 11px;
   opacity: 0.8;
@@ -240,10 +240,12 @@
   cursor: move;
   touch-action: none;
 }
+.flat .says[hidden],
 .flat .grip[hidden] {
   display: none;
 }
-.flat .hint {
+/* Below a drawing. */
+.hint {
   margin: 4px 0 0;
   font-size: 12px;
   opacity: 0.8;
@@ -278,8 +280,6 @@
 }
 .drawn .hint {
   margin: 0;
-  font-size: 12px;
-  opacity: 0.8;
 }
 .drawn > button {
   justify-self: start;

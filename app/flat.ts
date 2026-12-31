@@ -11,10 +11,19 @@ import { t } from "./lang.ts";
 type Which = "picture" | "text";
 type Place = Pick<Mark, "around" | "up" | "size">;
 
-/** The drawing is no higher than this, in pixels. */
+/**
+ * How high the drawing is, in pixels. Of a low pot only a part of the way around is shown for
+ * that, and it moves along.
+ */
+const LOWEST = 120;
 const HIGHEST = 260;
+/** So near to its end, in pixels, what is dragged takes the wall along, by so much each time. */
+const END = 28;
+const ALONG = 0.004;
 /** So near to the front, the back or a side, in degrees, it goes there. */
 const NEAR = 4;
+/** From -0.5 up to 0.5, going around. */
+const wrapped = (a: number) => a - Math.floor(a + 0.5);
 /** What takes a finger is at least so wide and high, in pixels. */
 const FINGER = 40;
 
@@ -42,6 +51,11 @@ export function flatWall(
     h("p", { class: "hint" }, t("The wall, laid flat. Drag to move, pull a handle to resize.")),
   );
   let held = false;
+  /** What is seen: the middle of it and how much, as parts of the way around. */
+  let middle = 0;
+  let part = 1;
+  /** Where something on the wall is seen, as a part of the drawing's width. */
+  const across = (a: number) => wrapped(a - middle) / part + 0.5;
   /** Puts everything where it is with this place, while it is pulled and after. */
   let lay: (draft?: Place) => void = () => undefined;
 
@@ -61,27 +75,65 @@ export function flatWall(
     draft: (m: PointerEvent) => Partial<Place>,
     from: Place,
   ) => {
-    let part: Partial<Place> = {};
+    let now: Partial<Place> = {};
+    let last = e;
     held = true;
+    const go = () => {
+      now = draft(last);
+      lay({ ...from, ...now });
+    };
+    // At an end the wall goes along for as long as it is held there.
+    const box = strip.getBoundingClientRect();
+    const along = setInterval(() => {
+      if (part === 1 || by.classList.contains("handle")) return;
+      const way = last.clientX < box.left + END ? -1 : last.clientX > box.right - END ? 1 : 0;
+      if (way === 0 || Math.abs(last.clientX - e.clientX) < 3) return;
+      middle = wrapped(middle + way * ALONG);
+      go();
+    }, 16);
     follow(
       by,
       e,
       (m) => {
-        part = draft(m);
-        lay({ ...from, ...part });
+        last = m;
+        go();
       },
       (letGo) => {
+        clearInterval(along);
         held = false;
-        if (letGo && Object.keys(part).length > 0) o.put(part);
+        if (letGo && Object.keys(now).length > 0) o.put(now);
         show();
       },
     );
   };
+  /** Pushes the wall itself, where only a part of it is seen. */
+  strip.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || part === 1 || held) return;
+    e.preventDefault();
+    const from = middle;
+    const { width } = strip.getBoundingClientRect();
+    held = true;
+    const done = () => {
+      held = false;
+      show();
+    };
+    follow(
+      strip,
+      e,
+      (m) => {
+        middle = wrapped(from - ((m.clientX - e.clientX) / width) * part);
+        lay();
+      },
+      done,
+    );
+  });
   const move = (e: PointerEvent, grip: HTMLElement) => {
     const from = start();
     if (e.button !== 0 || !from) return;
     e.preventDefault();
+    e.stopPropagation();
     const { width, height } = strip.getBoundingClientRect();
+    const seen = middle;
     pull(
       e,
       grip,
@@ -89,7 +141,7 @@ export function flatWall(
         const [x, y] = [m.clientX - e.clientX, m.clientY - e.clientY];
         // A tap, or a hand that is not still, moves nothing.
         if (Math.hypot(x, y) < 3) return {};
-        const turned = from.around + (360 * x) / width;
+        const turned = from.around + 360 * ((part * x) / width + wrapped(middle - seen));
         const quarter = 90 * Math.round(turned / 90);
         const to = Math.abs(turned - quarter) < NEAR ? quarter : Math.round(turned);
         const up = Math.round(100 * (from.up - y / height)) / 100;
@@ -106,25 +158,38 @@ export function flatWall(
     const now = really();
     if (!from || !now) return;
     const box = strip.getBoundingClientRect();
-    const middle = [
-      box.left + box.width * (from.around / 360 + 0.5),
+    const at = [
+      box.left + box.width * across(from.around / 360),
       box.top + box.height * (1 - from.up),
     ] as const;
     // How far out it is, towards where it was taken.
-    const [x, y] = [e.clientX - middle[0], e.clientY - middle[1]];
+    const [x, y] = [e.clientX - at[0], e.clientY - at[1]];
     const far = x * x + y * y;
     if (far === 0) return;
     pull(
       e,
       handle,
       (m) => {
-        const out = ((m.clientX - middle[0]) * x + (m.clientY - middle[1]) * y) / far;
+        const out = ((m.clientX - at[0]) * x + (m.clientY - at[1]) * y) / far;
         const size = Math.round(clamp(from.size * out, MARK_LIMITS.size));
         const most = 2 * (really({ ...from, size })?.half ?? size);
         return { size: Math.max(MARK_LIMITS.size[0], Math.min(size, Math.floor(most))) };
       },
       from,
     );
+  };
+
+  /** Where the mark was when the wall was moved to it. */
+  let revealed = NaN;
+  /** Moves the wall just so far that all of a mark that went elsewhere is seen. */
+  const reveal = () => {
+    const at = really();
+    const { around } = shown();
+    if (!at || around === revealed) return;
+    revealed = around;
+    const off = wrapped(around / 360 - middle);
+    const free = Math.max(0, part / 2 - at.wide);
+    if (Math.abs(off) > free) middle = wrapped(middle + off - Math.sign(off) * free);
   };
 
   function show(): void {
@@ -140,22 +205,22 @@ export function flatWall(
     const back = rgbOf(ground);
     const dark = Math.max(...back) < 110;
     const shade = `rgb(${back.map((v) => Math.round(dark ? v + 90 : v * 0.55)).join(" ")})`;
-    const root = svg("svg", {
-      viewBox: `0 0 ${wide} ${high}`,
-      preserveAspectRatio: "none",
-      "aria-hidden": "true",
-    });
-    for (const at of [0.25, 0.5, 0.75])
-      root.append(
-        svg("line", {
-          x1: wide * at,
-          x2: wide * at,
-          y1: 0,
-          y2: high,
-          stroke: dark ? "#fff" : "#000",
-          class: at === 0.5 ? "front" : "side",
-        }),
+    const root = svg("svg", { preserveAspectRatio: "none", "aria-hidden": "true" });
+    const lines = [0, 0.25, 0.5, 0.75].map((at) => {
+      const line = svg("line", {
+        y1: 0,
+        y2: high,
+        stroke: dark ? "#fff" : "#000",
+        class: at === 0 ? "front" : "side",
+      });
+      root.append(line);
+      const says = h(
+        "span",
+        { class: "says" },
+        at === 0 ? t("Front") : `${360 * wrapped(at)}°`.replace("-", "\u2212"),
       );
+      return { at, line, says };
+    });
     const grips: HTMLElement[] = [];
     const layers = (["picture", "text"] as const).flatMap((name) => {
       const flat = flats[name];
@@ -185,53 +250,65 @@ export function flatWall(
             });
             grips.push(grip);
           }
-          return { use, grip, at: i / times + turn };
+          return { use, grip, at: i / times, turn };
         }),
       ).flat();
       return [{ name, own, flat, copies }];
     });
     strip.style.background = ground;
-    wall.style.aspectRatio = `${wide} / ${high}`;
     wall.style.maxWidth = `${(HIGHEST * wide) / high}px`;
-    strip.replaceChildren(root, h("span", { class: "says" }, t("Front")), ...grips);
+    strip.replaceChildren(root, ...lines.map((l) => l.says), ...grips);
     strip.style.color = dark ? "#fff" : "#000";
 
     lay = (draft) => {
-      const [across, down] = [strip.clientWidth, strip.clientHeight];
+      // Its height follows from its width, or else less of it is seen.
+      const room = wall.clientWidth;
+      if (room === 0) return;
+      const down = Math.max(LOWEST, (room * high) / wide);
+      wall.style.height = `${down}px`;
+      part = Math.min(1, (room * high) / (wide * down));
+      if (part === 1) middle = 0;
+      else if (!held) reveal();
+      const shows = wide * part;
+      root.setAttribute("viewBox", `0 0 ${shows} ${high}`);
+      for (const { at, line, says } of lines) {
+        const x = across(at);
+        for (const end of ["x1", "x2"]) line.setAttribute(end, String(x * shows));
+        // What is cut off by the end says nothing.
+        says.hidden = x < 0 || x > 0.9;
+        says.style.left = `${100 * x}%`;
+      }
       for (const { name, own, flat, copies } of layers) {
         const m = { ...d[name], ...(own ? draft : {}) };
         const at = placed(d, m, flat.size);
-        const [w, tall] = [2 * at.wide, (2 * at.half) / high];
+        const [w, tall] = [(2 * at.wide) / part, (2 * at.half) / high];
         const top = 1 - (at.z + at.half) / high;
-        for (const { use, grip, at: moved } of copies) {
-          const left = m.around / 360 + 0.5 - at.wide + moved;
+        for (const { use, grip, at: moved, turn } of copies) {
+          const left = across(m.around / 360 + moved) + turn / part - w / 2;
           const seen = left < 1 && left + w > 0;
           use.setAttribute("visibility", seen ? "visible" : "hidden");
           use.setAttribute(
             "transform",
-            `translate(${left * wide} ${top * high}) scale(${(w * wide) / flat.size[0]} ${(tall * high) / flat.size[1]})`,
+            `translate(${left * shows} ${top * high}) scale(${(w * shows) / flat.size[0]} ${(tall * high) / flat.size[1]})`,
           );
           if (!grip) continue;
           grip.hidden = !seen;
           // Small ones are easier to take with room around them.
-          const [gw, gh] = [Math.max(FINGER, w * across), Math.max(FINGER, tall * down)];
+          const [gw, gh] = [Math.max(FINGER, w * room), Math.max(FINGER, tall * down)];
           grip.style.width = `${gw}px`;
           grip.style.height = `${gh}px`;
-          grip.style.left = `${(left + w / 2) * across - gw / 2}px`;
+          grip.style.left = `${(left + w / 2) * room - gw / 2}px`;
           grip.style.top = `${(top + tall / 2) * down - gh / 2}px`;
         }
-        if (own)
-          pulls.place(
-            across === 0
-              ? undefined
-              : {
-                  x: (m.around / 360 + 0.5 - at.wide) * across,
-                  y: top * down,
-                  width: w * across,
-                  height: tall * down,
-                },
-            { width: across, height: down },
-          );
+        if (!own) continue;
+        const x = across(m.around / 360);
+        pulls.place(
+          // Pushed out of sight it has nothing to pull.
+          x + w / 2 < 0 || x - w / 2 > 1
+            ? undefined
+            : { x: (x - w / 2) * room, y: top * down, width: w * room, height: tall * down },
+          { width: room, height: down },
+        );
       }
     };
     lay();
@@ -239,6 +316,6 @@ export function flatWall(
   // It has no size while its group is folded.
   new ResizeObserver(() => {
     if (!held) lay();
-  }).observe(strip);
+  }).observe(wall);
   return { element, show };
 }

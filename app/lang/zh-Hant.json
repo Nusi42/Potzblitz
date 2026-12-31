@@ -312,5 +312,14 @@
   "Like the one in the middle": "與中間的相同",
   "A pot is too small for a tray.": "有一個花盆太小，放不了托盤。",
   "The pots around it are too small for a reservoir.": "周圍的花盆太小，放不了儲水層。",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "攤平的盆壁。拖曳可移動，拉動控點可調整大小。"
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "攤平的盆壁。拖曳可移動，拉動控點可調整大小。",
+  "Left out: {0}.": "已省略：{0}。",
+  "Make the pot or its outline wider.": "請加寬花盆或其輪廓。",
+  "Make the pot higher, or lower the water level.": "請加高花盆，或降低水位。",
+  "Choose another place or watering.": "請選擇其他位置或澆水方式。",
+  "Make the pot higher.": "請加高花盆。",
+  "Choose fewer of them, or make the pot wider.": "請減少數量，或加寬花盆。",
+  "Make the pot larger.": "請加大花盆。",
+  "Pull a dot to change the outline.": "拖曳圓點可改變輪廓。",
+  "Reservoir": "儲水層"
 }

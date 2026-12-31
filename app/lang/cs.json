@@ -312,5 +312,14 @@
   "Like the one in the middle": "Jako prostřední",
   "A pot is too small for a tray.": "Jeden květináč je na misku příliš malý.",
   "The pots around it are too small for a reservoir.": "Květináče okolo jsou na zásobník příliš malé.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "Rozvinutá stěna. Tažením přesunete, tažením za úchyt změníte velikost."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "Rozvinutá stěna. Tažením přesunete, tažením za úchyt změníte velikost.",
+  "Left out: {0}.": "Vynecháno: {0}.",
+  "Make the pot or its outline wider.": "Rozšiřte květináč nebo jeho obrys.",
+  "Make the pot higher, or lower the water level.": "Zvyšte květináč, nebo snižte hladinu vody.",
+  "Choose another place or watering.": "Zvolte jiné místo nebo zavlažování.",
+  "Make the pot higher.": "Zvyšte květináč.",
+  "Choose fewer of them, or make the pot wider.": "Zvolte jich méně, nebo květináč rozšiřte.",
+  "Make the pot larger.": "Zvětšete květináč.",
+  "Pull a dot to change the outline.": "Obrys změníte tažením za bod.",
+  "Reservoir": "Zásobník vody"
 }

@@ -3,6 +3,7 @@
 import { KNOTS, NARROWEST, type Design } from "../engine/design.ts";
 import { outlineAt } from "../engine/surface.ts";
 import { follow, h, placeIn, redraw, svg } from "../kit/ui/dom.ts";
+import { t } from "./lang.ts";
 
 const [WIDE, HIGH, EDGE] = [240, 170, 10];
 
@@ -12,6 +13,12 @@ export function outlineEditor(o: {
   put: (outline: number[]) => void;
 }) {
   const box = h("div", { class: "outline" });
+  const element = h(
+    "div",
+    {},
+    box,
+    h("p", { class: "hint" }, t("Pull a dot to change the outline.")),
+  );
   const half = WIDE / 2 - EDGE;
   const y = (v: number) => HIGH - EDGE - v * (HIGH - 2 * EDGE);
   const set = (i: number, r: number) => {
@@ -96,5 +103,5 @@ export function outlineEditor(o: {
     });
     redraw(box, root);
   };
-  return { element: box, show };
+  return { element, show };
 }

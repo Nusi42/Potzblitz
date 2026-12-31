@@ -148,7 +148,7 @@ export function group(kernel: Kernel, d: Design, step: number, ground = 0): Grou
         lowest,
         TAIL.high + j * rise + most + GAP + TAIL.out + 2 * d.aroundPlay - (mid.narrow[j] ?? 0) + 1,
       );
-  if (ground > 0 && lowest > mid.high) throw new Error("A pot is too small for a tray.");
+  if (ground > 0 && lowest > mid.high) throw new Error("The pots around it are too small to join.");
   const at = Math.min(mid.high, Math.max(lowest, widest * rise));
   const rs = Math.max(...it.wide);
   const away = most + d.aroundOut * rs;

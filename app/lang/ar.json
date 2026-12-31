@@ -312,5 +312,14 @@
   "Like the one in the middle": "مثل الأصيص الأوسط",
   "A pot is too small for a tray.": "أحد الأصص أصغر من أن يكون له صحن.",
   "The pots around it are too small for a reservoir.": "الأصص المحيطة أصغر من أن يكون لها خزان.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "الجدار مبسوطًا. اسحب للتحريك، واسحب المقبض لتغيير الحجم."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "الجدار مبسوطًا. اسحب للتحريك، واسحب المقبض لتغيير الحجم.",
+  "Left out: {0}.": "تُرك: {0}.",
+  "Make the pot or its outline wider.": "اجعل الأصيص أو محيطه أعرض.",
+  "Make the pot higher, or lower the water level.": "اجعل الأصيص أعلى أو اخفض مستوى الماء.",
+  "Choose another place or watering.": "اختر مكانًا آخر أو طريقة ريّ أخرى.",
+  "Make the pot higher.": "اجعل الأصيص أعلى.",
+  "Choose fewer of them, or make the pot wider.": "اختر عددًا أقل أو اجعل الأصيص أعرض.",
+  "Make the pot larger.": "اجعل الأصيص أكبر.",
+  "Pull a dot to change the outline.": "اسحب نقطة لتغيير المحيط.",
+  "Reservoir": "خزان الماء"
 }

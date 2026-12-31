@@ -251,3 +251,46 @@ export const PART: Names<PartName> = {
 
 export const options = <K extends string>(names: Names<K>): [K, string][] =>
   Object.entries(names) as [K, string][];
+
+/** What is left out when something does not fit, and what helps, by the reason that the engine gives. */
+const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = {
+  "The opening is too narrow for an insert.": [
+    t("Reservoir"),
+    t("Make the pot or its outline wider."),
+  ],
+  "The foot is too narrow for a reservoir.": [
+    t("Reservoir"),
+    t("Make the pot or its outline wider."),
+  ],
+  "The pot is too low for this much water.": [
+    t("Reservoir"),
+    t("Make the pot higher, or lower the water level."),
+  ],
+  "An insert does not fit in front of a flat back.": [
+    t("Reservoir"),
+    t("Choose another place or watering."),
+  ],
+  "The pots around it are too small for a reservoir.": [t("Reservoir"), t("Make the pot larger.")],
+  "A hidden tray does not go with a flat back.": [
+    t("Tray"),
+    t("Choose another place or watering."),
+  ],
+  "The foot is too narrow for a hidden tray.": [t("Tray"), t("Make the pot or its outline wider.")],
+  "The pot is too low for a hidden tray.": [t("Tray"), t("Make the pot higher.")],
+  "A pot is too small for a tray.": [t("Tray"), t("Make the pot larger.")],
+  "The foot is too narrow for these legs.": [
+    t("Legs"),
+    t("Choose fewer of them, or make the pot wider."),
+  ],
+  "The tubes do not fit into this pot.": [
+    t("Glass tubes in a full pot"),
+    t("Choose fewer of them, or make the pot wider."),
+  ],
+  "There is no room for openings.": [t("Openings"), t("Make the pot larger.")],
+  "The pots around it are too small to join.": [t("Pots that join"), t("Make the pot larger.")],
+};
+/** The reason, what is left out for it, and what helps. */
+export const lacking = (problem: string): string => {
+  const known = LACKS[problem];
+  return known ? `${t(problem)} ${t("Left out: {0}.", known[0])} ${known[1]}` : t(problem);
+};

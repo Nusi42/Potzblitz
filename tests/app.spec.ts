@@ -634,7 +634,9 @@ test("a narrow vase says why it has no reservoir", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
   await page.getByRole("button", { name: "Pear Bottle" }).click();
-  await expect(page.locator("#notes")).toContainText("The opening is too narrow for an insert.");
+  await expect(page.locator("#notes")).toContainText(
+    "The opening is too narrow for an insert. Left out: Reservoir. Make the pot or its outline wider.",
+  );
 });
 
 test("the outline is changed with a handle, and undone", async ({ page }) => {
@@ -919,6 +921,9 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
 
 test("a text is dragged to its place on the wall, and pulled to its size", async ({ page }) => {
   await open(page);
+  // Slim enough that all of its wall is seen at once.
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
   await page.locator("summary", { hasText: /^Text$/ }).click();
   const group = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
   const wall = group.locator(".flat .strip");
@@ -954,6 +959,47 @@ test("a text is dragged to its place on the wall, and pulled to its size", async
   await drag(group.locator(".handle:visible").first(), -14, -14);
   await expect.poll(async () => Number(await number("Height").inputValue())).toBeGreaterThan(size);
   await expect(number("Position around")).toHaveValue("90");
+});
+
+test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
+  await open(page);
+  const said = page.getByText("Done. Undo brings your design back.");
+  await page.locator('[data-name="Bonsai Tray"]').click();
+  await expect(facts(page)).toHaveText(/190 × 190/);
+  // Nothing of one's own was lost by that.
+  await expect(said).toBeHidden();
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  const group = page.locator("details", { has: input });
+  await input.fill("Fern");
+  await input.press("Enter");
+  // It gets the second filament, or one would hardly see it.
+  await expect(facts(page)).toHaveText(/Pot, Text/);
+  await expect(group.getByRole("combobox", { name: "Look" })).toHaveValue("raisedPart");
+  const wall = group.locator(".flat .strip");
+  await wall.scrollIntoViewIfNeeded();
+  const at = await wall.boundingBox();
+  const grip = await group.locator(".grip:visible").boundingBox();
+  if (!at || !grip) throw new Error("no wall");
+  expect(at.height).toBeGreaterThanOrEqual(119);
+  // Held at the end, the wall goes along.
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + at.width - 10, grip.y + grip.height / 2, { steps: 5 });
+  await expect(group.locator(".says", { hasText: /^90°$/ })).toBeVisible();
+  await page.mouse.up();
+  const around = group.getByRole("textbox", { name: "Position around" });
+  await expect.poll(async () => Number(await around.inputValue())).toBeGreaterThan(60);
+  // More than there is room for is told.
+  const height = group.getByRole("textbox", { name: "Height", exact: true });
+  await height.fill("200");
+  await height.press("Enter");
+  await expect(group.locator('[data-key="text.size"] output')).toHaveText(/^\d+\smm$/);
+  // Now there is something of one's own.
+  await page.getByRole("textbox", { name: "Diameter", exact: true }).fill("150");
+  await page.getByRole("textbox", { name: "Diameter", exact: true }).press("Enter");
+  await page.locator('[data-name="Terracotta"]').click();
+  await expect(said).toBeVisible();
 });
 
 test("a finger moves a text on the wall, and scrolls beside it", async ({ browser }) => {

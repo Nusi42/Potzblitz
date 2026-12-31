@@ -312,5 +312,14 @@
   "Like the one in the middle": "Как у среднего",
   "A pot is too small for a tray.": "Один горшок слишком мал для поддона.",
   "The pots around it are too small for a reservoir.": "Горшки вокруг слишком малы для резервуара.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "Стенка в развёртке. Перетащите, чтобы сдвинуть; потяните за маркер, чтобы изменить размер."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "Стенка в развёртке. Перетащите, чтобы сдвинуть; потяните за маркер, чтобы изменить размер.",
+  "Left out: {0}.": "Пропущено: {0}.",
+  "Make the pot or its outline wider.": "Сделайте горшок или его контур шире.",
+  "Make the pot higher, or lower the water level.": "Сделайте горшок выше или понизьте уровень воды.",
+  "Choose another place or watering.": "Выберите другое место или другой полив.",
+  "Make the pot higher.": "Сделайте горшок выше.",
+  "Choose fewer of them, or make the pot wider.": "Выберите меньше или сделайте горшок шире.",
+  "Make the pot larger.": "Увеличьте горшок.",
+  "Pull a dot to change the outline.": "Потяните за точку, чтобы изменить контур.",
+  "Reservoir": "Резервуар"
 }

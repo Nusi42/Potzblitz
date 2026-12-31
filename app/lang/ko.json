@@ -312,5 +312,14 @@
   "Like the one in the middle": "가운데 화분과 같게",
   "A pot is too small for a tray.": "화분 하나가 받침을 두기에 너무 작습니다.",
   "The pots around it are too small for a reservoir.": "둘레의 화분이 저수조를 두기에 너무 작습니다.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "평평하게 펼친 벽입니다. 끌어서 옮기고, 손잡이를 당겨 크기를 바꾸세요."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "평평하게 펼친 벽입니다. 끌어서 옮기고, 손잡이를 당겨 크기를 바꾸세요.",
+  "Left out: {0}.": "생략됨: {0}.",
+  "Make the pot or its outline wider.": "화분이나 윤곽을 넓히세요.",
+  "Make the pot higher, or lower the water level.": "화분을 높이거나 수위를 낮추세요.",
+  "Choose another place or watering.": "다른 위치나 급수 방식을 고르세요.",
+  "Make the pot higher.": "화분을 높이세요.",
+  "Choose fewer of them, or make the pot wider.": "개수를 줄이거나 화분을 넓히세요.",
+  "Make the pot larger.": "화분을 크게 하세요.",
+  "Pull a dot to change the outline.": "점을 당겨 윤곽을 바꾸세요.",
+  "Reservoir": "저수조"
 }

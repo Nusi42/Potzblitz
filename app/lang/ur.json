@@ -312,5 +312,14 @@
   "Like the one in the middle": "درمیان والے جیسا",
   "A pot is too small for a tray.": "ایک گملا ٹرے کے لیے بہت چھوٹا ہے۔",
   "The pots around it are too small for a reservoir.": "اردگرد کے گملے ذخیرے کے لیے بہت چھوٹے ہیں۔",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "دیوار، ہموار پھیلی ہوئی۔ ہلانے کے لیے گھسیٹیں، سائز بدلنے کے لیے ہینڈل کھینچیں۔"
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "دیوار، ہموار پھیلی ہوئی۔ ہلانے کے لیے گھسیٹیں، سائز بدلنے کے لیے ہینڈل کھینچیں۔",
+  "Left out: {0}.": "چھوڑ دیا گیا: {0}۔",
+  "Make the pot or its outline wider.": "گملے یا اس کے خاکے کو چوڑا کریں۔",
+  "Make the pot higher, or lower the water level.": "گملا اونچا کریں یا پانی کی سطح کم کریں۔",
+  "Choose another place or watering.": "کوئی اور جگہ یا آبپاشی منتخب کریں۔",
+  "Make the pot higher.": "گملا اونچا کریں۔",
+  "Choose fewer of them, or make the pot wider.": "تعداد کم کریں یا گملا چوڑا کریں۔",
+  "Make the pot larger.": "گملا بڑا کریں۔",
+  "Pull a dot to change the outline.": "خاکہ بدلنے کے لیے کوئی نقطہ کھینچیں۔",
+  "Reservoir": "پانی کا ذخیرہ"
 }

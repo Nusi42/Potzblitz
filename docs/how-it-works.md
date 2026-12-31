@@ -71,6 +71,8 @@ A picture is kept in the design, at most 600 pixels wide or high.
 `app/flat.ts` draws the wall laid flat, with both on it, to drag them to their place and pull them to their size. The worker gives
 their outlines with each build (`flatOf`), and `placed` says where they lie, the same as for the pot. While one is pulled only the
 drawing follows, the pot when it is let go.
+Of a low pot it shows only a part of the way around, to be high enough for a finger; the wall is pushed aside, and moves along
+where something is dragged to its end. A new picture or text is raised in the second filament, and the pot is looked at from the front.
 
 ## Watering
 

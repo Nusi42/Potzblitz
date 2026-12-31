@@ -312,5 +312,14 @@
   "Like the one in the middle": "Comme celui du milieu",
   "A pot is too small for a tray.": "Un pot est trop petit pour une soucoupe.",
   "The pots around it are too small for a reservoir.": "Les pots autour sont trop petits pour un réservoir.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "La paroi, mise à plat. Faites glisser pour déplacer, tirez une poignée pour changer la taille."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "La paroi, mise à plat. Faites glisser pour déplacer, tirez une poignée pour changer la taille.",
+  "Left out: {0}.": "Omis : {0}.",
+  "Make the pot or its outline wider.": "Élargissez le pot ou son contour.",
+  "Make the pot higher, or lower the water level.": "Rehaussez le pot ou baissez le niveau d’eau.",
+  "Choose another place or watering.": "Choisissez un autre emplacement ou un autre arrosage.",
+  "Make the pot higher.": "Rehaussez le pot.",
+  "Choose fewer of them, or make the pot wider.": "Choisissez-en moins ou élargissez le pot.",
+  "Make the pot larger.": "Agrandissez le pot.",
+  "Pull a dot to change the outline.": "Tirez un point pour changer le contour.",
+  "Reservoir": "Réservoir"
 }

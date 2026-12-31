@@ -46,7 +46,7 @@ import { openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
 import { setDirection } from "../kit/ui/lang.ts";
 import * as page from "../kit/ui/page.ts";
-import { MARK_LIMITS, depthOf, type Mark, type MarkNumber } from "../engine/marks.ts";
+import { MARK_LIMITS, depthOf, placed, type Mark, type MarkNumber } from "../engine/marks.ts";
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
@@ -170,20 +170,33 @@ document.body.dataset.drop = t("Drop a design or a picture");
 page.acceptFiles((file) => {
   act(async () => {
     if (!file.type.startsWith("image/")) return openDesign(file);
-    const what = await keptPicture(file, SIDE);
-    state.change({ picture: { ...state.now.picture, what } });
+    putOn("picture", await keptPicture(file, SIDE));
   });
 });
 
+/** The pot as the last design left it. */
+let lastWorn = "";
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design) => {
-  act(() => state.open(dressed(state.now, asChosen(), design, usualOn(isDark()))));
-  toast(t("Done. Undo brings your design back."));
+  const now = JSON.stringify({ ...state.now, name: "" });
+  const next = dressed(state.now, asChosen(), design, usualOn(isDark()));
+  // One of the designs as it is can be chosen again; only work of one's own is worth a word.
+  const own = asChosen();
+  const untouched =
+    now === lastWorn ||
+    now === JSON.stringify({ ...dressed(state.now, own, own, usualOn(isDark())), name: "" });
+  act(async () => {
+    await state.open(next);
+    lastWorn = JSON.stringify({ ...state.now, name: "" });
+  });
+  if (!untouched) toast(t("Done. Undo brings your design back."));
 };
 const designs = gallery({
   chosen: () => state.now.style,
-  choose: ({ design }) => {
+  choose: ({ design, kind }) => {
     wear(design);
+    // A face is on the front.
+    if (kind === "faces") viewer?.look("front");
   },
   beside: icons.does("dice", t("Surprise me"), () => {
     wear(surprise(Math.random));
@@ -604,6 +617,23 @@ const noMix = (mix: Mix): string => {
   return mix === "flush" && faceted(state.now) ? t("Flat faces are the wall itself.") : "";
 };
 
+/**
+ * Puts a picture or a text on the pot. A new one is raised in a filament of its own, where there
+ * is one: in that of the pot it would hardly be seen. The front, where it is, is looked at once.
+ */
+function putOn(which: "picture" | "text", what: string): void {
+  const { solid, filaments, wears, [which]: was } = state.now;
+  const isNew = was.what.trim() === "" && what.trim() !== "";
+  const own = isNew && was.look === "raised" && !solid && filaments.length > 1;
+  state.change({
+    [which]: { ...was, what, ...(own ? { look: "raisedPart" as const } : {}) },
+    ...(own && wears[which] === wears.pot
+      ? { wears: { ...wears, [which]: (wears.pot + 1) % filaments.length } }
+      : {}),
+  });
+  if (isNew && was.around === 0) viewer?.look("front");
+}
+
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   const set = (part: Partial<Mark>) => {
@@ -626,7 +656,8 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
             max: MARK_LIMITS[key][1],
             step: 1,
             when,
-            ...(FEW.has(key) ? { count: t } : {}),
+            // "around" are degrees here, not pots.
+            ...(key === "times" || key === "colours" ? { count: t } : {}),
             ...o,
           },
         ),
@@ -654,7 +685,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
     const pick = button(t("Choose a picture…"), () => {
       act(async () => {
         const file = await openFile("image/*,.svg");
-        if (file) set({ what: await keptPicture(file, SIDE) });
+        if (file) putOn("picture", await keptPicture(file, SIDE));
       });
     });
     own.push(
@@ -707,7 +738,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   } else {
     const input = h("input", { type: "text", maxlength: 200, autocomplete: "off" });
     input.addEventListener("change", () => {
-      set({ what: input.value });
+      putOn("text", input.value);
     });
     own.push(
       rows.row(
@@ -750,7 +781,16 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
     ),
     wornBy(which, t("Filament")),
     rows.follows(flat.element, flat.show),
-    number("size", t("Height"), { unit: "mm", far: 150 }),
+    number("size", t("Height"), {
+      unit: "mm",
+      far: 150,
+      used: () => {
+        const flat = built?.flat[which];
+        if (!flat) return undefined;
+        const really = 2 * placed(state.now, mark(), flat.size).half;
+        return really < mark().size - 0.5 ? mm(Math.round(really)) : undefined;
+      },
+    }),
     number("depth", t("Depth"), {
       unit: "mm",
       step: 0.1,
@@ -1311,7 +1351,7 @@ function describe(shaped: Shaped): void {
   ]);
   files.notes([
     ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
-    ...problems.map((p) => ({ text: t(p), wrong: true })),
+    ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
     ...(load?.zone === "breaks"
       ? [
           {

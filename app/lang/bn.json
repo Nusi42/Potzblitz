@@ -312,5 +312,14 @@
   "Like the one in the middle": "মাঝেরটির মতো",
   "A pot is too small for a tray.": "একটি টব ট্রের জন্য খুব ছোট।",
   "The pots around it are too small for a reservoir.": "চারপাশের টবগুলো জলাধারের জন্য খুব ছোট।",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "দেয়ালটি সমতলে মেলা। সরাতে টানুন, আকার বদলাতে হাতল টানুন।"
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "দেয়ালটি সমতলে মেলা। সরাতে টানুন, আকার বদলাতে হাতল টানুন।",
+  "Left out: {0}.": "বাদ দেওয়া হয়েছে: {0}।",
+  "Make the pot or its outline wider.": "টব বা এর রূপরেখা চওড়া করুন।",
+  "Make the pot higher, or lower the water level.": "টব উঁচু করুন, অথবা জলের স্তর কমান।",
+  "Choose another place or watering.": "অন্য জায়গা বা জল দেওয়ার উপায় বাছুন।",
+  "Make the pot higher.": "টব উঁচু করুন।",
+  "Choose fewer of them, or make the pot wider.": "সংখ্যা কমান, অথবা টব চওড়া করুন।",
+  "Make the pot larger.": "টব বড় করুন।",
+  "Pull a dot to change the outline.": "রূপরেখা বদলাতে একটি বিন্দু টানুন।",
+  "Reservoir": "জলাধার"
 }

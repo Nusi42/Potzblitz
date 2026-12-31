@@ -312,5 +312,14 @@
   "Like the one in the middle": "Zoals die in het midden",
   "A pot is too small for a tray.": "Een pot is te klein voor een schotel.",
   "The pots around it are too small for a reservoir.": "De potten eromheen zijn te klein voor een reservoir.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "De wand, plat uitgelegd. Sleep om te verplaatsen, trek aan een greep voor de grootte."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "De wand, plat uitgelegd. Sleep om te verplaatsen, trek aan een greep voor de grootte.",
+  "Left out: {0}.": "Weggelaten: {0}.",
+  "Make the pot or its outline wider.": "Maak de pot of de omtrek breder.",
+  "Make the pot higher, or lower the water level.": "Maak de pot hoger of verlaag het waterpeil.",
+  "Choose another place or watering.": "Kies een andere plaats of bewatering.",
+  "Make the pot higher.": "Maak de pot hoger.",
+  "Choose fewer of them, or make the pot wider.": "Kies er minder of maak de pot breder.",
+  "Make the pot larger.": "Maak de pot groter.",
+  "Pull a dot to change the outline.": "Trek aan een punt om de omtrek te veranderen.",
+  "Reservoir": "Waterreservoir"
 }

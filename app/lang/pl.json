@@ -312,5 +312,14 @@
   "Like the one in the middle": "Jak środkowa",
   "A pot is too small for a tray.": "Jedna doniczka jest za mała na podstawkę.",
   "The pots around it are too small for a reservoir.": "Doniczki dookoła są za małe na zbiornik.",
-  "The wall, laid flat. Drag to move, pull a handle to resize.": "Ścianka rozłożona na płasko. Przeciągnij, aby przesunąć; pociągnij za uchwyt, aby zmienić rozmiar."
+  "The wall, laid flat. Drag to move, pull a handle to resize.": "Ścianka rozłożona na płasko. Przeciągnij, aby przesunąć; pociągnij za uchwyt, aby zmienić rozmiar.",
+  "Left out: {0}.": "Pominięto: {0}.",
+  "Make the pot or its outline wider.": "Poszerz doniczkę lub jej zarys.",
+  "Make the pot higher, or lower the water level.": "Podwyższ doniczkę albo obniż poziom wody.",
+  "Choose another place or watering.": "Wybierz inne miejsce lub nawadnianie.",
+  "Make the pot higher.": "Podwyższ doniczkę.",
+  "Choose fewer of them, or make the pot wider.": "Wybierz ich mniej albo poszerz doniczkę.",
+  "Make the pot larger.": "Powiększ doniczkę.",
+  "Pull a dot to change the outline.": "Pociągnij za punkt, aby zmienić zarys.",
+  "Reservoir": "Zbiornik na wodę"
 }
