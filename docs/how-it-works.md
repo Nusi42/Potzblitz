@@ -217,11 +217,11 @@ Who begins gets a light pot on a dark page and a dark one on a light page, with 
 (`usualOn`). As long as nobody has chosen filaments, they change with the page and with a reset. An opened file and a kept
 design keep theirs; what a file means that names none is `FILAMENTS`, and stays.
 
-A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
+A filament is matt, slightly glossy, silk or translucent. That is only for the view, not for the files; matt is the usual.
 
 A filament that changes its colour along the spool shows in bands (`kit/print/spool.ts`): what each part takes is spread
-over its layers by their area, all that lies on a print bed takes from the spool layer by layer, and the
-next bed goes on where the one before ended. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
+over its layers by their outlines, floors and infill, all that lies on a print bed takes from the spool layer by layer, and the
+next bed goes on where the one before ended. What is purged when the printer changes to such a filament counts, too. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
 
 A setting that is used or pointed at shows a small drawing of what it does (`app/figures.ts`): a number
 is measured in the pot as it is, and what changes the shape is shown before and now.

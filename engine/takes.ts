@@ -12,7 +12,7 @@ import type { Part } from "./build.ts";
 import type { Design } from "./design.ts";
 
 /** So many mm below every surface are full. */
-const SHELL = 0.95;
+export const SHELL = 0.95;
 /** In vase mode: how thick the one line around counts, and the floor, in mm. */
 const LINE = 0.377;
 const VASE_FLOOR = 0.6;

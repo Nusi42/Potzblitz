@@ -3,8 +3,9 @@ import type { Part, PartName } from "../engine/build.ts";
 import type { Design } from "../engine/design.ts";
 import { plain, TERRACOTTA, worn } from "../engine/filaments.ts";
 import { laidOut, onBeds, type PrintBed } from "../engine/files.ts";
-import { LAYER, laidFor } from "../engine/takes.ts";
+import { LAYER, laidFor, SHELL } from "../engine/takes.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
+import { PURGED } from "../kit/print/estimate.ts";
 import { byLayer, layerColours } from "../kit/print/spool.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
@@ -30,7 +31,11 @@ const lowest = ({ positions }: Triangles) =>
 export const forView = (part: Part, d: Design): Seen => ({
   ...part,
   ...ready(part),
-  laid: byLayer(part, laidFor(part, d), { layer: LAYER, vase: d.solid && part.name === "pot" }),
+  laid: byLayer(part, laidFor(part, d), {
+    layer: LAYER,
+    shell: SHELL,
+    vase: d.solid && part.name === "pot",
+  }),
   from: Math.round(lowest(part) / LAYER),
   fits: "positions" in part.fits ? ready(part.fits) : part.fits,
 });
@@ -67,6 +72,7 @@ export function arranged(
     parts.map((part, i) => ({ ...part, filament: of[i] ?? 0 })),
     onBeds(parts, layout),
     all,
+    PURGED,
   );
   const colourOf = (part: Seen): Pick<Shown, "colour" | "finish"> => {
     const i = parts.indexOf(part);

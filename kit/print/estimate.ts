@@ -2,7 +2,7 @@
 // the choice is made.
 
 /** This share of what is inside is laid down, as slicers do unless told otherwise. */
-const INFILL = 0.15;
+export const INFILL = 0.15;
 /** To heat up, level the bed and clean the nozzle, in seconds. */
 const START = 360;
 /** What filaments are made of, by the name that is on the spool: how much 1 cm³ weighs, in g. */
@@ -76,6 +76,25 @@ export const estimate = (
  * Bambu Studio said about four pots with 12 to 642 changes.
  */
 export const CHANGE = { grams: 0.4, minutes: 1.9 };
+/** The same in mm³. */
+export const PURGED = (CHANGE.grams / MATERIALS.PLA) * 1000;
+
+/**
+ * Which filaments are changed to in each layer, in the order they are printed there, of those
+ * that it `has`: a bit for each, and it goes on with the one the layer below ended with.
+ */
+export function changedTo(has: readonly number[]): number[][] {
+  let last = 0;
+  return Array.from(has, (now = 0) => {
+    if (now === 0) return [];
+    const all = Array.from({ length: 31 }, (_, i) => i).filter((i) => now & (1 << i));
+    const held = last !== 0 && all.includes(last - 1);
+    const order = held ? [last - 1, ...all.filter((i) => i !== last - 1)] : all;
+    const first = last === 0;
+    last = (order.at(-1) ?? 0) + 1;
+    return held || first ? order.slice(1) : order;
+  });
+}
 
 /**
  * How often a printer with one nozzle changes the filament. Each bed has the closed bodies
@@ -104,14 +123,7 @@ export function filamentChanges(
         for (let n = Math.max(0, Math.ceil(Math.min(...z) / layer - 0.5)); n < to; n++)
           has[n] = (has[n] ?? 0) | (1 << filament);
       }
-    // It goes on with the filament it ended with, where the next layer has that.
-    let last = 0;
-    for (const now of has) {
-      if (!now) continue;
-      const all = Array.from({ length: 31 }, (_, i) => 1 << i).filter((bit) => now & bit);
-      sum += all.length - (last === 0 || now & last ? 1 : 0);
-      last = all.filter((bit) => bit !== last || all.length === 1).at(-1) ?? 0;
-    }
+    sum += changedTo(has).flat().length;
   }
   return sum;
 }

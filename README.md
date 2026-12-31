@@ -107,7 +107,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 - **Patterns**: 61, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall: raised, engraved, flush, as a relief or split into filaments
-- **Filaments**: up to 16 with names, matt, silk or translucent, plain or changing along the spool; for
+- **Filaments**: up to 16 with names, matt, slightly glossy, silk or translucent, plain or changing along the spool; for
   each part, and for the pattern, the rim, the foot, the inside and stripes
 - **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, with an inner pot for the soil
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
