@@ -85,7 +85,7 @@ side. Narrow vases, very low pots and pots with a flat back take none.
 
 Every part also knows its place in the finished pot, which the page shows as **Assembled**. The
 tests put all designs together with every watering and make sure that no two parts share space.
-In a test print, ring, insert and dipstick of a small pot went in and out easily. Whether the walls hold water **has not been tried in print yet**.
+In a test print, ring, insert and dipstick of a small pot went in and out easily. The pot and the trays held water, printed in PLA on one printer.
 
 Other ways, in `engine/extras.ts`:
 
