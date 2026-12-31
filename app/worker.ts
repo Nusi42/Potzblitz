@@ -9,6 +9,7 @@ import { taken, type Taken } from "../engine/takes.ts";
 import { leaned } from "../engine/surface.ts";
 import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
 import { worn } from "../engine/filaments.ts";
+import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
 import { coloured } from "./wear.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
@@ -45,8 +46,8 @@ const make = async (d: Design, step: number) =>
 /** A small picture of the pot alone, or of its rim. */
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
-  // Openings and colours are cut, which takes the kernel.
-  if (coloured(design) || design.open !== "none") {
+  // Openings are cut, which takes the kernel.
+  if (design.open !== "none") {
     const parts = build(await kernel(), { ...design, water: "none" }, step).parts;
     const pot = parts.filter((p, i) => i === 0 || p.inPot);
     const { all, of } = worn(pot, design);
@@ -57,6 +58,15 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
   }
   const made = shell(design, step);
   const solid = { ...made, positions: leaned(design, made.positions) };
+  if (coloured(design)) {
+    const { parts, at } = painted(design);
+    const picture = rim ? thumb([solid], 2 * THUMB, tilt, at) : thumb([solid], THUMB, tilt, at);
+    const { all, of } = worn(parts, design);
+    const colours = of.map((i) => all[i]?.colour ?? "");
+    return rim
+      ? { light: rimOf(picture.light, THUMB), which: rimOf(picture.which, THUMB), colours }
+      : { ...picture, colours };
+  }
   return {
     light: rim
       ? rimOf(thumb([solid], 2 * THUMB, tilt).light, THUMB)

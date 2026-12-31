@@ -4,7 +4,7 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
 import { CREAM, plain } from "./filaments.ts";
-import { flush, surface, type Surface } from "./surface.ts";
+import { aside, flush, surface, type Surface } from "./surface.ts";
 import { inks } from "./textures.ts";
 
 export const STRIPES = ["none", "rings", "waves", "upright", "checks"] as const;
@@ -278,6 +278,88 @@ function stripes(kernel: Kernel, d: Design, s: Surface): Manifold[] {
     }
   }
   return all.map((m) => Manifold.union(m));
+}
+
+/**
+ * The same without cutting anything, for small pictures: which filament is seen at a place on
+ * the pot, as a number in the list of what there is. The pot itself is the first.
+ */
+export function painted(d: Design): {
+  parts: { name: "pot" | Zone; turn: number }[];
+  at: (x: number, y: number, z: number) => number;
+} {
+  const s = surface(d);
+  const has = new Set(ZONES.filter((zone) => zoned(d, zone)));
+  const all = inks(d);
+  const into = flush(d) ? INLAY : 0;
+  const turns = d.stripesInTurn ? Math.max(1, d.filaments.length) : 1;
+  const parts: ReturnType<typeof painted>["parts"] = [{ name: "pot", turn: 0 }];
+  const index = (name: Zone, turn = 0) => {
+    const i = parts.findIndex((p) => p.name === name && p.turn === turn);
+    return i >= 0 ? i : parts.push({ name, turn }) - 1;
+  };
+  const fract = (x: number) => x - Math.floor(x);
+  const isStriped = (w: number, z: number): number | undefined => {
+    const v = z / d.height;
+    const level = (u: number) => Math.min(d.stripeRows - 1, Math.max(0, Math.floor(u)));
+    const off = w - s.turned(0, v) - d.stripeAround / 360;
+    switch (d.stripes) {
+      case "none":
+        return undefined;
+      case "rings":
+      case "waves": {
+        const swing = d.stripes === "waves" ? 0.35 * Math.sin(TURN * w * d.stripeCount) : 0;
+        const u = v * d.stripeRows - swing;
+        return Math.abs(u - level(u) - 0.5) < d.stripeWide / 2 ? level(u) : undefined;
+      }
+      case "upright": {
+        const t = fract(off - d.stripeTurns * v) * d.stripeCount;
+        const i = Math.round(t);
+        return Math.abs(t - i) < d.stripeWide / 2 ? i % d.stripeCount : undefined;
+      }
+      case "checks": {
+        const i = level(v * d.stripeRows);
+        const t = fract(off - d.stripeTurns * v) * d.stripeCount - (i % 2 ? 0.5 : 0);
+        return Math.abs(t - Math.round(t)) < 0.25 ? i : undefined;
+      }
+    }
+  };
+  const at = (x: number, y: number, z: number) => {
+    const [ax, ay] = aside(d, z);
+    const [r, w] = [Math.hypot(x - ax, y - ay), Math.atan2(x - ax, ay - y) / TURN];
+    let v = Math.min(1, Math.max(0, z / d.height));
+    let a = fract(w - s.turned(0, v));
+    // A rim that goes up and down takes what is below it along.
+    if (d.rim !== "flat")
+      for (let i = 0; i < 3; i++) {
+        v = Math.min(1, Math.max(0, v + (z - s.z(a, v)) / d.height));
+        a = fract(w - s.turned(0, v));
+      }
+    const base = s.base(a, v);
+    const inside = r < Math.min(base, s.outer(a, v)) - d.wall / 2;
+    if (has.has("pattern") && !inside && r > base - into) {
+      if (all.length === 1 && !into) {
+        if (r > base + PEAK * d.depth) return index("pattern", all[0]);
+      } else {
+        const much = all.map((ink) => s.much(a, v, ink));
+        const most = Math.max(...much);
+        if (most > PEAK) return index("pattern", all[much.indexOf(most)]);
+      }
+    }
+    const edge = (part: number) => fract(w - s.turned(0, part));
+    if (has.has("rim")) {
+      const [part, there] = [1 - d.rimZone, edge(1 - d.rimZone)];
+      const straight = d.zoneEdge === "straight" && d.rim !== "slant";
+      const low = straight ? part * d.height : s.z(there, part) - reach(d) * edgeAt(d, there);
+      if (z > low) return index("rim");
+    }
+    if (has.has("foot") && z < d.footZone * d.height + reach(d) * edgeAt(d, edge(d.footZone)))
+      return index("foot");
+    if (has.has("inside") && inside && z > d.floor / 2) return index("inside");
+    const striped = has.has("stripes") ? isStriped(w, z) : undefined;
+    return striped === undefined ? 0 : index("stripes", striped % turns);
+  };
+  return { parts, at };
 }
 
 /** What is left of the pot, and what was cut out of it. */

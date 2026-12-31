@@ -32,7 +32,13 @@ export interface Picture {
   which: Uint8Array;
 }
 
-export function thumb(all: readonly Triangles[], side: number, tilt = 0.35): Picture {
+/** `of` tells what is seen at a place, where that is not which of the solids it is. */
+export function thumb(
+  all: readonly Triangles[],
+  side: number,
+  tilt = 0.35,
+  of?: (x: number, y: number, z: number) => number,
+): Picture {
   const m = together(all);
   const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
   const n = m.positions.length / 3;
@@ -101,6 +107,13 @@ export function thumb(all: readonly Triangles[], side: number, tilt = 0.35): Pic
         }
       }
   }
+  if (of)
+    for (let i = 0; i < out.length; i++) {
+      if (out[i] === 0) continue;
+      const up = (side / 2 - Math.floor(i / side) - 0.5) / scale + my;
+      const [to, across] = [near[i] ?? 0, ((i % side) + 0.5 - side / 2) / scale + mx];
+      which[i] = of(across, up * s - to * c, up * c + to * s);
+    }
   return { light: out, which };
 }
 
