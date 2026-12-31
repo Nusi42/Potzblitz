@@ -1,6 +1,13 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.6.1 — 2026-12-31
+
+- **New: A fit test for pots that join.** Press **Save fit test** below **Clearance of the joints** to get a small print: one joint and five slots, each with its clearance written on it. Enter the value that fits best.
+- **Fixed: Pots around another had the same file name in a ZIP,** so unpacking kept only one of them. Each now has its own number.
+
+🎬 "Well, I suggest you gentlemen invent a way to put a square peg in a round hole. Rapidly." — Apollo 13 (1995)
+
 ## v0.6.0 — 2026-12-31
 
 - **New: Pots that join.** Put up to eight pots around a round one and slide them together from above. Each holds water by itself, and together they can be larger than your print bed. **Clearance of the joints** adjusts how tightly they fit; how well they slide has not been tried in print yet.
