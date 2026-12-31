@@ -1,6 +1,21 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.6.0 — 2026-12-31
+
+- **New: Pots that join.** Put up to eight pots around a round one and slide them together from above. Each holds water by itself, and together they can be larger than your print bed. **Clearance of the joints** adjusts how tightly they fit; how well they slide has not been tried in print yet.
+- **New: Draw your own pattern** with **Brush**, **Spray** and **Eraser**, in one or more filaments. Repeat it all over, in a row, in a column, diagonally as climbing garlands, or place it just once.
+- **New: Many more patterns,** such as wood grain, twigs, hearts, paws, terrazzo, a climbing plant and more faces, some with little arms. You can also add **Little feet**, and there are new shapes: **Lens**, **Pebble** and a long **Box** for herbs.
+- **New: Nearly two hundred designs to start from,** including ones in several colours, lopsided ones, hand-drawn ones and joined pots. Several-colour designs bring their own filaments, unless you have set yours.
+- **New: Let a pot lean, bow or sway** with **Posture**. This works for standing pots without openings that are closed or have a saucer.
+- **New: Vary the pattern across the pot.** Slant the border of the plain part, let the pattern go only part of the way around, or put a second pattern on the rest.
+- **New: More ways to place your colours.** A pattern can lie **Flush in the wall**, a colour border can be **Slanted**, and there are the ready mixes **Flush pattern**, **Dipped at an angle** and **Half and half**.
+- **New: More for openings and trays.** Openings can be irregular **Cells** or stop where the pattern does. A wrap-around tray can have the pot's pattern, and you can set its height.
+- **Improved: Small preview pictures of designs show their colours.**
+- **Improved: An added filament gets a colour you don't have yet,** so you can see the difference at once.
+
+🎬 "You complete me." — Jerry Maguire (1996)
+
 ## v0.5.0 — 2026-12-31
 
 - **New: Design plant pots and vases in your browser.** It is one file with nothing to install. It works offline and on a phone, in 23 languages, light or dark, with Undo for every change.
