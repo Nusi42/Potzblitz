@@ -6,12 +6,15 @@ import { Recorder } from "../../kit/readme/recorder.ts";
 const FILE = pathToFileURL("dist/index.html").href;
 const filament = (name: string, colour: string) => ({ name, colour });
 const FOUR = [
-  filament("Terracotta", "#c4694a"),
+  filament("Slate", "#43484e"),
   filament("Cream", "#f4efe6"),
   filament("Petrol", "#2f6f73"),
   filament("Ochre", "#e0a83c"),
 ];
 const TUB = [0.8, 0.93, 0.98, 1, 1, 0.99, 0.96, 0.92, 0.88];
+
+/** What the page begins with on a light screen; a file that names none means others. */
+const USUAL = [filament("", "#43484e"), filament("", "#f4efe6")];
 
 /** Opens the page with a design; what is not said is as usual. */
 async function open(page: Page, design?: object): Promise<Recorder> {
@@ -22,7 +25,7 @@ async function open(page: Page, design?: object): Promise<Recorder> {
     // It comes as a file; loaded anew, the page has nothing to undo.
     const file = {
       ...{ program: "Potzblitz", format: 1, version: "0.5.0" },
-      design: { height: 125, diameter: 135, ...design },
+      design: { height: 125, diameter: 135, filaments: USUAL, ...design },
     };
     await page.evaluate((text) => {
       const dataTransfer = new DataTransfer();
@@ -63,6 +66,8 @@ test("hero", async ({ page }) => {
 
 test("designs", async ({ page }) => {
   const r = await open(page);
+  // The small pictures of the cards come after the pot.
+  await page.waitForTimeout(4000);
   await r.start();
   const kinds = page.getByRole("combobox", { name: "Kind of design" });
   await r.click(card(page, "Beehive"), 700);
@@ -165,7 +170,9 @@ test("spool", async ({ page }) => {
 });
 
 test("water", async ({ page }) => {
-  const r = await open(page, { outline: TUB, texture: "none", style: "Plain" });
+  // What lies in the pot is seen against it.
+  const wears = { saucer: 1, tray: 1, insert: 1, cup: 1, stand: 1, dipstick: 1 };
+  const r = await open(page, { outline: TUB, texture: "none", style: "Plain", wears });
   await r.start();
   await r.click(page.locator("#cut"), 700);
   for (const name of ["Holes and saucer", "Hidden tray, turned shut", "Reservoir, soil as a wick"])
