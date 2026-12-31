@@ -10,14 +10,17 @@ import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { messageOf } from "../kit/work/message.ts";
 import type { ZipEntry } from "../kit/print/zip.ts";
+import { forView, type Seen } from "./arranged.ts";
 
 export type Request =
   | { do: "build"; design: Design }
   | { do: "save"; design: Design; name: string; format: Format; bedWidth: number }
   | { do: "thumbs"; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
+/** What was built, its parts as the view needs them. */
+export type Shaped = Omit<Built, "parts"> & { parts: Seen[] };
 export interface Answers {
-  build: Built;
+  build: Shaped;
   save: ZipEntry;
   thumbs: Uint8Array[];
   looks: Uint8Array[];
@@ -42,8 +45,10 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Uin
 
 async function answer(q: Request): Promise<Answers[Request["do"]]> {
   switch (q.do) {
-    case "build":
-      return make(q.design, coarse(q.design));
+    case "build": {
+      const built = await make(q.design, coarse(q.design));
+      return { ...built, parts: built.parts.map(forView) };
+    }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
       return fileOf(q.format, q.name, parts, q.bedWidth);

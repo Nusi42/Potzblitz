@@ -187,5 +187,8 @@
   "File name": "Nome del file",
   "Done. Undo brings your design back.": "Fatto. Annulla riporta il tuo progetto.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Una parte è più grande del tuo piano di stampa. Rimpiccioliscila o scegli un’altra stampante nel menu.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Trascina per ruotare, usa la rotella per lo zoom, trascina con il tasto destro per spostare; funzionano anche le frecce e i tasti più e meno."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Trascina per ruotare, usa la rotella per lo zoom, trascina con il tasto destro per spostare; funzionano anche le frecce e i tasti più e meno.",
+  "Cut open": "In sezione",
+  "Takes the front half away, to look inside": "Toglie la metà anteriore per guardare all'interno",
+  "On the print bed nothing is cut open.": "Sul piano di stampa non si taglia nulla."
 }

@@ -187,5 +187,8 @@
   "File name": "Nama file",
   "Done. Undo brings your design back.": "Selesai. Urungkan mengembalikan desain Anda.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Ada bagian yang lebih besar dari alas cetak Anda. Perkecil, atau pilih printer lain di menu.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Tampilan 3D. Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser; tombol panah, plus, dan minus juga bisa dipakai."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Tampilan 3D. Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser; tombol panah, plus, dan minus juga bisa dipakai.",
+  "Cut open": "Terpotong",
+  "Takes the front half away, to look inside": "Menghilangkan separuh bagian depan untuk melihat ke dalam",
+  "On the print bed nothing is cut open.": "Di alas cetak tidak ada yang dipotong."
 }

@@ -187,5 +187,8 @@
   "File name": "Bestandsnaam",
   "Done. Undo brings your design back.": "Klaar. Ongedaan maken haalt je ontwerp terug.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Een onderdeel is groter dan je printbed. Maak het kleiner of kies in het menu een andere printer.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-weergave. Sleep om te draaien, scrol om te zoomen, sleep met rechts om te verschuiven; pijltjestoetsen en plus en min werken ook."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-weergave. Sleep om te draaien, scrol om te zoomen, sleep met rechts om te verschuiven; pijltjestoetsen en plus en min werken ook.",
+  "Cut open": "Opengesneden",
+  "Takes the front half away, to look inside": "Haalt de voorste helft weg om erin te kijken",
+  "On the print bed nothing is cut open.": "Op het printbed wordt niets opengesneden."
 }

@@ -1,5 +1,5 @@
 // The page: settings on the left, the solid in 3D, and its file.
-import type { Built, PartName } from "../engine/build.ts";
+import type { PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
 import { fitsBed, FORMATS, type Format } from "../engine/files.ts";
@@ -32,7 +32,7 @@ import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
 import { outlineEditor } from "./outline.ts";
-import type { Answers, Request } from "./worker.ts";
+import type { Answers, Request, Shaped } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 import ownLicense from "../LICENSE?raw";
 import manifoldLicense from "../node_modules/manifold-3d/LICENSE?raw";
@@ -651,7 +651,7 @@ document.querySelector(".export")?.append(workName, formats, save3d);
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
-function describe({ parts, holds, water, steep, problems }: Built): void {
+function describe({ parts, holds, water, steep, problems }: Shaped): void {
   const [pot] = parts;
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
   const others = [...new Set(parts.map((p) => names.PART[p.name]))];
@@ -684,24 +684,52 @@ function describe({ parts, holds, water, steep, problems }: Built): void {
   );
 }
 
-let built: Built | undefined;
+let built: Shaped | undefined;
 /** How often it was asked to show something. */
 let asked = 0;
 /** What was built last, without the name, which changes nothing of it. */
 let shownFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
+/** The height of a layer that most print with, in mm. */
+const LAYER = 0.2;
+/** Whether the front half is taken away, to look inside. */
+let isCut = false;
+const cutter = button(
+  t("Cut open"),
+  () => {
+    isCut = !isCut;
+    // The cut faces the front.
+    if (isCut) viewer?.look("home");
+    cutOpen();
+  },
+  { id: "cut" },
+);
+function cutOpen(): void {
+  const why =
+    view === "parts"
+      ? t("On the print bed nothing is cut open.")
+      : state.now.solid
+        ? t("In vase mode there is no hollow.")
+        : undefined;
+  cutter.disabled = why !== undefined;
+  cutter.title = why ?? t("Takes the front half away, to look inside");
+  cutter.setAttribute("aria-pressed", String(isCut && !why));
+  if (viewer) viewer.cut = isCut && !why ? [0, -1, 0, 0] : undefined;
+}
 const look = () => {
   if (!built || !viewer) return;
   const { bedWidth, bedDepth } = bed();
   viewer.show(arranged(built.parts, view, bedWidth), {
     square: 10,
+    layer: LAYER,
     bed: view === "parts" ? [bedWidth, bedDepth] : undefined,
     measured: "all",
   });
+  cutOpen();
 };
 const views = h(
   "div",
-  { class: "segments words", id: "views", role: "radiogroup", "aria-label": t("View") },
+  { class: "segments words", role: "radiogroup", "aria-label": t("View") },
   ...radios(
     "view-of",
     VIEWS.map((value) => ({
@@ -720,8 +748,18 @@ const views = h(
   }),
 );
 box("model").append(
-  views,
-  lookButtons(dress, box("view"), "digits", (from) => viewer?.look(from)),
+  h("div", { id: "views" }, views, cutter),
+  lookButtons(dress, {
+    canvas: box("view"),
+    keys: "digits",
+    look: (from) => viewer?.look(from),
+    plain: {
+      storedAs: "Potzblitz.plain",
+      show: (plain) => {
+        if (viewer) viewer.plain = plain;
+      },
+    },
+  }).element,
 );
 
 const still = page.steady(settings);

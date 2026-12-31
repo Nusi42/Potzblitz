@@ -11,6 +11,15 @@
   position: absolute;
   top: 10px;
   inset-inline-start: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* Beside the buttons to look from. */
+  max-width: calc(100% - 70px);
+}
+#cut[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .kinds {
   display: flex;
@@ -148,6 +157,10 @@
 
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 700px) {
+  /* Room for all buttons to look from, below each other. */
+  #model {
+    min-height: 246px;
+  }
   header {
     padding: 6px 8px;
     gap: 6px;

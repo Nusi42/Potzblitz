@@ -187,5 +187,8 @@
   "File name": "Filnamn",
   "Done. Undo brings your design back.": "Klart. Ångra hämtar tillbaka din design.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "En del är större än din skrivarbädd. Gör den mindre eller välj en annan skrivare i menyn.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-vy. Dra för att rotera, scrolla för att zooma, högerdra för att flytta; piltangenter, plus och minus fungerar också."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-vy. Dra för att rotera, scrolla för att zooma, högerdra för att flytta; piltangenter, plus och minus fungerar också.",
+  "Cut open": "Uppskuren",
+  "Takes the front half away, to look inside": "Tar bort den främre halvan så att insidan syns",
+  "On the print bed nothing is cut open.": "På byggplattan skärs inget upp."
 }

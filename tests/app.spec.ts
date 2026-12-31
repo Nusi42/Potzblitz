@@ -2,10 +2,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { loseGraphics } from "../kit/testing/graphics.ts";
+import { loseGraphics, plainly, seenIn } from "../kit/testing/graphics.ts";
 import { alike } from "../kit/testing/pictures.ts";
 
 async function open(page: Page): Promise<void> {
+  await plainly(page, "Potzblitz.plain");
   await page.goto(pathToFileURL("dist/index.html").href);
   await ready(page);
 }
@@ -117,7 +118,7 @@ test("a file is pasted, but text for a field stays text", async ({ page }) => {
 test("the view follows the pointer, the wheel and the keys, and comes back", async ({ page }) => {
   await open(page);
   const view = page.locator("#view");
-  const seen = () => view.screenshot();
+  const seen = () => seenIn(view);
   const first = await seen();
   await view.hover();
   await page.mouse.down();
@@ -276,7 +277,7 @@ test("parts are looked at together, on the print bed, or the pot alone", async (
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Pot, Saucer/);
   await ready(page);
-  const seen = () => page.locator("#view").screenshot();
+  const seen = () => seenIn(page.locator("#view"));
   const pictures = [await seen()];
   for (const name of ["Print bed", "Pot alone"]) {
     await views.getByRole("radio", { name }).check();
@@ -287,6 +288,37 @@ test("parts are looked at together, on the print bed, or the pot alone", async (
   expect(alike(parts, pot)).toBe(false);
   await page.reload();
   await expect(views.getByRole("radio", { name: "Pot alone" })).toBeChecked();
+});
+
+test("the pot is cut open, where there is something to see in it", async ({ page }) => {
+  await open(page);
+  const seen = () => seenIn(page.locator("#view"));
+  const whole = await seen();
+  const cut = page.getByRole("button", { name: "Cut open" });
+  await cut.click();
+  await expect(cut).toHaveAttribute("aria-pressed", "true");
+  expect(alike(await seen(), whole)).toBe(false);
+  await page.getByRole("radio", { name: "Print bed" }).check();
+  await expect(cut).toBeDisabled();
+  await expect(cut).toHaveAttribute("title", "On the print bed nothing is cut open.");
+  await page.getByRole("radio", { name: "Assembled" }).check();
+  await cut.click();
+  await cut.blur();
+  await page.mouse.move(0, 0);
+  expect(alike(await seen(), whole)).toBe(true);
+});
+
+test("a pot looks as it comes off the printer, until one wants it plain", async ({ page }) => {
+  await open(page);
+  const seen = () => seenIn(page.locator("#view"));
+  const plain = page.getByRole("button", { name: "Plain view" });
+  await expect(plain).toHaveAttribute("aria-pressed", "true");
+  const before = await seen();
+  await plain.click();
+  await expect(plain).toHaveAttribute("aria-pressed", "false");
+  expect(alike(await seen(), before)).toBe(false);
+  await page.reload();
+  await expect(plain).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a part leads to its settings, and the sizes are beside it", async ({ page }) => {
@@ -459,6 +491,11 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   await open(page);
   expect((await page.locator("header").boundingBox())?.height).toBeLessThan(64);
   await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
+  const end = async (of: string) => {
+    const box = await page.locator(of).boundingBox();
+    return box ? box.y + box.height : NaN;
+  };
+  expect(await end("#plain")).toBeLessThanOrEqual(await end("#model"));
   // The chosen design is in sight, and the cards go on to the side only.
   await expect(page.locator('.card[aria-pressed="true"]')).toBeInViewport({ ratio: 0.9 });
   const cards = await page

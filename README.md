@@ -20,7 +20,8 @@ be changed or mixed by chance. One HTML file, nothing to install, works without 
 - **23 languages**, light and dark
 
 Patterns, sections, rims and openings are chosen from pictures of your own pot with each of them.
-The view shows the parts put together or on the print bed, with their sizes beside them; a click on
+The view shows the parts as they come off the printer, with their layers: put together, cut open or
+on the print bed, with their sizes beside them. A button shows them plainly instead. A click on
 a part leads to its settings. Choose your printer in the menu, and the page warns when a part is too large for its bed.
 Export gives one 3MF with all parts and a filament for each colour, or STL files. The parts have not been tried in print
 yet: test a small one, and fill it with water before you trust it with your furniture.

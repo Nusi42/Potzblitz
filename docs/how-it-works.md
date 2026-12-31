@@ -100,7 +100,10 @@ from it, and lie in the menu. The page warns when a part does not fit on the bed
 
 `app/arranged.ts` places the parts for the view: put together, or on the bed in the same rows as
 in the 3MF (`onBed`). They are not spread over several plates yet; parts that need more than one
-are drawn beyond its rim.
+are drawn beyond its rim. The worker gives the corners of each part their light (`forView`), which
+splits them at the edges: files are built anew. The view draws layers of 0.2 mm, upright as they are
+printed, and lying in the dipstick, which is printed flat. **Cut open** takes the front half away;
+not on the print bed, and not in vase mode, whose solid has no hollow until the slicer makes one.
 
 The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the pot of now, each with
 one of the values. They are drawn without a graphics card in a worker of their own, only while

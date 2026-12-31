@@ -187,5 +187,8 @@
   "File name": "Nombre del archivo",
   "Done. Undo brings your design back.": "Listo. Deshacer recupera tu diseño.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Una pieza es más grande que tu cama de impresión. Hazla más pequeña o elige otra impresora en el menú.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Arrastra para girar, usa la rueda para el zoom y arrastra con el botón derecho para mover; también sirven las flechas y las teclas más y menos."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Arrastra para girar, usa la rueda para el zoom y arrastra con el botón derecho para mover; también sirven las flechas y las teclas más y menos.",
+  "Cut open": "En corte",
+  "Takes the front half away, to look inside": "Quita la mitad delantera para ver el interior",
+  "On the print bed nothing is cut open.": "En la cama de impresión no se corta nada."
 }

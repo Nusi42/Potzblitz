@@ -187,5 +187,8 @@
   "File name": "Název souboru",
   "Done. Undo brings your design back.": "Hotovo. Tlačítko Zpět vrátí váš návrh.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Jeden díl je větší než vaše tisková podložka. Zmenšete ho, nebo v nabídce zvolte jinou tiskárnu.",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D pohled. Tažením otáčíte, kolečkem přibližujete, tažením pravým tlačítkem posouváte; fungují i šipky a plus a minus."
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D pohled. Tažením otáčíte, kolečkem přibližujete, tažením pravým tlačítkem posouváte; fungují i šipky a plus a minus.",
+  "Cut open": "V řezu",
+  "Takes the front half away, to look inside": "Odebere přední polovinu, aby bylo vidět dovnitř",
+  "On the print bed nothing is cut open.": "Na tiskové podložce se nic nerozřezává."
 }

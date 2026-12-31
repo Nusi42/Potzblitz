@@ -187,5 +187,8 @@
   "File name": "ファイル名",
   "Done. Undo brings your design back.": "完了しました。「元に戻す」で元のデザインに戻せます。",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "プリントベッドより大きいパーツがあります。小さくするか、メニューで別のプリンターを選んでください。",
-  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D表示。ドラッグで回転、スクロールで拡大・縮小、右ドラッグで移動します。矢印キーとプラス・マイナスキーも使えます。"
+  "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D表示。ドラッグで回転、スクロールで拡大・縮小、右ドラッグで移動します。矢印キーとプラス・マイナスキーも使えます。",
+  "Cut open": "断面",
+  "Takes the front half away, to look inside": "手前半分を取り除いて中を見せます",
+  "On the print bed nothing is cut open.": "プリントベッドでは断面を表示しません。"
 }
