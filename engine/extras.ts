@@ -286,6 +286,22 @@ export function legs(
   };
 }
 
+/** Two little feet in front of what has this radius there, their soles on the ground. */
+export function littleFeet(
+  { Manifold }: Kernel,
+  d: Design,
+  radius: (a: number) => number,
+): Manifold {
+  const size = Math.min(22, 0.13 * Math.min(d.height, d.diameter));
+  const side = 1.45 * size;
+  const a = Math.asin(Math.min(0.7, side / radius(0))) / TURN;
+  const front = Math.sqrt(Math.max(0, radius(a) ** 2 - side ** 2));
+  const one = Manifold.sphere(size, 64)
+    .scale([1, 1.25, 1.15])
+    .translate([side, -front - 0.35 * size, 0.65 * size]);
+  return Manifold.union([one, one.mirror([1, 0, 0])]).trimByPlane([0, 0, 1], 0);
+}
+
 /** The heights of the grooves for filament, in mm. */
 export function grooves(d: Design): number[] {
   const n = Math.min(d.bands, 1 + Math.floor((d.height - 8) / d.bandGap));

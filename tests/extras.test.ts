@@ -5,6 +5,7 @@ import { build, type PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { SHUT, grooves } from "../engine/extras.ts";
+import { surface } from "../engine/surface.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
 const styled = (name: string): Design =>
@@ -90,4 +91,60 @@ test("glass tubes go in, and too many are refused", async () => {
 test("grooves stay on the pot, as many as there is room for", () => {
   assert.deepEqual(grooves(toDesign({ bands: 3, bandGap: 10, bandsUp: 1 })), [96, 106, 116]);
   assert.equal(grooves(toDesign({ bands: 30, bandGap: 50 })).length, 3);
+});
+
+test("little feet belong to the lowest part, stay out of the hollow and leave the pot its way", async () => {
+  for (const water of ["none", "saucer", "wrap", "tray"] as const) {
+    const bare = toDesign({ ...styled("Free Hugs"), water, legs: "none" });
+    const { part: without } = await made(bare);
+    const { part, parts } = await made({ ...bare, legs: "feet" });
+    const lowest = water === "none" ? "pot" : water === "tray" ? "tray" : "saucer";
+    for (const { name } of parts) {
+      const more = part(name).volume() - without(name).volume();
+      if (name === lowest) assert.ok(more > 3000, `${water}: ${name} has feet`);
+      else assert.ok(Math.abs(more) < 1, `${water}: ${name} has none`);
+      assert.equal(part(name).decompose().length, 1, `${water}: ${name}`);
+    }
+  }
+  const inside = async (legs: Design["legs"]) => {
+    const d = toDesign({ ...styled("Free Hugs"), water: "none", legs });
+    const { part, k } = await made(d);
+    const pot = part("pot");
+    const { min, max } = pot.boundingBox();
+    // Just above the floor, where the feet go into the wall. The back is as it is without them.
+    const r = 0.39 * d.diameter;
+    const middle = (max[1] ?? 0) - outer(d);
+    const at = [((min[0] ?? 0) + (max[0] ?? 0)) / 2, middle, 4] as [number, number, number];
+    return pot.intersect(k.Manifold.cylinder(20, r, r, 64).translate(at)).volume();
+  };
+  const outer = (d: Design) => Math.max(...[0.4, 0.5, 0.6].map((v) => surface(d).outer(0.5, v)));
+  const [bare, feet] = [await inside("none"), await inside("feet")];
+  assert.ok(Math.abs(bare - feet) < 5, `${bare.toFixed(1)}, ${feet.toFixed(1)}`);
+});
+
+test("on a long box a pattern is as wide in front as on the sides", () => {
+  const d = toDesign({ ...styled("Loaf"), twist: 30 });
+  const s = surface(d);
+  const point = (a: number) => {
+    const w = 2 * Math.PI * s.turned(a, 0.5);
+    return [s.base(a, 0.5) * Math.sin(w), s.base(a, 0.5) * Math.cos(w)] as const;
+  };
+  const wide = Array.from({ length: 40 }, (_, i) => {
+    const [p, q] = [point(i / 40), point((i + 1) / 40)];
+    return Math.hypot(q[0] - p[0], q[1] - p[1]);
+  });
+  assert.ok(Math.min(...wide) > 0.8 * Math.max(...wide), "only corners are cut off");
+  for (const a of [0, 0.1, 0.33, 0.77])
+    assert.ok(Math.abs(s.back(s.turned(a, 0.5), 0.5) - a) < 1e-6, "back is the way back");
+});
+
+test("a saucer takes a box of any length", async () => {
+  for (const sharp of [0.05, 0.15, 0.25, 0.35, 0.6, 1])
+    for (const depth of [0, 4]) {
+      const d = toDesign({ ...styled("Window Box"), water: "saucer", sharp, depth });
+      const { part } = await made(d);
+      const pot = part("pot").translate([0, 0, d.floor]);
+      const both = pot.intersect(part("saucer")).volume();
+      assert.ok(both < 1, `${sharp}, ${depth}: they share ${both.toFixed(1)} mm³`);
+    }
 });

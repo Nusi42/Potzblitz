@@ -33,15 +33,15 @@ it is a coincidence, the _Blitz_ is a promise: every change is a new pot a momen
 
 ## A tour
 
-### More than a hundred and eighty to begin with
+### Nearly two hundred to begin with
 
 Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, some in several colours, some
-that lean or change their mind halfway, and pots that look back at you. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
+that lean or change their mind halfway, long boxes for herbs, and pots that look back at you, wave, or hold a heart on two little feet. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
 traits of several and leave alone what you decided about water and filaments.
 
 <img src="docs/media/designs.gif" alt="Designs are picked from small pictures: a beehive, a woven pot, a cat; then the dice make new ones." width="100%">
 
-### More than fifty patterns, on your own pot
+### More than sixty patterns, on your own pot
 
 Patterns, sections and rims are chosen from pictures of your pot with each of them, so you see what
 a click does before you click. Numbers show a small drawing of what they measure.

@@ -20,6 +20,9 @@ A pot that **leans** is made upright and bent when it is done (`aside`): each he
 whole, never by more than 45°. The foot stays where it is, so a saucer fits. What has to go in from
 above, or through the wall, needs an upright pot, so leaning is for closed ones and those with a saucer.
 
+On a long **box** places are counted along the wall and not by their angle, so a pattern is as wide
+on the long sides as on the short ones (`Surface.turned`, and `back` for the other way).
+
 `engine/catalogue.ts` holds the designs to begin with. They are only data.
 
 ## Drawn patterns
@@ -94,6 +97,8 @@ Other ways, in `engine/extras.ts`:
   chosen another watering.
 - **Legs** go with square pegs into a saucer with a floor of 8 mm. Where there is none, they
   bring one.
+- **Little feet** are a part of the pot, or of the saucer or tray below it, which leaves the pot its way out.
+  They end inside the wall. A design with feet brings them, and the next one takes them away.
 - **Glass tubes**: the pot is full, with holes down to the floor.
 
 ## Pots that join

@@ -12,6 +12,7 @@ import {
   toDesign,
   type Design,
   type NumberKey,
+  onLegs,
 } from "../engine/design.ts";
 import {
   AS_POT,
@@ -413,7 +414,6 @@ const unless = (works: (d: Design) => boolean, why: string) => ({
 const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) });
 const noHollow = t("In vase mode there is no hollow.");
 const tubes = (d: Design) => d.water === "tubes" && !d.solid;
-const standsOnLegs = (d: Design) => d.legs !== "none" && d.use === "stand";
 const mm = (v: number) => `${Number(v.toFixed(1))} mm`;
 const face = (d: Design) => d.texture === "none" || FACES.includes(d.texture);
 const reservoir = (d: Design) => (d.water === "cup" || d.water === "cord") && !d.solid;
@@ -437,7 +437,7 @@ const RESTS_NAMED = Object.fromEntries(RESTS.map((rest) => [rest, names.TEXTURE[
 /** Those in which chance has a part. */
 const CHANCE: readonly Design["texture"][] = [
   ...(["cracks", "pebbles", "facets", "bark", "hammered", "maze"] as const),
-  ...(["spots", "terrazzo", "veins", "contours", "craters"] as const),
+  ...(["spots", "terrazzo", "veins", "contours", "craters", "twigs", "grain"] as const),
 ];
 const byChance = (d: Design) =>
   CHANCE.includes(d.texture) || (bordered(d) && CHANCE.includes(d.rest));
@@ -774,8 +774,8 @@ const place = section(
     names.LEGS,
     unless((d) => d.use === "stand" || d.solid, t("Only for a pot that stands.")),
   ),
-  number("legCount", t("Number of legs"), only(standsOnLegs)),
-  number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
+  number("legCount", t("Number of legs"), only(onLegs)),
+  number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(onLegs) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
 const shape = section(
@@ -786,7 +786,9 @@ const shape = section(
   drawn("smooth", onOff("smooth", t("Curved outline"))),
   setting(tiles.row("section", t("From above"), names.SECTION), (d) => d.section),
   number("sides", t("Corners"), {
-    ...only((d) => !["round", "oval", "heart", "drop", "lens", "pebble"].includes(d.section)),
+    ...only(
+      (d) => !["round", "oval", "heart", "drop", "lens", "pebble", "box"].includes(d.section),
+    ),
   }),
   number("sharp", t("Strength"), {
     times: 100,

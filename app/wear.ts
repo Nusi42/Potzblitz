@@ -41,6 +41,9 @@ const brought = (filaments: readonly Filament[]) =>
 /** The next design, dressed as the pot of now; `was` is the one of the catalogue it came from. */
 export function dressed(now: Design, was: Design, next: Design): Design {
   const out: Design = { ...next, ...pick(now, KEPT) };
+  // Little feet belong to a figure, and go with it.
+  if (next.legs === "feet") out.legs = "feet";
+  else if (was.legs === "feet" && now.legs === "feet") out.legs = "none";
   const watered = pick(now, WATERING);
   const asWas = same(watered, pick(was, WATERING));
   if (!brings(next) || !(asWas || same(watered, USUAL)))

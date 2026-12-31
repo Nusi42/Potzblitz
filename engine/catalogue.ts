@@ -863,6 +863,50 @@ export const CATALOGUE: readonly Style[] = [
     ...{ texture: "stepped", count: 10, rows: 6, depth: 4, patternWide: 0.5, patternAround: 45 },
     ...{ rest: "ribs", restCount: 44 },
   }),
+  // Figures with arms and feet, boxes, small motifs, and things that grew.
+  style("faces", "Free Hugs", "tub", 135, 125, { texture: "hug", depth: 9, legs: "feet" }),
+  style("faces", "Hooray", "ball", 140, 125, { texture: "cheer", depth: 8, legs: "feet" }),
+  style("faces", "Couch Potato", "egg", 150, 120, { texture: "sleepy", depth: 3, legs: "feet" }),
+  style("faces", "Kitten Heels", "tub", 125, 120, {
+    ...{ texture: "cat", depth: 2.5, legs: "feet", rim: "ears", rimHeight: 24 },
+  }),
+  style("classic", "Window Box", "tray", 230, 90, {
+    ...{ section: "box", texture: "ribs", count: 80, depth: 2 },
+  }),
+  style("classic", "Loaf", "tub", 200, 95, { section: "box", sharp: 0.75 }),
+  style("nature", "Herb Garden", "tray", 230, 95, {
+    ...{ section: "box", texture: "mushrooms", count: 12, rows: 2, depth: 4 },
+  }),
+  style("nature", "Empty Nest", "bowl", 160, 95, {
+    ...{ texture: "twigs", count: 24, rows: 14, depth: 8, seed: 3 },
+  }),
+  style("nature", "Barn Find", "cylinder", 125, 130, {
+    ...{ texture: "grain", count: 30, rows: 4, depth: 1.8, seed: 5 },
+  }),
+  style("nature", "Deep Roots", "hourglass", 160, 140, {
+    ...{ section: "flower", sides: 7, sharp: 0.7, morph: "bottom" },
+    ...{ texture: "bark", count: 26, rows: 5, depth: 4 },
+  }),
+  style("nature", "Fairy Ring", "tub", 140, 125, {
+    ...{ texture: "mushrooms", count: 9, rows: 3, depth: 4 },
+    ...{ colours: [SAGE, CREAM], wears: PATTERN },
+  }),
+  style("colourful", "Sweetheart", "tub", 140, 130, {
+    ...{ texture: "hearts", count: 9, rows: 4, depth: 3.5 },
+    ...{ colours: [CREAM, CRIMSON], wears: PATTERN },
+  }),
+  style("colourful", "Night Shift", "ball", 150, 135, {
+    ...{ texture: "moons", count: 9, rows: 5, depth: 2 },
+    ...{ colours: [NAVY, GOLD], wears: PATTERN },
+  }),
+  style("wild", "Muddy Paws", "cylinder", 130, 120, {
+    ...{ texture: "paws", count: 7, rows: 3, depth: 3 },
+  }),
+  style("wild", "Cooperage", "tub", 145, 150, {
+    ...{ texture: "flutes", count: 20, depth: 1.6, stripes: "rings", stripeRows: 4 },
+    ...{ stripeWide: 0.2, colours: [WALNUT, INK] },
+  }),
+  style("grooves", "Michelin", "cylinder", 125, 130, { texture: "rings", rows: 4, depth: 11 }),
   // Several pots that slide into each other.
   style("joined", "Wingmen", "cylinder", 140, 115, {
     ...{ around: 2, aroundWide: 0.85, aroundOut: 0, texture: "ribs", count: 48, depth: 2.5 },

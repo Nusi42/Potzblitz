@@ -2,13 +2,13 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
-import { DEFAULTS, type Design } from "./design.ts";
+import { DEFAULTS, onFeet, onLegs, type Design } from "./design.ts";
 import * as extras from "./extras.ts";
 import { group, grouped } from "./group.ts";
 import { covers, marked } from "./marks.ts";
 import { openings } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
-import { aside, surface } from "./surface.ts";
+import { aside, boxAround, surface } from "./surface.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
@@ -165,6 +165,24 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     }
   }
   const joined = grouped(d) ? attemptGroup() : undefined;
+  /** What a solid gets where little feet go through it, so that they end inside its wall. */
+  const outOf = (feet: Manifold, full: Manifold, by: number) => {
+    const { min, max } = full.boundingBox();
+    const wide = Math.max(max[0] - min[0], max[1] - min[1]);
+    const to = (wide + 2 * by) / wide;
+    return feet.subtract(full.scale([to, to, 1]));
+  };
+  const outside = () => solid(shell({ ...d, solid: true }, step));
+  const below = !d.solid && ["saucer", "wrap", "tray"].includes(d.water);
+  /** They belong to the pot, or to what is below it. */
+  const potFeet =
+    onFeet(d) && !(below && d.water !== "tray")
+      ? outOf(
+          extras.littleFeet(kernel, d, (a) => surface(d).base(a, 0.05)),
+          outside(),
+          -Math.min(0.5, d.wall / 3),
+        )
+      : undefined;
   const marks: (Pick<Part, "name" | "colour" | "turn"> & { solid: Manifold })[] = [];
   for (const name of ["picture", "text"] as const)
     attempt(() => {
@@ -187,7 +205,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   /** A part with what it has in colours of their own. */
   const addMarked = (name: PartName, straight: Manifold, only: (m: Manifold) => Manifold) => {
     // What joins it to others has the filament of the pot, whatever is around it.
-    const tails = joined && only(joined.tails).subtract(straight);
+    const more = joined?.tails ?? (seam && name === "pot" ? undefined : potFeet);
+    const tails = more && only(more).subtract(straight);
     const body = bent(tails ? straight.add(tails) : straight);
     let left = straight;
     const own: ReturnType<typeof cutUp>["own"] = [];
@@ -226,7 +245,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     });
   }
 
-  const legged = d.legs !== "none" && d.use === "stand";
+  const legged = onLegs(d);
   const wrap = d.water === "wrap" && !d.solid;
   if (wrap || legged || (d.water === "saucer" && !d.solid)) {
     const floor = legged ? extras.LEG_FLOOR : d.floor;
@@ -234,9 +253,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       ...DEFAULTS,
       // It is not twisted, so a pot that is has to have room all around.
       section:
-        d.twist === 0 && (d.section === "polygon" || d.section === "oval") ? d.section : "round",
+        d.twist === 0 && ["polygon", "oval", "box"].includes(d.section) ? d.section : "round",
       sides: d.sides,
-      sharp: d.morph === "top" ? 0 : d.sharp,
+      sharp:
+        d.morph === "top"
+          ? 0
+          : d.section === "box"
+            ? boxAround(d.sharp, 2 * foot(made, d), 26)
+            : d.sharp,
       diameter: 2 * foot(made, d) + 26,
       height: Math.min(30, Math.max(14, 0.14 * d.height)) + (legged ? floor - d.floor : 0),
       outline: [0.9, 0.91, 0.93, 0.94, 0.95, 0.96, 0.98, 0.99, 1],
@@ -245,6 +269,13 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     };
     const around = wrap ? extras.wrapped(kernel, d, floor, step) : undefined;
     let below = around?.tray ?? solid(shell(plate, Math.max(1.2, step)));
+    if (onFeet(d)) {
+      const s = surface(plate);
+      const two = extras.littleFeet(kernel, d, (a) => around?.r ?? s.base(a, 0.05));
+      // They leave room for the pot to go in and out.
+      const pot = outside().translate([0, 0, floor]);
+      below = below.add(outOf(outOf(two, below.hull(), -0.5), pot, 0.6));
+    }
     let feet: ReturnType<typeof extras.legs> | undefined;
     if (legged)
       attempt(() => {

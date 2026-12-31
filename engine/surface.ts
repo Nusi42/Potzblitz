@@ -8,6 +8,8 @@ import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
 export interface Surface {
   /** The angle in the world of a place, in turns; 0 is in front. */
   turned(a: number, v: number): number;
+  /** The place at an angle in the world. */
+  back(w: number, v: number): number;
   /** Without the pattern. */
   base(a: number, v: number): number;
   outer(a: number, v: number): number;
@@ -80,6 +82,12 @@ const PEBBLE = (() => {
   return (a: number) => at(a) / most;
 })();
 
+/** How much shorter one side of a box is than the other at most, as a part of that. */
+const BOX = 0.62;
+/** The strength of a box with as much more on its short sides as on its long ones, in mm. */
+export const boxAround = (sharp: number, wide: number, more: number): number =>
+  (1 - ((1 - BOX * sharp) * wide + more) / (wide + more)) / BOX;
+
 /** The section: a part of the full radius for each angle, 1 for round. */
 function sectionAt({ section, sides, sharp }: Design, a: number, much: number): number {
   const s = sharp * much;
@@ -116,7 +124,56 @@ function sectionAt({ section, sides, sharp }: Design, a: number, much: number): 
     }
     case "pebble":
       return 1 - s * (1 - PEBBLE(a));
+    case "box": {
+      // The stronger, the longer; from a third on its corners are as they stay.
+      const deep = 1 - BOX * s;
+      const n = 2 + 6 * Math.min(1, 3 * s);
+      const at = (x: number, y: number) => (x ** n + (y / deep) ** n) ** (-1 / n);
+      // Its corners are farthest out, and are what the diameter is measured to.
+      const to = (2 * n) / (n - 2 + 1e-9);
+      const corner = n > 2.01 ? (1 + deep ** to) ** (1 / to) : 1;
+      return at(Math.abs(Math.sin(TURN * a)), Math.abs(Math.cos(TURN * a))) / corner;
+    }
   }
+}
+
+/**
+ * On a long box, places that are evenly spaced along the wall instead of by their angle, so a
+ * pattern is as wide on the long sides as on the short ones. From a place to its angle, and back.
+ */
+function spaced(d: Design): { to: (a: number) => number; from: (w: number) => number } {
+  if (d.section !== "box") return { to: (a) => a, from: (w) => w };
+  const n = 1440;
+  const at = (i: number) => {
+    const r = sectionAt(d, i / n, 1);
+    return [r * Math.sin((TURN * i) / n), r * Math.cos((TURN * i) / n)] as const;
+  };
+  const long = [0];
+  for (let i = 1; i <= n; i++) {
+    const [p, q] = [at(i - 1), at(i)];
+    long.push((long[i - 1] ?? 0) + Math.hypot(q[0] - p[0], q[1] - p[1]));
+  }
+  const all = long[n] ?? 1;
+  const along = long.map((l) => l / all);
+  return {
+    from: (w) => {
+      const x = fract(w) * n;
+      const i = Math.min(n - 1, Math.floor(x));
+      const [p = 0, q = 1] = [along[i], along[i + 1]];
+      return Math.floor(w) + p + (q - p) * (x - i);
+    },
+    to: (a) => {
+      const x = fract(a);
+      let [low, high] = [0, n];
+      while (high - low > 1) {
+        const middle = (low + high) >> 1;
+        if ((along[middle] ?? 0) <= x) low = middle;
+        else high = middle;
+      }
+      const [p = 0, q = 1] = [along[low], along[high]];
+      return Math.floor(a) + (low + (x - p) / (q - p)) / n;
+    },
+  };
 }
 
 /** How deep a lens is, as a part of how wide. */
@@ -257,7 +314,9 @@ export function leaned(d: Design, positions: Float32Array): Float32Array {
 export function surface(d: Design): Surface {
   const radius = d.diameter / 2;
   // A face looks to the front, whatever is turned.
-  const turned = (a: number, v: number) => a + (d.twist / 360) * v;
+  const { to, from } = spaced(d);
+  const turned = (a: number, v: number) => to(a) + (d.twist / 360) * v;
+  const back = (w: number, v: number) => from(w - (d.twist / 360) * v);
   /** On the wall the back is flat, so that it hangs close. */
   const flat = (r: number, a: number, v: number) => {
     if (d.use !== "wall") return r;
@@ -265,7 +324,7 @@ export function surface(d: Design): Surface {
     return behind > 0 ? Math.min(r, (0.3 * radius) / behind) : r;
   };
   const morph = MORPH[d.morph];
-  const free = (a: number, v: number) => radius * outlineAt(d, v) * sectionAt(d, a, morph(v));
+  const free = (a: number, v: number) => radius * outlineAt(d, v) * sectionAt(d, to(a), morph(v));
   const base = (a: number, v: number) => flat(free(a, v), a, v);
   const pattern = PATTERNS[d.texture];
   const cut = isFaceted(d) ? faces(d, free, turned) : undefined;
@@ -306,6 +365,7 @@ export function surface(d: Design): Surface {
   const out = flush(d) ? 0 : d.depth;
   return {
     turned,
+    back,
     base,
     much,
     cover,

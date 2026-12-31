@@ -195,7 +195,7 @@ export function marked(
       .warp((p) => {
         const v = Math.min(1, Math.max(0, (p[1] + z) / d.height));
         const world = m.around / 360 + p[0] / (TURN * middle);
-        const a = world - (s.turned(0, v) - s.turned(0, 0));
+        const a = s.back(world, v);
         const base = s.base(a, v);
         const r = p[2] < 0.5 ? from(base, v, a) : to(base, v, a);
         const w = TURN * world;

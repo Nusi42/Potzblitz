@@ -19,6 +19,7 @@ export const SECTIONS = [
   "drop",
   "lens",
   "pebble",
+  "box",
 ] as const;
 /** How the middle of the pot moves aside going up. */
 export const LEANINGS = ["none", "lean", "bow", "sway"] as const;
@@ -80,11 +81,19 @@ export const TEXTURES = [
   "unheard",
   "unsaid",
   "drawn",
+  "hug",
+  "cheer",
+  "hearts",
+  "paws",
+  "mushrooms",
+  "moons",
+  "twigs",
+  "grain",
 ] as const;
 /** The patterns that are a face, which there is once, in front. */
 export const FACES: readonly Design["texture"][] = [
   ...(["happy", "sleepy", "grumpy", "cat"] as const),
-  ...(["calm", "unseen", "unheard", "unsaid"] as const),
+  ...(["calm", "unseen", "unheard", "unsaid", "hug", "cheer"] as const),
 ];
 const SINGLE = ["facets", "gem", "drawn", ...FACES];
 /** What can be where the pattern is not. */
@@ -99,7 +108,12 @@ export const OPENS = [
   "leaves",
   "cells",
 ] as const;
-export const LEGS = ["none", "straight", "splayed"] as const;
+export const LEGS = ["none", "straight", "splayed", "feet"] as const;
+/** Whether it stands on legs of its own to put in; little feet are a part of it. */
+export const onLegs = (d: Pick<Design, "legs" | "use">): boolean =>
+  d.legs !== "none" && d.legs !== "feet" && d.use === "stand";
+export const onFeet = (d: Pick<Design, "legs" | "use">): boolean =>
+  d.legs === "feet" && d.use === "stand";
 export const USES = ["stand", "hang", "wall"] as const;
 
 /** How many heights the outline is given at, evenly spaced from the foot to the rim. */
@@ -196,7 +210,7 @@ export interface Design {
   tubes: number;
   /** The outside of a tube in mm. */
   tubeWidth: number;
-  /** They carry the saucer, or a plate where there is none. */
+  /** They carry the saucer, or a plate where there is none. Little feet sit in front, below a face. */
   legs: (typeof LEGS)[number];
   legCount: number;
   legHeight: number;

@@ -302,7 +302,7 @@ export function painted(d: Design): {
   const isStriped = (w: number, z: number): number | undefined => {
     const v = z / d.height;
     const level = (u: number) => Math.min(d.stripeRows - 1, Math.max(0, Math.floor(u)));
-    const off = w - s.turned(0, v) - d.stripeAround / 360;
+    const off = s.back(w - d.stripeTurns * v, v) - d.stripeAround / 360;
     switch (d.stripes) {
       case "none":
         return undefined;
@@ -313,13 +313,13 @@ export function painted(d: Design): {
         return Math.abs(u - level(u) - 0.5) < d.stripeWide / 2 ? level(u) : undefined;
       }
       case "upright": {
-        const t = fract(off - d.stripeTurns * v) * d.stripeCount;
+        const t = fract(off) * d.stripeCount;
         const i = Math.round(t);
         return Math.abs(t - i) < d.stripeWide / 2 ? i % d.stripeCount : undefined;
       }
       case "checks": {
         const i = level(v * d.stripeRows);
-        const t = fract(off - d.stripeTurns * v) * d.stripeCount - (i % 2 ? 0.5 : 0);
+        const t = fract(off) * d.stripeCount - (i % 2 ? 0.5 : 0);
         return Math.abs(t - Math.round(t)) < 0.25 ? i : undefined;
       }
     }
@@ -328,12 +328,12 @@ export function painted(d: Design): {
     const [ax, ay] = aside(d, z);
     const [r, w] = [Math.hypot(x - ax, y - ay), Math.atan2(x - ax, ay - y) / TURN];
     let v = Math.min(1, Math.max(0, z / d.height));
-    let a = fract(w - s.turned(0, v));
+    let a = fract(s.back(w, v));
     // A rim that goes up and down takes what is below it along.
     if (d.rim !== "flat")
       for (let i = 0; i < 3; i++) {
         v = Math.min(1, Math.max(0, v + (z - s.z(a, v)) / d.height));
-        a = fract(w - s.turned(0, v));
+        a = fract(s.back(w, v));
       }
     const base = s.base(a, v);
     const inside = r < Math.min(base, s.outer(a, v)) - d.wall / 2;
@@ -346,7 +346,7 @@ export function painted(d: Design): {
         if (most > PEAK) return index("pattern", all[much.indexOf(most)]);
       }
     }
-    const edge = (part: number) => fract(w - s.turned(0, part));
+    const edge = (part: number) => fract(s.back(w, part));
     if (has.has("rim")) {
       const [part, there] = [1 - d.rimZone, edge(1 - d.rimZone)];
       const straight = d.zoneEdge === "straight" && d.rim !== "slant";

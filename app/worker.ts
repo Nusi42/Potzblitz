@@ -2,7 +2,7 @@
 import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import type { Design } from "../engine/design.ts";
+import { onFeet, type Design } from "../engine/design.ts";
 import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
@@ -52,7 +52,7 @@ const inPlace = ({ positions, fits }: Built["parts"][number]): Float32Array =>
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
   // Openings are cut, which takes the kernel.
-  if (design.open !== "none" || design.water === "wrap" || grouped(design)) {
+  if (design.open !== "none" || design.water === "wrap" || grouped(design) || onFeet(design)) {
     const parts = build(
       await kernel(),
       { ...design, water: design.water === "wrap" ? "wrap" : "none" },

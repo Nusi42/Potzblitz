@@ -37,6 +37,7 @@ export const SECTION: Names<Design["section"]> = {
   drop: t("Drop"),
   lens: t("Lens"),
   pebble: t("Pebble"),
+  box: t("Box"),
 };
 export const MORPH: Names<Design["morph"]> = {
   all: t("Everywhere"),
@@ -108,6 +109,14 @@ export const TEXTURE: Names<Design["texture"]> = {
   unheard: t("Hears nothing"),
   unsaid: t("Says nothing"),
   drawn: t("My own"),
+  hug: t("Holds a heart"),
+  cheer: t("Cheers"),
+  hearts: t("Hearts"),
+  paws: t("Paws"),
+  mushrooms: t("Mushrooms"),
+  moons: t("Moon and stars"),
+  twigs: t("Twigs"),
+  grain: t("Wood grain"),
 };
 export const LEANING: Names<Design["leaning"]> = {
   none: t("Upright"),
@@ -149,6 +158,7 @@ export const LEGS: Names<Design["legs"]> = {
   none: t("None"),
   straight: t("Straight"),
   splayed: t("Splayed"),
+  feet: t("Little feet"),
 };
 export const USE: Names<Design["use"]> = {
   stand: t("Standing"),

@@ -12,7 +12,8 @@
       "heart",
       "drop",
       "lens",
-      "pebble"
+      "pebble",
+      "box"
     ],
     "morph": [
       "all",
@@ -83,7 +84,15 @@
       "unseen",
       "unheard",
       "unsaid",
-      "drawn"
+      "drawn",
+      "hug",
+      "cheer",
+      "hearts",
+      "paws",
+      "mushrooms",
+      "moons",
+      "twigs",
+      "grain"
     ],
     "water": [
       "none",
@@ -124,7 +133,8 @@
     "legs": [
       "none",
       "straight",
-      "splayed"
+      "splayed",
+      "feet"
     ],
     "use": [
       "stand",

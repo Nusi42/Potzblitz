@@ -56,6 +56,40 @@ function face(parts: (x: number, y: number) => number): Pattern {
 }
 const cheeks = (x: number, y: number) => 0.5 * oval(Math.abs(x) - 1.15, y + 0.25, 0.22, 0.16);
 
+const dome = (x: number, y: number) => Math.sqrt(Math.max(0, 1 - x * x - y * y));
+/** A heart about 2 wide and high around 0, 0, highest in its middle. */
+const heartAt = (x: number, y: number) =>
+  Math.max(0, 1 - x * x - (1.15 * y + 0.1 - 0.75 * Math.sqrt(Math.abs(x))) ** 2);
+/** A round arm by way of an elbow, with a hand at its end. */
+function limb(x: number, y: number, a: number[], b: number[], c: number[], thick: number): number {
+  const along = ([x0 = 0, y0 = 0]: number[], [x1 = 0, y1 = 0]: number[]) => {
+    const [dx, dy] = [x1 - x0, y1 - y0];
+    const t = clamp(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy));
+    return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
+  };
+  const near = Math.min(along(a, b), along(b, c)) / thick;
+  const hand = Math.hypot(x - (c[0] ?? 0), y - (c[1] ?? 0)) / (1.25 * thick);
+  // Its edge rises by a slope, which a mesh follows without teeth.
+  return Math.max(0, 1 - Math.min(near, hand) ** 2) ** 0.8;
+}
+/** A small happy face, flatter than what is in front of it. */
+const small = (x: number, y: number) =>
+  0.5 *
+  clamp(
+    oval(Math.abs(x) - 0.42, y - 0.2, 0.13, 0.17) +
+      arc(x, y + 0.06, 0.24, 0.07, 1) +
+      0.5 * oval(Math.abs(x) - 0.78, y - 0.02, 0.15, 0.11),
+  );
+/** The same small shape in every place, as wide as it is high, and which row it is in. */
+const motif =
+  (shape: (x: number, y: number, row: number) => number): Pattern =>
+  (a, v, d) => {
+    const [x, y, row] = staggered(a, v, d);
+    const [wide, high] = [(Math.PI * d.diameter) / d.count, d.height / d.rows];
+    const least = Math.min(wide, high);
+    return clamp(shape((x * wide) / least, (y * high) / least, row));
+  };
+
 export const PATTERNS: Record<Design["texture"], Pattern> = {
   none: () => 0,
   ribs: (a, _, d) => Math.sqrt(wave(a * d.count)),
@@ -356,6 +390,60 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     ),
   ),
   drawn: (a, v, d) => inkAt(d, a, v),
+  hug: face((x, y) => {
+    // Both arms hold a heart in front of the belly.
+    const s = Math.abs(x);
+    const heart = heartAt(x / 0.62, (y + 0.78) / 0.62);
+    const arm = limb(s, y, [1.5, -0.3], [1.15, -0.95], [0.5, -0.92], 0.19);
+    return Math.max(small(x, y - 0.3), 0.5 * step(0, 0.3, heart) + 0.3 * heart, arm);
+  }),
+  cheer: face((x, y) => {
+    const arm = limb(Math.abs(x), y, [1.3, -0.75], [1.65, -0.25], [1.6, 0.5], 0.19);
+    return Math.max(small(x, y - 0.1), arm);
+  }),
+  hearts: motif((x, y) => step(0, 0.35, heartAt(x / 0.42, y / 0.42))),
+  paws: motif((x, y) => {
+    const s = Math.abs(x);
+    return Math.max(
+      dome(x / 0.21, (y + 0.13) / 0.17),
+      dome((s - 0.1) / 0.075, (y - 0.24) / 0.1),
+      dome((s - 0.27) / 0.075, (y - 0.09) / 0.1),
+    );
+  }),
+  mushrooms: motif((x, y) => {
+    const cap = y > -0.02 ? dome(x / 0.36, (y + 0.02) / 0.36) : 0;
+    const dots = Math.max(
+      dome((x + 0.14) / 0.07, (y - 0.09) / 0.07),
+      dome((x - 0.15) / 0.06, (y - 0.08) / 0.06),
+      dome((x - 0.02) / 0.075, (y - 0.21) / 0.075),
+    );
+    const stem = y <= -0.02 ? dome(x / (0.11 - 0.12 * (y + 0.02)), (y + 0.02) / 0.4) : 0;
+    return Math.max(cap - 0.45 * dots, 0.6 * stem);
+  }),
+  moons: motif((x, y, row) => {
+    // A row of moons, a row of stars with four points.
+    if (row % 2)
+      return step(0, 0.12, 0.5 - Math.sqrt(Math.abs(x)) * 0.8 - Math.sqrt(Math.abs(y)) * 0.8);
+    return step(0.4, 0.34, Math.hypot(x, y)) * step(0.3, 0.36, Math.hypot(x - 0.15, y - 0.08));
+  }),
+  twigs: (a, v, d) => {
+    // Layers of thin sticks at angles of their own, each now above, now below the others.
+    let most = 0;
+    const lean = Math.max(1, Math.round(d.count / 4));
+    for (const [k, slope] of [0, lean, -lean, 2 * lean, -2 * lean].entries()) {
+      const bend = 1.6 * noise(a * 5, v * 3, 5, d.seed + k);
+      const y = fract(v * d.rows + slope * a + bend) * 2 - 1;
+      const high = noise(a * d.count, v * d.rows, d.count, d.seed + 11 * k + 5);
+      most = Math.max(most, Math.sqrt(1 - y * y) * (0.15 + 0.85 * high));
+    }
+    return clamp(most);
+  },
+  grain: (a, v, d) => {
+    // Rings of a tree cut lengthwise: long lines that part around knots.
+    const n = Math.max(1, Math.round(d.count / 5));
+    const field = a * d.count + 5 * noise(a * n, (v * d.rows) / 4, n, d.seed);
+    return 0.85 * Math.sqrt(wave(field)) + 0.15 * noise(a * 90, v * 12, 90, d.seed + 3);
+  },
 };
 
 const hill = (x: number, y: number, w: number, h: number) =>
