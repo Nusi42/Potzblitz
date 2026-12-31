@@ -190,5 +190,6 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Тривимірний вигляд. Тягніть, щоб повернути, прокручуйте, щоб змінити масштаб, тягніть правою кнопкою, щоб зсунути; стрілки, плюс і мінус теж працюють.",
   "Cut open": "У розрізі",
   "Takes the front half away, to look inside": "Прибирає передню половину, щоб зазирнути всередину",
-  "On the print bed nothing is cut open.": "На столі принтера нічого не розрізається."
+  "On the print bed nothing is cut open.": "На столі принтера нічого не розрізається.",
+  "on {0} print beds": "на {0} друкарських столах"
 }

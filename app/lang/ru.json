@@ -190,5 +190,6 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-вид. Тяните, чтобы повернуть, прокручивайте, чтобы изменить масштаб, тяните правой кнопкой, чтобы сдвинуть; стрелки, плюс и минус тоже работают.",
   "Cut open": "В разрезе",
   "Takes the front half away, to look inside": "Убирает переднюю половину, чтобы заглянуть внутрь",
-  "On the print bed nothing is cut open.": "На столе принтера ничего не разрезается."
+  "On the print bed nothing is cut open.": "На столе принтера ничего не разрезается.",
+  "on {0} print beds": "на {0} печатных столах"
 }

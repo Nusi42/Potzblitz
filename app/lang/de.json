@@ -190,5 +190,6 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-Ansicht. Ziehen dreht, Scrollen zoomt, Ziehen mit der rechten Taste verschiebt; Pfeiltasten, Plus und Minus gehen auch.",
   "Cut open": "Aufgeschnitten",
   "Takes the front half away, to look inside": "Nimmt die vordere Hälfte weg, um hineinzusehen",
-  "On the print bed nothing is cut open.": "Auf dem Druckbett wird nichts aufgeschnitten."
+  "On the print bed nothing is cut open.": "Auf dem Druckbett wird nichts aufgeschnitten.",
+  "on {0} print beds": "auf {0} Druckbetten"
 }

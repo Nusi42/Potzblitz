@@ -2,7 +2,7 @@
 import type { PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { LIMITS, toDesign, type Design, type NumberKey } from "../engine/design.ts";
-import { fitsBed, FORMATS, type Format } from "../engine/files.ts";
+import { FORMATS, laidOut, type Format } from "../engine/files.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
@@ -621,9 +621,8 @@ const save3d = button(
       save3d.disabled = true;
       try {
         const design = state.now;
-        const { bedWidth } = bed();
         const name = fileName();
-        const file = await writer.ask({ do: "save", design, name, format, bedWidth });
+        const file = await writer.ask({ do: "save", design, name, format, bed: bed() });
         saveFile(file);
       } finally {
         save3d.disabled = false;
@@ -653,6 +652,7 @@ const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 function describe({ parts, holds, water, steep, problems }: Shaped): void {
   const [pot] = parts;
+  const { layout } = laidOut(parts, bed());
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
   const others = [...new Set(parts.map((p) => names.PART[p.name]))];
   box("facts").replaceChildren(
@@ -665,8 +665,19 @@ function describe({ parts, holds, water, steep, problems }: Shaped): void {
         ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
       ].join(" · "),
     ),
-    ...(parts.length > 1 ? [h("span", {}, others.join(", "))] : []),
-    ...(parts.every((p) => fitsBed(p, bed()))
+    ...(parts.length > 1
+      ? [
+          h(
+            "span",
+            {},
+            [
+              others.join(", "),
+              ...(layout.plates > 1 ? [t("on {0} print beds", layout.plates)] : []),
+            ].join(" · "),
+          ),
+        ]
+      : []),
+    ...(layout.tooLarge.length === 0
       ? []
       : [
           h(
@@ -718,12 +729,13 @@ function cutOpen(): void {
 }
 const look = () => {
   if (!built || !viewer) return;
-  const { bedWidth, bedDepth } = bed();
-  viewer.show(arranged(built.parts, view, bedWidth), {
+  const { solids, beds } = arranged(built.parts, view, bed());
+  viewer.show(solids, {
     square: 10,
     layer: LAYER,
-    bed: view === "parts" ? [bedWidth, bedDepth] : undefined,
-    measured: "all",
+    beds,
+    // On a bed those of all together say nothing.
+    measured: view === "parts" ? "first" : "all",
   });
   cutOpen();
 };

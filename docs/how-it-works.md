@@ -86,8 +86,8 @@ catalogue. Of up to twelve such mixes it takes the first that hardly leans out, 
 
 `engine/files.ts` writes one 3MF: the pot with what has a colour of its own is one object, every
 other part another one beside it. Filament 1 is the pot's, each further colour has the next one.
-The parts lie in rows as wide as the bed; a slicer arranges them on its plates. As
-STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
+The parts lie on as few beds of the chosen printer as they need (`kit/print/plates.ts`), and each
+bed is a 3MF of its own, several in a ZIP. As STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
 object.
 
 Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
@@ -98,9 +98,8 @@ slicers have not been tried yet.**
 The printer and its bed (`app/bed.ts`) belong to the user, not to a design: they are kept apart
 from it, and lie in the menu. The page warns when a part does not fit on the bed.
 
-`app/arranged.ts` places the parts for the view: put together, or on the bed in the same rows as
-in the 3MF (`onBed`). They are not spread over several plates yet; parts that need more than one
-are drawn beyond its rim. The worker gives the corners of each part their light (`forView`), which
+`app/arranged.ts` places the parts for the view: put together, or on the print beds, in
+the same places as in the 3MF (`laidOut`). The worker gives the corners of each part their light (`forView`), which
 splits them at the edges: files are built anew. The view draws layers of 0.2 mm, upright as they are
 printed, and lying in the dipstick, which is printed flat. **Cut open** takes the front half away;
 not on the print bed, and not in vase mode, whose solid has no hollow until the slicer makes one.

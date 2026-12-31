@@ -208,6 +208,18 @@ test("a part too large for the chosen printer is told", async ({ page }) => {
   await expect(facts(page)).toContainText("larger than your print bed");
 });
 
+test("parts that need several print beds say so, and are saved as a file for each", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
+  await ready(page);
+  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export" }).click();
+  expect((await saved).suggestedFilename()).toMatch(/\.zip$/);
+});
+
 test("a design has a name, and its file too", async ({ page }) => {
   await open(page);
   await page.getByRole("textbox", { name: "File name" }).fill("Basil: 1/2");
@@ -252,7 +264,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.3mf");
+  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.zip");
   // Every picture is drawn in the end.
   await expect
     .poll(

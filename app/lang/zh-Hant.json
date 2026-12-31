@@ -190,5 +190,6 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D 檢視。拖曳可旋轉，滾輪可縮放，按住右鍵拖曳可平移；也可使用方向鍵和加減鍵。",
   "Cut open": "剖開",
   "Takes the front half away, to look inside": "移除前半部分，以便查看內部",
-  "On the print bed nothing is cut open.": "在列印床上不顯示剖面。"
+  "On the print bed nothing is cut open.": "在列印床上不顯示剖面。",
+  "on {0} print beds": "分佈在 {0} 個列印床上"
 }

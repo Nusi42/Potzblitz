@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { toDesign } from "../engine/design.ts";
-import { fileOf } from "../engine/files.ts";
+import { fileOf, laidOut } from "../engine/files.ts";
 import { freshKernel } from "../engine/testing.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 import { unzip } from "../kit/print/zip.ts";
@@ -15,6 +15,7 @@ const pixels: Pixels = {
     i % 40 < 20 ? [210, 30, 30, 255] : [20, 40, 200, 255],
   ).flat(),
 };
+const bed = (side: number) => ({ bedWidth: side, bedDepth: side });
 const plain = toDesign({ diameter: 70, height: 80 });
 const design = toDesign({
   ...plain,
@@ -35,7 +36,8 @@ const attributes = (text: string) =>
 test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   const { parts, problems } = build(await freshKernel(), design, 3, pixels);
   assert.deepEqual(problems, []);
-  const file = await fileOf("3mf", "Test", parts, 220);
+  // Large enough for all of them.
+  const file = await fileOf("3mf", "Test", parts, bed(400));
   assert.equal(file.name, "Test.3mf");
   const files = await unzip(file.bytes);
   const read = (name: string) => new TextDecoder().decode(files.get(name) ?? assert.fail(name));
@@ -56,9 +58,11 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   })) as { id: string; name: string; pindex: string; corners: [number, number][] }[];
   assert.equal(objects.length, parts.length);
   const settings = read("Metadata/model_settings.config");
-  for (const [i, o] of objects.entries()) {
-    const part = parts[i] ?? assert.fail();
-    assert.equal(o.name, part.colour ? `${part.name} ${part.colour}` : part.name);
+  // The largest thing comes first, so they are found by name.
+  const nameOf = (p: (typeof parts)[number]) => (p.colour ? `${p.name} ${p.colour}` : p.name);
+  assert.deepEqual(objects.map((o) => o.name).sort(), parts.map(nameOf).sort());
+  for (const o of objects) {
+    const part = parts.find((p) => nameOf(p) === o.name) ?? assert.fail();
     const colour = part.inPot ? (part.colour ?? "#f4efe6") : "#e8743b";
     assert.equal(colours[Number(o.pindex)], colour.toUpperCase());
     if (part.inPot)
@@ -77,11 +81,12 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   );
   const places = [...xml.matchAll(/<item ([^>]+)>/g)].map((m) => {
     const { objectid = "", transform = "" } = attributes(m[1] ?? "");
-    const [dx = 0, dy = 0] = transform.split(" ").slice(9).map(Number);
+    const [a = 0, b = 0, , c = 0, d = 0, , , , , dx = 0, dy = 0] = transform.split(" ").map(Number);
     const ids = inside.get(objectid) ?? [objectid];
     const box = [Infinity, Infinity, -Infinity, -Infinity];
     for (const o of objects.filter((o) => ids.includes(o.id)))
-      for (const [x, y] of o.corners) {
+      for (const [u, v] of o.corners) {
+        const [x, y] = [a * u + c * v, b * u + d * v];
         box[0] = Math.min(box[0] ?? 0, x + dx);
         box[1] = Math.min(box[1] ?? 0, y + dy);
         box[2] = Math.max(box[2] ?? 0, x + dx);
@@ -97,12 +102,27 @@ test("a 3MF holds pot and picture as one, the rest beside it", async () => {
   }
 });
 
+test("parts that need several print beds come as a file for each", async () => {
+  const { parts } = build(await freshKernel(), design, 3, pixels);
+  const side = Math.max(...parts.flatMap((p) => p.size.slice(0, 2))) + 10;
+  const { groups, layout } = laidOut(parts, bed(side));
+  assert.ok(layout.plates > 1);
+  assert.deepEqual(layout.tooLarge, []);
+  assert.equal(layout.items.length, groups.length);
+  const all = await fileOf("3mf", "Test", parts, bed(side));
+  assert.equal(all.name, "Test.zip");
+  assert.deepEqual(
+    [...(await unzip(all.bytes)).keys()],
+    Array.from({ length: layout.plates }, (_, i) => `Test-plate-${i + 1}.3mf`),
+  );
+});
+
 test("STL files come alone, or as a ZIP with a name for each part", async () => {
   const k = await freshKernel();
-  const one = await fileOf("stl", "Test", build(k, plain, 3).parts, 220);
+  const one = await fileOf("stl", "Test", build(k, plain, 3).parts, bed(220));
   assert.equal(one.name, "Test.stl");
   const { parts } = build(k, design, 3, pixels);
-  const all = await fileOf("stl", "Test", parts, 220);
+  const all = await fileOf("stl", "Test", parts, bed(220));
   assert.equal(all.name, "Test.zip");
   const names = [...(await unzip(all.bytes)).keys()];
   assert.equal(new Set(names).size, parts.length);

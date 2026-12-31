@@ -1,7 +1,8 @@
 // The files the parts are saved as.
+import { layOut, type Footprint, type Layout } from "../kit/print/plates.ts";
 import type { Bed } from "../kit/print/printers.ts";
 import { writeStl } from "../kit/print/stl.ts";
-import { write3mf, type Item, type Thing } from "../kit/print/threemf.ts";
+import { write3mf, type Thing } from "../kit/print/threemf.ts";
 import { zip, type ZipEntry } from "../kit/print/zip.ts";
 import type { Part } from "./build.ts";
 
@@ -12,16 +13,10 @@ export type Format = (typeof FORMATS)[number];
 const POT = "#e8743b";
 /** Of a part that has a colour of its own, but no particular one. */
 export const OWN = "#f4efe6";
-/** Between things on the plate, in mm. */
-const GAP = 5;
-
-/** Whether it can lie on the bed, straight or turned by a quarter. */
-export const fitsBed = ({ size: [w, d] }: Pick<Part, "size">, { bedWidth, bedDepth }: Bed) =>
-  (w <= bedWidth && d <= bedDepth) || (w <= bedDepth && d <= bedWidth);
-
+type Flat = Pick<Part, "inPot" | "positions">;
 /** Each part that is printed by itself, with those that lie in it. */
-function together(parts: readonly Part[]): Part[][] {
-  const out: Part[][] = [];
+function together<P extends Flat>(parts: readonly P[]): P[][] {
+  const out: P[][] = [];
   for (const p of parts) {
     const host = out.at(-1);
     if (p.inPot && host) host.push(p);
@@ -30,53 +25,34 @@ function together(parts: readonly Part[]): Part[][] {
   return out;
 }
 
-/** Where it begins and ends: from the left and from the front. */
-function ends(group: readonly Part[]) {
-  const e = { left: Infinity, right: -Infinity, front: Infinity, back: -Infinity };
+/** What it covers, seen from above. */
+function ends(group: readonly Flat[]): Footprint {
+  let [left, right, front, back] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const { positions: p } of group)
     for (let i = 0; i < p.length; i += 3) {
       const [x = 0, y = 0] = [p[i], p[i + 1]];
-      e.left = Math.min(e.left, x);
-      e.right = Math.max(e.right, x);
-      e.front = Math.min(e.front, y);
-      e.back = Math.max(e.back, y);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      front = Math.min(front, y);
+      back = Math.max(back, y);
     }
-  return e;
+  return { low: [left, front], high: [right, back] };
 }
 
-/** Side by side in rows as wide as the bed, the pot first. */
-function laidOut(groups: readonly Part[][], wide: number): Item[] {
-  let [x, y, deep] = [0, 0, 0];
-  return groups.map((group, thing) => {
-    const { left, right, front, back } = ends(group);
-    if (x > 0 && x + right - left > wide) [x, y, deep] = [0, y + deep + GAP, 0];
-    const item = { thing, turned: false, x: x - left, y: y - front };
-    x += right - left + GAP;
-    deep = Math.max(deep, back - front);
-    return item;
-  });
-}
-
-/** How far to move each part to where it lies on the bed, all of them around its middle. */
-export function onBed(parts: readonly Part[], bedWidth: number): [x: number, y: number][] {
+/** The print beds the parts lie on, those of a pot and what lies in it as one thing. */
+export function laidOut<P extends Flat>(
+  parts: readonly P[],
+  bed: Bed,
+): { groups: P[][]; layout: Layout } {
   const groups = together(parts);
-  const places = laidOut(groups, bedWidth).map(({ x, y }, i) => ({
-    x,
-    y,
-    ...ends(groups[i] ?? []),
-  }));
-  const right = Math.max(...places.map((p) => p.x + p.right));
-  const back = Math.max(...places.map((p) => p.y + p.back));
-  return groups.flatMap((group, i) => {
-    const { x = 0, y = 0 } = places[i] ?? {};
-    return group.map((): [number, number] => [x - right / 2, y - back / 2]);
-  });
+  const layout = layOut(groups.map(ends), bed);
+  return { groups, layout };
 }
 
-/** One file for all parts, with a filament for each colour. */
-async function as3mf(name: string, parts: readonly Part[], bedWidth: number): Promise<ZipEntry> {
+/** One file for each print bed, with a filament for each colour; several in a ZIP. */
+async function as3mf(name: string, parts: readonly Part[], bed: Bed): Promise<ZipEntry> {
   const colours = [...new Set(parts.filter((p) => p.inPot).map((p) => p.colour ?? OWN))];
-  const groups = together(parts);
+  const { groups, layout } = laidOut(parts, bed);
   const things = groups.map((group): Thing => ({
     name: group[0]?.name ?? "",
     bodies: group.map((p) => ({
@@ -92,15 +68,16 @@ async function as3mf(name: string, parts: readonly Part[], bedWidth: number): Pr
     name: `Filament ${i + 1}`,
     colour,
   }));
-  const bytes = await write3mf({
-    program: "Potzblitz",
-    title: name,
-    filaments,
-    things,
-    items: laidOut(groups, bedWidth),
-    changes: [],
-  });
-  return { name: `${name}.3mf`, bytes };
+  const files = await Promise.all(
+    Array.from({ length: layout.plates }, async (_, plate) => {
+      const title = layout.plates > 1 ? `${name}-plate-${plate + 1}` : name;
+      const items = layout.items.filter((item) => item.plate === plate);
+      const all = { program: "Potzblitz", title, filaments, things, items, changes: [] };
+      return { name: `${title}.3mf`, bytes: await write3mf(all) };
+    }),
+  );
+  const [only] = files;
+  return files.length === 1 && only ? only : { name: `${name}.zip`, bytes: await zip(files) };
 }
 
 /** An STL for each part, several in a ZIP. */
@@ -124,5 +101,5 @@ export const fileOf = (
   format: Format,
   name: string,
   parts: readonly Part[],
-  bedWidth: number,
-): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bedWidth) : asStl(name, parts));
+  bed: Bed,
+): Promise<ZipEntry> => (format === "3mf" ? as3mf(name, parts, bed) : asStl(name, parts));

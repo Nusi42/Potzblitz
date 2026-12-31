@@ -1,50 +1,70 @@
 // The ways to look at the parts: put together, as they lie on the print bed, or the pot alone.
 import type { Part, PartName } from "../engine/build.ts";
-import { onBed, OWN } from "../engine/files.ts";
-import { rounded } from "../kit/view/ready.ts";
+import { laidOut, OWN } from "../engine/files.ts";
+import { bedsOf, stand } from "../kit/print/plates.ts";
+import type { Bed } from "../kit/print/printers.ts";
+import type { Triangles } from "../kit/print/stl.ts";
+import { moved, rounded, type Ready } from "../kit/view/ready.ts";
 import type { Shown } from "../kit/view/solids.ts";
 
 export const VIEWS = ["together", "parts", "pot"] as const;
 export type View = (typeof VIEWS)[number];
 
-type Rounded = ReturnType<typeof rounded>;
 /** A part with what the view needs of it; its corners are split, so it is not for a file. */
-export type Seen = Omit<Part, "fits"> &
-  Rounded & { fits: readonly [number, number, number] | Rounded };
+export type Seen = Omit<Part, "fits"> & Ready & { fits: readonly [number, number, number] | Ready };
 
+// A pattern has so many edges that they would hide it.
+const ready = (solid: Triangles): Ready => ({ ...rounded(solid), edges: new Float32Array() });
 /** Takes a while: for the worker. */
 export const forView = (part: Part): Seen => ({
   ...part,
-  ...rounded(part),
-  fits: "positions" in part.fits ? rounded(part.fits) : part.fits,
+  ...ready(part),
+  fits: "positions" in part.fits ? ready(part.fits) : part.fits,
 });
 
 /** Where the layers of a part went that is not put in the way it was printed. */
 const GREW: { [name in PartName]?: Shown["grew"] } = { cup: [0, 0, -1], dipstick: [0, -1, 0] };
-const NO_EDGES = new Float32Array();
-const look = (part: Seen) => ({
+const shownAs = (part: Seen, { positions, triangles, ups, edges }: Ready): Shown => ({
+  positions,
+  triangles,
+  ups,
+  edges,
   colour: part.inPot ? (part.colour ?? OWN) : "--part",
-  // A pattern has so many edges that they would hide it.
-  edges: NO_EDGES,
 });
-const moved = (part: Seen, by: readonly number[]): Shown => ({
-  positions: part.positions.map((v, i) => v + (by[i % 3] ?? 0)),
-  triangles: part.triangles,
-  ups: part.ups,
-  ...look(part),
-});
+const by = ([x, y, z]: readonly [number, number, number]) => [
+  ...[1, 0, 0, 0],
+  ...[0, 1, 0, 0],
+  ...[0, 0, 1, 0],
+  ...[x, y, z, 1],
+];
 
-export function arranged(parts: readonly Seen[], view: View, bedWidth: number): Shown[] {
-  if (view === "together")
-    return parts.map((part) => {
-      if (!("positions" in part.fits)) return moved(part, part.fits);
+/** The parts in their own order, and the print beds they lie on, if any. */
+export function arranged(
+  parts: readonly Seen[],
+  view: View,
+  bed: Bed,
+): { solids: Shown[]; beds: ReturnType<typeof bedsOf> } {
+  if (view === "together") {
+    const solids = parts.map((part) => {
+      if (!("positions" in part.fits)) return shownAs(part, moved<Ready>(part, by(part.fits)));
       const grew = GREW[part.name];
-      return { ...part.fits, ...look(part), ...(grew ? { grew } : {}) };
+      return { ...shownAs(part, part.fits), ...(grew ? { grew } : {}) };
     });
+    return { solids, beds: [] };
+  }
   if (view === "parts") {
-    const places = onBed(parts, bedWidth);
-    return parts.map((part, i) => moved(part, places[i] ?? []));
+    const { groups, layout } = laidOut(parts, bed);
+    const beds = bedsOf(layout);
+    const solids = groups.flatMap((group, thing) => {
+      const item = layout.items.find((i) => i.thing === thing);
+      const on = beds[item?.plate ?? 0];
+      if (!item || !on) return [];
+      const place = stand(item, on);
+      return group.map((part) => shownAs(part, moved<Ready>(part, place)));
+    });
+    return { solids, beds };
   }
   const next = parts.findIndex((p, i) => i > 0 && !p.inPot);
-  return parts.slice(0, next > 0 ? next : undefined).map((part) => moved(part, []));
+  const pot = parts.slice(0, next > 0 ? next : undefined);
+  return { solids: pot.map((part) => shownAs(part, part)), beds: [] };
 }

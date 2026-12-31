@@ -190,5 +190,6 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3B görünüm. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, taşımak için sağ tuşla sürükleyin; ok tuşları ile artı ve eksi de çalışır.",
   "Cut open": "Kesit",
   "Takes the front half away, to look inside": "İçini göstermek için ön yarıyı kaldırır",
-  "On the print bed nothing is cut open.": "Baskı tablasında hiçbir şey kesilmez."
+  "On the print bed nothing is cut open.": "Baskı tablasında hiçbir şey kesilmez.",
+  "on {0} print beds": "{0} baskı tablasında"
 }

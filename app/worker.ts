@@ -9,12 +9,13 @@ import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
 import { loadKernel } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { messageOf } from "../kit/work/message.ts";
+import type { Bed } from "../kit/print/printers.ts";
 import type { ZipEntry } from "../kit/print/zip.ts";
 import { forView, type Seen } from "./arranged.ts";
 
 export type Request =
   | { do: "build"; design: Design }
-  | { do: "save"; design: Design; name: string; format: Format; bedWidth: number }
+  | { do: "save"; design: Design; name: string; format: Format; bed: Bed }
   | { do: "thumbs"; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 /** What was built, its parts as the view needs them. */
@@ -51,7 +52,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
     }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      return fileOf(q.format, q.name, parts, q.bedWidth);
+      return fileOf(q.format, q.name, parts, q.bed);
     }
     case "thumbs":
       return Promise.all(CATALOGUE.slice(q.from, q.to).map(({ design }) => pictured(design)));
