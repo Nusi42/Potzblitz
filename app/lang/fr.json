@@ -190,6 +190,5 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vue 3D. Faites glisser pour tourner, utilisez la molette pour zoomer, faites glisser avec le bouton droit pour déplacer ; les flèches et les touches plus et moins fonctionnent aussi.",
   "Cut open": "En coupe",
   "Takes the front half away, to look inside": "Retire la moitié avant pour voir l'intérieur",
-  "On the print bed nothing is cut open.": "Sur le plateau d'impression, rien n'est coupé.",
-  "on {0} print beds": "sur {0} plateaux d’impression"
+  "On the print bed nothing is cut open.": "Sur le plateau d'impression, rien n'est coupé."
 }

@@ -157,6 +157,10 @@
 
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 760px) {
+  /* More room for the pot. */
+  #facts {
+    font-size: 12px;
+  }
   /* The buttons to look from may take two columns. */
   #views {
     max-width: calc(100% - 116px);

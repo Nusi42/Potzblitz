@@ -190,6 +190,5 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Tampilan 3D. Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser; tombol panah, plus, dan minus juga bisa dipakai.",
   "Cut open": "Terpotong",
   "Takes the front half away, to look inside": "Menghilangkan separuh bagian depan untuk melihat ke dalam",
-  "On the print bed nothing is cut open.": "Di alas cetak tidak ada yang dipotong.",
-  "on {0} print beds": "di {0} alas cetak"
+  "On the print bed nothing is cut open.": "Di alas cetak tidak ada yang dipotong."
 }

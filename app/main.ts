@@ -18,7 +18,9 @@ import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
+import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
+import { estimate } from "../kit/print/estimate.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -172,6 +174,14 @@ aboutBox(about, {
   ],
   close: t("Close"),
 });
+/** What 1 kg of filament costs belongs to the user, as the printer does. */
+let price = priceOf(kept("Potzblitz.price"));
+const priced = priceField(t, (to) => {
+  price = to;
+  keep("Potzblitz.price", String(to));
+  if (built) describe(built);
+});
+priced.show(price);
 /** The rows of the printer and its bed, in the menu. */
 const printers = printerList(t, (name) => {
   choosePrinter(name);
@@ -198,6 +208,7 @@ const printing = h(
   ),
   side("bedWidth", t("Print bed width")),
   side("bedDepth", t("Print bed depth")),
+  priced.element,
 );
 /** Says which printer it is for, and leads to it in the menu. */
 const toPrinter = button(
@@ -650,7 +661,7 @@ document.querySelector(".export")?.append(workName, formats, save3d);
 /** Litres from one on, else ml. */
 const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
-function describe({ parts, holds, water, steep, problems }: Shaped): void {
+function describe({ parts, holds, water, steep, problems, printed }: Shaped): void {
   const [pot] = parts;
   const { layout } = laidOut(parts, bed());
   const size = pot ? `${pot.size.map((v) => Number(v.toFixed(1))).join(" × ")}\u00a0mm` : "";
@@ -666,17 +677,9 @@ function describe({ parts, holds, water, steep, problems }: Shaped): void {
       ].join(" · "),
     ),
     ...(parts.length > 1
-      ? [
-          h(
-            "span",
-            {},
-            [
-              others.join(", "),
-              ...(layout.plates > 1 ? [t("on {0} print beds", layout.plates)] : []),
-            ].join(" · "),
-          ),
-        ]
+      ? [h("span", {}, [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · "))]
       : []),
+    h("span", { id: "taken" }, takenText(estimate(printed, layout.plates), price, t)),
     ...(layout.tooLarge.length === 0
       ? []
       : [

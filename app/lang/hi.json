@@ -190,6 +190,5 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D दृश्य। घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें, खिसकाने के लिए दायाँ बटन दबाकर खींचें; तीर वाली कुंजियाँ, प्लस और माइनस भी काम करते हैं।",
   "Cut open": "काटकर देखें",
   "Takes the front half away, to look inside": "अंदर देखने के लिए आगे का आधा हिस्सा हटाता है",
-  "On the print bed nothing is cut open.": "प्रिंट बेड पर कुछ भी काटकर नहीं दिखाया जाता।",
-  "on {0} print beds": "{0} प्रिंट बेड पर"
+  "On the print bed nothing is cut open.": "प्रिंट बेड पर कुछ भी काटकर नहीं दिखाया जाता।"
 }

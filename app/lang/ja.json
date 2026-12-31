@@ -190,6 +190,5 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D表示。ドラッグで回転、スクロールで拡大・縮小、右ドラッグで移動します。矢印キーとプラス・マイナスキーも使えます。",
   "Cut open": "断面",
   "Takes the front half away, to look inside": "手前半分を取り除いて中を見せます",
-  "On the print bed nothing is cut open.": "プリントベッドでは断面を表示しません。",
-  "on {0} print beds": "プリントベッド {0} 枚分"
+  "On the print bed nothing is cut open.": "プリントベッドでは断面を表示しません。"
 }

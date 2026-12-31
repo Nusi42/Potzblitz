@@ -220,6 +220,20 @@ test("parts that need several print beds say so, and are saved as a file for eac
   expect((await saved).suggestedFilename()).toMatch(/\.zip$/);
 });
 
+test("weight and time are told, and the cost once the price is known", async ({ page }) => {
+  await open(page);
+  const taken = page.locator("#taken");
+  await expect(taken).toHaveText(/^About \d+ g PLA, (\d+ h )?\d+ min to print$/);
+  await page.getByRole("button", { name: "Menu" }).click();
+  const price = page.getByRole("textbox", { name: "Filament: price per kg" });
+  await price.fill("19,90");
+  await price.press("Tab");
+  await expect(taken).toHaveText(/, filament for \d+\.\d\d$/);
+  const before = await taken.textContent();
+  await page.reload();
+  await expect(taken).toHaveText(before ?? "");
+});
+
 test("a design has a name, and its file too", async ({ page }) => {
   await open(page);
   await page.getByRole("textbox", { name: "File name" }).fill("Basil: 1/2");

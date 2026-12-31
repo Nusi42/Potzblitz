@@ -190,6 +190,5 @@
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Widok 3D. Przeciągnij, aby obrócić, przewiń, aby przybliżyć lub oddalić, przeciągnij prawym przyciskiem, aby przesunąć; działają też strzałki oraz plus i minus.",
   "Cut open": "W przekroju",
   "Takes the front half away, to look inside": "Usuwa przednią połowę, aby zajrzeć do środka",
-  "On the print bed nothing is cut open.": "Na stole drukarki nic nie jest przecinane.",
-  "on {0} print beds": "na {0} stołach drukarki"
+  "On the print bed nothing is cut open.": "Na stole drukarki nic nie jest przecinane."
 }

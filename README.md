@@ -23,6 +23,8 @@ Patterns, sections, rims and openings are chosen from pictures of your own pot w
 The view shows the parts as they come off the printer, with their layers: put together, cut open or
 on the print bed, with their sizes beside them. A button shows them plainly instead. A click on
 a part leads to its settings. Choose your printer in the menu, and the page warns when a part is too large for its bed.
+Weight, print time and cost are told
+roughly before you slice; the price of your filament goes into the menu.
 Export gives a 3MF for each print bed, with a filament for each colour, or STL files. The parts have not been tried in print
 yet: test a small one, and fill it with water before you trust it with your furniture.
 
