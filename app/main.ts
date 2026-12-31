@@ -27,6 +27,7 @@ import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { onBeds, priceField, priceOf, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentList } from "../kit/ui/filaments.ts";
+import { Inset } from "../kit/ui/inset.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
 import { estimated } from "../engine/takes.ts";
 import { SolidsView } from "../kit/view/solids.ts";
@@ -37,6 +38,7 @@ import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
 import { bed, BED_LIMITS, changeBed, choosePrinter, printer } from "./bed.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
+import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
@@ -251,14 +253,22 @@ const tools = headTools(box("tools"), dress, {
   say: toast,
 });
 
+/** Has a drawing of what it does shown while it is used. */
+const drawn = (key: FigureKey, row: HTMLElement): HTMLElement => {
+  row.dataset.key = key;
+  return row;
+};
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
-  rows.number(
-    label,
-    () => state.now[key],
-    (v) => {
-      state.change({ [key]: v });
-    },
-    { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
+  drawn(
+    key,
+    rows.number(
+      label,
+      () => state.now[key],
+      (v) => {
+        state.change({ [key]: v });
+      },
+      { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
+    ),
   );
 type Choice = "morph" | "water" | "use" | "legs";
 const list = <K extends Choice>(
@@ -354,13 +364,16 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   const mark = () => state.now[which];
   const when = () => mark().what.trim() !== "";
   const number = (key: MarkNumber, label: string, o: Partial<NumberRow> = {}) =>
-    rows.number(
-      label,
-      () => mark()[key],
-      (v) => {
-        set({ [key]: v });
-      },
-      { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
+    drawn(
+      `${which}.${key}`,
+      rows.number(
+        label,
+        () => mark()[key],
+        (v) => {
+          set({ [key]: v });
+        },
+        { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
+      ),
     );
   const own: HTMLElement[] = [];
   if (which === "picture") {
@@ -547,8 +560,8 @@ settings.append(
   ),
   group(
     { title: t("Shape"), storedAs: openAs("shape"), open: false },
-    rows.follows(outline.element, outline.show),
-    onOff("smooth", t("Curved outline")),
+    drawn("outline", rows.follows(outline.element, outline.show)),
+    drawn("smooth", onOff("smooth", t("Curved outline"))),
     tiles.row("section", t("From above"), names.SECTION),
     number("sides", t("Corners"), {
       ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
@@ -558,7 +571,7 @@ settings.append(
       unit: "%",
       ...only(shaped),
     }),
-    list("morph", t("Where"), names.MORPH, only(shaped)),
+    drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
     number("twist", t("Twist"), { unit: "°" }),
   ),
   group(
@@ -654,6 +667,15 @@ settings.append(
     }),
   ),
 );
+
+const figures = new Figures();
+/** What the setting in use does, over the view. */
+const inset = new Inset({
+  panel: settings,
+  view: box("stage"),
+  content: (row, first) => figures.of(row.dataset.key as FigureKey, state.now, first),
+});
+box("stage").append(inset.element);
 
 /** Where the settings of a part are; those of the pot are everywhere. */
 const settingsOf = (part: PartName): HTMLDetailsElement | undefined =>
@@ -852,6 +874,7 @@ function show(): void {
   });
   rows.sync(printing);
   tools.sync();
+  inset.show();
   if (workName.value !== state.now.name) workName.value = state.now.name;
   workName.placeholder = ownName();
   const wanted = JSON.stringify({ ...state.now, name: "", bed: bed() });

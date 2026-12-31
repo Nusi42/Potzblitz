@@ -420,6 +420,30 @@ test("a part is printed in the filament that is chosen for it", async ({ page })
   await expect(saucer.locator("option:checked")).toHaveText("Sky");
 });
 
+test("a drawing shows what a setting does, before and while it is changed", async ({ page }) => {
+  await open(page);
+  const drawing = page.locator("#inset");
+  await expect(drawing).toBeHidden();
+  // Pointing at it is enough.
+  await page.locator('[data-key="height"]').hover();
+  await expect(drawing).toContainText("125\u00a0mm");
+  await page.locator('[data-key="diameter"]').hover();
+  await expect(drawing).toContainText("135\u00a0mm");
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
+  await expect(drawing).toContainText("90\u00a0mm");
+  await page.keyboard.press("Escape");
+  await expect(drawing).toBeHidden();
+  // A shape is shown as it was and as it is.
+  await page.locator("summary", { hasText: /^Shape$/ }).click();
+  const twist = page.getByRole("textbox", { name: "Twist" });
+  await twist.focus();
+  await expect(drawing.locator("svg > g")).toHaveCount(1);
+  await twist.fill("-90");
+  await twist.press("Enter");
+  await expect(drawing.locator("svg > g")).toHaveCount(2);
+});
+
 test("a surprise keeps the watering, and is undone", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");

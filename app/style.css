@@ -3,6 +3,7 @@
 @import "../kit/ui/frame.css";
 @import "../kit/ui/layout.css";
 @import "../kit/ui/view.css";
+@import "../kit/ui/inset.css";
 
 #model {
   grid-area: 2 / 1;
@@ -16,6 +17,10 @@
   gap: 6px;
   /* Beside the buttons to look from. */
   max-width: calc(100% - 70px);
+}
+/* The other corners have buttons. */
+#inset {
+  align-self: end;
 }
 #cut[aria-pressed="true"] {
   border-color: var(--accent);

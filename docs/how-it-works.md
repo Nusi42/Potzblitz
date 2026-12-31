@@ -116,6 +116,9 @@ The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the p
 one of the values. They are drawn without a graphics card in a worker of their own, only while
 their group is open, and anew when the pot has changed.
 
+A setting that is used or pointed at shows a small drawing of what it does (`app/figures.ts`): a number
+is measured in the pot as it is, and what changes the shape is shown before and now.
+
 While a slider moves, the worker finishes what it does and then takes the newest design, so that
 the picture follows.
 
