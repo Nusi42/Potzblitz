@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Daha az seçin veya saksıyı genişletin.",
   "Make the pot larger.": "Saksıyı büyütün.",
   "Pull a dot to change the outline.": "Dış hattı değiştirmek için bir noktayı çekin.",
-  "Reservoir": "Su haznesi"
+  "Reservoir": "Su haznesi",
+  "An inner pot does not fit into this one.": "İçine bir iç saksı sığmıyor.",
+  "Choose another place, no openings, or a larger pot.": "Başka bir yer, açıklıksız ya da daha büyük bir saksı seçin.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Kabartma veya oyma, üzerinde bulunduğu duvarın filamentlerini alır.",
+  "In vase mode nothing holds it up. Its back stays flat.": "Vazo modunda onu tutan bir şey yoktur. Arkası düz kalır."
 }

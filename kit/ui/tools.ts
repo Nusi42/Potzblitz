@@ -123,7 +123,7 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
     openMenu(true);
     box.querySelector<HTMLElement>("#printer")?.focus();
   };
-  const hint = o.welcome && welcomeHint(t, o.welcome, toPrinter);
+  const hint = o.welcome && welcomeHint(t, o.welcome, { toPrinter, menu });
   openMenu(false);
   // Before the click arrives, so that a button elsewhere on the page can open the menu.
   document.addEventListener(
@@ -151,6 +151,8 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
       o.work.redo();
     },
   });
+  // What hangs on the button of the menu needs its rules.
+  into.classList.add("tools");
   into.append(
     undo,
     redo,

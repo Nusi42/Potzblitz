@@ -68,6 +68,12 @@ test("where no insert goes in, the pot comes alone and says why", async () => {
   );
 });
 
+test("an open pot without a reservoir says that its inner pot is missing", async () => {
+  const bottle = CATALOGUE.find((s) => s.name === "Pear Bottle")?.design ?? assert.fail();
+  const { problems } = build(await freshKernel(), { ...bottle, water: "none", open: "slots" }, 3);
+  assert.deepEqual(problems, ["An inner pot does not fit into this one."]);
+});
+
 test("a design from a file is always one that can be built", () => {
   assert.deepEqual(toDesign(undefined), DEFAULTS);
   assert.deepEqual(

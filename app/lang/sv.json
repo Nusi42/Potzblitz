@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Välj färre eller gör krukan bredare.",
   "Make the pot larger.": "Gör krukan större.",
   "Pull a dot to change the outline.": "Dra i en punkt för att ändra konturen.",
-  "Reservoir": "Vattenreservoar"
+  "Reservoir": "Vattenreservoar",
+  "An inner pot does not fit into this one.": "En innerkruka får inte plats.",
+  "Choose another place, no openings, or a larger pot.": "Välj en annan plats, inga öppningar eller en större kruka.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Upphöjd eller graverad har den samma filament som väggen den sitter på.",
+  "In vase mode nothing holds it up. Its back stays flat.": "I vasläge håller inget upp den. Baksidan förblir platt."
 }

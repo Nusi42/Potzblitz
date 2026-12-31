@@ -157,3 +157,43 @@ export function typing(
     });
   return (field) => field !== null && unfinished.has(field);
 }
+
+let pressed: { x: number; y: number } | undefined;
+let watched = false;
+const waiting = new Map<object, () => void>();
+/**
+ * Runs what moves the page once no click is on its way any more: a field that is left because
+ * something below it is pressed would otherwise push that away before the click arrives. Of
+ * what waits for the same `of` only the last runs.
+ */
+export function afterClick(of: object, run: () => void): void {
+  if (!watched) {
+    watched = true;
+    let timer = 0;
+    const flush = () => {
+      pressed = undefined;
+      const all = [...waiting.values()];
+      waiting.clear();
+      for (const each of all) each();
+    };
+    const on = (names: readonly string[], heard: (e: Event) => void) => {
+      for (const name of names) addEventListener(name, heard, { capture: true, passive: true });
+    };
+    on(["pointerdown", "mousedown"], (e) => {
+      clearTimeout(timer);
+      pressed = { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY };
+    });
+    // Behind the click, which follows at once.
+    on(["pointerup", "mouseup", "pointercancel", "contextmenu"], () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(flush);
+    });
+    // A pull is no click: what it changes is seen meanwhile.
+    on(["pointermove"], (e) => {
+      const { clientX: x, clientY: y } = e as MouseEvent;
+      if (pressed && Math.hypot(x - pressed.x, y - pressed.y) > 8) flush();
+    });
+  }
+  if (pressed) waiting.set(of, run);
+  else run();
+}

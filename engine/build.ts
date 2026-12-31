@@ -65,6 +65,12 @@ const INSERT = { wall: 1.6, floor: 2, below: 3 };
 const TUBE = { out: 8, in: 6.6 };
 /** The wall of the ring that the insert stands on, and the dipstick. */
 const RING = 2.4;
+/** Why `liner` finds no room. */
+const NO_INSERT = [
+  "An insert does not fit in front of a flat back.",
+  "The pot is too low for this much water.",
+  "The opening is too narrow for an insert.",
+];
 const STICK = { wide: 8, thick: 2.4 };
 /** The hole that a cup of soil hangs in, or the cords. */
 const CUP = { least: 5, most: 14, wall: 1.4, brim: 3 };
@@ -376,7 +382,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const low = seam ? seam.h + 1.5 * d.floor : d.floor;
       // Above the hidden tray the floor rises to the outside, as the seam below it does.
       const { plug, h } = seam ?? { plug: Infinity, h: 0 };
-      const { body, bottom } = liner(low, (z) => plug + z - h - 1.42 * d.floor - PLAY);
+      let lined: ReturnType<typeof liner>;
+      try {
+        lined = liner(low, (z) => plug + z - h - 1.42 * d.floor - PLAY);
+      } catch (e) {
+        if (!(e instanceof Error && NO_INSERT.includes(e.message))) throw e;
+        throw new Error("An inner pot does not fit into this one.", { cause: e });
+      }
+      const { body, bottom } = lined;
       add("inner", tray ? extras.drained(kernel, body, bottom - 4, -1, 9) : body, low);
     });
   return {

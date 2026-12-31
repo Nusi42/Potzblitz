@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "数を減らすか、鉢の幅を広げてください。",
   "Make the pot larger.": "鉢を大きくしてください。",
   "Pull a dot to change the outline.": "点を引くと輪郭が変わります。",
-  "Reservoir": "貯水部"
+  "Reservoir": "貯水部",
+  "An inner pot does not fit into this one.": "内鉢が入りません。",
+  "Choose another place, no openings, or a larger pot.": "別の置き場所、開口なし、または大きい鉢を選んでください。",
+  "Raised or engraved, it has the filaments of the wall it is on.": "浮き出しと彫り込みは、その場所の壁のフィラメントになります。",
+  "In vase mode nothing holds it up. Its back stays flat.": "花瓶モードでは支えるものがありません。背面は平らなままです。"
 }

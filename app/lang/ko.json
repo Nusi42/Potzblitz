@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "개수를 줄이거나 화분을 넓히세요.",
   "Make the pot larger.": "화분을 크게 하세요.",
   "Pull a dot to change the outline.": "점을 당겨 윤곽을 바꾸세요.",
-  "Reservoir": "저수조"
+  "Reservoir": "저수조",
+  "An inner pot does not fit into this one.": "속 화분이 들어가지 않습니다.",
+  "Choose another place, no openings, or a larger pot.": "다른 위치, 구멍 없음 또는 더 큰 화분을 고르세요.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "볼록이나 오목은 그 자리 벽의 필라멘트를 씁니다.",
+  "In vase mode nothing holds it up. Its back stays flat.": "꽃병 모드에는 걸어 둘 장치가 없습니다. 뒷면은 평평하게 남습니다."
 }

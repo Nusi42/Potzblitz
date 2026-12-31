@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Выберите меньше или сделайте горшок шире.",
   "Make the pot larger.": "Увеличьте горшок.",
   "Pull a dot to change the outline.": "Потяните за точку, чтобы изменить контур.",
-  "Reservoir": "Резервуар"
+  "Reservoir": "Резервуар",
+  "An inner pot does not fit into this one.": "Внутренний горшок в него не помещается.",
+  "Choose another place, no openings, or a larger pot.": "Выберите другое место, без отверстий или горшок побольше.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Выпуклый или гравированный элемент имеет филаменты стенки, на которой он находится.",
+  "In vase mode nothing holds it up. Its back stays flat.": "В режиме вазы его ничто не держит. Задняя сторона остаётся плоской."
 }

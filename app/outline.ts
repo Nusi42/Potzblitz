@@ -37,7 +37,10 @@ export function outlineEditor(o: {
       ...side.reverse().map(([r, z]) => `${WIDE / 2 - r},${z}`),
     ].join(" ");
   };
+  let held = false;
   const show = () => {
+    // A pot that is built meanwhile does not take what is being pulled out of the hand.
+    if (held) return;
     const design = o.get();
     const root = svg("svg", {
       viewBox: `0 0 ${WIDE} ${HIGH}`,
@@ -73,7 +76,7 @@ export function outlineEditor(o: {
     // nearest one, which goes as far as the finger does.
     root.addEventListener("pointerdown", (e) => {
       const from = placeIn(root, e);
-      if (!from || e.button !== 0) return;
+      if (!from || e.button !== 0 || held) return;
       e.preventDefault();
       const up = (HIGH - EDGE - from.y) / (HIGH - 2 * EDGE);
       const i = Math.min(KNOTS - 1, Math.max(0, Math.round(up * (KNOTS - 1))));
@@ -82,6 +85,7 @@ export function outlineEditor(o: {
       const r = design.outline[i] ?? 1;
       const side = from.x < WIDE / 2 ? -1 : 1;
       let now = r;
+      held = true;
       handle.classList.add("held");
       // The outline follows while it is held, the pot when it is let go.
       follow(
@@ -96,8 +100,9 @@ export function outlineEditor(o: {
           body.setAttribute("points", around({ ...design, outline: draft }));
         },
         (letGo) => {
+          held = false;
           if (letGo && now !== r) set(i, now);
-          else show();
+          show();
         },
       );
     });

@@ -1043,6 +1043,90 @@ test("a first visit is led to the printer, once", async ({ page }) => {
   await expect(hint).toBeHidden();
 });
 
+test("a pot that is built meanwhile takes nothing out of the hand", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Shape$/ }).click();
+  const dot = (n: number) => page.getByRole("slider", { name: `Outline ${n}`, exact: true });
+  const value = async (n: number) => Number(await dot(n).getAttribute("aria-valuenow"));
+  const down = async (n: number) => {
+    const at = await dot(n).boundingBox();
+    if (!at) throw new Error("no dot");
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x - 6, at.y + at.height / 2, { steps: 2 });
+    return at;
+  };
+  await dot(5).scrollIntoViewIfNeeded();
+  const before = await value(7);
+  await down(3);
+  await page.mouse.up();
+  const at = await down(7);
+  await ready(page);
+  await page.mouse.move(at.x - 15, at.y + at.height / 2, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(() => value(7)).toBeLessThan(before - 8);
+  // Nor what is typed, here nothing.
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  await input.fill("Hello");
+  await input.press("Enter");
+  await input.fill("");
+  await ready(page);
+  await expect(input).toHaveValue("");
+  await input.blur();
+  await expect(page.locator(".flat:visible")).toHaveCount(0);
+});
+
+test("the wall stands still once two fingers have left it", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).tap();
+  const text = { ...NO_TEXT, what: "Fern", times: 8, size: 10 };
+  await drop(page, saved({ diameter: 190, height: 48, text }));
+  const grips = page.locator(".flat .grip:visible");
+  await expect(grips.nth(1)).toBeVisible();
+  await grips.nth(1).scrollIntoViewIfNeeded();
+  const strip = await page.locator(".flat:visible .strip").boundingBox();
+  const boxes = await grips.evaluateAll((all) => all.map((e) => e.getBoundingClientRect().x + 20));
+  if (!strip) throw new Error("no wall");
+  const inside = boxes.filter((x) => x > strip.x + 40 && x < strip.x + strip.width - 40);
+  const [one = 0, two = 0] = [inside[0], inside.at(-1)];
+  expect(two).toBeGreaterThan(one);
+  const grip = await grips.nth(1).boundingBox();
+  const y = (grip?.y ?? 0) + (grip?.height ?? 0) / 2;
+  const touch = await context.newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: points.map(([x, id]) => ({ x, y, id })),
+    });
+  const end = strip.x + strip.width - 8;
+  await send("touchStart", [[one, 1]]);
+  await send("touchStart", [
+    [one, 1],
+    [two, 2],
+  ]);
+  await send("touchMove", [
+    [one + 6, 1],
+    [end, 2],
+  ]);
+  // The first finger leaves, then the second.
+  await send("touchMove", [[end, 2]]);
+  await send("touchEnd", []);
+  const lefts = () =>
+    page.locator(".flat:visible .says").evaluateAll((all) => all.map((e) => e.style.left).join());
+  await ready(page);
+  const still = await lefts();
+  await page.waitForTimeout(300);
+  expect(await lefts()).toBe(still);
+  await context.close();
+});
+
 test("settings say what is really used, and why they do nothing", async ({ page }) => {
   await open(page);
   await page.locator("summary", { hasText: /^Shape$/ }).click();

@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Wybierz ich mniej albo poszerz doniczkę.",
   "Make the pot larger.": "Powiększ doniczkę.",
   "Pull a dot to change the outline.": "Pociągnij za punkt, aby zmienić zarys.",
-  "Reservoir": "Zbiornik na wodę"
+  "Reservoir": "Zbiornik na wodę",
+  "An inner pot does not fit into this one.": "Doniczka wewnętrzna się nie mieści.",
+  "Choose another place, no openings, or a larger pot.": "Wybierz inne miejsce, brak otworów lub większą doniczkę.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Wypukłe lub wklęsłe ma filamenty ściany, na której jest.",
+  "In vase mode nothing holds it up. Its back stays flat.": "W trybie wazy nic jej nie trzyma. Tył pozostaje płaski."
 }

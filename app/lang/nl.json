@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Kies er minder of maak de pot breder.",
   "Make the pot larger.": "Maak de pot groter.",
   "Pull a dot to change the outline.": "Trek aan een punt om de omtrek te veranderen.",
-  "Reservoir": "Waterreservoir"
+  "Reservoir": "Waterreservoir",
+  "An inner pot does not fit into this one.": "Er past geen binnenpot in.",
+  "Choose another place, no openings, or a larger pot.": "Kies een andere plaats, geen openingen of een grotere pot.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Verhoogd of gegraveerd heeft het de filamenten van de wand waarop het staat.",
+  "In vase mode nothing holds it up. Its back stays flat.": "In vaasmodus houdt niets hem vast. De achterkant blijft vlak."
 }

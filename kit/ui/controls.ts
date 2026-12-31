@@ -1,6 +1,6 @@
 // The controls of a settings panel. They hold no settings: the app hands in what
 // is shown and hears what the user wants. All texts come translated.
-import { button, h } from "./dom.ts";
+import { afterClick, button, h } from "./dom.ts";
 import type { Say } from "./filament.ts";
 import { COMMON, draw } from "./icons.ts";
 import { parseColour } from "../print/colour.ts";
@@ -107,9 +107,10 @@ export function typed<V>(o: {
   const { step, t } = o;
   const line = h("p", { class: "told", id: `told${lines++}`, role: "alert" });
   /** What was set when it was said: another value makes it untrue. */
-  let toldOf = "";
+  let told: { of: string; wrong: boolean } | undefined;
   const tell = (text: string | undefined, wrong = false) => {
-    line.remove();
+    if (!text && !told) return;
+    told = text ? { of: o.text(), wrong } : undefined;
     // What else describes it is the program's.
     const others = (element.getAttribute("aria-describedby") ?? "")
       .split(" ")
@@ -117,11 +118,13 @@ export function typed<V>(o: {
     const all = [...others, ...(text ? [line.id] : [])];
     if (all.length > 0) element.setAttribute("aria-describedby", all.join(" "));
     else element.removeAttribute("aria-describedby");
-    if (!text) return;
-    line.textContent = text;
-    line.classList.toggle("wrong", wrong);
-    toldOf = o.text();
-    (element.closest(".row, li") ?? element.parentElement)?.append(line);
+    afterClick(line, () => {
+      line.remove();
+      if (!text) return;
+      line.textContent = text;
+      line.classList.toggle("wrong", wrong);
+      (element.closest(".row, li") ?? element.parentElement)?.append(line);
+    });
   };
   const element = h("input", {
     type: "text",
@@ -135,8 +138,7 @@ export function typed<V>(o: {
     element.removeAttribute("aria-invalid");
     element.value = written = o.text();
     // Nor is there anything wrong any more.
-    const untrue = toldOf !== written || line.classList.contains("wrong");
-    if (line.isConnected && untrue) tell(undefined);
+    if (told && (told.of !== written || told.wrong)) tell(undefined);
   };
   element.addEventListener("change", () => {
     if (element.value !== o.text()) {
@@ -173,6 +175,8 @@ export function typed<V>(o: {
     element,
     show: () => {
       if (document.activeElement === element && element.value !== written) return;
+      // What was not understood stays with its reason until it is mended or the value is another.
+      if (told?.wrong && told.of === o.text()) return;
       write();
     },
   };
@@ -283,6 +287,8 @@ export function number(o: NumberOptions) {
       box.show();
       range?.show(o.get());
       unit.textContent = o.unit?.() ?? "";
+      // The number pad of a phone has neither a minus nor what fractions of an inch need.
+      box.element.inputMode = min < 0 || o.unit?.() === "in" ? "text" : "decimal";
     },
   };
 }

@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "Wähle weniger davon oder mach den Topf breiter.",
   "Make the pot larger.": "Mach den Topf größer.",
   "Pull a dot to change the outline.": "Zieh an einem Punkt, um den Umriss zu ändern.",
-  "Reservoir": "Wasservorrat"
+  "Reservoir": "Wasservorrat",
+  "An inner pot does not fit into this one.": "Ein Innentopf passt nicht hinein.",
+  "Choose another place, no openings, or a larger pot.": "Wähle einen anderen Ort, keine Öffnungen oder einen größeren Topf.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "Erhaben oder graviert hat es die Filamente der Wand, auf der es ist.",
+  "In vase mode nothing holds it up. Its back stays flat.": "Im Vasenmodus hält ihn nichts. Seine Rückseite bleibt flach."
 }

@@ -286,6 +286,10 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     t("Glass tubes in a full pot"),
     t("Choose fewer of them, or make the pot wider."),
   ],
+  "An inner pot does not fit into this one.": [
+    PART.inner,
+    t("Choose another place, no openings, or a larger pot."),
+  ],
   "There is no room for openings.": [t("Openings"), t("Make the pot larger.")],
   "The pots around it are too small to join.": [t("Pots that join"), t("Make the pot larger.")],
 };

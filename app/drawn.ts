@@ -152,7 +152,8 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
     return [at((e.clientX - box.left) / box.width), at(1 - (e.clientY - box.top) / box.height)];
   };
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    // A second finger does not end the stroke of the first.
+    if (e.button !== 0 || now) return;
     e.preventDefault();
     const used = o.get().drawing.reduce((n, s) => n + s.at.length, 0);
     const at = place(e);

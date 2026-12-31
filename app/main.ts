@@ -762,17 +762,23 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
     );
   } else {
     const input = h("input", { type: "text", maxlength: 200, autocomplete: "off" });
+    // A pot that is built meanwhile leaves alone what is being typed.
+    let typing = false;
+    const shown = () => {
+      if (!typing) input.value = mark().what;
+    };
+    input.addEventListener("input", () => (typing = true));
     input.addEventListener("change", () => {
+      typing = false;
       putOn("text", input.value);
+      shown();
+    });
+    input.addEventListener("blur", () => {
+      typing = false;
+      shown();
     });
     own.push(
-      rows.row(
-        t("Text"),
-        rows.follows(input, () => {
-          if (document.activeElement !== input || input.value.trim() === "")
-            input.value = mark().what;
-        }),
-      ),
+      rows.row(t("Text"), rows.follows(input, shown)),
       setting(
         rows.list(
           t("Font"),
@@ -800,7 +806,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
         (look) => {
           set({ look });
         },
-        { when },
+        { when, help: t("Raised or engraved, it has the filaments of the wall it is on.") },
       ),
       (d) => d[which].look,
     ),
@@ -879,12 +885,14 @@ const place = section(
   t("Place"),
   "place",
   true,
-  list(
-    "use",
-    t("Place"),
-    names.USE,
-    unless((d) => !d.solid, noHollow),
-  ),
+  list("use", t("Place"), names.USE, {
+    blocked: () =>
+      !state.now.solid
+        ? undefined
+        : state.now.use === "wall"
+          ? t("In vase mode nothing holds it up. Its back stays flat.")
+          : noHollow,
+  }),
   number("hangCount", t("Number of holes"), only(hangs)),
   number("hangHole", t("Hole size"), { length: unit, step: 0.5, ...only(hangs) }),
   number("hangBelow", t("Distance from the rim"), {
@@ -1101,7 +1109,11 @@ settings.append(
       step: 0.5,
       ...only(patterned),
       blocked: () =>
-        flush(state.now) && standsOut(state.now) === 0
+        flush(state.now) &&
+        standsOut(state.now) === 0 &&
+        // It still shapes the tray, and how soft the border is.
+        !(wrapTray(state.now) && state.now.trayPattern) &&
+        !bordered(state.now)
           ? t("The pattern lies flush in the wall.")
           : undefined,
     }),

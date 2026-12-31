@@ -129,7 +129,7 @@ export function flatWall(
   });
   const move = (e: PointerEvent, grip: HTMLElement) => {
     const from = start();
-    if (e.button !== 0 || !from) return;
+    if (e.button !== 0 || !from || held) return;
     e.preventDefault();
     e.stopPropagation();
     const { width, height } = strip.getBoundingClientRect();
@@ -156,7 +156,7 @@ export function flatWall(
   const resize = (e: PointerEvent, handle: HTMLElement) => {
     const from = start();
     const now = really();
-    if (!from || !now) return;
+    if (!from || !now || held) return;
     const box = strip.getBoundingClientRect();
     const at = [
       box.left + box.width * across(from.around / 360),
@@ -185,7 +185,7 @@ export function flatWall(
   const reveal = () => {
     const at = really();
     const { around, what } = shown();
-    const now = `${around} ${part.toFixed(3)} ${what}`;
+    const now = `${around} ${part.toFixed(3)} ${at?.wide.toFixed(3)} ${what}`;
     if (!at || now === revealed) return;
     revealed = now;
     const off = wrapped(around / 360 - middle);

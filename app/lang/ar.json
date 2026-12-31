@@ -321,5 +321,9 @@
   "Choose fewer of them, or make the pot wider.": "اختر عددًا أقل أو اجعل الأصيص أعرض.",
   "Make the pot larger.": "اجعل الأصيص أكبر.",
   "Pull a dot to change the outline.": "اسحب نقطة لتغيير المحيط.",
-  "Reservoir": "خزان الماء"
+  "Reservoir": "خزان الماء",
+  "An inner pot does not fit into this one.": "لا يتسع هذا الأصيص لأصيص داخلي.",
+  "Choose another place, no openings, or a larger pot.": "اختر مكانًا آخر أو بلا فتحات أو أصيصًا أكبر.",
+  "Raised or engraved, it has the filaments of the wall it is on.": "البارز أو المحفور يأخذ خيوط الجدار الذي هو عليه.",
+  "In vase mode nothing holds it up. Its back stays flat.": "في وضع المزهرية لا شيء يحمله. يبقى ظهره مسطحًا."
 }

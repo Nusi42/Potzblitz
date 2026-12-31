@@ -136,7 +136,7 @@ const relief: Draw = (d) => {
   return [
     path("lit", line([[12, ground], ...wave, [150, ground]], true)),
     rect("body", 12, ground, 138, 134 - ground),
-    ...upright(ground, ground - d.depth * scale * (top > 0.1 ? 1 : -1), 162, long(d.depth)),
+    ...upright(ground, ground - d.depth * scale * (top > 0.1 ? 1 : -1), 162, exactly(d.depth)),
   ];
 };
 
@@ -233,7 +233,7 @@ const bars: Draw = (d) => {
     rect("opening", from - wide, 48, wide, 80),
     rect("opening", from + bar, 48, wide, 80),
     rect("lit", from, 48, bar, 80),
-    ...across(from, from + bar, 38, long(d.bar)),
+    ...across(from, from + bar, 38, exactly(d.bar)),
   ];
 };
 
@@ -307,7 +307,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       s.room,
       s.slice("body", 0, s.floor),
       path("guide", `M${s.x + s.half(at) - s.wall / 2} ${s.y(at)}H${s.beside}`),
-      word(s.beside + 4, s.y(at) + 5, long(d.wall), "start"),
+      word(s.beside + 4, s.y(at) + 5, exactly(d.wall), "start"),
     ];
   },
   floor: (d) => {
@@ -318,7 +318,7 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       s.room,
       s.slice("lit", 0, s.floor),
       path("guide", `M${s.x + s.half(0) - 4} ${up}H${s.beside}`),
-      word(s.beside + 4, Math.min(HIGH - 8, up + 5), long(d.floor), "start"),
+      word(s.beside + 4, Math.min(HIGH - 8, up + 5), exactly(d.floor), "start"),
     ];
   },
   reservoir,

@@ -16,6 +16,7 @@ export function closed(share: number): void {
       "The foot is too narrow for a reservoir.",
       "The pot is too low for this much water.",
       "An insert does not fit in front of a flat back.",
+      "An inner pot does not fit into this one.",
       "The foot is too narrow for a hidden tray.",
       "The pot is too low for a hidden tray.",
       "The foot is too narrow for these legs.",

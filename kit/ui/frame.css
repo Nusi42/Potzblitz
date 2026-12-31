@@ -67,10 +67,14 @@ header nav,
   box-shadow: 0 6px 18px rgb(0 0 0 / 20%);
 }
 /* The hint of a first visit, with its tip at the button of the menu. */
+.tools:has(#welcome) {
+  /* Below the button, even where the header has a second row. */
+  position: relative;
+}
 #welcome {
   position: absolute;
   top: calc(100% + 6px);
-  inset-inline-end: 10px;
+  inset-inline-end: 0;
   z-index: 4;
   width: 250px;
   max-width: calc(100vw - 46px);
@@ -94,6 +98,11 @@ header nav,
 }
 #welcome p {
   margin: 0 0 10px;
+}
+#welcome .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 #menu-box[hidden] {
   display: none;
