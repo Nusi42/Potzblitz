@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { toDesign } from "../engine/design.ts";
-import { byLayer, LAYER, layerColours, SPOOLS } from "../engine/spool.ts";
+import { byLayer, LAYER, layerColours } from "../engine/spool.ts";
 import { laidFor } from "../engine/takes.ts";
 import { freshKernel } from "../engine/testing.ts";
 
@@ -56,7 +56,8 @@ test("the colour goes on along the spool, over all parts and beds", () => {
 });
 
 test("a design keeps such a filament, and refuses what is none", () => {
-  const { cycle, metres } = SPOOLS.rainbow;
+  const cycle = ["#e03a3e", "#f58220", "#fdd017", "#4cb648", "#1f7fd1", "#7a3fa0"];
+  const metres = 4;
   const [f] = toDesign({ filaments: [{ colour: "#E03A3E", cycle, metres }] }).filaments;
   assert.deepEqual(f, { name: "", colour: "#e03a3e", cycle: [...cycle], metres, finish: "matt" });
   const [odd] = toDesign({

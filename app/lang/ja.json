@@ -184,7 +184,6 @@
   "Print bed width": "ベッドの幅",
   "Print bed depth": "ベッドの奥行き",
   "File name": "ファイル名",
-  "Done. Undo brings your design back.": "完了しました。「元に戻す」で元のデザインに戻せます。",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "プリントベッドより大きいパーツがあります。小さくするか、メニューで別のプリンターを選んでください。",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D表示。ドラッグで回転、スクロールで拡大・縮小、右ドラッグで移動します。矢印キーとプラス・マイナスキーも使えます。",
   "Cut open": "断面",
@@ -217,11 +216,6 @@
   "Spiral": "らせん",
   "Foot": "下部",
   "Inside": "内側",
-  "Ready spools": "用意されたスプール",
-  "Rainbow": "虹",
-  "Sunset": "夕焼け",
-  "Ocean": "海",
-  "Forest": "森",
   "Drop a design or a picture": "デザインか画像をドロップ",
   "Plant pots of several kinds, made with this program": "このプログラムで作ったいろいろな植木鉢"
 }

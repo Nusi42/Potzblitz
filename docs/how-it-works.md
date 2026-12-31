@@ -100,7 +100,7 @@ line it took its own colours instead of those in the file. That is why a part's 
 colour. A file with a coloured picture also looked right in its window. **Other
 slicers have not been tried yet.**
 
-The printer and its bed (`app/bed.ts`) belong to the user, not to a design: they are kept apart
+The printer and its bed (`UserBed` of the kit) belong to the user, not to a design: they are kept apart
 from it, and lie in the menu. The page warns when a part does not fit on the bed.
 
 Weight, time and cost are rough: `engine/takes.ts` counts what is just below

@@ -184,7 +184,6 @@
   "Print bed width": "打印床宽度",
   "Print bed depth": "打印床深度",
   "File name": "文件名",
-  "Done. Undo brings your design back.": "已完成。撤销即可找回原来的设计。",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "有一个部件比您的打印床大。请将它缩小，或在菜单中选择其他打印机。",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D 视图。拖动可旋转，滚轮可缩放，按住右键拖动可平移；也可使用方向键和加减键。",
   "Cut open": "剖开",
@@ -217,11 +216,6 @@
   "Spiral": "螺旋",
   "Foot": "底部",
   "Inside": "内侧",
-  "Ready spools": "现成料盘",
-  "Rainbow": "彩虹",
-  "Sunset": "日落",
-  "Ocean": "海洋",
-  "Forest": "森林",
   "Drop a design or a picture": "拖放设计或图片",
   "Plant pots of several kinds, made with this program": "用本程序制作的多种花盆"
 }

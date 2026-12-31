@@ -184,7 +184,6 @@
   "Print bed width": "Baskı tablası genişliği",
   "Print bed depth": "Baskı tablası derinliği",
   "File name": "Dosya adı",
-  "Done. Undo brings your design back.": "Tamam. Geri al, tasarımınızı geri getirir.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Bir parça baskı tablanızdan büyük. Küçültün veya menüden başka bir yazıcı seçin.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3B görünüm. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, taşımak için sağ tuşla sürükleyin; ok tuşları ile artı ve eksi de çalışır.",
   "Cut open": "Kesit",
@@ -217,11 +216,6 @@
   "Spiral": "Sarmal",
   "Foot": "Taban",
   "Inside": "İç taraf",
-  "Ready spools": "Hazır makaralar",
-  "Rainbow": "Gökkuşağı",
-  "Sunset": "Gün batımı",
-  "Ocean": "Okyanus",
-  "Forest": "Orman",
   "Drop a design or a picture": "Bir tasarım ya da resim bırakın",
   "Plant pots of several kinds, made with this program": "Bu programla yapılmış çeşitli saksılar"
 }

@@ -83,11 +83,3 @@ export function layerColours(
   });
   return out;
 }
-
-/** Spools to begin with, as they are sold. */
-export const SPOOLS = {
-  rainbow: { cycle: ["#e03a3e", "#f58220", "#fdd017", "#4cb648", "#1f7fd1", "#7a3fa0"], metres: 4 },
-  sunset: { cycle: ["#2c1e5c", "#a8326e", "#f2683c", "#fbc55b"], metres: 6 },
-  ocean: { cycle: ["#0b2545", "#13708a", "#4fb7b3", "#d9efe4"], metres: 6 },
-  forest: { cycle: ["#23391f", "#5b7d3a", "#b4b765", "#7a5a3a"], metres: 6 },
-} as const;

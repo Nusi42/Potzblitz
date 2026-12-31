@@ -184,7 +184,6 @@
   "Print bed width": "প্রিন্ট বেডের প্রস্থ",
   "Print bed depth": "প্রিন্ট বেডের গভীরতা",
   "File name": "ফাইলের নাম",
-  "Done. Undo brings your design back.": "হয়ে গেছে। “আগের অবস্থায় ফিরুন” চাপলে আপনার ডিজাইন ফিরে আসবে।",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "একটি অংশ আপনার প্রিন্ট বেডের চেয়ে বড়। এটি ছোট করুন, অথবা মেনুতে অন্য প্রিন্টার বেছে নিন।",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D ভিউ। ঘোরাতে টানুন, জুম করতে স্ক্রল করুন, সরাতে ডান বোতাম চেপে টানুন; অ্যারো কি, প্লাস ও মাইনাসও কাজ করে।",
   "Cut open": "কেটে দেখুন",
@@ -217,11 +216,6 @@
   "Spiral": "সর্পিল",
   "Foot": "গোড়া",
   "Inside": "ভেতর",
-  "Ready spools": "তৈরি স্পুল",
-  "Rainbow": "রংধনু",
-  "Sunset": "সূর্যাস্ত",
-  "Ocean": "সমুদ্র",
-  "Forest": "বন",
   "Drop a design or a picture": "একটি নকশা বা ছবি ছাড়ুন",
   "Plant pots of several kinds, made with this program": "এই প্রোগ্রামে তৈরি নানা ধরনের টব"
 }

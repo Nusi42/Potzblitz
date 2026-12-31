@@ -184,7 +184,6 @@
   "Print bed width": "Larghezza del piano",
   "Print bed depth": "Profondità del piano",
   "File name": "Nome del file",
-  "Done. Undo brings your design back.": "Fatto. Annulla riporta il tuo progetto.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Una parte è più grande del tuo piano di stampa. Rimpiccioliscila o scegli un’altra stampante nel menu.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vista 3D. Trascina per ruotare, usa la rotella per lo zoom, trascina con il tasto destro per spostare; funzionano anche le frecce e i tasti più e meno.",
   "Cut open": "In sezione",
@@ -217,11 +216,6 @@
   "Spiral": "Spirale",
   "Foot": "Base",
   "Inside": "Interno",
-  "Ready spools": "Bobine pronte",
-  "Rainbow": "Arcobaleno",
-  "Sunset": "Tramonto",
-  "Ocean": "Oceano",
-  "Forest": "Bosco",
   "Drop a design or a picture": "Rilascia un progetto o un'immagine",
   "Plant pots of several kinds, made with this program": "Vasi di vari tipi, fatti con questo programma"
 }

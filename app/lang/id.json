@@ -184,7 +184,6 @@
   "Print bed width": "Lebar meja cetak",
   "Print bed depth": "Kedalaman meja cetak",
   "File name": "Nama file",
-  "Done. Undo brings your design back.": "Selesai. Urungkan mengembalikan desain Anda.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Ada bagian yang lebih besar dari alas cetak Anda. Perkecil, atau pilih printer lain di menu.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Tampilan 3D. Seret untuk memutar, gulir untuk zoom, seret dengan tombol kanan untuk menggeser; tombol panah, plus, dan minus juga bisa dipakai.",
   "Cut open": "Terpotong",
@@ -217,11 +216,6 @@
   "Spiral": "Spiral",
   "Foot": "Kaki",
   "Inside": "Bagian dalam",
-  "Ready spools": "Gulungan siap pakai",
-  "Rainbow": "Pelangi",
-  "Sunset": "Senja",
-  "Ocean": "Laut",
-  "Forest": "Hutan",
   "Drop a design or a picture": "Letakkan desain atau gambar",
   "Plant pots of several kinds, made with this program": "Beragam pot tanaman, dibuat dengan program ini"
 }

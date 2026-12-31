@@ -204,11 +204,3 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.mixes .cycle {
-  display: inline-block;
-  width: 28px;
-  height: 14px;
-  margin-inline-end: 6px;
-  border-radius: 4px;
-  vertical-align: -2px;
-}

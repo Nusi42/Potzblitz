@@ -184,7 +184,6 @@
   "Print bed width": "Druckbettbreite",
   "Print bed depth": "Druckbetttiefe",
   "File name": "Dateiname",
-  "Done. Undo brings your design back.": "Erledigt. „Rückgängig“ holt den Entwurf zurück.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Ein Teil ist größer als dein Druckbett. Mach es kleiner oder wähle im Menü einen anderen Drucker.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-Ansicht. Ziehen dreht, Scrollen zoomt, Ziehen mit der rechten Taste verschiebt; Pfeiltasten, Plus und Minus gehen auch.",
   "Cut open": "Aufgeschnitten",
@@ -217,11 +216,6 @@
   "Spiral": "Spirale",
   "Foot": "Fuß",
   "Inside": "Innenseite",
-  "Ready spools": "Fertige Spulen",
-  "Rainbow": "Regenbogen",
-  "Sunset": "Sonnenuntergang",
-  "Ocean": "Meer",
-  "Forest": "Wald",
   "Drop a design or a picture": "Entwurf oder Bild hier ablegen",
   "Plant pots of several kinds, made with this program": "Verschiedene Pflanztöpfe, mit diesem Programm erstellt"
 }

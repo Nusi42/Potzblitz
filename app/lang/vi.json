@@ -184,7 +184,6 @@
   "Print bed width": "Chiều rộng bàn in",
   "Print bed depth": "Chiều sâu bàn in",
   "File name": "Tên tệp",
-  "Done. Undo brings your design back.": "Xong. Hoàn tác sẽ lấy lại thiết kế của bạn.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Có một phần lớn hơn bàn in của bạn. Hãy thu nhỏ nó hoặc chọn máy in khác trong menu.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Khung nhìn 3D. Kéo để xoay, cuộn để thu phóng, kéo bằng nút phải để di chuyển; cũng có thể dùng phím mũi tên, cộng và trừ.",
   "Cut open": "Mặt cắt",
@@ -217,11 +216,6 @@
   "Spiral": "Xoắn ốc",
   "Foot": "Chân",
   "Inside": "Bên trong",
-  "Ready spools": "Cuộn có sẵn",
-  "Rainbow": "Cầu vồng",
-  "Sunset": "Hoàng hôn",
-  "Ocean": "Đại dương",
-  "Forest": "Rừng",
   "Drop a design or a picture": "Thả một thiết kế hoặc hình ảnh",
   "Plant pots of several kinds, made with this program": "Nhiều loại chậu cây, làm bằng chương trình này"
 }

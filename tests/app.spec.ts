@@ -363,7 +363,9 @@ test("a part leads to its settings, and the sizes are beside it", async ({ page 
   ]);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Pot, Saucer/);
-  const watering = page.locator("details", { has: page.getByText("Watering", { exact: true }) });
+  const watering = page.locator("details", {
+    has: page.locator("summary", { hasText: /^Watering/ }),
+  });
   await watering.locator("summary").click();
   await expect(watering).not.toHaveAttribute("open");
   // From below there is the saucer in the middle.
@@ -379,7 +381,7 @@ test("a pattern is chosen from pictures of the pot as it is", async ({ page }) =
   await open(page);
   await page.getByRole("button", { name: "Terracotta" }).click();
   const patterns = page.locator("details", {
-    has: page.locator("summary", { hasText: /^Pattern$/ }),
+    has: page.locator("summary", { hasText: /^Pattern/ }),
   });
   await patterns.locator("summary").click();
   const picture = (name: string) =>
@@ -670,4 +672,17 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   expect(cards[0]).toBeLessThanOrEqual(0);
   expect(cards[1]).toBeGreaterThan(1000);
   await context.close();
+});
+
+test("a closed group says how much was changed", async ({ page }) => {
+  await open(page);
+  const size = page.locator("#settings details", { has: page.locator("#to-printer") });
+  await expect(page.locator("#settings summary .count:not(:empty)")).toHaveCount(0);
+  await diameter(page).fill("155");
+  await diameter(page).press("Enter");
+  await size.locator("summary").click();
+  await expect(size.locator("summary .count")).toHaveText("1 changed");
+  // A ready design is the standard for what comes after it.
+  await page.locator('.card[data-name="Beehive"]').click();
+  await expect(page.locator("#settings summary .count:not(:empty)")).toHaveCount(0);
 });

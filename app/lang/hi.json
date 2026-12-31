@@ -184,7 +184,6 @@
   "Print bed width": "प्रिंट बेड की चौड़ाई",
   "Print bed depth": "प्रिंट बेड की गहराई",
   "File name": "फ़ाइल का नाम",
-  "Done. Undo brings your design back.": "हो गया। “पहले जैसा करें” से आपका डिज़ाइन वापस आ जाता है।",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "एक हिस्सा आपके प्रिंट बेड से बड़ा है। उसे छोटा करें, या मेनू में दूसरा प्रिंटर चुनें।",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D दृश्य। घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें, खिसकाने के लिए दायाँ बटन दबाकर खींचें; तीर वाली कुंजियाँ, प्लस और माइनस भी काम करते हैं।",
   "Cut open": "काटकर देखें",
@@ -217,11 +216,6 @@
   "Spiral": "सर्पिल",
   "Foot": "निचला भाग",
   "Inside": "अंदर",
-  "Ready spools": "तैयार स्पूल",
-  "Rainbow": "इंद्रधनुष",
-  "Sunset": "सूर्यास्त",
-  "Ocean": "सागर",
-  "Forest": "जंगल",
   "Drop a design or a picture": "कोई डिज़ाइन या चित्र छोड़ें",
   "Plant pots of several kinds, made with this program": "इस प्रोग्राम से बने कई तरह के गमले"
 }

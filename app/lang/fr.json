@@ -184,7 +184,6 @@
   "Print bed width": "Largeur du plateau",
   "Print bed depth": "Profondeur du plateau",
   "File name": "Nom du fichier",
-  "Done. Undo brings your design back.": "C'est fait. Annuler rétablit votre projet.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Une pièce est plus grande que votre plateau d’impression. Réduisez-la ou choisissez une autre imprimante dans le menu.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "Vue 3D. Faites glisser pour tourner, utilisez la molette pour zoomer, faites glisser avec le bouton droit pour déplacer ; les flèches et les touches plus et moins fonctionnent aussi.",
   "Cut open": "En coupe",
@@ -217,11 +216,6 @@
   "Spiral": "Spirale",
   "Foot": "Base",
   "Inside": "Intérieur",
-  "Ready spools": "Bobines prêtes",
-  "Rainbow": "Arc-en-ciel",
-  "Sunset": "Coucher de soleil",
-  "Ocean": "Océan",
-  "Forest": "Forêt",
   "Drop a design or a picture": "Déposez un modèle ou une image",
   "Plant pots of several kinds, made with this program": "Pots de plusieurs sortes, faits avec ce programme"
 }

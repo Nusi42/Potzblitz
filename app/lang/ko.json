@@ -184,7 +184,6 @@
   "Print bed width": "베드 너비",
   "Print bed depth": "베드 깊이",
   "File name": "파일 이름",
-  "Done. Undo brings your design back.": "완료했습니다. 실행 취소하면 이전 디자인으로 돌아갑니다.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "출력 베드보다 큰 부품이 있습니다. 크기를 줄이거나 메뉴에서 다른 프린터를 선택하세요.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D 보기. 드래그로 회전, 스크롤로 확대/축소, 오른쪽 버튼 드래그로 이동합니다. 화살표 키와 더하기/빼기 키도 쓸 수 있습니다.",
   "Cut open": "단면",
@@ -217,11 +216,6 @@
   "Spiral": "나선",
   "Foot": "밑단",
   "Inside": "안쪽",
-  "Ready spools": "준비된 스풀",
-  "Rainbow": "무지개",
-  "Sunset": "노을",
-  "Ocean": "바다",
-  "Forest": "숲",
   "Drop a design or a picture": "디자인이나 그림을 놓으세요",
   "Plant pots of several kinds, made with this program": "이 프로그램으로 만든 여러 가지 화분"
 }

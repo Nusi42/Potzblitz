@@ -3,7 +3,6 @@ import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Mark } from "../engine/marks.ts";
-import type { SPOOLS } from "../engine/spool.ts";
 import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
@@ -158,12 +157,6 @@ export const MIX: Names<Mix> = {
   spiral: t("Spiral"),
   checks: t("Checks"),
   turn: t("All filaments in turn"),
-};
-export const SPOOL: Names<keyof typeof SPOOLS> = {
-  rainbow: t("Rainbow"),
-  sunset: t("Sunset"),
-  ocean: t("Ocean"),
-  forest: t("Forest"),
 };
 export const PART: Names<PartName> = {
   pot: t("Pot"),

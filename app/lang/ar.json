@@ -184,7 +184,6 @@
   "Print bed width": "عرض سطح الطباعة",
   "Print bed depth": "عمق سطح الطباعة",
   "File name": "اسم الملف",
-  "Done. Undo brings your design back.": "تم. استخدم «تراجع» لاستعادة تصميمك.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "أحد الأجزاء أكبر من سرير الطباعة لديك. صغّره أو اختر طابعة أخرى في القائمة.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "عرض ثلاثي الأبعاد. اسحب للتدوير، ومرّر للتكبير والتصغير، واسحب بالزر الأيمن للتحريك؛ وتعمل أيضًا مفاتيح الأسهم والزائد والناقص.",
   "Cut open": "مقطوع",
@@ -217,11 +216,6 @@
   "Spiral": "لولب",
   "Foot": "القاعدة",
   "Inside": "الداخل",
-  "Ready spools": "بكرات جاهزة",
-  "Rainbow": "قوس قزح",
-  "Sunset": "غروب",
-  "Ocean": "محيط",
-  "Forest": "غابة",
   "Drop a design or a picture": "أفلت تصميمًا أو صورة",
   "Plant pots of several kinds, made with this program": "أصص نباتات من عدة أنواع، صُنعت بهذا البرنامج"
 }

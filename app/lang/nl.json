@@ -184,7 +184,6 @@
   "Print bed width": "Breedte van het printbed",
   "Print bed depth": "Diepte van het printbed",
   "File name": "Bestandsnaam",
-  "Done. Undo brings your design back.": "Klaar. Ongedaan maken haalt je ontwerp terug.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Een onderdeel is groter dan je printbed. Maak het kleiner of kies in het menu een andere printer.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-weergave. Sleep om te draaien, scrol om te zoomen, sleep met rechts om te verschuiven; pijltjestoetsen en plus en min werken ook.",
   "Cut open": "Opengesneden",
@@ -217,11 +216,6 @@
   "Spiral": "Spiraal",
   "Foot": "Voet",
   "Inside": "Binnenkant",
-  "Ready spools": "Kant-en-klare spoelen",
-  "Rainbow": "Regenboog",
-  "Sunset": "Zonsondergang",
-  "Ocean": "Oceaan",
-  "Forest": "Bos",
   "Drop a design or a picture": "Zet een ontwerp of afbeelding neer",
   "Plant pots of several kinds, made with this program": "Verschillende bloempotten, gemaakt met dit programma"
 }

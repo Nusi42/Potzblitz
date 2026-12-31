@@ -184,7 +184,6 @@
   "Print bed width": "Ширина стола принтера",
   "Print bed depth": "Глубина стола принтера",
   "File name": "Имя файла",
-  "Done. Undo brings your design back.": "Готово. «Отменить» вернёт ваш проект.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "Одна из деталей больше вашего стола для печати. Уменьшите её или выберите в меню другой принтер.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-вид. Тяните, чтобы повернуть, прокручивайте, чтобы изменить масштаб, тяните правой кнопкой, чтобы сдвинуть; стрелки, плюс и минус тоже работают.",
   "Cut open": "В разрезе",
@@ -217,11 +216,6 @@
   "Spiral": "Спираль",
   "Foot": "Низ",
   "Inside": "Внутренняя сторона",
-  "Ready spools": "Готовые катушки",
-  "Rainbow": "Радуга",
-  "Sunset": "Закат",
-  "Ocean": "Океан",
-  "Forest": "Лес",
   "Drop a design or a picture": "Перетащите сюда проект или картинку",
   "Plant pots of several kinds, made with this program": "Горшки разных видов, сделанные этой программой"
 }

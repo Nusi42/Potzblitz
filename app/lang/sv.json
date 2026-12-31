@@ -184,7 +184,6 @@
   "Print bed width": "Byggplattans bredd",
   "Print bed depth": "Byggplattans djup",
   "File name": "Filnamn",
-  "Done. Undo brings your design back.": "Klart. Ångra hämtar tillbaka din design.",
   "A part is larger than your print bed. Make it smaller, or choose another printer in the menu.": "En del är större än din skrivarbädd. Gör den mindre eller välj en annan skrivare i menyn.",
   "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.": "3D-vy. Dra för att rotera, scrolla för att zooma, högerdra för att flytta; piltangenter, plus och minus fungerar också.",
   "Cut open": "Uppskuren",
@@ -217,11 +216,6 @@
   "Spiral": "Spiral",
   "Foot": "Fot",
   "Inside": "Insida",
-  "Ready spools": "Färdiga spolar",
-  "Rainbow": "Regnbåge",
-  "Sunset": "Solnedgång",
-  "Ocean": "Hav",
-  "Forest": "Skog",
   "Drop a design or a picture": "Släpp en design eller en bild",
   "Plant pots of several kinds, made with this program": "Krukor av flera slag, gjorda med det här programmet"
 }

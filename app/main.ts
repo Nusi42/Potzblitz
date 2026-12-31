@@ -3,6 +3,7 @@ import type { PartName } from "../engine/build.ts";
 import aboutPicture from "../docs/media/about.png?inline";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import {
+  DEFAULTS,
   LIMITS,
   toDesign,
   type Design,
@@ -22,7 +23,7 @@ import {
   type Wears,
 } from "../engine/filaments.ts";
 import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
-import { LAYER, SPOOLS } from "../engine/spool.ts";
+import { LAYER } from "../engine/spool.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
@@ -51,7 +52,7 @@ import { browserStore } from "../kit/work/database.ts";
 import { OpenWork } from "../kit/work/open.ts";
 import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
-import { bed, BED_LIMITS, changeBed, choosePrinter, printer } from "./bed.ts";
+import { BED_LIMITS, UserBed } from "../kit/work/bed.ts";
 import { arranged, VIEWS, type View } from "./arranged.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
@@ -76,7 +77,7 @@ const icons = iconSet({
 });
 const dress = { icons, t };
 const toast = page.announcer(box("toast"), 5000);
-const busy = page.busyLine(box("working"), { after: 1000 });
+const busy = page.progress(box("working"));
 const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 /** Beside the first, so that pictures of the catalogue never keep a pot waiting. */
 const painter = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
@@ -94,7 +95,7 @@ function act(work: () => Promise<void>): void {
 
 let viewer: SolidsView | undefined;
 try {
-  viewer = new SolidsView(byId("view", HTMLCanvasElement), { turn: -0.35, tilt: 0.42 });
+  viewer = new SolidsView(byId("view", HTMLCanvasElement));
   viewer.measure = (mm) => `${Number(mm.toFixed(1))}\u00a0mm`;
 } catch (e) {
   toast(t(messageOf(e)));
@@ -112,7 +113,6 @@ const state = await OpenWork.start<Design>({
   unpack: toDesign,
   fit: toDesign,
   steps: 100,
-  together: 1000,
   quiet: 0,
   lost: () => {
     toast(t("The browser cannot keep your work for the next visit. Use “Save”."));
@@ -217,17 +217,22 @@ const priced = priceField(t, (to) => {
 });
 priced.show(price);
 /** The rows of the printer and its bed, in the menu. */
+const bed = new UserBed({
+  storedAs: "Potzblitz.bed",
+  earlier: undefined,
+  changed: () => {
+    show();
+  },
+});
 const printers = printerList(t, (name) => {
-  choosePrinter(name);
-  show();
+  bed.choose(name);
 });
 const side = (key: "bedWidth" | "bedDepth", label: string) =>
   rows.number(
     label,
-    () => bed()[key],
+    () => bed.now()[key],
     (v) => {
-      changeBed({ [key]: v });
-      show();
+      bed.change({ [key]: v });
     },
     { min: BED_LIMITS[0], max: BED_LIMITS[1], step: 1, far: 420, unit: "mm" },
   );
@@ -237,7 +242,7 @@ const printing = h(
   rows.follows(
     h("div", { class: "row" }, h("label", { for: "printer" }, t("Printer")), printers),
     () => {
-      printers.value = printer();
+      printers.value = bed.now().printer;
     },
   ),
   side("bedWidth", t("Print bed width")),
@@ -255,11 +260,15 @@ const toPrinter = button(
 );
 const tools = headTools(box("tools"), dress, {
   work: state,
-  reset: () => {
-    // The filaments are in the printer, whatever is designed.
-    const { filaments } = state.now;
-    act(() => state.open(toDesign({ ...first, filaments })));
-    toast(t("Done. Undo brings your design back."));
+  reset: {
+    run: () => {
+      // The filaments are in the printer, whatever is designed.
+      const { filaments } = state.now;
+      const fresh = toDesign({ ...first, filaments });
+      if (JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
+      act(() => state.open(fresh));
+      return true;
+    },
   },
   open: { tip: t("Open design file…"), run: open },
   save: { tip: t("Keep the design as a file to open again"), run: save },
@@ -278,22 +287,57 @@ const tools = headTools(box("tools"), dress, {
   say: toast,
 });
 
+/** What a row sets, for those that a closed group counts when they were changed. */
+const sets = new Map<HTMLElement, (d: Design) => unknown>();
+const setting = (row: HTMLElement, value: (d: Design) => unknown): HTMLElement => {
+  sets.set(row, value);
+  return row;
+};
+/** What the chosen design came with. */
+const asChosen = () => CATALOGUE.find((s) => s.name === state.now.style)?.design ?? DEFAULTS;
+/** A group of settings; `name` is what its being open is kept under. */
+const section = (title: string, name: string, open: boolean, ...own: HTMLElement[]) => {
+  const counted = own.filter((row) => sets.has(row));
+  return group(
+    {
+      ...{ title, storedAs: `Potzblitz.open.${name}`, open },
+      changed: counted.length
+        ? {
+            ...{ rows, t },
+            count: () => {
+              const was = asChosen();
+              return counted.filter((row) => {
+                const value = sets.get(row);
+                const there = !row.hidden && !row.classList.contains("blocked");
+                return there && value?.(state.now) !== value?.(was);
+              }).length;
+            },
+          }
+        : undefined,
+    },
+    ...own,
+  );
+};
+
 /** Has a drawing of what it does shown while it is used. */
 const drawn = (key: FigureKey, row: HTMLElement): HTMLElement => {
   row.dataset.key = key;
   return row;
 };
 const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
-  drawn(
-    key,
-    rows.number(
-      label,
-      () => state.now[key],
-      (v) => {
-        state.change({ [key]: v });
-      },
-      { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
+  setting(
+    drawn(
+      key,
+      rows.number(
+        label,
+        () => state.now[key],
+        (v) => {
+          state.change({ [key]: v });
+        },
+        { min: LIMITS[key][0], max: LIMITS[key][1], step: 1, ...o },
+      ),
     ),
+    (d) => d[key],
   );
 type Choice = "morph" | "water" | "use" | "legs" | "stripes" | "zoneEdge";
 const list = <K extends Choice>(
@@ -302,27 +346,33 @@ const list = <K extends Choice>(
   all: Record<Design[K], string>,
   o: RowOptions = {},
 ) =>
-  rows.list<Design[K]>(
-    label,
-    () => names.options(all),
-    () => state.now[key],
-    (v) => {
-      state.change({ [key]: v });
-    },
-    o,
+  setting(
+    rows.list<Design[K]>(
+      label,
+      () => names.options(all),
+      () => state.now[key],
+      (v) => {
+        state.change({ [key]: v });
+      },
+      o,
+    ),
+    (d) => d[key],
   );
 const onOff = (
   key: "smooth" | "overflow" | "solid" | "stripesInTurn",
   label: string,
   o: RowOptions = {},
 ) =>
-  rows.onOff(
-    label,
-    () => state.now[key],
-    (v) => {
-      state.change({ [key]: v });
-    },
-    o,
+  setting(
+    rows.onOff(
+      label,
+      () => state.now[key],
+      (v) => {
+        state.change({ [key]: v });
+      },
+      o,
+    ),
+    (d) => d[key],
   );
 /** Why a setting does nothing now. */
 const unless = (works: (d: Design) => boolean, why: string) => ({
@@ -369,7 +419,10 @@ const filamentRow = (
     },
     narrow: false,
   });
-  return rows.row(label, rows.follows(choice.element, choice.sync), options);
+  return setting(
+    rows.row(label, rows.follows(choice.element, choice.sync), options),
+    (d) => d.wears[part],
+  );
 };
 /** Which filament a part is printed in, while there is such a part and a choice. */
 const wornBy = (part: PartName, label: string) =>
@@ -382,24 +435,6 @@ function changeFilament(i: number, to: Partial<Filament>): void {
   const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
   state.change({ filaments: all });
 }
-/** Spools that change their colour, to begin with. */
-const readySpools = (i: number) =>
-  h(
-    "div",
-    { class: "mixes", role: "group", "aria-label": t("Ready spools") },
-    ...(Object.keys(SPOOLS) as (keyof typeof SPOOLS)[]).map((key) => {
-      const { cycle, metres } = SPOOLS[key];
-      const stripes = h("i", {
-        class: "cycle",
-        style: `background:linear-gradient(90deg,${cycle.join()})`,
-      });
-      const pick = button(names.SPOOL[key], () => {
-        changeFilament(i, { cycle, metres, colour: cycle[0] });
-      });
-      pick.prepend(stripes);
-      return pick;
-    }),
-  );
 const filaments = filamentList({
   id: "filament",
   label: t("Filaments in the printer"),
@@ -421,7 +456,7 @@ const filaments = filamentList({
   },
   least: 1,
   most: MOST_FILAMENTS,
-  more: (i) => [readySpools(i)],
+  more: undefined,
   form: () => "",
   finishes: {
     of: (i) => state.now.filaments[i]?.finish ?? "matt",
@@ -467,7 +502,6 @@ const mixes = (Object.keys(names.MIX) as Mix[]).map((mix) => ({
   }),
 }));
 
-const openAs = (name: string) => `Potzblitz.open.${name}`;
 /** The settings of the picture or of the text. */
 function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   const set = (part: Partial<Mark>) => {
@@ -476,16 +510,19 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   const mark = () => state.now[which];
   const when = () => mark().what.trim() !== "";
   const number = (key: MarkNumber, label: string, o: Partial<NumberRow> = {}) =>
-    drawn(
-      `${which}.${key}`,
-      rows.number(
-        label,
-        () => mark()[key],
-        (v) => {
-          set({ [key]: v });
-        },
-        { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
+    setting(
+      drawn(
+        `${which}.${key}`,
+        rows.number(
+          label,
+          () => mark()[key],
+          (v) => {
+            set({ [key]: v });
+          },
+          { min: MARK_LIMITS[key][0], max: MARK_LIMITS[key][1], step: 1, when, ...o },
+        ),
       ),
+      (d) => d[which][key],
     );
   const own: HTMLElement[] = [];
   if (which === "picture") {
@@ -500,38 +537,50 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       });
     });
     own.push(
-      rows.follows(h("div", { class: "picture" }, shown, pick, remove), () => {
-        shown.hidden = remove.hidden = mark().what === "";
-        if (!shown.hidden && shown.src !== mark().what) shown.src = mark().what;
-      }),
-      rows.list(
-        t("Turn it into"),
-        () => names.options(names.CONVERT),
-        () => mark().convert,
-        (convert) => {
-          set({ convert });
-        },
-        { when },
+      setting(
+        rows.follows(h("div", { class: "picture" }, shown, pick, remove), () => {
+          shown.hidden = remove.hidden = mark().what === "";
+          if (!shown.hidden && shown.src !== mark().what) shown.src = mark().what;
+        }),
+        (d) => d[which].what,
       ),
-      rows.list(
-        t("Colours come from"),
-        () => names.options(names.COLOUR_FROM),
-        () => mark().colourFrom,
-        (colourFrom) => {
-          set({ colourFrom });
-        },
-        { when: () => when() && mark().convert === "colours" },
+      setting(
+        rows.list(
+          t("Turn it into"),
+          () => names.options(names.CONVERT),
+          () => mark().convert,
+          (convert) => {
+            set({ convert });
+          },
+          { when },
+        ),
+        (d) => d[which].convert,
+      ),
+      setting(
+        rows.list(
+          t("Colours come from"),
+          () => names.options(names.COLOUR_FROM),
+          () => mark().colourFrom,
+          (colourFrom) => {
+            set({ colourFrom });
+          },
+          { when: () => when() && mark().convert === "colours" },
+        ),
+        (d) => d[which].colourFrom,
       ),
       number("colours", t("Number of colours"), {
         when: () => when() && mark().convert === "colours" && mark().colourFrom === "picture",
       }),
-      rows.onOff(
-        t("Swap dark and light"),
-        () => mark().invert,
-        (invert) => {
-          set({ invert });
-        },
-        { when: () => when() && mark().convert !== "colours" },
+      setting(
+        rows.onOff(
+          t("Swap dark and light"),
+          () => mark().invert,
+          (invert) => {
+            set({ invert });
+          },
+          { when: () => when() && mark().convert !== "colours" },
+        ),
+        (d) => d[which].invert,
       ),
     );
   } else {
@@ -547,28 +596,36 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
             input.value = mark().what;
         }),
       ),
-      rows.list(
-        t("Font"),
-        () => FONTS.map((f) => [f.value, t(f.label)] as const),
-        () => mark().font,
-        (font) => {
-          set({ font });
-        },
-        { when },
+      setting(
+        rows.list(
+          t("Font"),
+          () => FONTS.map((f) => [f.value, t(f.label)] as const),
+          () => mark().font,
+          (font) => {
+            set({ font });
+          },
+          { when },
+        ),
+        (d) => d[which].font,
       ),
     );
   }
-  return group(
-    { title: which === "picture" ? t("Picture") : t("Text"), storedAs: openAs(which), open: false },
+  return section(
+    which === "picture" ? t("Picture") : t("Text"),
+    which,
+    false,
     ...own,
-    rows.list(
-      t("Look"),
-      () => names.options(names.LOOK),
-      () => mark().look,
-      (look) => {
-        set({ look });
-      },
-      { when },
+    setting(
+      rows.list(
+        t("Look"),
+        () => names.options(names.LOOK),
+        () => mark().look,
+        (look) => {
+          set({ look });
+        },
+        { when },
+      ),
+      (d) => d[which].look,
     ),
     wornBy(which, t("Filament")),
     number("size", t("Height"), { unit: "mm", far: 150 }),
@@ -601,8 +658,10 @@ byId("view", HTMLCanvasElement).setAttribute(
     "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.",
   ),
 );
-const watering = group(
-  { title: t("Watering"), storedAs: openAs("water"), open: true },
+const watering = section(
+  t("Watering"),
+  "water",
+  true,
   list(
     "water",
     t("Water"),
@@ -622,8 +681,10 @@ const watering = group(
   number("tubes", t("Number of tubes"), only(tubes)),
   number("tubeWidth", t("Tube diameter"), { unit: "mm", step: 0.5, ...only(tubes) }),
 );
-const place = group(
-  { title: t("Place"), storedAs: openAs("place"), open: true },
+const place = section(
+  t("Place"),
+  "place",
+  true,
   list(
     "use",
     t("Place"),
@@ -640,11 +701,13 @@ const place = group(
   number("legHeight", t("Leg height"), { unit: "mm", far: 120, ...only(standsOnLegs) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
-const shape = group(
-  { title: t("Shape"), storedAs: openAs("shape"), open: false },
-  drawn("outline", rows.follows(outline.element, outline.show)),
+const shape = section(
+  t("Shape"),
+  "shape",
+  false,
+  setting(drawn("outline", rows.follows(outline.element, outline.show)), (d) => d.outline.join()),
   drawn("smooth", onOff("smooth", t("Curved outline"))),
-  tiles.row("section", t("From above"), names.SECTION),
+  setting(tiles.row("section", t("From above"), names.SECTION), (d) => d.section),
   number("sides", t("Corners"), {
     ...only((d) => !["round", "oval", "heart", "drop"].includes(d.section)),
   }),
@@ -656,8 +719,10 @@ const shape = group(
   drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
   number("twist", t("Twist"), { unit: "°" }),
 );
-const onPot = group(
-  { title: t("Filaments on the pot"), storedAs: openAs("onPot"), open: true },
+const onPot = section(
+  t("Filaments on the pot"),
+  "onPot",
+  true,
   rows.follows(h("div", { class: "mixes" }, ...mixes.map((m) => m.button)), () => {
     for (const { mix, button } of mixes) {
       const why = state.now.solid
@@ -716,12 +781,11 @@ const onPot = group(
   }),
 );
 settings.append(
-  group(
-    { title: t("Design"), storedAs: openAs("design"), open: true },
-    rows.follows(designs.element, designs.show),
-  ),
-  group(
-    { title: t("Size"), storedAs: openAs("size"), open: true },
+  section(t("Design"), "design", true, rows.follows(designs.element, designs.show)),
+  section(
+    t("Size"),
+    "size",
+    true,
     number("height", t("Height"), { unit: "mm", far: 300 }),
     number("diameter", t("Diameter"), { unit: "mm", far: 300 }),
     onOff("solid", t("Vase mode"), {
@@ -732,31 +796,38 @@ settings.append(
     rows.follows(
       h("div", { class: "row" }, h("label", { for: "to-printer" }, t("Printer")), toPrinter),
       () => {
-        toPrinter.textContent = printer() || `${bed().bedWidth} × ${bed().bedDepth}\u00a0mm`;
+        const { printer, bedWidth, bedDepth } = bed.now();
+        toPrinter.textContent = printer || `${bedWidth} × ${bedDepth}\u00a0mm`;
       },
     ),
   ),
   place,
   watering,
-  group(
-    { title: t("Filaments in the printer"), storedAs: openAs("filaments"), open: true },
+  section(
+    t("Filaments in the printer"),
+    "filaments",
+    true,
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
       .map((part) => wornBy(part, names.PART[part])),
   ),
   shape,
-  group(
-    { title: t("Rim"), storedAs: openAs("rim"), open: false },
-    tiles.row("rim", t("Shape"), names.RIM),
+  section(
+    t("Rim"),
+    "rim",
+    false,
+    setting(tiles.row("rim", t("Shape"), names.RIM), (d) => d.rim),
     number("rimCount", t("Number"), {
       ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
     }),
     number("rimHeight", t("Height"), { unit: "mm", ...only((d) => d.rim !== "flat") }),
   ),
-  group(
-    { title: t("Pattern"), storedAs: openAs("pattern"), open: false },
-    tiles.row("texture", t("Pattern"), names.TEXTURE),
+  section(
+    t("Pattern"),
+    "pattern",
+    false,
+    setting(tiles.row("texture", t("Pattern"), names.TEXTURE), (d) => d.texture),
     number("count", t("Number around"), {
       far: 60,
       ...only((d) => !face(d) && !["rings", "terraces"].includes(d.texture)),
@@ -782,13 +853,18 @@ settings.append(
       ),
     }),
   ),
-  group(
-    { title: t("Openings"), storedAs: openAs("open"), open: false },
-    tiles.row(
-      "open",
-      t("Shape"),
-      names.OPEN,
-      unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")),
+  section(
+    t("Openings"),
+    "open",
+    false,
+    setting(
+      tiles.row(
+        "open",
+        t("Shape"),
+        names.OPEN,
+        unless((d) => !d.solid && d.water !== "tubes", t("A full pot has no openings.")),
+      ),
+      (d) => d.open,
     ),
     ...(
       [
@@ -803,8 +879,10 @@ settings.append(
       }),
     ),
   ),
-  group(
-    { title: t("Grooves for filament"), storedAs: openAs("bands"), open: false },
+  section(
+    t("Grooves for filament"),
+    "bands",
+    false,
     number("bands", t("Number"), {
       ...unless((d) => d.solid || d.wall >= GROOVED_WALL, t("The wall is too thin for grooves.")),
       used: () => {
@@ -826,8 +904,10 @@ settings.append(
   onPot,
   marks.picture,
   marks.text,
-  group(
-    { title: t("Wall"), storedAs: openAs("wall"), open: false },
+  section(
+    t("Wall"),
+    "wall",
+    false,
     number("wall", t("Wall thickness"), {
       unit: "mm",
       step: 0.1,
@@ -895,12 +975,12 @@ const save3d = button(
   t("Export"),
   () => {
     act(async () => {
-      const done = busy(() => t("Building the parts…"));
+      const done = busy(t("Building the parts…"));
       save3d.disabled = true;
       try {
         const design = state.now;
         const name = fileName();
-        const file = await writer.ask({ do: "save", design, name, format, bed: bed() });
+        const file = await writer.ask({ do: "save", design, name, format, bed: bed.now() });
         saveFile(file);
       } finally {
         save3d.disabled = false;
@@ -930,7 +1010,7 @@ const amount = (ml: number) =>
   ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
 function describe({ parts, holds, water, steep, problems, taken }: Shaped): void {
   const [pot] = parts;
-  const laid = laidOut(parts, bed());
+  const laid = laidOut(parts, bed.now());
   const { layout } = laid;
   const { of } = worn(parts, state.now);
   const onBed = partsOnBeds(parts, laid).map((bed) =>
@@ -1010,7 +1090,7 @@ function cutOpen(): void {
 }
 const look = () => {
   if (!built || !viewer) return;
-  const { solids, beds } = arranged(built.parts, view, bed(), state.now);
+  const { solids, beds } = arranged(built.parts, view, bed.now(), state.now);
   viewer.show(solids, {
     square: 10,
     layer: LAYER,
@@ -1066,7 +1146,7 @@ function show(): void {
   document.title = state.now.name.trim() ? `${state.now.name.trim()} – Potzblitz` : "Potzblitz";
   if (workName.value !== state.now.name) workName.value = state.now.name;
   workName.placeholder = ownName();
-  const wanted = JSON.stringify({ ...state.now, name: "", bed: bed() });
+  const wanted = JSON.stringify({ ...state.now, name: "", bed: bed.now() });
   if (wanted === shownFor) return;
   shownFor = wanted;
   const { filaments, wears } = state.now;
@@ -1079,7 +1159,7 @@ function show(): void {
   document.body.dataset.ready = "false";
   const mine = ++asked;
   act(async () => {
-    const done = busy(() => t("Building the parts…"));
+    const done = busy(t("Building the parts…"));
     try {
       // While a slider moves, each finished one is shown, and then the newest.
       built = await desk.ask({ do: "build", design: state.now });

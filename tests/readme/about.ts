@@ -3,7 +3,7 @@ import { SolidsView, type Shown } from "../../kit/view/solids.ts";
 
 const canvas = document.querySelector("canvas");
 if (canvas) {
-  const viewer = new SolidsView(canvas, { turn: -0.35, tilt: 0.34 });
+  const viewer = new SolidsView(canvas);
   Object.assign(globalThis, {
     showScene: (solids: Shown[]) => {
       viewer.plain = true;
