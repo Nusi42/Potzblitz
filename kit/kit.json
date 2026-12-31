@@ -1,7 +1,7 @@
 {
   "kit": "Schichtarbeit",
-  "version": "0.46.2",
-  "commit": "64ea597",
+  "version": "0.46.3",
+  "commit": "562f010",
   "files": {
     "build/one-file.ts": "b63b610af88c370ca34e13d92004e60b198050a9f66e1e8b584805475302b096",
     "build/sw.js": "8acabf590f60dc0b46407a9a0a8c5cb9dc3861f2d4cad8fe8cc3406ea912cd4b",
@@ -78,7 +78,7 @@
     "tools/release/version.ps1": "aa54ec8622b371bf4a6f049cf5ed9abd8449fe6fef6c44a4aa1a8ec38c4178e1",
     "tools/run-check.mjs": "44ab2510ce164e4b376adc087c3761f8963506d5809a6eb95172ba4660cef0c1",
     "ui/about.ts": "dceff212d807a3caee0000e3c20cc15fceec20efedeae726669bfae53afe5e65",
-    "ui/base.css": "eafc0f9e18ec330c695c0066a1e7743a4a02a861306af4749423cf486c16d2b9",
+    "ui/base.css": "6a173b7949bb8a20d36b68ee552d79c8b9b4d12e91c6c1a7a8cdc3793ffe8555",
     "ui/brand.ts": "ac999dc233aaf23c7d9dccb26219b630850bfc91c7717005ddd1e5cbbfdfc371",
     "ui/chosen.ts": "a5f13c115d76e89670041ce56303e29e382857ac970174714dd077bfd8c382de",
     "ui/controls.ts": "1556b37ed6f3cdd4177553dfbd5e81ed419c3aa9228e8680480e08a2393783d9",
