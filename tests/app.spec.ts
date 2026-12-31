@@ -973,9 +973,8 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   const group = page.locator("details", { has: input });
   await input.fill("Fern");
   await input.press("Enter");
-  // It gets the second filament, or one would hardly see it.
-  await expect(facts(page)).toHaveText(/Pot, Text/);
-  await expect(group.getByRole("combobox", { name: "Look" })).toHaveValue("raisedPart");
+  // That costs no change of filament unless it is asked for.
+  await expect(group.getByRole("combobox", { name: "Look" })).toHaveValue("raised");
   const wall = group.locator(".flat .strip");
   await wall.scrollIntoViewIfNeeded();
   const at = await wall.boundingBox();
@@ -1000,6 +999,25 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   await page.getByRole("textbox", { name: "Diameter", exact: true }).press("Enter");
   await page.locator('[data-name="Terracotta"]').click();
   await expect(said).toBeVisible();
+});
+
+test("a new text gets a filament of its own where the user has set several", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Add a filament", includeHidden: true }).evaluate((e) => {
+    (e as HTMLButtonElement).click();
+  });
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  await input.fill("Fern");
+  await input.press("Enter");
+  await expect(facts(page)).toHaveText(/Pot, Text/);
+  const look = page.locator("details", { has: input }).getByRole("combobox", { name: "Look" });
+  await expect(look).toHaveValue("raisedPart");
+  // What is chosen then stays, with another text too.
+  await look.selectOption("raised");
+  await input.fill("Moss");
+  await input.press("Enter");
+  await expect(look).toHaveValue("raised");
 });
 
 test("a finger moves a text on the wall, and scrolls beside it", async ({ browser }) => {

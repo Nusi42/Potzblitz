@@ -72,7 +72,9 @@ A picture is kept in the design, at most 600 pixels wide or high.
 their outlines with each build (`flatOf`), and `placed` says where they lie, the same as for the pot. While one is pulled only the
 drawing follows, the pot when it is let go.
 Of a low pot it shows only a part of the way around, to be high enough for a finger; the wall is pushed aside, and moves along
-where something is dragged to its end. A new picture or text is raised in the second filament, and the pot is looked at from the front.
+where something is dragged to its end. A new picture or text is looked at from the front once.
+It has the filament of the pot while the list of filaments is the usual one, and one of its own when the user or a design has set several: a printer with
+one nozzle would change them hundreds of times.
 
 ## Watering
 

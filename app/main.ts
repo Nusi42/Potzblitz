@@ -618,13 +618,15 @@ const noMix = (mix: Mix): string => {
 };
 
 /**
- * Puts a picture or a text on the pot. A new one is raised in a filament of its own, where there
- * is one: in that of the pot it would hardly be seen. The front, where it is, is looked at once.
+ * Puts a picture or a text on the pot. A new one gets a filament of its own where several were
+ * chosen: with the usual list nobody has said that the printer can change them. It is looked at
+ * once from the front, where it is.
  */
 function putOn(which: "picture" | "text", what: string): void {
   const { solid, filaments, wears, [which]: was } = state.now;
   const isNew = was.what.trim() === "" && what.trim() !== "";
-  const own = isNew && was.look === "raised" && !solid && filaments.length > 1;
+  const own =
+    isNew && was.look === "raised" && !solid && filaments.length > 1 && !isUsual(filaments);
   state.change({
     [which]: { ...was, what, ...(own ? { look: "raisedPart" as const } : {}) },
     ...(own && wears[which] === wears.pot
