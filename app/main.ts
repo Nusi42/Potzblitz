@@ -16,7 +16,6 @@ import {
   type Wears,
 } from "../engine/filaments.ts";
 import { FORMATS, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
-import { LAYER } from "../engine/spool.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { radios } from "../kit/ui/controls.ts";
@@ -38,7 +37,7 @@ import { changesText, onBeds, priceField, priceOf, takenText } from "../kit/ui/f
 import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { headTools, lookButtons, printerList } from "../kit/ui/tools.ts";
-import { estimated } from "../engine/takes.ts";
+import { estimated, LAYER } from "../engine/takes.ts";
 import { filamentChanges } from "../kit/print/estimate.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";

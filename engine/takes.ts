@@ -13,6 +13,9 @@ const VASE_FLOOR = 0.6;
 /** What is laid down in mm³ per second: a plain wall goes fast, a pattern brakes at every turn. */
 const FLOW = { plain: 12, patterned: 8, vase: 6.5 };
 
+/** The height of a layer that most print with, in mm. */
+export const LAYER = 0.2;
+
 /** A filled solid that the slicer prints as one thin wall, open at the top, in mm³. */
 export function asVase({ positions: p, triangles: t }: Triangles): number {
   let laid = 0;

@@ -1,34 +1,33 @@
 // The colours of what is printed from a filament that changes its colour along the spool:
 // how much of it each layer takes, and which colour comes out there.
-import { colourAlong, hex } from "../kit/print/colour.ts";
-import type { Triangles } from "../kit/print/stl.ts";
-import type { Filament } from "./filaments.ts";
+import { colourAlong, hex, type Spool } from "./colour.ts";
+import type { Triangles } from "./stl.ts";
 
-/** The height of a layer that most print with, in mm. */
-export const LAYER = 0.2;
 /** What a metre of filament 1.75 mm thick holds, in mm³. */
 const METRE = 1000 * Math.PI * 0.875 ** 2;
 
-export const isChanging = (f: Filament | undefined): boolean => (f?.cycle.length ?? 0) > 1;
+export const isChanging = (f: Pick<Spool, "cycle"> | undefined): boolean =>
+  (f?.cycle.length ?? 0) > 1;
 
 /**
- * What a part takes in each layer from the bed on, in mm³, `laid` in all. It goes by the
- * area of each layer; in vase mode, where only the outline is printed, by how long that is.
+ * What a part takes in each layer from the bed on, in mm³, `laid` in all; `layer` is how
+ * high one is, in mm. It goes by the area of each layer; in vase mode, where only the
+ * outline is printed, by how long that is.
  */
 export function byLayer(
   { positions: p, triangles: t }: Triangles,
   laid: number,
-  vase: boolean,
+  { layer, vase }: { layer: number; vase: boolean },
 ): Float32Array {
   let top = 0;
   for (let i = 2; i < p.length; i += 3) top = Math.max(top, p[i] ?? 0);
-  const out = new Float32Array(Math.max(1, Math.ceil(top / LAYER - 1e-3)));
+  const out = new Float32Array(Math.max(1, Math.ceil(top / layer - 1e-3)));
   for (let i = 0; i < t.length; i += 3) {
     const at = [0, 1, 2].map((k) => 3 * (t[i + k] ?? 0));
     const z = at.map((a) => p[a + 2] ?? 0);
-    const to = Math.min(out.length - 1, Math.max(...z) / LAYER - 0.5);
-    for (let n = Math.max(0, Math.ceil(Math.min(...z) / LAYER - 0.5)); n <= to; n++) {
-      const level = (n + 0.5) * LAYER;
+    const to = Math.min(out.length - 1, Math.max(...z) / layer - 0.5);
+    for (let n = Math.max(0, Math.ceil(Math.min(...z) / layer - 0.5)); n <= to; n++) {
+      const level = (n + 0.5) * layer;
       // Where the triangle goes up through the middle of the layer, and where down again.
       let [upX, upY, downX, downY, found] = [0, 0, 0, 0, 0];
       for (let k = 0; k < 3; k++) {
@@ -60,7 +59,7 @@ export function byLayer(
 export function layerColours(
   parts: readonly { laid: Float32Array; from: number; filament: number }[],
   beds: readonly (readonly number[])[],
-  filaments: readonly Filament[],
+  filaments: readonly Spool[],
 ): (string[] | undefined)[] {
   const out: (string[] | undefined)[] = parts.map(() => undefined);
   filaments.forEach((filament, number) => {

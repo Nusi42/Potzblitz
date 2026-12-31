@@ -586,6 +586,24 @@ test("on a phone the buttons stay in the view when it becomes lower", async ({ p
   expect(Math.max(...(await lefts()))).toBeLessThanOrEqual(320);
 });
 
+test("on a phone nothing over the view lies on anything else", async ({ page }) => {
+  for (const [width, height] of [
+    [360, 740],
+    [780, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const covered = await page.locator("#views label, .looks button").evaluateAll((all) =>
+      all.flatMap((e) => {
+        const { left, top, width, height } = e.getBoundingClientRect();
+        const there = document.elementFromPoint(left + width / 2, top + height / 2);
+        return e.contains(there) ? [] : [e.textContent || e.ariaLabel];
+      }),
+    );
+    expect(covered, `${width} x ${height}`).toEqual([]);
+  }
+});
+
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);

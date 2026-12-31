@@ -129,7 +129,7 @@ by layer (`filamentChanges` of the kit).
 
 A filament is matt, silk or translucent. That is only for the view, not for the files; matt is the usual.
 
-A filament that changes its colour along the spool shows in bands (`engine/spool.ts`): what each part takes is spread
+A filament that changes its colour along the spool shows in bands (`kit/print/spool.ts`): what each part takes is spread
 over its layers by their area, all that lies on a print bed takes from the spool layer by layer, and the
 next bed goes on where the one before ended. Where on the spool a print begins nobody knows, so the bands may be moved in reality.
 

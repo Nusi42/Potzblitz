@@ -18,6 +18,12 @@
   /* Beside the buttons to look from. */
   max-width: calc(100% - 256px);
 }
+/* Where the kit puts those below each other; they may take two columns. */
+@container model (max-width: 560px) {
+  #views {
+    max-width: calc(100% - 116px);
+  }
+}
 /* The other corners have buttons. */
 #inset {
   align-self: end;
@@ -141,10 +147,6 @@
 
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 760px) {
-  /* The buttons to look from may take two columns. */
-  #views {
-    max-width: calc(100% - 116px);
-  }
   #views label {
     flex: 0 1 auto;
     text-align: center;
