@@ -106,7 +106,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 - **Shape**: pull the outline, choose one of twelve sections, twist it, cut the rim in seven ways
 - **Patterns**: 61, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
-- **Pictures and text** around the wall: raised, engraved, flush, as a relief or split into filaments
+- **Pictures and text** around the wall, dragged to their place on it: raised, engraved, flush, as a relief or split into filaments
 - **Filaments**: up to 16 with names, matt, slightly glossy, silk or translucent, plain or changing along the spool; for
   each part, and for the pattern, the rim, the foot, the inside and stripes
 - **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, with an inner pot for the soil

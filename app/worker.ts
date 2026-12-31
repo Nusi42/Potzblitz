@@ -4,6 +4,7 @@ import { build, type Built } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { onFeet, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
+import { flatOf, type Flat } from "../engine/marks.ts";
 import { fileOf, type Format, type PrintBed } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
@@ -30,6 +31,8 @@ export type Request =
 export type Shaped = Omit<Built, "parts"> & {
   parts: Seen[];
   taken: Taken;
+  /** The picture and the text as they lie flat, if there are any. */
+  flat: Partial<Record<"picture" | "text", Flat>>;
 };
 export interface Answers {
   build: Shaped;
@@ -44,8 +47,25 @@ const kernel = async () => loadKernel(new Uint8Array(await (await fetch(wasmUrl)
 const fine = (d: Design) => Math.max(0.6, Math.max(d.diameter, d.height) / 260);
 const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
 
-const make = async (d: Design, step: number) =>
-  build(await kernel(), d, step, d.picture.what ? await pixelsOf(d.picture.what) : undefined);
+const pixels = async (d: Design) => (d.picture.what ? pixelsOf(d.picture.what) : undefined);
+const make = async (d: Design, step: number) => build(await kernel(), d, step, await pixels(d));
+
+/** Tracing a picture takes a while, so it is not done again for each move of it. */
+let traced: { of: string; flat: Shaped["flat"] } | undefined;
+async function flats(d: Design): Promise<Shaped["flat"]> {
+  const still = { around: 0, up: 0, size: 0, depth: 0, times: 0 };
+  const of = JSON.stringify([
+    { ...d.picture, ...still },
+    { ...d.text, ...still },
+    d.filaments.map((f) => [f.colour, f.cycle]),
+  ]);
+  if (traced?.of !== of) {
+    const picture = flatOf(d, d.picture, await pixels(d));
+    const text = flatOf(d, d.text, undefined);
+    traced = { of, flat: { ...(picture && { picture }), ...(text && { text }) } };
+  }
+  return traced.flat;
+}
 
 /** Where its corners are when all is put together. */
 const inPlace = ({ positions, fits }: Built["parts"][number]): Float32Array =>
@@ -96,6 +116,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
         ...built,
         parts: built.parts.map((part) => forView(part, q.design)),
         taken: taken(built.parts, q.design),
+        flat: await flats(q.design),
       };
     }
     case "save": {

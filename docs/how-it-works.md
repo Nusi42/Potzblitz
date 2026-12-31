@@ -68,6 +68,10 @@ wall. Engraved and flush ones leave at least 0.8 mm of it.
 What has a colour of its own is cut out of the pot and becomes a part with the same zero point.
 A picture is kept in the design, at most 600 pixels wide or high.
 
+`app/flat.ts` draws the wall laid flat, with both on it, to drag them to their place and pull them to their size. The worker gives
+their outlines with each build (`flatOf`), and `placed` says where they lie, the same as for the pot. While one is pulled only the
+drawing follows, the pot when it is let go.
+
 ## Watering
 
 `engine/build.ts` cuts and adds with Manifold. With a reservoir there are five parts:

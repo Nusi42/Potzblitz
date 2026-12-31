@@ -140,12 +140,43 @@ function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined 
   return trace(pixels, options, from);
 }
 
-/** How large a mark gets and where its middle is. */
-function placed(d: Design, m: Mark, art: Art) {
+/** A mark as it lies flat, for a drawing of the wall: as an SVG path, down from its top. */
+export interface Flat {
+  /** How wide and high the paths are. */
+  size: readonly [wide: number, high: number];
+  shapes: { path: string; colour?: string }[];
+}
+/** The longer side of a flat mark. */
+const FLAT = 1000;
+export function flatOf(d: Design, m: Mark, pixels: Pixels | undefined): Flat | undefined {
+  const art = m.what.trim() === "" ? undefined : artOf(d, m, pixels);
+  if (!art) return undefined;
+  const scale = FLAT / Math.max(art.x1 - art.x0, art.y1 - art.y0);
+  return {
+    size: [(art.x1 - art.x0) * scale, (art.y1 - art.y0) * scale],
+    shapes: art.layers.map(({ polygons, colour }) => ({
+      path: polygons
+        .map((p) => {
+          const at = p.map(
+            ([x, y]) => `${Math.round((x - art.x0) * scale)} ${Math.round((art.y1 - y) * scale)}`,
+          );
+          return `M${at.join("L")}Z`;
+        })
+        .join(""),
+      ...(colour === undefined ? {} : { colour }),
+    })),
+  };
+}
+
+const sizeOf = (art: Art) => [art.x1 - art.x0, art.y1 - art.y0] as const;
+/**
+ * How large a mark of this width and height gets and where its middle is: `z` and `half` its
+ * height in mm, `wide` half its width as a part of the way around.
+ */
+export function placed(d: Design, m: Mark, [wide, high]: Flat["size"]) {
   // Neither beyond the rim and the foot, nor into the next one around.
   const middle = Math.max(1, surface(d).base(m.around / 360, m.up));
   const room = (0.94 * TURN * middle) / m.times;
-  const [wide, high] = [art.x1 - art.x0, art.y1 - art.y0];
   const scale = Math.min(Math.min(m.size, 0.94 * d.height) / high, room / wide);
   const half = (high * scale) / 2;
   const z = Math.min(d.height - half - 1, Math.max(half + 1, m.up * d.height));
@@ -156,7 +187,7 @@ function placed(d: Design, m: Mark, art: Art) {
 export function covers(d: Design, m: Mark, pixels: Pixels | undefined): Closed[] {
   const art = m.what.trim() === "" ? undefined : artOf(d, m, pixels);
   if (!art) return [];
-  const { half, z, wide } = placed(d, m, art);
+  const { half, z, wide } = placed(d, m, sizeOf(art));
   return Array.from({ length: m.times }, (_, i) => ({
     a: m.around / 360 + i / m.times,
     z,
@@ -181,7 +212,7 @@ export function marked(
   const s = surface(d);
   const deep = depthOf(d, m);
 
-  const { middle, scale, z } = placed(d, m, art);
+  const { middle, scale, z } = placed(d, m, sizeOf(art));
 
   /** Bends what lies flat, its height from 0 to 1, around the pot. */
   const bent = (

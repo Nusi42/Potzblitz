@@ -73,6 +73,7 @@ import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
+import { flatWall } from "./flat.ts";
 import { outlineEditor } from "./outline.ts";
 import { dressed } from "./wear.ts";
 import type { Answers, Request, Shaped } from "./worker.ts";
@@ -632,6 +633,18 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       ),
       (d) => d[which][key],
     );
+  const flat = flatWall(which, {
+    get: () => state.now,
+    flat: () => built?.flat ?? {},
+    colour: (name) =>
+      built?.parts.some((p) => p.name === name)
+        ? state.now.filaments[Math.max(0, state.now.wears[name])]?.colour
+        : undefined,
+    // Each pull is a step of its own, however soon the next one follows.
+    put: (part) => {
+      state.change({ [which]: { ...mark(), ...part } }, "");
+    },
+  });
   const own: HTMLElement[] = [];
   if (which === "picture") {
     const shown = h("img", { alt: t("Picture") });
@@ -736,6 +749,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       (d) => d[which].look,
     ),
     wornBy(which, t("Filament")),
+    rows.follows(flat.element, flat.show),
     number("size", t("Height"), { unit: "mm", far: 150 }),
     number("depth", t("Depth"), {
       unit: "mm",

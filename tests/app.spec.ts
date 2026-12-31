@@ -917,6 +917,86 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   await expect(facts(page)).toHaveText(/× 120\smm .*Pot, Picture, Text/);
 });
 
+test("a text is dragged to its place on the wall, and pulled to its size", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const group = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
+  const wall = group.locator(".flat .strip");
+  await expect(wall).toBeHidden();
+  await group.getByRole("textbox", { name: "Text" }).fill("Fern");
+  await group.getByRole("textbox", { name: "Text" }).press("Enter");
+  await expect(wall).toBeVisible();
+  const number = (name: string) => group.getByRole("textbox", { name, exact: true });
+  await expect(number("Position around")).toHaveValue("0");
+  const grip = group.locator(".grip:visible");
+  const drag = async (what: typeof grip, x: number, y: number) => {
+    const at = await what.boundingBox();
+    if (!at) throw new Error("nothing to take");
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(at.x + at.width / 2 + x, at.y + at.height / 2 + y, { steps: 5 });
+    await page.mouse.up();
+  };
+  await wall.scrollIntoViewIfNeeded();
+  const { width, height } = (await wall.boundingBox()) ?? { width: 0, height: 0 };
+  await drag(grip, width / 8, 0.3 * height);
+  await expect(number("Position around")).toHaveValue("45");
+  await expect(number("Position in height")).toHaveValue("50");
+  // Near the side it goes there, and around the back it is seen at both ends.
+  await drag(grip, width / 8 + 2, 0);
+  await expect(number("Position around")).toHaveValue("90");
+  await drag(grip, width / 4 + 1, 0);
+  await expect(number("Position around")).toHaveValue("-180");
+  await expect(grip).toHaveCount(2);
+  await page.keyboard.press("Control+z");
+  await expect(number("Position around")).toHaveValue("90");
+  const size = Number(await number("Height").inputValue());
+  await drag(group.locator(".handle:visible").first(), -14, -14);
+  await expect.poll(async () => Number(await number("Height").inputValue())).toBeGreaterThan(size);
+  await expect(number("Position around")).toHaveValue("90");
+});
+
+test("a finger moves a text on the wall, and scrolls beside it", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).tap();
+  const input = page.getByRole("textbox", { name: "Text" });
+  await input.fill("Fern");
+  await input.press("Enter");
+  const wall = page.locator(".flat:visible .strip");
+  await wall.scrollIntoViewIfNeeded();
+  const touch = await context.newCDPSession(page);
+  const drag = async (part: number, x: number, y: number) => {
+    const at = await wall.boundingBox();
+    const grip = await page.locator(".flat .grip:visible").boundingBox();
+    if (!at || !grip) throw new Error("no wall");
+    const from = { x: at.x + part * at.width, y: grip.y + grip.height / 2 };
+    const send = (type: "touchStart" | "touchMove" | "touchEnd", n: number) =>
+      touch.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: from.x + n * x, y: from.y + n * y }],
+      });
+    await send("touchStart", 0);
+    for (let i = 1; i <= 10; i++) await send("touchMove", i / 10);
+    await send("touchEnd", 1);
+  };
+  const group = page.locator("details", { has: input });
+  const up = group.getByRole("textbox", { name: "Position in height" });
+  await expect(up).toHaveValue("80");
+  await drag(0.5, 0, 30);
+  await expect.poll(async () => Number(await up.inputValue())).toBeLessThan(70);
+  const [now, before] = [await up.inputValue(), (await wall.boundingBox())?.y ?? 0];
+  await drag(0.08, 0, -80);
+  await expect.poll(async () => (await wall.boundingBox())?.y ?? 0).toBeLessThan(before - 30);
+  await expect(up).toHaveValue(now);
+  await context.close();
+});
+
 test("trays, legs, openings and grooves become parts, and say when they do nothing", async ({
   page,
 }) => {
