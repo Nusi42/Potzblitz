@@ -1,6 +1,18 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.3.0 — 2027-01-01
+
+- **New: Pots with up to six arms.** Under **Opening**, choose **At the ends of arms**, set the **Number of arms**, and give each its own height.
+- **New: A float shows how much water is left.** It takes the place of the dipstick in a reservoir. Its stem rises and sinks with the water: an outlined drop means empty, a filled one full. Joined pots with reservoirs each get their own.
+- **New: A float you can fill.** Under **Float**, choose **To fill with cork or foam**. It still swims if water gets in. The page shows how much room there is inside.
+- **New: Wrap-around tray for more pots,** just for its looks and to catch spills. Switch it on with a reservoir, with glass tubes or with no watering. It does not go with pots that join or have arms.
+- **New: Shape the edge of a wrap-around tray.** Under **Its edge**, choose slanted, straight, wavy or zigzag. You can also make it **Wider at the top** and set its **Wall thickness**.
+- **New: Two designs, Trident and Organ Pipes,** with three and five arms.
+- **Improved: Hatched, Sidecar and Undertow have new trays,** such as a zigzag like a broken eggshell and a wavy edge.
+
+🎬 "Just keep swimming." — Finding Nemo (2003)
+
 ## v1.2.0 — 2027-01-01
 
 - **New: Three forms of pot.** Under **Opening**, keep it open **At the top**, plant it **In the wall, under a roof**, or choose **At the ends of two arms**.

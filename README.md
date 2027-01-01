@@ -137,7 +137,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
   filament by hand, each one gets a print bed of its own
 - **23 languages**, millimetres or inches, light and dark, undo for everything
 
-Joined pots, trays, the reservoir, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and
+Joined pots, trays, the reservoir, its float, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,
 [tell us](https://github.com/Nusi42/Potzblitz/issues).
 

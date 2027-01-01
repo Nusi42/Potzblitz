@@ -124,8 +124,8 @@ tests put all designs together with every watering and make sure that no two par
 
 The **float** (`engine/float.ts`) has walls of two lines and nothing inside, and is as high as it has to be to stay 2.5 mm
 above the water with its stem, calculated for the heaviest usual filament. With 30 mm of water it lies 7 to 10 mm deep and
-rises by 17 to 20 mm. The stem has two plates, with the outline of a drop for empty and a filled one for full: the lower end of each is level with the
-top of the tube when the float stands on the floor and when the reservoir is full. With less than about 15 mm of water it would hardly move, and is left out. It has not been test printed. Or it is a box
+rises by 16 to 20 mm. The stem has two plates, with the outline of a drop for empty and a filled one for full: the lower end of each is level with the
+top of the tube when the float stands on the floor and when the reservoir is full. With less than about 15 mm of water it would hardly move, and is left out. In a test print it swam, and rose and sank freely in the gap of the ring, with a tube of paper for that of the insert; whether it stays dry inside for long is not known yet. Or it is a box
 to **fill** (`floatOf`): printed on its roof and open below for cork or closed-cell foam, which stays in by itself as it pushes
 upwards. It swims even if it leaks, but is heavier. Its lid is a part of its own that may be left out.
 
