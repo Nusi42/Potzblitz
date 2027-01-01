@@ -874,6 +874,16 @@ test("pots stay around one that gets another shape, and it is said what takes th
   await expect(page.locator("#notes")).not.toContainText("Left out");
   await choice(page, "Place", "Hanging").check({ force: true });
   await expect(page.locator("#notes")).toContainText("Left out: Pots that join.");
+  // What is left out can be taken back, and is then ruled out.
+  const group = page.locator("#settings details", {
+    has: page.locator("summary", { hasText: /^Pots that join/ }),
+  });
+  if ((await group.getAttribute("open")) === null) await group.locator("summary").click();
+  const around = group.getByRole("textbox", { name: "Pots around it" });
+  await around.fill("0");
+  await around.press("Enter");
+  await expect(page.locator("#notes")).not.toContainText("Left out: Pots that join.");
+  await expect(around).toBeDisabled();
 });
 
 test("a cup at the foot is one part with the pot, and openings can be closed behind", async ({

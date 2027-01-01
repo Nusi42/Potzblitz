@@ -129,22 +129,6 @@
   stroke: var(--accent);
   stroke-width: 5;
 }
-.picture {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.picture img {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 4px;
-}
-.picture [hidden] {
-  display: none;
-}
 
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 760px) {

@@ -8,9 +8,11 @@ import { shell } from "./shell.ts";
 import { FLAT_BACK, surface } from "./surface.ts";
 import { TURN } from "./turn.ts";
 
+/** How much of it is above the floor at least, in mm. */
+const DEEP = 8;
 /** Its height in mm. */
-export const moatHigh = (d: Pick<Design, "moatHigh" | "height">): number =>
-  Math.max(10, d.moatHigh * d.height);
+export const moatHigh = (d: Pick<Design, "moatHigh" | "height" | "floor">): number =>
+  Math.max(d.floor + DEEP, d.moatHigh * d.height);
 /** Between the pot and the cup: wide enough to pour and to wipe. */
 const room = (d: Design): number => Math.max(5, 0.045 * d.diameter);
 /** How far its lip is outside of what drips from the widest place above it. */
@@ -18,10 +20,17 @@ const LIP = 1;
 /** It leans out by less than 45°, if the pot itself does. */
 const LEAN = 0.85;
 
+/** How much longer the way through a wall is along the ray from the middle than straight across. */
+function slant(shape: ReturnType<typeof surface>, a: number): number {
+  const by = 1 / 720;
+  const [from, to] = [shape.base(a - by, 0), shape.base(a + by, 0)];
+  return Math.hypot(1, (to - from) / (2 * by * TURN) / shape.base(a, 0));
+}
+
 /** The cup as a pot of its own, as wide at each height as the pot inside takes. */
 function cupOf(d: Design, floor: number): Design {
   const s = surface(d);
-  const wall = Math.max(1.6, d.wall);
+  const wall = Math.max(THINNEST, d.wall);
   const more = floor - d.floor;
   const high = moatHigh(d) + more;
   const like: Design = {
@@ -33,8 +42,8 @@ function cupOf(d: Design, floor: number): Design {
   };
   const shape = surface(like);
   const all = Array.from({ length: 360 }, (_, i) => i / 360);
-  // Across a slanted side there is less than along the ray.
-  const thick = 1.15 * wall;
+  // The wall is measured along the ray from the middle, and across a slanted side it is thinner.
+  const thick = wall * Math.max(1.15, ...all.map((a) => slant(shape, a)));
   /** How wide it has to be for a pot with so much room around it at a height. */
   const need = (z: number, free: number) => {
     const v = Math.min(1, Math.max(0, z / d.height));
@@ -56,12 +65,19 @@ function cupOf(d: Design, floor: number): Design {
     return Math.max(least, low + ((lip - low) * k) / (KNOTS - 1));
   });
   const most = Math.max(...wide);
-  return { ...like, diameter: 2 * most, outline: wide.map((r) => Math.max(NARROWEST, r / most)) };
+  return {
+    ...like,
+    wall: thick,
+    diameter: 2 * most,
+    outline: wide.map((r) => Math.max(NARROWEST, r / most)),
+  };
 }
 
 export interface Moat {
   /** What is around the pot, its floor below the one of the pot where that is thicker. */
   cup: Manifold;
+  /** The flat back of a pot for the wall, which has to stay whole up to above the rim. */
+  kept: (pot: Manifold) => Manifold;
   /** What lets water through the pot's wall, just above its floor. */
   drains: Manifold;
   /** Up to here the wall has them, in mm. */
@@ -72,6 +88,11 @@ export interface Moat {
   legs?: { legs: Manifold; fitted: Manifold };
 }
 
+/** Its wall at least, in mm. */
+const THINNEST = 1.6;
+/** How far the cup reaches into the pot, and what stays closed above its rim at a flat back, in mm. */
+const INTO = 0.3;
+const MARGIN = 3;
 /** What legs go into, below the floor of the pot, in mm. */
 const PLATE = 6;
 /** `full` is the pot without its hollow. */
@@ -87,11 +108,12 @@ export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): M
   if (!apart) return undefined;
   let filled = solid(shell({ ...cup, solid: true }, Math.max(1.2, step)));
   let hollow = solid(apart.hollow);
+  const back = (FLAT_BACK * d.diameter) / 2;
+  const behind = back - Math.max(THINNEST, d.wall);
   if (d.use === "wall") {
     // Flat behind like the pot, and closed beside it.
-    const back = (FLAT_BACK * d.diameter) / 2;
     filled = filled.trimByPlane([0, -1, 0], -back);
-    hollow = hollow.trimByPlane([0, -1, 0], -(back - cup.wall));
+    hollow = hollow.trimByPlane([0, -1, 0], -behind);
   }
   const s = surface(cup);
   const foot = (a: number) => s.base(a, 0.05);
@@ -117,7 +139,7 @@ export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): M
   const around = TURN * surface(d).base(0, 0);
   const n = Math.min(16, Math.max(4, Math.round(around / 24)));
   const wide = Math.min(5, around / n / 3);
-  const high = Math.min(8, 0.6 * moatHigh(d));
+  const high = Math.min(8, 0.7 * (moatHigh(d) - d.floor));
   const slot = new kernel.CrossSection([
     [
       [-wide / 2, 0],
@@ -133,8 +155,15 @@ export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): M
   const turns = Array.from({ length: n }, (_, i) => (i + 0.5) / n)
     // Behind a flat back there is no cup.
     .filter((a) => d.use !== "wall" || Math.cos(TURN * a) > 0.1);
+  // It reaches into the floor and the wall of the pot: faces that only touch may leave slits.
+  const { min, max } = full.boundingBox();
+  const less = 1 - (2 * INTO) / Math.max(max[0] - min[0], max[1] - min[1]);
+  const core = full.scale([less, less, 1]).trimByPlane([0, 0, 1], d.floor - INTO);
   return {
-    cup: body.translate([0, 0, down]).subtract(full),
+    cup: body.translate([0, 0, down]).subtract(core),
+    // Above its rim as well: what is open there would be wet from rain and hands.
+    kept: (pot) =>
+      pot.trimByPlane([0, 1, 0], behind).trimByPlane([0, 0, -1], -(brim + down + MARGIN)),
     drains: Manifold.union(turns.map((a) => slot.rotate([0, 0, 360 * a]))),
     top: d.floor + high,
     water: Math.max(0, inside - pot) / 1000,

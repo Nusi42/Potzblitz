@@ -52,6 +52,8 @@ export interface Built {
   /** What the pot holds up to its rim, and its reservoir, in ml. */
   holds: number;
   water: number;
+  /** No opening is so high up that the skin that was asked for closes it. */
+  skinless: boolean;
   /** The part of the outside that leans out too far to print well. */
   steep: number;
   /** The highest stress for each kg, in MPa, of a pot that hangs or is on legs. */
@@ -93,6 +95,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     );
   const made = shell(d, step);
   let pot = solid(made);
+  const uncut = pot;
   // What goes in from above has to pass the thicker places around the holes.
   if (d.use === "hang" && d.hangStrong)
     for (const h of made.hollow)
@@ -170,6 +173,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       water = fused?.water ?? 0;
     });
   let open = opened(d);
+  let skinless = false;
   if (open)
     attempt(() => {
       // Above the water, and away from the holes to hang it by.
@@ -184,6 +188,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       if (!holes) throw new Error("There is no room for openings.");
       pot = extras.whole(pot.subtract(holes.holes));
       open = holes.through;
+      skinless = d.openSkin > 0 && holes.closed === 0;
       if (d.openSkin > 0 && !skinned(d))
         throw new Error("The wall is too thin for a skin behind the openings.");
     });
@@ -192,6 +197,10 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     attempt(() => {
       pot = pot.subtract(extras.grooved(kernel, d, step));
     });
+
+  // Behind a flat back is no cup that could hold what comes through.
+  const kept = fused && d.use === "wall" ? fused.kept(uncut) : undefined;
+  if (kept) pot = pot.add(kept);
 
   if (!d.solid) {
     if (middleTray(d) && !grouped(d))
@@ -247,6 +256,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
       marks.push(...done.own.map((o) => ({ name, ...o })));
     });
+  if (kept) pot = pot.add(marks.reduce((all, m) => all.subtract(m.solid), kept));
   /** In a group it stands on a tray that is cut like it. */
   let middle: OnTray | undefined;
   if (joined && middleTray(d))
@@ -269,7 +279,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   const addMarked = (name: PartName, straight: Manifold, only: (m: Manifold) => Manifold) => {
     // What joins it to others has the filament of the pot, whatever is around it.
     const more = fused?.cup ?? joined?.tails ?? (seam && name === "pot" ? undefined : potFeet);
-    const tails = more && only(more).subtract(straight);
+    // A cup lies partly in the pot, so that they are one.
+    const tails = fused ? more : more && only(more).subtract(straight);
     const body = bent(tails ? straight.add(tails) : straight);
     let left = straight;
     const own: ReturnType<typeof cutUp>["own"] = [];
@@ -277,6 +288,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const cut = cutUp(kernel, d, straight, step);
       left = tails ? cut.pot.add(tails) : cut.pot;
       own.push(...cut.own);
+      if (fused) for (const o of own) o.solid = o.solid.subtract(fused.cup);
     });
     // Something has to be there that the others lie in.
     const host = left.volume() < 1 ? own.pop() : undefined;
@@ -423,6 +435,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         : made.holds(made.top) - (middle ? made.holds(trayHigh(d) + d.floor) : 0),
     water,
     steep: made.steep,
+    skinless,
     ...(stress === undefined ? {} : { strain: stress }),
     problems,
   };

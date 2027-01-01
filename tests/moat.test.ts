@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
+import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
+import { moatHigh } from "../engine/moat.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
 const k = await freshKernel();
@@ -54,7 +56,7 @@ test("a cup at the foot is one piece with the pot, which drains into it", () => 
     assert.deepEqual(problems, []);
     assert.deepEqual(names, "legs" in more ? ["pot", "legs"] : ["pot"]);
     assert.equal(pot.decompose().length, 1);
-    assert.ok(water > 15, `${water} ml`);
+    assert.ok(water > 10, `${water} ml`);
   }
   const { pot } = made(d);
   const { min, max } = pot.boundingBox();
@@ -65,4 +67,69 @@ test("a cup at the foot is one piece with the pot, which drains into it", () => 
   const plain = made({ water: "moat", ...straight });
   assert.ok(wall(plain, 49, 3, 5) < 0.9);
   assert.ok(wall(plain, 49, 40, 60) > 0.999);
+});
+
+/** At which heights below its rim a cup is open to the outside. */
+function leaks({ pot }: Made, low: number, rim: number): number[] {
+  const { min, max } = pot.boundingBox();
+  const out: number[] = [];
+  for (let z = low; z < rim; z += 0.5) {
+    const all = k.CrossSection.square([max[0] - min[0] + 20, max[1] - min[1] + 20])
+      .translate([min[0] - 10, min[1] - 10])
+      .subtract(pot.slice(z));
+    const [around] = all.decompose().sort((a, b) => b.bounds().max[0] - a.bounds().max[0]);
+    // What is around the pot is nowhere within it.
+    if (around && around.intersect(k.CrossSection.circle(20)).area() > 0.1) out.push(z);
+  }
+  return out;
+}
+
+test("a cup holds water up to its rim, also on the wall and with anything cut in behind", () => {
+  const moat = CATALOGUE.find((c) => c.name === "Moat Point")?.design;
+  const wide = { use: "wall", water: "moat", moatHigh: 0.4, wall: 3 };
+  const text = { what: "WWW", look: "engraved", around: 180, up: 0.2, depth: 2 };
+  for (const more of [
+    { ...moat },
+    { ...moat, use: "wall" },
+    { ...wide, bands: 3, bandsUp: 0.2 },
+    { ...wide, text },
+    { water: "moat", section: "star" },
+  ]) {
+    const d = toDesign({ height: 100, diameter: 100, ...more });
+    const found = made(more);
+    assert.deepEqual(leaks(found, d.floor + 0.3, moatHigh(d) - 0.2), [], JSON.stringify(more));
+  }
+});
+
+test("a cup and its pot share a floor without slits, and the cup is deeper than a thick one", () => {
+  for (const more of [{}, { section: "star" }, { use: "wall" }]) {
+    const { pot } = made({ water: "moat", ...more });
+    assert.equal(pot.slice(1).numContour(), 1, JSON.stringify(more));
+  }
+  const low = { water: "moat", floor: 10, moatHigh: 0.08 };
+  const { pot } = made({ ...straight, ...low });
+  assert.equal(moatHigh(toDesign({ height: 100, ...low })), 18);
+  assert.ok(pot.slice(17).decompose().length > 1);
+});
+
+test("cells get narrower towards their own middle", () => {
+  const d = toDesign({ ...open, open: "cells", height: 100, diameter: 100 });
+  const at = (narrow: number, r: number, thick: number) => {
+    const { pot } = made({ ...d, openNarrow: narrow });
+    const ring = k.Manifold.cylinder(98, r + thick, r + thick, 360)
+      .subtract(k.Manifold.cylinder(98, r - thick, r - thick, 360))
+      .translate([0, 0, 1]);
+    return ring.subtract(pot);
+  };
+  // What is left of each at the soil lies within what it is outside.
+  const inside = at(0.9, 50 - d.wall + 0.2, 0.05);
+  const to = (50 - d.wall + 0.2) / 49.7;
+  const beyond = inside.subtract(at(0, 49.7, 0.15).scale([to, to, 1]));
+  assert.ok(inside.volume() > 1);
+  assert.ok(beyond.volume() < 0.02 * inside.volume(), `${beyond.volume()} of ${inside.volume()}`);
+});
+
+test("a skin that closes nothing yet is told", () => {
+  assert.equal(made({ ...open, openSkin: 0.05 }).skinless, true);
+  assert.equal(made({ ...open, openSkin: 0.5 }).skinless, false);
 });

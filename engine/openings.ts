@@ -143,10 +143,25 @@ interface Hole {
   x: number;
   z: number;
 }
+/** An outline around its own middle, which is where it shrinks to. */
+function holeAt(points: Point[], x: number, z: number): Hole {
+  let [area, mx, my] = [0, 0, 0];
+  for (const [i, p] of points.entries()) {
+    const q = points[(i + 1) % points.length] ?? p;
+    const part = p[0] * q[1] - q[0] * p[1];
+    area += part;
+    mx += ((p[0] + q[0]) * part) / 3;
+    my += ((p[1] + q[1]) * part) / 3;
+  }
+  const [cx, cy] = [mx / area, my / area];
+  return { points: points.map(([px, py]) => [px - cx, py - cy]), x: x + cx, z: z + cy };
+}
 /** What to cut out of the wall, and whether some of it goes all the way through. */
 export interface Openings {
   holes: Manifold;
   through: boolean;
+  /** How many a skin closes. */
+  closed: number;
 }
 
 /** What to cut out of the wall between two heights; undefined if no opening has room. */
@@ -182,11 +197,13 @@ export function openings(
         d.open === "cells" ? cell(d, i, j, w, h) : inset(shapeOf(d.open, w, h), d.bar / 2);
       const outside = ([x, y]: Point) => s.cover(a + x / around, (z + y) / d.height) < 0;
       if (hole && hole.length > 0 && !(d.openWithin && hole.some(outside)))
-        all.push({
-          points: hole.map(([x, y]) => [(x / around) * flat, y]),
-          x: a * flat,
-          z,
-        });
+        all.push(
+          holeAt(
+            hole.map(([x, y]) => [(x / around) * flat, y]),
+            a * flat,
+            z,
+          ),
+        );
     }
   }
   if (all.length === 0) return undefined;
@@ -208,6 +225,7 @@ export function openings(
     return {
       holes: bent(holes, (p, base) => (p < 0.5 ? 0.45 * base : base + beyond)),
       through: true,
+      closed: 0,
     };
   }
   // From the middle out to the soil, the face of the wall and beyond it. They get wider only
@@ -240,5 +258,5 @@ export function openings(
     ...cut(through, d.wall, true),
     ...cut(blind, d.wall - skin(d.wall), false),
   ]);
-  return { holes, through: through.length > 0 };
+  return { holes, through: through.length > 0, closed: blind.length };
 }

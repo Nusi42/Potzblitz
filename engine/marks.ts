@@ -1,8 +1,9 @@
 // A picture and a text on a pot: flat outlines that are bent around the wall, whatever its
 // shape, and raised, engraved, or parts of their own for other colours.
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import { signedArea, type Art } from "../kit/print/outline.ts";
-import { trace, type PictureOptions, type Pixels } from "../kit/print/picture.ts";
+import { flatsOf } from "../kit/print/flats.ts";
+import type { Art } from "../kit/print/outline.ts";
+import { trace, usualPicture, type Pixels } from "../kit/print/picture.ts";
 import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
@@ -110,39 +111,20 @@ export interface Marked {
   own: { solid: Manifold; colour?: string }[];
 }
 
+/** The filaments that a picture may count on: one that changes along the spool has no colour. */
+export const steady = (d: Pick<Design, "filaments">): Design["filaments"] => {
+  const some = d.filaments.filter((f) => f.cycle.length < 2);
+  return some.length > 0 ? some : d.filaments;
+};
+
 /** What a picture was turned into last. */
 const traced = new WeakMap<Pixels, { of: string; art: Art | undefined }>();
 
 function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined {
   if (!pixels) return textArt(m.what.trim(), m.font);
-  // One that changes along the spool has no colour a picture could count on.
-  const steady = d.filaments.filter((f) => f.cycle.length < 2);
-  const from = (steady.length > 0 ? steady : d.filaments).map((f) => f.colour);
-  const options: PictureOptions = {
-    convert: m.convert,
-    colourFrom: m.colourFrom,
-    colours: m.colours,
-    background: true,
-    channel: "brightness",
-    invert: m.invert,
-    brightness: 0,
-    contrast: 0,
-    autoThreshold: true,
-    threshold: 50,
-    steps: 4,
-    dots: 32,
-    dotShape: "round",
-    detail: 300,
-    blur: 1,
-    simplify: 0.3,
-    speck: 3,
-    fillHoles: false,
-    trim: true,
-    cropLeft: 0,
-    cropRight: 0,
-    cropTop: 0,
-    cropBottom: 0,
-  };
+  const from = steady(d).map((f) => f.colour);
+  const { convert, colourFrom, colours, invert } = m;
+  const options = usualPicture({ convert, colourFrom, colours, invert });
   // Tracing takes a while, and most changes of a design leave the picture as it is.
   const of = JSON.stringify([options, from]);
   const last = traced.get(pixels);
@@ -220,7 +202,7 @@ export function marked(
   if (m.what.trim() === "") return { pot, own: [] };
   const art = artOf(d, m, pixels);
   if (!art) throw new Error("There is nothing to print in this picture or text.");
-  const { CrossSection, Manifold } = kernel;
+  const { Manifold } = kernel;
   const s = surface(d);
   const deep = depthOf(d, m);
 
@@ -254,26 +236,13 @@ export function marked(
   const top = standsOut(d);
   const beyond = top + 2;
 
-  const flats = art.layers.map(({ polygons, depth, colour }) => {
-    const mm = polygons
-      .filter((p) => signedArea(p) !== 0)
-      .map((p) =>
-        p.map(([x, y]): [number, number] => [
-          (x - (art.x0 + art.x1) / 2) * scale,
-          (y - (art.y0 + art.y1) / 2) * scale,
-        ]),
-      );
-    return { flat: new CrossSection(mm), depth, colour };
+  const [x, y] = [(art.x0 + art.x1) / 2, (art.y0 + art.y1) / 2];
+  const some = flatsOf(kernel, art, {
+    move: (p) => [(p[0] - x) * scale, (p[1] - y) * scale],
+    // Cut apart, bent layers would have seams between them.
+    steps: "inside",
   });
   const coloured = pixels !== undefined && m.convert === "colours";
-  // The later colours cover the earlier ones.
-  const seen = coloured
-    ? flats.map((f, i) => ({
-        ...f,
-        flat: flats.slice(i + 1).reduce((rest, over) => rest.subtract(over.flat), f.flat),
-      }))
-    : flats;
-  const some = seen.filter((f) => !f.flat.isEmpty());
 
   const own: Marked["own"] = [];
   let out = pot;

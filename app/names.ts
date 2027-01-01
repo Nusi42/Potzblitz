@@ -3,7 +3,6 @@ import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Stroke } from "../engine/drawing.ts";
-import type { Mark } from "../engine/marks.ts";
 import { MATERIAL } from "../engine/strength.ts";
 import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
@@ -186,10 +185,6 @@ export const VIEW: Names<View> = {
   together: t("Assembled"),
   pot: t("Pot alone"),
   parts: t("Print bed"),
-};
-export const COLOUR_FROM: Names<Mark["colourFrom"]> = {
-  filaments: t("My filaments"),
-  picture: t("The picture itself"),
 };
 export const STRIPES: Names<Design["stripes"]> = {
   none: t("None"),

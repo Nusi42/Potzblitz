@@ -45,6 +45,7 @@ import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
+import { moatHigh } from "../engine/moat.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
@@ -52,7 +53,7 @@ import { CREATOR } from "../kit/ui/creator.ts";
 import { brand } from "../kit/ui/brand.ts";
 import { exportArea, tooLarge } from "../kit/ui/export.ts";
 import { fitTestRow } from "../kit/ui/fittest.ts";
-import { button, byId, byTag, h } from "../kit/ui/dom.ts";
+import { byId, byTag, h } from "../kit/ui/dom.ts";
 import {
   fileName as asFile,
   openFile,
@@ -70,6 +71,7 @@ import {
   isRaised,
   lookOf,
   placed,
+  steady,
   type Mark,
   type MarkNumber,
 } from "../engine/marks.ts";
@@ -81,7 +83,7 @@ import { changesFact, ownPrice, sizeText, takenText } from "../kit/ui/filament.t
 import { filamentActions, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { foldable } from "../kit/ui/fold.ts";
-import { convertWords, markLook } from "../kit/ui/marks.ts";
+import { pictureRows, markLook } from "../kit/ui/marks.ts";
 import { printerRows } from "../kit/ui/printer.ts";
 import { followed, inOne, newIn, touched } from "../kit/work/filaments.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
@@ -675,62 +677,29 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
   });
   const own: HTMLElement[] = [];
   if (which === "picture") {
-    const shown = h("img", { alt: t("Picture") });
-    const remove = button(t("Remove"), () => {
-      set({ what: "" });
+    const made = pictureRows({
+      ...{ rows, t, act, side: SIDE },
+      get: () => ({ ...mark(), picture: mark().what }),
+      put: ({ picture, ...to }) => {
+        if (picture) putOn("picture", picture);
+        else set(picture === "" ? { what: "" } : to);
+      },
+      colours: { min: MARK_LIMITS.colours[0], max: MARK_LIMITS.colours[1] },
+      filaments: () => steady(state.now).length,
+      colourFrom: {
+        get: () => mark().colourFrom,
+        put: (colourFrom) => {
+          set({ colourFrom });
+        },
+      },
     });
-    const pick = button(t("Choose a picture…"), () => {
-      act(async () => {
-        const file = await openFile("image/*,.svg");
-        if (file) putOn("picture", await keptPicture(file, SIDE));
-      });
-    });
+    const { picture, convert, colourFrom, colours, invert } = made;
     own.push(
-      setting(
-        rows.follows(h("div", { class: "picture" }, shown, pick, remove), () => {
-          shown.hidden = remove.hidden = mark().what === "";
-          if (!shown.hidden && shown.src !== mark().what) shown.src = mark().what;
-        }),
-        (d) => d[which].what,
-      ),
-      setting(
-        rows.list(
-          t("Turn it into"),
-          () => names.options(convertWords(t)),
-          () => mark().convert,
-          (convert) => {
-            set({ convert });
-          },
-          { when },
-        ),
-        (d) => d[which].convert,
-      ),
-      setting(
-        rows.list(
-          t("Colours come from"),
-          () => names.options(names.COLOUR_FROM),
-          () => mark().colourFrom,
-          (colourFrom) => {
-            set({ colourFrom });
-          },
-          { when: () => when() && mark().convert === "colours" },
-        ),
-        (d) => d[which].colourFrom,
-      ),
-      number("colours", t("At most this many colours"), {
-        when: () => when() && mark().convert === "colours",
-      }),
-      setting(
-        rows.onOff(
-          t("Swap dark and light"),
-          () => mark().invert,
-          (invert) => {
-            set({ invert });
-          },
-          { when: () => when() && mark().convert !== "colours" },
-        ),
-        (d) => d[which].invert,
-      ),
+      setting(picture, (d) => d[which].what),
+      setting(convert, (d) => d[which].convert),
+      ...(colourFrom ? [setting(colourFrom, (d) => d[which].colourFrom)] : []),
+      setting(colours, (d) => d[which].colours),
+      setting(invert, (d) => d[which].invert),
     );
   } else {
     const input = h("input", { type: "text", maxlength: 200, autocomplete: "off" });
@@ -868,7 +837,13 @@ const watering = section(
   }),
   onOff("overflow", t("Overflow hole"), only(hasReservoir)),
   number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapTray) }),
-  number("moatHigh", t("Height of the cup"), { times: 100, unit: "%", ...only(moated) }),
+  number("moatHigh", t("Height of the cup"), {
+    ...{ times: 100, unit: "%", ...only(moated) },
+    used: () => {
+      const high = moatHigh(state.now);
+      return high > state.now.moatHigh * state.now.height + 0.05 ? long(high) : undefined;
+    },
+  }),
   number("tubes", t("Number of tubes"), only(onTubes)),
   number("tubeWidth", t("Tube diameter"), { length: unit, step: 0.5, ...only(onTubes) }),
 );
@@ -1161,6 +1136,7 @@ settings.append(
           t("Closed behind"),
           {
             ...{ times: 100, unit: "%" },
+            used: () => (built?.skinless && state.now.openSkin > 0 ? "0\u00a0%" : undefined),
             help: t(
               "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.",
             ),
@@ -1195,9 +1171,11 @@ settings.append(
         t("They are round, whatever shape the one in the middle has."),
       ].join(" "),
       blocked: () => {
-        const why = alone(state.now);
+        // What is left from before can be taken back to none.
+        const why = state.now.around > 0 ? undefined : alone(state.now);
         return why && ALONE[why];
       },
+      used: () => (state.now.around > 0 && alone(state.now) ? "0" : undefined),
     }),
     number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
     number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
@@ -1372,7 +1350,8 @@ function describe(shaped: Shaped): void {
       ? undefined
       : carries(shaped.strain, material, {
           holds,
-          pot: takes.weight,
+          // What stands in a cup hangs there, too.
+          pot: takes.weight + (moated(state.now) ? water : 0),
         });
   const kg = (v: number) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
   files.facts([
