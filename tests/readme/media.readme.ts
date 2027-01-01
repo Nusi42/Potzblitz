@@ -180,7 +180,7 @@ test("spool", async ({ page }) => {
 
 test("water", async ({ page }) => {
   // What lies in the pot is seen against it.
-  const wears = { saucer: 1, tray: 1, insert: 1, cup: 1, stand: 1, dipstick: 1 };
+  const wears = { saucer: 1, tray: 1, insert: 1, cup: 1, stand: 1, float: 1, dipstick: 1 };
   const r = await open(page, { outline: TUB, texture: "none", style: "Plain", wears });
   await r.start();
   await r.click(page.locator("#cut"), 700);

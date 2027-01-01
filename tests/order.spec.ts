@@ -20,14 +20,17 @@ const WAYS: Record<string, object> = {
   },
   "pots that join": { around: 3, aroundWater: "cord", section: "polygon" },
   "a roof over a tray": { form: "side", water: "tray", height: 90, texture: "ribs" },
-  "two arms": { form: "arms", diameter: 30, height: 90, rim: "waves", stripes: "rings" },
+  "three arms": {
+    ...{ form: "arms", armCount: 3, diameter: 26, height: 80, rim: "waves", stripes: "rings" },
+  },
   "arches in a piece of wood": { open: "arches", legs: "stump", innerUp: 10, legHeight: 20 },
   "a drawing and stripes": { texture: "drawn", stripes: "rings", inlaid: true },
 };
 
 for (const [name, design] of Object.entries(WAYS))
   test(`nothing above a control changes: ${name}`, async ({ page }) => {
-    test.setTimeout(400_000);
+    // Arms are several pots to make and to bend each time.
+    test.setTimeout("form" in design && design.form === "arms" ? 900_000 : 400_000);
     await asUsual(page, "Potzblitz");
     await page.goto(pathToFileURL("dist/index.html").href);
     const ready = page.locator('body[data-ready="true"]');

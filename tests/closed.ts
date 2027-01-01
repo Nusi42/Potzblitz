@@ -22,6 +22,8 @@ export function closed(share: number): void {
       "The foot is too narrow for these legs.",
       "The tubes do not fit into this pot.",
       "There is no room for openings.",
+      "There is not enough water for a float.",
+      "There is no room for a float.",
       "Only a pot that stands can have arches.",
       "A pot is too small for a tray.",
       "The pots around it are too small for a reservoir.",
@@ -46,7 +48,13 @@ export function closed(share: number): void {
       const last: Partial<Design>[] = [
         { form: "side", water: share % 2 ? "saucer" : "moat", legs: "stump" },
         { form: "side", water: share % 2 ? "tray" : "wrap", windowAround: 100 },
-        { form: "arms", armLow: 0.4, bands: 2, ...(share % 2 ? {} : { wall: 4, armGap: 60 }) },
+        {
+          form: "arms",
+          armCount: 2 + (share % 3),
+          armLow: 0.4,
+          bands: 2,
+          ...(share % 2 ? {} : { wall: 4, armGap: 60 }),
+        },
         { open: "arches", water: share % 2 ? "none" : "cup", innerUp: 15, legs: "stump" },
         { open: "arches", arches: 3, water: share % 2 ? "saucer" : "tray" },
         { water: share % 2 ? "wrap" : "none", legs: "stump", legCount: 6, stumpUp: 0.8 },
@@ -78,7 +86,7 @@ export function closed(share: number): void {
               b.part === "legs" && (over.legs ?? design.legs) !== "stump"
                 ? 0.6 * design.legCount
                 : over.form === "arms"
-                  ? 8
+                  ? 4 * (over.armCount ?? 2)
                   : 1;
             assert.ok(both < most, `${what} share ${both.toFixed(1)} mm³`);
           }

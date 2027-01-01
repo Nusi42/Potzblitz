@@ -50,7 +50,7 @@ import { STEEP, surprise } from "../engine/surprise.ts";
 import { TIPSY } from "../engine/tipping.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
-import { armOf, armsOf } from "../engine/arms.ts";
+import { armOf, armsOf, LOWER } from "../engine/arms.ts";
 import { moatFits, moatHigh } from "../engine/moat.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
@@ -414,6 +414,7 @@ const FEW = new Set<string>([
   "tubes",
   "arches",
   "legCount",
+  "armCount",
   "bands",
   "openRows",
   "colours",
@@ -446,7 +447,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
   );
 /** The pot as it is made: without what its form rules out, which is kept for another one. */
 const now = () => settled(state.now);
-/** The wall that a picture is on; of two arms, the higher one. */
+/** The wall that a picture is on; of several arms, the first one. */
 const walled = () => (now().form === "arms" ? armOf(now()) : state.now);
 /** Why something is not there. */
 const openAbove = (d: Design) => d.solid || d.form === "top";
@@ -1055,7 +1056,7 @@ const onPot = section(
 );
 const PART = { times: 100, unit: "%" };
 const inWall = (d: Design) => d.form === "side";
-const twoArms = (d: Design) => d.form === "arms";
+const withArms = (d: Design) => d.form === "arms";
 settings.append(
   section(t("Design"), "design", true, rows.follows(designs.element, designs.show)),
   section(
@@ -1065,7 +1066,7 @@ settings.append(
     number("height", t("Height"), {
       ...{ length: unit, far: 300 },
       used: () => {
-        if (!twoArms(now())) return undefined;
+        if (!withArms(now())) return undefined;
         const [high] = armsOf(now()).high;
         return high > state.now.height ? long(Math.ceil(high)) : undefined;
       },
@@ -1105,15 +1106,20 @@ settings.append(
     }),
     number("windowWide", t("Width of the opening"), { ...PART, ...only(inWall) }),
     number("windowAround", t("Position around"), { unit: "°", ...only(inWall) }),
-    number("armGap", t("Room between the arms"), { length: unit, far: 120, ...only(twoArms) }),
-    number("armLow", t("Height of the lower arm"), {
-      ...{ ...PART, ...only(twoArms) },
-      used: () => {
-        if (!twoArms(now())) return undefined;
-        const [high, low] = armsOf(now()).high;
-        return low > state.now.armLow * high + 0.5 ? long(Math.round(low)) : undefined;
-      },
-    }),
+    number("armCount", t("Number of arms"), only(withArms)),
+    number("armGap", t("Room between the arms"), { length: unit, far: 120, ...only(withArms) }),
+    ...LOWER.map((key, i) =>
+      number(key, t("Height of arm {0}", i + 2), {
+        ...{ ...PART, ...only((d) => withArms(d) && d.armCount > i + 1) },
+        used: () => {
+          if (!withArms(now())) return undefined;
+          const { high } = armsOf(now());
+          const own = high[i + 1];
+          if (own === undefined) return undefined;
+          return own > state.now[key] * high[0] + 0.5 ? long(Math.round(own)) : undefined;
+        },
+      }),
+    ),
     rows.row(t("Printer"), rows.follows(toPrinter.element, toPrinter.sync)),
   ),
   place,

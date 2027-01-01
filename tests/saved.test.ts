@@ -140,7 +140,8 @@ function* unusual(): Generator<Design> {
       trayPattern: true,
       ...{ openNarrow: 0.4, openSkin: 0.5, moatHigh: 0.25 },
       ...{ form: "side", windowLow: 0.5, windowHigh: 0.3, windowWide: 0.5, windowAround: 60 },
-      ...{ armGap: 40, armLow: 0.6, arches: 3, archWide: 0.4, archDeep: 0.5, innerUp: 12 },
+      ...{ armCount: 3, armGap: 40, armLow: 0.6, armLow3: 0.5, armLow4: 0.6 },
+      ...{ armLow5: 0.7, armLow6: 0.8, arches: 3, archWide: 0.4, archDeep: 0.5, innerUp: 12 },
       ...{ stumpUp: 0.4, stumpRough: 0.3 },
     },
     ...marks,
@@ -157,6 +158,10 @@ function* unusual(): Generator<Design> {
   yield toDesign({
     ...{ ...common, name: "Two arms", form: "arms", diameter: 50, height: 160, legs: "stump" },
     ...{ armGap: 30, armLow: 0.7, texture: "ribs", count: 20 },
+  });
+  yield toDesign({
+    ...{ ...common, name: "Six arms", form: "arms", armCount: 6, diameter: 30, height: 150 },
+    ...{ armGap: 10, armLow: 0.9, armLow3: 0.8, armLow4: 0.7, armLow5: 0.6, armLow6: 0.5 },
   });
   yield toDesign({
     ...{ ...common, name: "In wood", open: "arches", arches: 3, innerUp: 15, water: "saucer" },

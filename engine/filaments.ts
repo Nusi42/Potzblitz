@@ -27,7 +27,7 @@ export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): b
   JSON.stringify(a) === JSON.stringify(b);
 export const WEARS: Readonly<Wears> = {
   ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
-  ...{ insert: 0, stand: 0, cup: 0, dipstick: 0 },
+  ...{ insert: 0, stand: 0, cup: 0, float: 0, dipstick: 0 },
   // They have a part of their own to be seen.
   ...{ picture: 1, text: 1, stripes: 1 },
   ...{ pattern: AS_POT, rim: AS_POT, foot: AS_POT, inside: AS_POT },
@@ -62,7 +62,8 @@ export function toWears(from: unknown, count: number): Wears {
   const raw = (typeof from === "object" && from !== null ? from : {}) as Record<string, unknown>;
   const out = { ...WEARS };
   for (const part of Object.keys(WEARS) as PartName[]) {
-    const v = raw[part];
+    // Before there was a float its stem was a dipstick by itself.
+    const v = raw[part] ?? (part === "float" ? raw.dipstick : undefined);
     const least = Math.min(0, WEARS[part]);
     if (typeof v === "number" && Number.isInteger(v) && v >= least) out[part] = v;
     if (out[part] >= count) out[part] = least;

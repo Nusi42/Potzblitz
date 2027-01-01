@@ -6,7 +6,7 @@ import { MATERIALS, type Material } from "./strength.ts";
 import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
-/** Where it is open: at the top, in its wall below a closed roof, or at the ends of two arms. */
+/** Where it is open: at the top, in its wall below a closed roof, or at the ends of its arms. */
 export const FORMS = ["top", "side", "arms"] as const;
 /** What is seen from above. */
 export const SECTIONS = [
@@ -171,10 +171,16 @@ export interface Design {
   /** How wide it is there, as a part of the pot, and where, in degrees to the right of the front. */
   windowWide: number;
   windowAround: number;
-  /** Two arms: the room between them in mm, and how high the lower one is, as a part of the other. */
+  /** Arms: how many, the room between neighbours in mm, and how high the second is and those after
+   * it, as parts of the first. */
+  armCount: number;
   armGap: number;
   armLow: number;
-  /** One of two arms, whose foot is the middle between them. Never chosen or saved. */
+  armLow3: number;
+  armLow4: number;
+  armLow5: number;
+  armLow6: number;
+  /** One of the arms, whose foot is the middle between them. Never chosen or saved. */
   halved?: true | undefined;
   section: (typeof SECTIONS)[number];
   /** Corners, petals or teeth. */
@@ -330,7 +336,8 @@ export const DEFAULTS: Design = {
   smooth: true,
   form: "top",
   ...{ windowLow: 0.42, windowHigh: 0.48, windowWide: 0.65, windowAround: 0 },
-  ...{ armGap: 20, armLow: 0.75 },
+  ...{ armCount: 2, armGap: 20, armLow: 0.75 },
+  ...{ armLow3: 0.55, armLow4: 0.85, armLow5: 0.65, armLow6: 0.45 },
   section: "round",
   sides: 6,
   sharp: 1,
@@ -457,8 +464,13 @@ export const LIMITS = {
   windowHigh: [0.15, 0.75],
   windowWide: [0.3, 0.95],
   windowAround: [-180, 180],
+  armCount: [2, 6],
   armGap: [4, 200],
   armLow: [0.3, 1],
+  armLow3: [0.3, 1],
+  armLow4: [0.3, 1],
+  armLow5: [0.3, 1],
+  armLow6: [0.3, 1],
   arches: [1, 8],
   archWide: [0.2, 0.9],
   archDeep: [0.1, 0.9],

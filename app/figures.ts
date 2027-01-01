@@ -2,7 +2,7 @@
 // for its shape how it was beside how it is. They lie over the view while a setting is used.
 import type { Design, NumberKey } from "../engine/design.ts";
 import { grooves, LEG, trayWater } from "../engine/extras.ts";
-import { armsOf } from "../engine/arms.ts";
+import { armsOf, LOWER } from "../engine/arms.ts";
 import { settled } from "../engine/design.ts";
 import { moatHigh } from "../engine/moat.ts";
 import { windowAt } from "../engine/window.ts";
@@ -315,16 +315,18 @@ const opening =
           : across(x - wide, x + wide, y(middle), percent(d.windowWide))),
     ];
   };
-/** Two arms from the front. */
-const twoArms =
-  (which: "gap" | "low" | "high"): Draw =>
+/** The first arm and another one, from the front. */
+const armsIn =
+  (which: "gap" | "high" | (typeof LOWER)[number]): Draw =>
   (d) => {
     const { bend, high } = armsOf(d);
+    const other = which === "gap" || which === "high" ? "armLow" : which;
+    const second = high[1 + LOWER.indexOf(other)] ?? high[0];
     const r = bend - d.armGap / 2;
     const scale = Math.min((HIGH - 34) / high[0], 130 / (2 * (bend + r)));
     const ground = HIGH - 8;
     const [x, out, inner] = [86, (bend + r) * scale, (bend - r) * scale];
-    const [low, tall] = [ground - high[1] * scale, ground - high[0] * scale];
+    const [low, tall] = [ground - second * scale, ground - high[0] * scale];
     const turn = ground - out;
     const shape =
       `M${x - out} ${Math.min(low, turn)}V${turn}A${out} ${out} 0 0 0 ${x + out} ${turn}V${tall}` +
@@ -333,10 +335,10 @@ const twoArms =
       path("body", shape),
       ...(which === "gap"
         ? across(x - inner, x + inner, Math.max(18, tall + 8), long(d.armGap))
-        : which === "low"
+        : which !== "high"
           ? [
               path("guide", `M${x} ${low}H${x + out + 14}`),
-              ...upright(low, ground, x + out + 12, percent(d.armLow)),
+              ...upright(low, ground, x + out + 12, percent(d[other])),
             ]
           : upright(tall, ground, x + out + 12, long(high[0]))),
     ];
@@ -400,11 +402,12 @@ const wood =
 
 const NUMBERS: Partial<Record<NumberKey, Draw>> = {
   ...{ windowLow: opening("low"), windowHigh: opening("high"), windowWide: opening("wide") },
-  ...{ armGap: twoArms("gap"), armLow: twoArms("low") },
+  ...{ armGap: armsIn("gap"), armLow: armsIn("armLow"), armLow3: armsIn("armLow3") },
+  ...{ armLow4: armsIn("armLow4"), armLow5: armsIn("armLow5"), armLow6: armsIn("armLow6") },
   ...{ archWide: archesIn("wide"), archDeep: archesIn("deep"), innerUp: archesIn("up") },
   stumpUp: wood("up"),
   height: (d) => {
-    if (settled(d).form === "arms") return twoArms("high")(d);
+    if (settled(d).form === "arms") return armsIn("high")(d);
     const { y, body, beside, x } = front(d);
     return [
       path("guide", `M${x} ${y(0)}H${beside + 6}M${x} ${y(d.height)}H${beside + 6}`),

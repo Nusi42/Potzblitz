@@ -27,7 +27,7 @@ export const KIND: Names<Kind> = {
 export const FORM: Names<Design["form"]> = {
   top: t("At the top"),
   side: t("In the wall, under a roof"),
-  arms: t("At the ends of two arms"),
+  arms: t("At the ends of arms"),
 };
 export const SECTION: Names<Design["section"]> = {
   round: t("Round"),
@@ -233,7 +233,8 @@ export const PART: Names<PartName> = {
   insert: t("Insert"),
   stand: t("Stand"),
   cup: t("Wick cup"),
-  dipstick: t("Dipstick"),
+  float: t("Float"),
+  dipstick: t("Stem of the float"),
   pattern: t("Pattern"),
   rim: t("Rim"),
   foot: t("Foot"),
@@ -263,6 +264,8 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     t("Choose another place or watering."),
   ],
   "The pots around it are too small for a reservoir.": [t("Reservoir"), t("Make the pot larger.")],
+  "There is not enough water for a float.": [t("Float"), t("Raise the water level.")],
+  "There is no room for a float.": [t("Float"), t("Make the pot or its outline wider.")],
   "A hidden tray does not go with a flat back.": [
     t("Tray"),
     t("Choose another place or watering."),

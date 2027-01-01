@@ -28,6 +28,7 @@ import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
 import { cordsAt, cordsBelow, HOOK, RING as THICKER, rings } from "./holes.ts";
 import { legStrain, strain } from "./strength.ts";
+import { float, notched, type Float } from "./float.ts";
 import { stump } from "./stump.ts";
 import { tipsAt } from "./tipping.ts";
 import { innerPot, onTray, trayHigh, type Inner, type OnTray } from "./trays.ts";
@@ -36,7 +37,7 @@ import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
   | ("pot" | "side" | "picture" | "text" | "tray" | "saucer" | "legs")
-  | ("inner" | "insert" | "stand" | "cup" | "dipstick")
+  | ("inner" | "insert" | "stand" | "cup" | "float" | "dipstick")
   | Zone;
 export interface Part extends Triangles {
   name: PartName;
@@ -79,9 +80,9 @@ const { PLAY, sides } = extras;
 const INSERT = { wall: 1.6, floor: 2, below: 3 };
 /** As high an inner pot was before one could choose it, in mm above the rim. */
 const INNER_BELOW = -3;
-/** The tube to fill in water, which the dipstick stands in: its radius outside and inside. */
+/** The tube to fill in water, which the float's stem comes up through: its radius outside and inside. */
 const TUBE = { out: 8, in: 6.6 };
-/** The wall of the ring that the insert stands on, and the dipstick. */
+/** The wall of the ring that the insert stands on. */
 const RING = 2.4;
 /** Why `liner` finds no room. */
 const NO_INSERT = [
@@ -89,7 +90,8 @@ const NO_INSERT = [
   "The pot is too low for this much water.",
   "The opening is too narrow for an insert.",
 ];
-const STICK = { wide: 8, thick: 2.4 };
+/** So much of the tube is above the inside of the ring. Never changed, so that printed pots go on. */
+const AISLE = { wide: 8, deep: 2.4 };
 /** The hole that a cup of soil hangs in, or the cords. */
 const CUP = { least: 5, most: 14, wall: 1.4, brim: 3 };
 const LEAST_INSERT = CUP.least + 2 * TUBE.out + 7;
@@ -174,11 +176,12 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       work();
       return true;
     } catch (e) {
-      problems.push(e instanceof Error ? e.message : String(e));
+      const why = e instanceof Error ? e.message : String(e);
+      if (!problems.includes(why)) problems.push(why);
       return false;
     }
   };
-  if (d.form === "arms") return twoArmed();
+  if (d.form === "arms") return withArms();
   // Not as in vase mode: a flush pattern does not stand out.
   const filled = () => solid(shell(d, step, step, true));
   let pot = roofed ? filled().subtract(inside()) : solid(made);
@@ -378,6 +381,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       let body = side;
       let on: OnTray | undefined;
       let inner: Inner | undefined;
+      let swims: Float | undefined;
       if (theirs === "saucer")
         attempt(() => {
           on = onTray(kernel, design, { pot: side, full, others: beside(i) });
@@ -395,16 +399,24 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
         });
       const cut = cutUp(kernel, design, body, step);
       const host = cut.pot.volume() < 1 ? cut.own.pop() : undefined;
-      return { body, on, inner, cut, host };
+      const below = inner;
+      if (below)
+        attempt(() => {
+          swims = float(kernel, {
+            ...{ at: below.fill, room: below.room, water: d.reservoir },
+            ...{ tube: below.high - d.floor, top: top - d.floor },
+          });
+          below.stand = notched(below.stand, swims);
+        });
+      return { body, on, inner, swims, cut, host };
     };
     attempt(() => {
       // Those that are the same are made once.
       const done = new Map<Side, ReturnType<typeof finished>>();
-      let stick: Manifold | undefined;
       for (const [i, one] of all.entries()) {
         const made = done.get(one) ?? finished(one, i);
         done.set(one, made);
-        const { body, on, inner, cut, host } = made;
+        const { body, on, inner, swims, cut, host } = made;
         const zone = host && { zone: host.name, turn: host.turn };
         const main = host?.solid ?? cut.pot;
         add("side", main, put(main, i), false, zone ?? {}, body);
@@ -415,12 +427,13 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
           add("insert", inner.insert, put(inner.insert, i));
           add("stand", inner.stand, put(inner.stand, i));
           water += inner.water;
-          const [x, y] = inner.fill;
-          stick ??= put(dipstick().upright.translate([x, y - STICK.thick / 2, d.floor]), i);
+        }
+        if (swims) {
+          const { box, stem } = swims;
+          add("float", box, put(box.translate([0, 0, d.floor]), i));
+          add("dipstick", stem.flat, put(stem.upright.translate([0, 0, d.floor]), i));
         }
       }
-      // One is enough to look into all of them.
-      if (stick && !reservoir) add("dipstick", dipstick().flat, stick);
     });
   }
 
@@ -526,8 +539,8 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     problems,
   };
 
-  /** Two arms have nothing but what is on their wall. */
-  function twoArmed(): Built {
+  /** Arms have nothing but what is on their wall. */
+  function withArms(): Built {
     const { pot, zones, marks, room, holds, problems } = arms(kernel, d, step, pixels);
     // Something has to be there that the others lie in.
     const host = pot.volume() < 1 ? zones.pop() : undefined;
@@ -624,11 +637,11 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     let room = bottom + PLAY;
     for (const h of made.hollow) if (h.z <= low) room = Math.min(room, h.r);
     const out = room - 1.5;
-    // The dipstick has to pass inside of the ring, wherever it leans in its tube.
+    // The water comes down inside of the ring.
     const clear = Math.max(0, out - RING - 0.5);
     const back = Math.min(
       bottom - TUBE.out - 0.5,
-      Math.sqrt(Math.max(0, clear ** 2 - (STICK.wide / 2) ** 2)) + STICK.thick,
+      Math.sqrt(Math.max(0, clear ** 2 - (AISLE.wide / 2) ** 2)) + AISLE.deep,
     );
     const hole = Math.min(CUP.most, back - TUBE.out - CUP.brim - 1);
     if (hole < CUP.least || out < hole + 5)
@@ -656,6 +669,20 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
           .translate([0, 0, d.reservoir / 2])
           .rotate([0, 0, 45 * i]),
       );
+    let swims: Float | undefined;
+    attempt(() => {
+      const { CrossSection } = kernel;
+      swims = float(kernel, {
+        at: [0, back],
+        room: CrossSection.circle(room, 96).subtract(
+          CrossSection.circle(d.water === "cup" ? hole : 9, 64),
+        ),
+        water: d.reservoir,
+        tube: high - d.floor,
+        top: made.top - d.floor,
+      });
+    });
+    if (swims) stand = notched(stand, swims);
     add("stand", stand, d.floor);
 
     if (d.water === "cup") {
@@ -674,22 +701,10 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       // It hangs from its brim, the other way up.
       add("cup", cup, cup.rotate([180, 0, 0]).translate([0, 0, low + INSERT.floor + 1.6]));
     }
-    const { flat, upright } = dipstick();
-    // Flat against the side of the tube that faces the middle, clear of the ring.
-    add("dipstick", flat, upright.translate([0, back - STICK.thick, d.floor]));
-  }
-
-  /** Lies flat; a notch for every centimetre of water, a hole to hang it up. */
-  function dipstick(): { flat: Manifold; upright: Manifold } {
-    const length = made.top - d.floor + 15 + (open ? Math.max(0, d.innerUp) : 0);
-    let stick = Manifold.cube([length, STICK.wide, STICK.thick]);
-    for (let z = 10; z <= d.reservoir + 0.1; z += 10)
-      stick = stick.subtract(Manifold.cube([1, 4, 9], true).translate([z, 0, 0]));
-    stick = stick.subtract(tube(1.8, 9, length - 5, 4, -1));
-    return {
-      flat: stick.rotate([0, 0, 90]),
-      upright: stick.rotate([0, -90, 90]).translate([STICK.wide / 2, 0, 0]),
-    };
+    if (swims) {
+      add("float", swims.box, d.floor);
+      add("dipstick", swims.stem.flat, swims.stem.upright.translate([0, 0, d.floor]));
+    }
   }
 }
 

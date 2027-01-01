@@ -47,7 +47,7 @@ In vase mode there is no hollow: the slicer draws the one wall.
 
 ## Other forms
 
-A pot is open at the top, in its wall, or at the ends of two arms. What a form rules out is left out when it is built and
+A pot is open at the top, in its wall, or at the ends of arms. What a form rules out is left out when it is built and
 kept in the design (`settled`), so it is back when the pot is open at the top again.
 
 **In the wall** (`engine/window.ts`): the outline is drawn in to a round roof, at most 60 % of the height. The hollow below it ends in a
@@ -55,11 +55,13 @@ cone that leans out by at most 60°, so the roof prints without supports. The op
 when everything else is done; what is on the wall there goes with it. It stays above the water, and the pot holds
 as much as there is room below it.
 
-**Two arms** (`engine/arms.ts`): each is a pot of its own without a floor, as high as the arm is long, with its pattern,
-colours and marks. Then it is bent by a quarter circle towards the other. Both begin in the middle between them, where the pattern does not
+**Two to six arms** (`engine/arms.ts`): each is a pot of its own without a floor, as high as the arm is long, with its pattern,
+colours and marks. Then it is bent by a quarter circle towards the middle. All begin in the middle between them, where the pattern does not
 fade. Three tenths of the radius are cut off below for it to stand on. Where the hollow lies flat its ceiling is made 35° steep, which
 makes the wall thicker there. An arm ends at least 5 mm above the bend. The floor reaches 0.3 mm into
-the wall, and colours are cut out after bending, as what is bent by itself does not quite meet its neighbour.
+the wall, and colours are cut out after bending, as what is bent by itself does not quite meet its neighbour. More than two
+arms go straight on for a while before they bend, so that neighbours are as far apart as two are. They reach into each other in
+the middle: the hollow and the colours of each end where the next begins, and the hollow is cut out of all walls.
 
 **Arches** (`engine/arches.ts`) are openings from the rim down. The pot that stands inside is seen through them, and may
 rise above the rim; it is closed, or has holes where the pot around it has some.
@@ -103,7 +105,7 @@ puts the whole pot into one filament (`plainly` in `engine/uses.ts`); what was f
 
 ## Watering
 
-`engine/build.ts` cuts and adds with Manifold. With a reservoir there are five parts:
+`engine/build.ts` cuts and adds with Manifold. With a reservoir there are six parts:
 
 | Part     | What it does                                                           |
 | -------- | ---------------------------------------------------------------------- |
@@ -111,14 +113,21 @@ puts the whole pot into one filament (`plainly` in `engine/uses.ts`); what was f
 | Stand    | A ring on the pot's floor, as high as the water                        |
 | Insert   | Holds the plant and stands on the ring, with a tube to fill in water   |
 | Wick cup | Hangs in the insert's floor; its soil draws water up. Or cords do that |
-| Dipstick | Goes into the tube, with a notch for every centimetre                  |
+| Float    | A closed, hollow box that swims in a gap of the ring                   |
+| Stem     | Stands in the float and comes up through the tube                      |
 
 The insert is round and as wide as the narrowest place above it allows, less 0.4 mm on each
 side. Narrow vases, very low pots and pots with a flat back take none.
 
 Every part also knows its place in the finished pot, which the page shows as **Assembled**. The
 tests put all designs together with every watering and make sure that no two parts share space.
-In a test print, ring, insert and dipstick of a small pot went in and out easily. The pot and the trays held water, printed in PLA on one printer.
+
+The **float** (`engine/float.ts`) has walls of two lines and nothing inside, and is as high as it has to be to stay 2.5 mm
+above the water with its stem, calculated for the heaviest usual filament. With 30 mm of water it lies 7 to 10 mm deep and
+rises by 17 to 20 mm. The stem has two notches: the upper one is level with the tube when the float stands on the floor, the lower one when the reservoir is
+full. With less than about 15 mm of water it would hardly move, and is left out. It has not been test printed.
+
+In a test print, ring and insert of a small pot went in and out easily. The pot and the trays held water, printed in PLA on one printer.
 
 Other ways, in `engine/extras.ts`:
 
@@ -207,7 +216,7 @@ the middle. Files from before it existed have them closed. `engine/trays.ts` mak
   before; on its free side it stands out, or closes around the pot if the one in the middle has a wrap-around tray. The pot gets a
   floor above it, with holes, and stands on posts and on the wall of the tray. No hole is above a post. The dovetails stay above the trays.
 - **Reservoir**: an insert that has, at each height, the shape that passes every narrower place of the hollow above it, less the play.
-  It stands on a ring of the shape of the foot, has a tube to fill in water, two holes for cords and more to drain. One dipstick does for all.
+  It stands on a ring of the shape of the foot, has a tube to fill in water, two holes for cords and more to drain. Each has a float of its own.
 
 The one in the middle may have any shape from above, the others are round. Each is cut to how far the middle one reaches in
 its direction at every height, bulges below included and without what bends inwards, so around a box or a heart no two are the
@@ -253,7 +262,7 @@ within 3 % and the time within 35 %, mostly less.
 `app/arranged.ts` places the parts for the view: put together, or on the print beds, in
 the same places as in the 3MF (`laidOut`). The worker gives the corners of each part their light (`forView`), which
 splits them at the edges: files are built anew. The view draws layers of 0.2 mm, upright as they are
-printed, and lying in the dipstick, which is printed flat. **Cut open** takes the front half away;
+printed, and lying in the stem of the float, which is printed flat. **Cut open** takes the front half away;
 not on the print bed, and not in vase mode, whose solid has no hollow until the slicer makes one.
 
 The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the pot of now, each with

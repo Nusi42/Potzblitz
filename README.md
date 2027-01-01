@@ -75,7 +75,7 @@ each is, and see where on the pot the bands will come out, over all print beds.
 ### Water, or the lack of it
 
 Closed for a vase or a cachepot, with holes and a saucer, with a tray that hides in the foot and turns shut,
-with a cup around the foot that is one piece with the pot, or with a reservoir that waters by itself, through soil or cords, with a dipstick and an overflow.
+with a cup around the foot that is one piece with the pot, or with a reservoir that waters by itself, through soil or cords, with an overflow and a float that shows from above how much water is left.
 **Cut open** shows what is going on in there. Glass tubes for cuttings fit, too.
 
 <img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, glass tubes, and a cup around the foot." width="100%">
@@ -96,9 +96,10 @@ the group can be larger than your print bed. The ones around it can be closed, s
 
 <img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; it becomes a star, the others get trays that are cut to fit, and all lie on their print beds." width="100%">
 
-### A roof, two arms, or a piece of wood
+### A roof, arms, or a piece of wood
 
-Close the pot with a roof and plant it through an opening in its wall. Bend it to two arms with an opening at each end. Cut
+Close the pot with a roof and plant it through an opening in its wall. Give it two to six arms, each
+as high as you like and with an opening at its end. Cut
 arches down from the rim, and another vase stands in it and shows. Or set a stone in a rough piece of wood that
 follows its shape.
 
@@ -113,7 +114,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 ## What it makes
 
 - **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways; open at the top, in the
-  wall under a roof, or at the ends of two arms
+  wall under a roof, or at the ends of two to six arms
 - **Patterns**: 63, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall, dragged to their place on it: raised, engraved, flush, as a relief or split into filaments
@@ -123,7 +124,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
   narrower towards the soil; with an inner pot, or closed behind by a skin as far down as you like. Or arches from the rim
   down, with an inner pot that rises above it
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
-- **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, dipstick
+- **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, float
   and overflow
 - **Place**: standing, on legs, in a piece of wood, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall

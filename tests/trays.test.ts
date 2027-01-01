@@ -21,7 +21,11 @@ test("pots that join are watered alike or each in its own way", async () => {
       3,
       ["pot", "saucer", "side"],
     ],
-    [{ water: "none", aroundWater: "cord" }, 2, ["dipstick", "insert", "pot", "side", "stand"]],
+    [
+      { water: "none", aroundWater: "cord" },
+      2,
+      ["dipstick", "float", "insert", "pot", "side", "stand"],
+    ],
     [
       { water: "tray", aroundWater: "saucer", outline: OUTLINES.tulip },
       8,

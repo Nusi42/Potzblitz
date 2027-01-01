@@ -17,7 +17,7 @@ const KINDS: Record<string, object> = {
   "a saucer": { water: "saucer" },
   "a tray around it": { water: "wrap", wears: { rim: 1 } },
   "a hidden tray, on legs": { water: "tray", legs: "splayed" },
-  "an insert and a dipstick": { water: "cup" },
+  "an insert and a float": { water: "cup" },
   "a saucer on the wall": { use: "wall", water: "saucer" },
   "pots that join": { around: 2, water: "tray", aroundWater: "saucer" },
   "an inner pot": { open: "slots" },

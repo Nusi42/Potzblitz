@@ -895,13 +895,21 @@ export const CATALOGUE: readonly Style[] = [
     ...{ texture: "stepped", count: 10, rows: 6, depth: 4, patternWide: 0.5, patternAround: 45 },
     ...{ rest: "ribs", restCount: 44 },
   }),
-  // Open at the side, bent to two arms, with arches around another pot, and in a piece of wood.
+  // Open at the side, bent to arms, with arches around another pot, and in a piece of wood.
   style("wild", "Early Bird", "bowl", 120, 155, {
     ...{ form: "side", windowLow: 0.42, windowHigh: 0.46, windowWide: 0.68 },
     ...{ colours: [INK, COPPER], wears: { inside: 1 } },
   }),
   style("grooves", "Tuning Fork", "cylinder", 58, 180, {
     ...{ form: "arms", armGap: 22, armLow: 0.78, texture: "ribs", count: 26, depth: 1.8 },
+  }),
+  style("grooves", "Trident", "cylinder", 52, 190, {
+    ...{ form: "arms", armCount: 3, armGap: 16, armLow: 0.78, armLow3: 0.56 },
+    ...{ texture: "ribs", count: 24, depth: 1.6 },
+  }),
+  style("classic", "Organ Pipes", "cylinder", 42, 200, {
+    ...{ form: "arms", armCount: 5, armGap: 8 },
+    ...{ armLow: 0.84, armLow3: 0.68, armLow4: 0.52, armLow5: 0.36 },
   }),
   style("colourful", "Plus One", "cylinder", 90, 170, {
     ...{ open: "arches", arches: 2, archWide: 0.42, archDeep: 0.72, innerUp: 28 },

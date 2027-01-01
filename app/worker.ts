@@ -50,9 +50,10 @@ const wasm = wasmOf(wasmUrl);
 const kernel = async () => loadKernel(await wasm);
 /** The size of the triangles: as fine as a nozzle needs, but no more than a slicer can take. */
 const fine = (d: Design) => Math.max(0.6, Math.max(d.diameter, d.height) / 260);
-/** Two arms are several pots to make and to bend, which would take too long as fine as others. */
+/** Arms are several pots to make and to bend, which would take too long as fine as others. */
 const coarse = (d: Design) =>
-  Math.max(1, Math.max(d.diameter, d.height) / 120) * (settled(d).form === "arms" ? 1.7 : 1);
+  Math.max(1, Math.max(d.diameter, d.height) / 120) *
+  (settled(d).form === "arms" ? 1.7 * Math.sqrt(d.armCount / 2) : 1);
 
 /** The picture as it was read last: what it was turned into is kept with it. */
 let read: { what: string; pixels: ReturnType<typeof pixelsOf> } | undefined;

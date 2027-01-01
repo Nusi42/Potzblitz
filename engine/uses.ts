@@ -9,7 +9,7 @@ import { hasOwn, isRaised, lookOf, type Mark } from "./marks.ts";
 /** What is printed beside the pot or joined to it: always in one of the list. */
 const BESIDE = [
   ...(["side", "tray", "saucer", "legs", "inner"] as const),
-  ...(["insert", "stand", "cup", "dipstick"] as const),
+  ...(["insert", "stand", "cup", "float", "dipstick"] as const),
 ];
 
 /** The same without places on the pot in filaments of their own. A flush pattern stands out. */

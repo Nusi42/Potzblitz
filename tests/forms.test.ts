@@ -1,14 +1,18 @@
-// Pots that are open at their side or bent to two arms, arches around another pot, and the
+// Pots that are open at their side or bent to arms, arches around another pot, and the
 // piece of wood that a pot stands in.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, test } from "node:test";
 import { armOf, armsOf } from "../engine/arms.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { SECTIONS, toDesign } from "../engine/design.ts";
 import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
 
-const k = await freshKernel();
+let k = await freshKernel();
+// Its memory is only given back with all of it.
+beforeEach(async () => {
+  k = await freshKernel();
+});
 const round = { outline: Array.from({ length: 9 }, () => 1), height: 120, diameter: 100 };
 const made = (more: object) => {
   const built = build(k, toDesign({ ...round, ...more }), 2);
@@ -92,7 +96,7 @@ test("two arms are one pot with a floor, as high as they are said to be", () => 
   const pot = named("pot");
   assert.ok(Math.abs((parts[0]?.size[2] ?? 0) - 180) < 0.2);
   const { bend, high, ground } = armsOf(d);
-  assert.ok(Math.abs(high[1] - 108) < 0.01);
+  assert.ok(Math.abs((high[1] ?? 0) - 108) < 0.01);
   // The ends of both are open, one by itself and one after the other.
   const [low, top] = [ground, pot.boundingBox().max[2]];
   for (const [x, up] of [
@@ -137,6 +141,43 @@ test("two arms of any section stand on a flat place, and are as high as they are
     const area = pot.slice(min[2] + 0.2).area();
     assert.ok(area > 350, `${section}: ${area.toFixed(0)} mm²`);
   }
+});
+
+test("more arms are one pot, each as high as it is said to be, and as far from the next", () => {
+  for (const armCount of [3, 5, 6]) {
+    const d = toDesign({ ...round, form: "arms", armCount, height: 180, diameter: 40, armGap: 12 });
+    const { bend, flat, high, ground } = armsOf(d);
+    const pot = made(d).named("pot");
+    assert.equal(high.length, armCount);
+    assert.ok(Math.abs(2 * (bend + flat) * Math.sin(Math.PI / armCount) - 52) < 0.01);
+    for (const [i, up] of high.entries()) {
+      const turn = (2 * Math.PI * i) / armCount;
+      const [x, y] = [Math.cos(turn) * (bend + flat), Math.sin(turn) * (bend + flat)];
+      const wall = [Math.cos(turn) * 19, Math.sin(turn) * 19] as const;
+      assert.ok(at(pot, x, y, ground + up - 1) < 0.01, `arm ${i + 1} is open`);
+      assert.ok(at(pot, x + wall[0], y + wall[1], ground + up - 1) > 0.99, `its wall`);
+      assert.ok(at(pot, x + wall[0], y + wall[1], ground + up + 1) < 0.01, `its end`);
+    }
+    // They meet in the middle, above the floor.
+    assert.ok(at(pot, 0, 0, -bend) < 0.01);
+  }
+});
+
+test("the colours and the text of several arms do not reach into the hollow of another", () => {
+  const filaments = ["#c4694a", "#f4efe6"].map((colour) => ({ colour }));
+  const { all } = made({
+    ...{ form: "arms", armCount: 4, height: 150, diameter: 44, texture: "ribs", filaments },
+    text: { what: "Fern", look: "inlay", size: 12 },
+    wears: { rim: 1, pattern: 1 },
+  });
+  assert.deepEqual(
+    all.map((p) => p.name),
+    ["pot", "pattern", "rim", "text"],
+  );
+  for (const { name, solid } of all) assert.ok(at(solid, 0, 0, -33) < 0.01, name);
+  for (const [i, a] of all.entries())
+    for (const b of all.slice(i + 1))
+      assert.ok(a.solid.intersect(b.solid).volume() < 8, `${a.name} and ${b.name}`);
 });
 
 test("a picture and the colours of a pot are bent with its arm", () => {

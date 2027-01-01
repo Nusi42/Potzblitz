@@ -44,7 +44,7 @@ test("the insert goes in and stands on its ring above the water", async () => {
   assert.deepEqual(problems, []);
   assert.deepEqual(
     parts.map((p) => p.name),
-    ["pot", "insert", "stand", "cup", "dipstick"],
+    ["pot", "insert", "stand", "cup", "float", "dipstick"],
   );
   assert.ok(water > 150 && water < 400, String(water));
   const [pot, insert, stand] = parts.map((p) => solidOf(k, p));

@@ -161,8 +161,11 @@ export interface Inner {
   /** Where they are in the pot. */
   insert: Manifold;
   stand: Manifold;
-  /** Where the tube to fill in water is. */
+  /** Where the tube to fill in water is, and its top. */
   fill: [number, number];
+  high: number;
+  /** What is free below it but for the ring, seen from above. */
+  room: CrossSection;
   /** Of water below it, in ml. */
   water: number;
 }
@@ -204,7 +207,7 @@ export function innerPot(kernel: Kernel, d: Design, hollow: Manifold, top: numbe
   const foot = common(hollow, d.floor + 0.1, low, 8).intersect(bottom.offset(PLAY, "Round"));
   const ring = foot.offset(-1, "Round");
   const within = ring.offset(-RING, "Round");
-  // The dipstick goes down through the tube, inside of the ring.
+  // The water comes down inside of the ring.
   const fits = within.offset(-FILL.in - 0.5, "Round").intersect(bottom.offset(-FILL.out - 0.5));
   if (fits.isEmpty()) throw narrow();
   const front = box(fits).min[1];
@@ -245,5 +248,7 @@ export function innerPot(kernel: Kernel, d: Design, hollow: Manifold, top: numbe
         .rotate([0, 0, 45 * i + 20])
         .translate([middle?.[0] ?? 0, middle?.[1] ?? 0, 0]),
     );
-  return { insert, stand, fill, water };
+  const cords = holes.slice(0, 2).map((at) => kernel.CrossSection.circle(4, 32).translate(at));
+  const under = foot.subtract(kernel.CrossSection.union(cords));
+  return { insert, stand, fill, high, room: under, water };
 }

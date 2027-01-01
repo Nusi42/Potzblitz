@@ -1,5 +1,5 @@
-// A pot bent to a U: two arms that are one pot, each with an opening at its end. Each arm is made
-// upright, with all that is on it, and then bent over the ground towards the other.
+// A pot with two to six arms that are one pot, each with an opening at its end. Each arm is made
+// upright, with all that is on it, and then bent over the ground towards the middle.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
@@ -27,25 +27,41 @@ const CEILING = (35 * Math.PI) / 180;
 /** The widest radius of an arm near the bend, with its pattern. */
 const wide = (d: Design): number => d.diameter / 2 + standsOut(d);
 
-/** How the arms lie: the radius of the bend, the ground below its middle, and each arm's height. */
-export function armsOf(d: Design): { bend: number; ground: number; high: [number, number] } {
+/** The height of each arm after the first, as a part of it. */
+export const LOWER = ["armLow", "armLow3", "armLow4", "armLow5", "armLow6"] as const;
+
+export interface Lie {
+  /** The radius of the bend, and how far an arm goes straight from the middle before it. */
+  bend: number;
+  flat: number;
+  /** The ground, below the middle of the bend. */
+  ground: number;
+  /** Each arm's height. */
+  high: [number, ...number[]];
+}
+
+/** How the arms lie. */
+export function armsOf(d: Design): Lie {
   const bend = wide(d) + d.armGap / 2;
-  // What lies down is the side that is away from the other arm.
+  // Neighbours are as far apart as two are, so more of them stand on a wider ring.
+  const flat = d.armCount > 2 ? bend / Math.sin(Math.PI / d.armCount) - bend : 0;
+  // What lies down is the side that is away from the middle.
   const s = surface({ ...d, halved: true });
   const reach = (a: number) => s.base(a, 0) * Math.sin(TURN * s.turned(a, 0));
   const tube = Math.max(...Array.from({ length: 360 }, (_, i) => reach(i / 360)));
   const ground = -(bend + tube) + FOOT * tube;
   const least = STRAIGHT - ground;
   const high = Math.max(least, d.height);
-  return { bend, ground, high: [high, Math.max(least, d.armLow * high)] };
+  const lower = LOWER.slice(0, d.armCount - 1).map((key) => Math.max(least, d[key] * high));
+  return { bend, flat, ground, high: [high, ...lower] };
 }
 
 /** One of the arms as it is before it is bent: a pot without a floor, as high as it is long. */
-export function armOf(d: Design, which: 0 | 1 = 0): Design {
-  const { bend, ground, high } = armsOf(d);
-  const long = (h: number) => (Math.PI / 2) * bend + h + ground;
-  const own = long(high[which]);
-  // What is repeated upwards is as high on both, and what rises or turns does so as fast.
+export function armOf(d: Design, which = 0): Design {
+  const { bend, flat, ground, high } = armsOf(d);
+  const long = (h: number) => flat + (Math.PI / 2) * bend + h + ground;
+  const own = long(high[which] ?? high[0]);
+  // What is repeated upwards is as high on all, and what rises or turns does so as fast.
   const part = own / long(high[0]);
   const times = (n: number) => Math.max(1, Math.round(n * part));
   return {
@@ -72,7 +88,8 @@ export interface Arms {
 
 export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): Arms {
   const { Manifold, Mesh } = kernel;
-  const { bend, ground } = armsOf(d);
+  const { bend, flat, ground, high } = armsOf(d);
+  const many = high.length > 2;
   const problems: string[] = [];
   const attempt = (work: () => void) => {
     try {
@@ -84,11 +101,12 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
   const solid = (m: Triangles) =>
     new Manifold(new Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }));
   /** Bends an arm; the ceiling of what is hollow is made steeper where it lies. */
-  const bent = (m: Manifold, which: 0 | 1, hollow = false): Manifold => {
+  const bent = (m: Manifold, which: number, hollow = false): Manifold => {
     const out = m.refineToLength(FINE).warp((p) => {
       const along = p[2] - OVER;
-      const turn = Math.min(Math.PI / 2, Math.max(0, along / bend));
-      const beyond = along < 0 ? along : along - turn * bend;
+      const past = along - flat;
+      const turn = Math.min(Math.PI / 2, Math.max(0, past / bend));
+      const beyond = past < 0 ? past : past - turn * bend;
       let [x, y] = [p[0], p[1]];
       if (hollow && x < 0) {
         const r = Math.hypot(x, y);
@@ -101,12 +119,28 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
       }
       const [c, s] = [Math.cos(turn), Math.sin(turn)];
       [p[0], p[1], p[2]] = [
-        (bend + x) * s + (along < 0 ? beyond : 0),
+        flat + (bend + x) * s + (past < 0 ? beyond : 0),
         y,
-        -(bend + x) * c + (along < 0 ? 0 : beyond),
+        -(bend + x) * c + (past < 0 ? 0 : beyond),
       ];
     });
-    return which === 0 ? out : out.mirror([1, 0, 0]);
+    if (which === 0) return out;
+    return many ? out.rotate([0, 0, (360 * which) / high.length]) : out.mirror([1, 0, 0]);
+  };
+  /** What is nearer to this arm than to the others, as more than two reach into each other. */
+  const nearer = (m: Manifold, which: number, over = 0): Manifold => {
+    if (!many) return m;
+    const far = 2000;
+    const wide = far * Math.tan(Math.PI / high.length);
+    const slice = new kernel.CrossSection([
+      [
+        [0, 0],
+        [far, -wide],
+        [far, wide],
+      ],
+    ]);
+    const part = Manifold.extrude(slice, 2 * far).translate([-over, 0, -far]);
+    return m.intersect(part.rotate([0, 0, (360 * which) / high.length]));
   };
 
   const wholes: Manifold[] = [];
@@ -115,20 +149,20 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
   const zones: Arms["zones"] = [];
   const marks: Arms["marks"] = [];
   let lowest = Infinity;
-  for (const which of [0, 1] as const) {
+  for (const which of high.keys()) {
     const arm = armOf(d, which);
     const made = shell(arm, step);
     if (!made.apart) continue;
     const hollow = solid(made.apart.hollow);
     const full = solid(shell(arm, step, step, true));
-    lowest = Math.min(lowest, made.top - OVER - (Math.PI / 2) * bend);
+    lowest = Math.min(lowest, made.top - OVER - flat - (Math.PI / 2) * bend);
     let pot = full.subtract(hollow);
     if (d.bands > 0)
       attempt(() => {
         pot = pot.subtract(grooved(kernel, arm, step));
       });
     const own: Arms["marks"] = [];
-    // They are on the higher arm.
+    // They are on the first arm, which is the highest.
     if (which === 0)
       for (const name of ["picture", "text"] as const)
         attempt(() => {
@@ -146,21 +180,22 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
             for (const m of own) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
           own.push(...done.own.map((o) => ({ name, ...o })));
         });
-    marks.push(...own.map((m) => ({ ...m, solid: bent(m.solid, which) })));
+    marks.push(...own.map((m) => ({ ...m, solid: nearer(bent(m.solid, which), which) })));
     const cut = cutUp(kernel, arm, pot, step);
     // Bent with its colours and cut once more at the end: bent by itself, each of them would leave
     // gaps of up to 0.1 mm beside the others.
     if (cut.pot.volume() >= 1)
       pots.push(bent(Manifold.union([pot, ...own.map((m) => m.solid)]), which));
     for (const { name, solid, turn } of cut.own) {
-      const one = bent(solid, which);
+      const one = nearer(bent(solid, which), which);
       const same = zones.find((z) => z.name === name && z.turn === turn);
       if (same) same.solid = same.solid.add(one);
       else zones.push({ name, solid: one, turn });
     }
     const wide = shell({ ...arm, wall: arm.wall - Math.min(INTO, arm.wall / 4) }, step).apart;
     wholes.push(bent((wide ? solid(wide.hollow) : hollow).intersect(full), which));
-    rooms.push(bent(hollow, which, true));
+    // Each ends where the next begins, or a section with notches would leave holes in the middle.
+    rooms.push(nearer(bent(hollow, which, true), which, 2 * OVER));
   }
   const onGround = (m: Manifold) => m.trimByPlane([0, 0, 1], ground);
   const room = Manifold.union(rooms).trimByPlane([0, 0, 1], ground + d.floor);
@@ -168,8 +203,14 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
   const more = Manifold.union(wholes).subtract(room).trimByPlane([0, 0, -1], 0);
   const filled = room.trimByPlane([0, 0, -1], -lowest);
   const own = [...zones, ...marks];
+  let pot = Manifold.union([...pots, more]);
+  // The walls of more than two begin within the hollow of the others.
+  if (many) {
+    pot = pot.subtract(room);
+    for (const o of own) o.solid = o.solid.subtract(room);
+  }
   // Made simpler before the others are cut out, or it would reach into them again.
-  let pot = Manifold.union([...pots, more]).simplify(0.01);
+  pot = pot.simplify(0.01);
   if (own.length > 0) pot = pot.subtract(Manifold.union(own.map((o) => o.solid)));
   for (const o of own) o.solid = onGround(o.solid);
   return {

@@ -902,10 +902,18 @@ test("a form that is not open at the top says what it rules out, and gives it ba
   await expect(choice(page, "Place", "Hanging")).toBeDisabled();
   await expect(page.locator('[data-key="windowLow"]')).toBeVisible();
   await expect(page.locator('[data-key="armGap"]')).toBeHidden();
-  await choice(page, "Opening", "At the ends of two arms").click();
+  await choice(page, "Opening", "At the ends of arms").click();
   await expect(water).toBeDisabled();
   await expect(choice(page, "Legs", "Piece of wood")).toBeDisabled();
   await expect(page.locator('[data-key="armGap"]')).toBeVisible();
+  // As many heights as there are arms after the first.
+  await expect(page.locator('[data-key="armLow"]')).toBeVisible();
+  await expect(page.locator('[data-key="armLow3"]')).toBeHidden();
+  const arms = page.locator('[data-key="armCount"] input');
+  await arms.fill("4");
+  await arms.press("Enter");
+  await expect(page.locator('[data-key="armLow4"]')).toBeVisible();
+  await expect(page.locator('[data-key="armLow5"]')).toBeHidden();
   await choice(page, "Opening", "At the top").click();
   await expect(water).toHaveValue("cup");
   await expect(facts(page)).toContainText("reservoir");
