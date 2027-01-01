@@ -48,6 +48,7 @@
   "About {0} g {1}, {2} min to print": "{1} 約 {0} g、印刷時間 約 {2} 分",
   "About {0} g {1}, {2} h {3} min to print": "{1} 約 {0} g、印刷時間 約 {2} 時間 {3} 分",
   "filament for {0}": "フィラメント代 {0}",
+  "Parts: {0}": "パーツ：{0}",
   "on {0} print beds": "プリントベッド {0} 枚分",
   "Filament {0}": "フィラメント {0}",
   "Add a filament": "フィラメントを追加",

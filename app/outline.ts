@@ -13,7 +13,7 @@ export function outlineEditor(o: {
   /** Changes under the same tag that follow each other at once are one step to undo; "" is one of its own. */
   put: (outline: number[], tag: string) => void;
 }) {
-  const box = h("div", { class: "outline" });
+  const box = h("div", { class: "outline drawn" });
   const element = h(
     "div",
     {},

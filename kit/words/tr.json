@@ -48,6 +48,7 @@
   "About {0} g {1}, {2} min to print": "Yaklaşık {0} g {1}, {2} dk baskı",
   "About {0} g {1}, {2} h {3} min to print": "Yaklaşık {0} g {1}, {2} sa {3} dk baskı",
   "filament for {0}": "filament maliyeti: {0}",
+  "Parts: {0}": "Parça: {0}",
   "on {0} print beds": "{0} baskı tablasında",
   "Filament {0}": "Filament {0}",
   "Add a filament": "Filament ekle",

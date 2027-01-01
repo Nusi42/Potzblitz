@@ -73,7 +73,7 @@ import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
-import { changesFact, onBeds, priceOf, takenText } from "../kit/ui/filament.ts";
+import { changesFact, priceOf, sizeText, takenText } from "../kit/ui/filament.ts";
 import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { foldable } from "../kit/ui/fold.ts";
@@ -1378,16 +1378,17 @@ function describe(shaped: Shaped): void {
         });
   const kg = (v: number) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
   files.facts([
-    [
-      size,
-      ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
-      ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
-      ...(all ? [t("together {0}", sizes(all))] : []),
-      ...(laid.groups.length > 1 ? [t("Parts: {0}", laid.groups.length)] : []),
-      onBeds(layout.plates, t),
-    ]
-      .filter(Boolean)
-      .join(" · "),
+    sizeText(
+      [
+        size,
+        ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
+        ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
+        ...(all ? [t("together {0}", sizes(all))] : []),
+      ],
+      laid.groups.length,
+      layout.plates,
+      t,
+    ),
     takenText(takes, price, t),
     changesFact(filamentChanges(onBed, LAYER), {
       several: bed.several,

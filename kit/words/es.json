@@ -48,6 +48,7 @@
   "About {0} g {1}, {2} min to print": "Unos {0} g de {1}, {2} min de impresión",
   "About {0} g {1}, {2} h {3} min to print": "Unos {0} g de {1}, {2} h {3} min de impresión",
   "filament for {0}": "filamento por {0}",
+  "Parts: {0}": "Piezas: {0}",
   "on {0} print beds": "en {0} camas de impresión",
   "Filament {0}": "Filamento {0}",
   "Add a filament": "Añadir un filamento",

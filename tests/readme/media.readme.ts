@@ -100,8 +100,8 @@ test("drawn", async ({ page }) => {
   const canvas = page.locator("canvas.drawing");
   await canvas.scrollIntoViewIfNeeded();
   const line = async (tool: string, ink: number, ...at: [number, number][]) => {
-    await page.locator(`.drawn input[value="${tool}"]`).check({ force: true });
-    await page.locator('.drawn input[name="drawing-ink"]').nth(ink).check({ force: true });
+    await page.locator(`.sketch input[value="${tool}"]`).check({ force: true });
+    await page.locator('.sketch input[name="drawing-ink"]').nth(ink).check({ force: true });
     const box = await canvas.boundingBox();
     if (!box) throw new Error("no canvas");
     const [first, ...others] = at.map(([x, y]) => [box.x + x * box.width, box.y + y * box.height]);
@@ -203,7 +203,11 @@ test("picture", async ({ page }) => {
   ).setFiles({ name: "bird.svg", mimeType: "image/svg+xml", buffer: Buffer.from(BIRD) });
   await r.shot(900);
   const picture = group(page, "Picture");
-  await r.choose(picture.getByRole("combobox", { name: "Turn it into" }), "Colours: a part for each", 1100);
+  await r.choose(
+    picture.getByRole("combobox", { name: "Turn it into" }),
+    "Colours: a part for each",
+    1100,
+  );
   await picture.locator(".flat").scrollIntoViewIfNeeded();
   /** Takes something on the wall laid flat and pulls it so far. */
   const pull = async (what: string, x: number, y: number, hold: number) => {

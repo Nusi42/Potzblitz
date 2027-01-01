@@ -49,6 +49,12 @@ export function priceField(t: Say, change: (price: number) => void) {
 export const onBeds = (beds: number, t: Say): string =>
   beds > 1 ? t("on {0} print beds", beds) : "";
 
+/** "62 × 40 × 3 mm · Parts: 3 · on 2 print beds": the first line of `facts`. One part is not told. */
+export const sizeText = (sizes: readonly string[], parts: number, beds: number, t: Say): string =>
+  [...sizes, parts > 1 ? t("Parts: {0}", parts) : "", onBeds(beds, t)]
+    .filter((text) => text !== "")
+    .join(" · ");
+
 /** "About 53 g PLA, 1 h 25 min to print, filament for 1.06"; without a price only the first two. */
 export function takenText({ material, weight, time }: Estimate, price: number, t: Say): string {
   const minutes = Math.max(5, Math.round(time / 5) * 5);

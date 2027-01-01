@@ -181,7 +181,7 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
 
   const element = h(
     "div",
-    { class: "drawn" },
+    { class: "sketch" },
     h(
       "div",
       { class: "segments words", role: "radiogroup", "aria-label": t("Tool") },
