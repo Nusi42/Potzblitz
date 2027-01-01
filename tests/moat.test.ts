@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
+import { HOOK } from "../engine/holes.ts";
 import { moatHigh } from "../engine/moat.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
@@ -108,8 +109,8 @@ test("a cup and its pot share a floor without slits, and the cup is deeper than 
   }
   const low = { water: "moat", floor: 10, moatHigh: 0.08 };
   const { pot } = made({ ...straight, ...low });
-  assert.equal(moatHigh(toDesign({ height: 100, ...low })), 18);
-  assert.ok(pot.slice(17).decompose().length > 1);
+  assert.equal(moatHigh(toDesign({ height: 100, ...low })), 20);
+  assert.ok(pot.slice(19).decompose().length > 1);
 });
 
 test("cells get narrower towards their own middle", () => {
@@ -132,4 +133,50 @@ test("cells get narrower towards their own middle", () => {
 test("a skin that closes nothing yet is told", () => {
   assert.equal(made({ ...open, openSkin: 0.05 }).skinless, true);
   assert.equal(made({ ...open, openSkin: 0.5 }).skinless, false);
+});
+
+test("the cup's wall is as thick as the pot's, also on a triangle", () => {
+  for (const wall of [2, 4])
+    for (const more of [{}, { section: "polygon", sides: 3 }, { section: "polygon", sides: 6 }]) {
+      const { pot } = made({ water: "moat", moatHigh: 0.3, wall, ...more });
+      // At the back, where a triangle has a side.
+      const ring = pot.slice(15);
+      const { max } = ring.bounds();
+      const line = k.CrossSection.square([0.2, 40]).translate([5, max[1] - 40]);
+      const all = ring.intersect(line).decompose();
+      const [outside] = all.map((one) => one.bounds()).sort((a, b) => b.max[1] - a.max[1]);
+      assert.ok(outside);
+      const thick = outside.max[1] - outside.min[1];
+      const what = `${thick} for ${wall}, ${JSON.stringify(more)}`;
+      assert.ok(thick > 0.85 * wall && thick < 1.5 * wall, what);
+    }
+});
+
+test("on the wall the cup ends below the hole for the screw, or there is none", () => {
+  const filled = (height: number, moatHigh: number) => {
+    const { pot, problems } = made({ use: "wall", water: "moat", height, moatHigh });
+    const back = pot.boundingBox().max[1];
+    const head = k.Manifold.cylinder(1, HOOK.head - 0.2, HOOK.head - 0.2, 32)
+      .rotate([-90, 0, 0])
+      .translate([0, back - 1.2, height - HOOK.below]);
+    return { filled: pot.intersect(head).volume() / head.volume(), problems };
+  };
+  assert.deepEqual(filled(45, 0.5), { filled: 0, problems: [] });
+  assert.deepEqual(filled(35, 0.2), {
+    filled: 0,
+    problems: ["The pot is too low for this much water."],
+  });
+});
+
+test("a text in its own filament and the cup are never in the same place", () => {
+  for (const use of ["wall", "stand"])
+    for (const look of ["inlay", "raisedPart"]) {
+      const around = use === "wall" ? 180 : 0;
+      const text = { what: "Abc", size: 12, look, up: 0.1, around };
+      const { parts, pot } = made({ water: "moat", use, text, moatHigh: 0.3 });
+      const own = parts.find((p) => p.name === "text");
+      assert.ok(own);
+      assert.ok(pot.intersect(solidOf(k, own)).volume() < 0.5, `${use}, ${look}`);
+      assert.ok(solidOf(k, own).volume() > 20, `${use}, ${look}`);
+    }
 });

@@ -841,7 +841,7 @@ const watering = section(
     ...{ times: 100, unit: "%", ...only(moated) },
     used: () => {
       const high = moatHigh(state.now);
-      return high > state.now.moatHigh * state.now.height + 0.05 ? long(high) : undefined;
+      return Math.abs(high - state.now.moatHigh * state.now.height) > 0.05 ? long(high) : undefined;
     },
   }),
   number("tubes", t("Number of tubes"), only(onTubes)),

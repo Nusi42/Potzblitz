@@ -4,15 +4,30 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Triangles } from "../kit/print/stl.ts";
 import { DEFAULTS, KNOTS, NARROWEST, onFeet, onLegs, type Design } from "./design.ts";
 import { legs, littleFeet } from "./extras.ts";
+import { HOOK } from "./holes.ts";
 import { shell } from "./shell.ts";
 import { FLAT_BACK, surface } from "./surface.ts";
 import { TURN } from "./turn.ts";
 
 /** How much of it is above the floor at least, in mm. */
 const DEEP = 8;
+/** What legs go into, below the floor of the pot, in mm. */
+const PLATE = 6;
+/** How far above its rim a flat back stays closed, in mm. */
+const MARGIN = 3;
+/** As high as it has to be: twice its floor at least, which is flat only then. */
+const lowest = (d: Design): number =>
+  Math.max(d.floor + DEEP, 2 * d.floor + (onLegs(d) ? PLATE : 0));
+/** On the wall it has to end below the hole for the screw, which would let the water out. */
+function highest(d: Design): number {
+  if (d.use !== "wall") return Infinity;
+  const s = surface(d);
+  const rim = Math.min(...Array.from({ length: 120 }, (_, i) => s.z(i / 120, 1)));
+  return rim - HOOK.below - HOOK.head - MARGIN;
+}
 /** Its height in mm. */
-export const moatHigh = (d: Pick<Design, "moatHigh" | "height" | "floor">): number =>
-  Math.max(d.floor + DEEP, d.moatHigh * d.height);
+export const moatHigh = (d: Design): number =>
+  Math.max(lowest(d), Math.min(highest(d), d.moatHigh * d.height));
 /** Between the pot and the cup: wide enough to pour and to wipe. */
 const room = (d: Design): number => Math.max(5, 0.045 * d.diameter);
 /** How far its lip is outside of what drips from the widest place above it. */
@@ -42,7 +57,7 @@ function cupOf(d: Design, floor: number): Design {
   };
   const shape = surface(like);
   const all = Array.from({ length: 360 }, (_, i) => i / 360);
-  // The wall is measured along the ray from the middle, and across a slanted side it is thinner.
+  // Across a slanted side the wall takes more of the ray from the middle.
   const thick = wall * Math.max(1.15, ...all.map((a) => slant(shape, a)));
   /** How wide it has to be for a pot with so much room around it at a height. */
   const need = (z: number, free: number) => {
@@ -67,10 +82,30 @@ function cupOf(d: Design, floor: number): Design {
   const most = Math.max(...wide);
   return {
     ...like,
-    wall: thick,
     diameter: 2 * most,
     outline: wide.map((r) => Math.max(NARROWEST, r / most)),
   };
+}
+
+/**
+ * The triangles of a cup: the wall is measured from the corners of its outside, so where they
+ * are far apart, as towards the corners of a triangle, it would get thinner between them.
+ */
+function meshOf(cup: Design, step: number): number {
+  const shape = surface(cup);
+  const n = 720;
+  const at = (i: number) => {
+    const [r, w] = [shape.base(i / n, 0), TURN * shape.turned(i / n, 0)];
+    return [r * Math.sin(w), r * Math.cos(w)] as const;
+  };
+  const most = Math.max(
+    ...Array.from({ length: n }, (_, i) => {
+      const [[x, y], [to, up]] = [at(i), at(i + 1)];
+      return Math.hypot(to - x, up - y) * n;
+    }),
+  );
+  const even = Math.PI * cup.diameter;
+  return Math.max(Math.min(Math.max(1.2, step), (0.6 * cup.wall * even) / most), even / 1200);
 }
 
 export interface Moat {
@@ -90,11 +125,8 @@ export interface Moat {
 
 /** Its wall at least, in mm. */
 const THINNEST = 1.6;
-/** How far the cup reaches into the pot, and what stays closed above its rim at a flat back, in mm. */
+/** How far the cup reaches into the pot, in mm. */
 const INTO = 0.3;
-const MARGIN = 3;
-/** What legs go into, below the floor of the pot, in mm. */
-const PLATE = 6;
 /** `full` is the pot without its hollow. */
 export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): Moat | undefined {
   const { Manifold } = kernel;
@@ -102,11 +134,13 @@ export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): M
     new Manifold(
       new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
     );
+  if (moatHigh(d) > highest(d)) throw new Error("The pot is too low for this much water.");
   const down = onLegs(d) ? -PLATE : 0;
   const cup = cupOf(d, d.floor - down);
-  const { apart } = shell(cup, Math.max(1.2, step));
+  const fine = meshOf(cup, step);
+  const { apart } = shell(cup, fine);
   if (!apart) return undefined;
-  let filled = solid(shell({ ...cup, solid: true }, Math.max(1.2, step)));
+  let filled = solid(shell({ ...cup, solid: true }, fine));
   let hollow = solid(apart.hollow);
   const back = (FLAT_BACK * d.diameter) / 2;
   const behind = back - Math.max(THINNEST, d.wall);

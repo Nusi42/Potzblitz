@@ -256,6 +256,12 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
       marks.push(...done.own.map((o) => ({ name, ...o })));
     });
+  if (fused && marks.length > 0) {
+    // In the pot the picture and the text go before the cup, around it the cup before them.
+    const around = fused.cup.subtract(outside());
+    for (const m of marks) m.solid = m.solid.subtract(around);
+    fused.cup = marks.reduce((all, m) => all.subtract(m.solid), fused.cup);
+  }
   if (kept) pot = pot.add(marks.reduce((all, m) => all.subtract(m.solid), kept));
   /** In a group it stands on a tray that is cut like it. */
   let middle: OnTray | undefined;

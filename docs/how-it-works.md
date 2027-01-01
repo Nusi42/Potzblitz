@@ -115,7 +115,7 @@ Other ways, in `engine/extras.ts`:
   as the one inside takes with at least 5 mm of room, and its lip is 1 mm outside of the widest place above, as far as it
   gets there leaning out by 45°. Around the floor are slots with a roof for the water. With legs its floor is 6 mm thicker; a
   pot for the wall gets one that is flat behind, where the pot itself is the back of the cup: up to 3 mm above its rim nothing
-  is cut into it there. It is at least 8 mm deep, and reaches 0.3 mm into the pot, so that both are one. It has the filament of the pot, and no other pots can join.
+  is cut into it there. There it ends 3 mm below the hole for the screw. It is at least 8 mm deep, and reaches 0.3 mm into the pot, so that both are one. It has the filament of the pot, and no other pots can join.
 - **A saucer below a hanging pot** has a hole in its rim for each cord. **On the wall** it has a flat back that goes up behind
   the pot and hangs on the same screw.
 - **Holes for cords** (`engine/holes.ts`): three to five, as wide and as far below the rim as wanted, but never so close to it that less
