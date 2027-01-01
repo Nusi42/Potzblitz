@@ -1366,11 +1366,6 @@ function describe(shaped: Shaped): void {
     }),
   );
   const size = pot ? sizes(pot.size) : "";
-  const others = [
-    ...new Set(
-      parts.filter((p) => !ZONES.some((zone) => zone === p.name)).map((p) => names.PART[p.name]),
-    ),
-  ];
   const all = grouped(state.now) ? acrossAll(parts) : undefined;
   const { material } = state.now;
   const takes = estimated(taken, layout.plates, MATERIAL[material].name);
@@ -1388,10 +1383,11 @@ function describe(shaped: Shaped): void {
       ...(holds > 0 ? [t("holds {0}", amount(holds))] : []),
       ...(water > 0 ? [t("reservoir {0}", amount(water))] : []),
       ...(all ? [t("together {0}", sizes(all))] : []),
-    ].join(" · "),
-    others.length > 1
-      ? [others.join(", "), onBeds(layout.plates, t)].filter(Boolean).join(" · ")
-      : "",
+      ...(laid.groups.length > 1 ? [t("Parts: {0}", laid.groups.length)] : []),
+      onBeds(layout.plates, t),
+    ]
+      .filter(Boolean)
+      .join(" · "),
     takenText(takes, price, t),
     changesFact(filamentChanges(onBed, LAYER), {
       several: bed.several,
@@ -1463,7 +1459,7 @@ const look = () => {
   viewer.show(
     solids,
     {
-      square: 10,
+      square: SQUARE,
       layer: LAYER,
       beds,
       // On a bed those of all together say nothing.
@@ -1516,7 +1512,15 @@ const looks = lookButtons(dress, {
           : undefined,
   },
 });
-box("model").append(h("div", { id: "views" }, views), looks.element);
+/** How large the squares are that the pot stands on, in mm. */
+const SQUARE = 10;
+const scale = h("p", { class: "scale" });
+const sayScale = () => {
+  scale.textContent = t("1 square = {0}", long(SQUARE));
+};
+sayScale();
+onUnit(sayScale);
+box("model").append(h("div", { id: "views" }, views), looks.element, scale);
 
 const still = page.steady(settings);
 function show(): void {

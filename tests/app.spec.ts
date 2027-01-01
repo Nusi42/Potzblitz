@@ -274,7 +274,7 @@ test("parts that need several print beds say so, and are saved as a file for eac
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await ready(page);
-  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+  await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
   // Two fine solids: seconds, and more beside other browsers.
   const saved = page.waitForEvent("download", { timeout: 15_000 });
   await page.getByRole("button", { name: "Export" }).click();
@@ -328,7 +328,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   await open(page);
   await expect(page.locator(".card")).toHaveCount(DESIGNS);
   await page.getByRole("combobox", { name: "Water" }).selectOption("cup");
-  await expect(facts(page)).toContainText("Dipstick");
+  await expect(facts(page)).toHaveText(/Parts: [3-9]/);
   await page.getByRole("combobox", { name: "Kind of design" }).selectOption("woven");
   await expect(page.locator(".card:visible")).toHaveCount(
     CATALOGUE.filter((s) => s.kind === "woven").length,
@@ -336,7 +336,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   const jumper = page.getByRole("button", { name: "Grandma's Jumper" });
   await jumper.click();
   await expect(jumper).toHaveAttribute("aria-pressed", "true");
-  await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml.*Insert/);
+  await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml.*Parts: [3-9]/);
   await ready(page);
   const [file] = await Promise.all([
     // Large parts take their time.
@@ -366,7 +366,7 @@ test("parts are looked at together, on the print bed, or the pot alone", async (
   await open(page);
   const views = page.getByRole("radiogroup", { name: "View" });
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
-  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   await ready(page);
   const seen = () => seenIn(page.locator("#view"));
   const pictures = [await seen()];
@@ -440,7 +440,7 @@ test("a part leads to its settings, and the sizes are beside it", async ({ page 
     /^125\smm$/,
   ]);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
-  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   const watering = page.locator("details", {
     has: page.locator("summary", { hasText: /^Watering/ }),
   });
@@ -659,12 +659,12 @@ test("a file of another program is refused, and starting again takes all back", 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
-  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   const before = await facts(page).textContent();
   await page.getByRole("button", { name: "Surprise me" }).click();
   await expect(page.locator('.card[aria-pressed="true"]')).toHaveCount(0);
   await ready(page);
-  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   await page.keyboard.press("Control+z");
   await ready(page);
   await expect(facts(page)).toHaveText(before ?? "");
@@ -793,13 +793,13 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
     .getByRole("radio", { name: "Filament 2" })
     .check({ force: true });
   await ready(page);
-  await expect(facts(page)).toHaveText(/Pot, Saucer/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   await expect(facts(page)).not.toHaveText(/print beds/);
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("switch", { name: "A print bed for each filament" }).check();
-  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+  await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
   await page.reload();
-  await expect(facts(page)).toHaveText(/Pot, Saucer · on 2 print beds/);
+  await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
 });
 
 test("a pattern is drawn with the brush, repeated diagonally, and taken back", async ({ page }) => {
@@ -863,13 +863,13 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await around.fill("6");
   await around.press("Enter");
   await expect(facts(page)).toHaveText(/together \d{3} × \d{3}\smm/);
-  await expect(facts(page)).toContainText("Pot beside it");
+  await expect(facts(page)).toHaveText(/together .* Parts: 7 /);
   await expect(facts(page)).not.toContainText("does not fit");
   // They have a watering of their own, whatever the one in the middle has.
   await others.selectOption("saucer");
-  await expect(facts(page)).toContainText("Saucer");
+  await expect(facts(page)).toHaveText(/ Parts: 13 /);
   await others.selectOption("none");
-  await expect(facts(page)).not.toContainText("Saucer");
+  await expect(facts(page)).toHaveText(/ Parts: 7 /);
   const fit = group.getByRole("button", { name: "Save fit test" });
   const [test] = await Promise.all([page.waitForEvent("download"), fit.click()]);
   expect(test.suggestedFilename()).toBe("Potzblitz fit test.3mf");
@@ -942,13 +942,13 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   });
   await expect(picture.getByRole("radio", { name: "Raised" })).toBeChecked();
   await picture.getByRole("combobox", { name: "Turn it into" }).selectOption("colours");
-  await expect(facts(page)).toHaveText(/Pot, Picture/);
+  await expect(facts(page)).toHaveText(/Filament changes/);
   await page.getByRole("textbox", { name: "Text" }).fill("Up!");
   await page.getByRole("textbox", { name: "Text" }).press("Enter");
   const text = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
   await text.getByRole("radio", { name: "Engraved" }).check({ force: true });
   await expect(text.getByText("Flush", { exact: true })).toBeVisible();
-  await expect(facts(page)).toHaveText(/Pot, Picture, Text/);
+  await expect(facts(page)).toHaveText(/Filament changes/);
   await ready(page);
   const [file] = await Promise.all([
     // Half a million triangles take their time.
@@ -958,9 +958,9 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
-  await expect(facts(page)).toHaveText(/× 120\smm .*Pot, Picture, Text/);
+  await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
   await page.reload();
-  await expect(facts(page)).toHaveText(/× 120\smm .*Pot, Picture, Text/);
+  await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
 });
 
 test("a text is dragged to its place on the wall, and pulled to its size", async ({ page }) => {
@@ -1228,7 +1228,7 @@ test("a new text begins in a filament of its own, unless the printer changes non
     await input.press("Enter");
   };
   await type("Fern");
-  await expect(facts(page)).toHaveText(/Pot, Text/);
+  await expect(facts(page)).toHaveText(/Filament changes/);
   await expect(filament("Filament 2")).toBeChecked();
   // What is chosen then stays, with another text too.
   await filament("As the pot").check({ force: true });
@@ -1392,17 +1392,17 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
     await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tray");
   await ready(page);
-  await expect(facts(page)).toHaveText(/Pot, Tray/);
+  await expect(facts(page)).toHaveText(/Parts: 2/);
   await page.getByRole("combobox", { name: "Legs" }).selectOption("splayed");
   await ready(page);
-  await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs/);
+  await expect(facts(page)).toHaveText(/Parts: 4/);
   const openings = page.locator("details", { has: page.getByText("Bars between them") });
   // What only openings need comes with them.
   await expect(openings.getByText("Bars between them")).toBeHidden();
   await openings.getByRole("radio", { name: "Honeycomb" }).check();
   await ready(page);
   await expect(openings.getByText("Bars between them")).toBeVisible();
-  await expect(facts(page)).toHaveText(/Pot, Tray, Saucer, Legs, Inner pot/);
+  await expect(facts(page)).toHaveText(/Parts: 5/);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tubes");
   await ready(page);
   await expect(openings.getByRole("radio", { name: "Honeycomb" })).toBeDisabled();
