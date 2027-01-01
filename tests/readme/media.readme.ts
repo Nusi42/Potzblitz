@@ -187,6 +187,13 @@ test("water", async ({ page }) => {
   for (const name of ["Holes and saucer", "Hidden tray, turned shut", "Reservoir, soil as a wick"])
     await r.choose(list(page, "Water"), name, 1500);
   await r.slide(slider(page, "reservoir"), 55, 1300);
+  // It is seen from outside.
+  await r.click(page.locator("#cut"), 700);
+  const wrap = page.getByRole("switch", { name: "Wrap-around tray" });
+  await r.click(wrap, 1100);
+  await r.click(choice(page, "Its edge", "Waves"), 1500);
+  await r.click(wrap, 300);
+  await r.click(page.locator("#cut"), 500);
   await r.choose(list(page, "Water"), "Glass tubes in a full pot", 1500);
   await r.choose(list(page, "Water"), "Cup at the foot, in one piece", 1700);
   r.save("water");
@@ -207,7 +214,7 @@ test("forms", async ({ page }) => {
     await r.slide(slider(page, key), to, 1200);
   };
   await show("Wild", "Early Bird", "windowWide", 88);
-  await show("Grooves", "Tuning Fork", "armLow", 100);
+  await show("Grooves", "Trident", "armLow", 0.35);
   await show("Several colours", "Plus One", "innerUp", 50);
   await show("Nature", "Stumped", "stumpUp", 75);
   r.save("forms");

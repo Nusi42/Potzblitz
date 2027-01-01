@@ -78,7 +78,7 @@ Closed for a vase or a cachepot, with holes and a saucer, with a tray that hides
 with a cup around the foot that is one piece with the pot, or with a reservoir that waters by itself, through soil or cords, with an overflow and a float that shows from above how much water is left.
 **Cut open** shows what is going on in there. Glass tubes for cuttings fit, too.
 
-<img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, glass tubes, and a cup around the foot." width="100%">
+<img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger and a tray with a wavy edge around it, glass tubes, and a cup around the foot." width="100%">
 
 ### Your picture on it
 
@@ -103,7 +103,7 @@ as high as you like and with an opening at its end. Cut
 arches down from the rim, and another vase stands in it and shows. Or set a stone in a rough piece of wood that
 follows its shape.
 
-<img src="docs/media/forms.gif" alt="An egg is planted through an opening in its wall, which moves and gets wider; a ribbed tube with two arms gets one of them longer; a pale vase rises out of another with arches; a stone stands in a piece of wood that reaches further up." width="100%">
+<img src="docs/media/forms.gif" alt="An egg is planted through an opening in its wall, which moves and gets wider; a pot with three arms gets one of them shorter; a pale vase rises out of another with arches; a stone stands in a piece of wood that reaches further up." width="100%">
 
 ### Stand, hang, or climb the wall
 
