@@ -2,10 +2,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { build } from "../engine/build.ts";
+import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { worn } from "../engine/filaments.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
-import { mixed, MIXES, type Mix } from "../engine/zones.ts";
+import { inOne, mixed, MIXES, ZONES, zoned, type Mix } from "../engine/zones.ts";
 
 const three = [
   { name: "", colour: "#aa2020" },
@@ -85,4 +86,18 @@ test("every mix gives a pot of several filaments, and leaves nothing of the mix 
       mix,
     );
   }
+});
+
+test("every design can be put into one filament, whatever was on it", async () => {
+  const mark = { what: "Fern", look: "inlay" };
+  for (const { name, design } of CATALOGUE) {
+    const d = inOne(toDesign({ ...design, text: mark }));
+    assert.ok(!ZONES.some((zone) => zoned(d, zone)), name);
+    assert.equal(d.text.look, "engraved", name);
+    assert.ok(new Set(Object.values(d.wears).filter((n) => n >= 0)).size === 1, name);
+  }
+  const flush = toDesign({ texture: "spots", filaments: three, wears, inlaid: true, text: mark });
+  const k = await freshKernel();
+  assert.ok(build(k, flush, 3).parts.length > 2);
+  assert.equal(build(k, inOne(flush), 3).parts.length, 1);
 });

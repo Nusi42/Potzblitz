@@ -1,5 +1,5 @@
 // The user's filaments, and which part is printed in which of them.
-import { FINISHES, type Finish } from "../kit/print/colour.ts";
+import { FINISHES, usualFilaments, type Finish } from "../kit/print/colour.ts";
 import type { Part, PartName } from "./build.ts";
 
 export interface Filament {
@@ -34,8 +34,7 @@ export const SLATE = "#43484e";
 /** What a file has that names none, and a design of the catalogue that brings none. */
 export const FILAMENTS: readonly Filament[] = [plain(TERRACOTTA), plain(CREAM)];
 /** What one begins with: a pot that stands out from a dark or a light page, and its opposite. */
-export const usualOn = (dark: boolean): readonly Filament[] =>
-  (dark ? [CREAM, SLATE] : [SLATE, CREAM]).map(plain);
+export const usualOn = (dark: boolean): readonly Filament[] => usualFilaments(dark).map(plain);
 export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 /** All that one can begin with. */

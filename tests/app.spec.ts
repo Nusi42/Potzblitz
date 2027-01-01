@@ -181,7 +181,7 @@ test("colours and language are chosen and kept", async ({ page }) => {
   expect(await theme()).toBe("light");
   await page.getByRole("combobox", { name: "Language" }).selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  expect(await theme()).toBe("light");
+  await expect.poll(theme).toBe("light");
 });
 
 test("a group stays folded in another language", async ({ page }) => {
@@ -905,9 +905,8 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
   ).toBeVisible();
   await page.reload();
   await expect(material).toHaveValue("asa");
-  // It is in the printer, whatever is designed.
   await page.locator("#reset").click();
-  await expect(material).toHaveValue("asa");
+  await expect(material).toHaveValue("petg");
 });
 
 test("nothing is wider than a phone", async ({ page }) => {
@@ -931,7 +930,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   for (const name of ["Picture", "Text"])
     await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
   const picture = page.locator("details", { has: page.getByText("Choose a picture…") });
-  await expect(picture.getByRole("combobox", { name: "Look" })).toBeHidden();
+  await expect(picture.getByRole("radio", { name: "Raised" })).toBeHidden();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.getByRole("button", { name: "Choose a picture…" }).click(),
@@ -941,13 +940,14 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     mimeType: "image/svg+xml",
     buffer: Buffer.from(BALLOON),
   });
-  await expect(picture.getByRole("combobox", { name: "Look" })).toBeVisible();
+  await expect(picture.getByRole("radio", { name: "Raised" })).toBeChecked();
   await picture.getByRole("combobox", { name: "Turn it into" }).selectOption("colours");
   await expect(facts(page)).toHaveText(/Pot, Picture/);
   await page.getByRole("textbox", { name: "Text" }).fill("Up!");
   await page.getByRole("textbox", { name: "Text" }).press("Enter");
   const text = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
-  await text.getByRole("combobox", { name: "Look" }).selectOption("inlay");
+  await text.getByRole("radio", { name: "Engraved" }).check({ force: true });
+  await expect(text.getByText("Flush", { exact: true })).toBeVisible();
   await expect(facts(page)).toHaveText(/Pot, Picture, Text/);
   await ready(page);
   const [file] = await Promise.all([
@@ -1017,8 +1017,7 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   const group = page.locator("details", { has: input });
   await input.fill("Fern");
   await input.press("Enter");
-  // That costs no change of filament unless it is asked for.
-  await expect(group.getByRole("combobox", { name: "Look" })).toHaveValue("raised");
+  await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
   const wall = group.locator(".flat .strip");
   await wall.scrollIntoViewIfNeeded();
   const at = await wall.boundingBox();
@@ -1114,7 +1113,7 @@ test("a text behind a low pot stays on the drawing when the pot grows and shrink
 test("a first visit is led to the printer, once", async ({ page }) => {
   await visit(page);
   const hint = page.locator("#welcome");
-  await hint.getByRole("button", { name: "Choose printer" }).click();
+  await hint.getByRole("button", { name: "Set up printer" }).click();
   await expect(hint).toBeHidden();
   await expect(page.locator("#printer")).toBeFocused();
   await visit(page);
@@ -1213,24 +1212,136 @@ test("settings say what is really used, and why they do nothing", async ({ page 
   await expect(page.locator('[data-key="sides"] output')).toHaveText("3");
 });
 
-test("a new text gets a filament of its own where the user has set several", async ({ page }) => {
+test("a new text begins in a filament of its own, unless the printer changes none", async ({
+  page,
+}) => {
   await open(page);
-  await page.getByRole("button", { name: "Add a filament", includeHidden: true }).evaluate((e) => {
-    (e as HTMLButtonElement).click();
-  });
   await page.locator("summary", { hasText: /^Text$/ }).click();
   const input = page.getByRole("textbox", { name: "Text" });
+  const group = page.locator("details", { has: input });
+  const filament = (name: string) =>
+    group
+      .getByRole("radiogroup", { name: "Filament", exact: true })
+      .getByRole("radio", { name, exact: true });
+  const type = async (text: string) => {
+    await input.fill(text);
+    await input.press("Enter");
+  };
+  await type("Fern");
+  await expect(facts(page)).toHaveText(/Pot, Text/);
+  await expect(filament("Filament 2")).toBeChecked();
+  // What is chosen then stays, with another text too.
+  await filament("As the pot").check({ force: true });
+  await type("Moss");
+  await expect(filament("As the pot")).toBeChecked();
+  await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
+  await type("");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("switch", { name: "Changes filaments by itself" }).uncheck();
+  await expect(page.getByRole("switch", { name: "A print bed for each filament" })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await type("Fern");
+  await expect(filament("As the pot")).toBeChecked();
+  await expect(facts(page)).not.toHaveText(/Filament changes/);
+  // Asked for it comes, and says what it takes.
+  await filament("Filament 2").check({ force: true });
+  await expect(facts(page)).toHaveText(/Filament changes by hand: about \d+/);
+});
+
+test("one press puts a pot into one filament, and what was flush is still seen", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  const group = page.locator("details", { has: input });
   await input.fill("Fern");
   await input.press("Enter");
-  await expect(facts(page)).toHaveText(/Pot, Text/);
-  const look = page.locator("details", { has: input }).getByRole("combobox", { name: "Look" });
-  await expect(look).toHaveValue("raisedPart");
-  // What is chosen then stays, with another text too.
-  await look.selectOption("raised");
-  await input.fill("Moss");
-  await input.press("Enter");
-  await expect(look).toHaveValue("raised");
+  await group.getByRole("radio", { name: "Engraved" }).check({ force: true });
+  await page.locator(".mixes").getByRole("button", { name: "Running glaze" }).click();
+  await ready(page);
+  await facts(page).getByRole("button", { name: "One filament" }).click();
+  await expect(page.locator("#toast")).toHaveText("Done. Undo brings your design back.");
+  await expect(facts(page)).not.toHaveText(/Filament changes/);
+  await expect(group.getByText("Engraved", { exact: true })).toBeVisible();
+  await expect(group.getByRole("radio", { name: "As the pot" })).toBeChecked();
+  await page.keyboard.press("Control+z");
+  await expect(facts(page)).toHaveText(/Filament changes/);
+  await expect(group.getByText("Flush", { exact: true })).toBeVisible();
 });
+
+test("the last filament can go, and the usual ones come back", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await open(page);
+  const list = page.getByRole("group", { name: "Filaments in the printer" });
+  const colours = () =>
+    list
+      .locator("input[type=color]")
+      .evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value));
+  const remove = list.getByRole("button", { name: /^Delete/ });
+  await remove.first().click();
+  await expect(remove).toHaveCount(1);
+  await remove.first().click();
+  await expect(page.locator("#toast")).toHaveText(
+    "The usual filaments are back. Undo brings yours back.",
+  );
+  await expect(remove).toHaveCount(2);
+  expect(await colours()).toEqual(["#f4efe6", "#43484e"]);
+  await page.keyboard.press("Control+z");
+  await expect(remove).toHaveCount(1);
+  expect(await colours()).toEqual(["#43484e"]);
+});
+
+test("untouched filaments go with the page at the next visit, those of a file never", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page);
+  const first = page.locator(".filament-list input[type=color]").first();
+  const undo = page.getByRole("button", { name: "Undo" });
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
+  await expect(first).toHaveValue("#43484e");
+  await ready(page);
+  // Nobody is there when it gets dark.
+  await page.goto("about:blank");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await visit(page);
+  await expect(first).toHaveValue("#f4efe6");
+  await expect(diameter(page)).toHaveValue("90");
+  await expect(undo).toBeDisabled();
+  const filaments = ["#43484e", "#f4efe6"].map((colour) => ({ colour }));
+  await drop(page, saved({ diameter: 70, filaments }));
+  await expect(first).toHaveValue("#43484e");
+  await page.reload();
+  await expect(diameter(page)).toHaveValue("70");
+  await expect(first).toHaveValue("#43484e");
+});
+
+test("what one draws is in a filament of its own", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Pattern$/ }).click();
+  await page.getByRole("radio", { name: "My own" }).check({ force: true });
+  const pattern = page
+    .getByRole("radiogroup", { name: "Pattern", exact: true })
+    .getByRole("radio", { name: "Filament 2" });
+  await expect(pattern).toBeChecked();
+});
+
+for (const [locale, unit] of [
+  ["en-US", "in"],
+  ["en-GB", "mm"],
+] as const)
+  test(`a first visit from ${locale} begins in ${unit}`, async ({ browser }) => {
+    const context = await browser.newContext({ locale });
+    const page = await context.newPage();
+    await visit(page);
+    const said = new RegExp(`\\d\\s${unit}( |$)`);
+    await expect(facts(page).locator("span").first()).toHaveText(said);
+    await page.reload();
+    await expect(facts(page).locator("span").first()).toHaveText(said);
+    await context.close();
+  });
 
 test("a finger moves a text on the wall, and scrolls beside it", async ({ browser }) => {
   const context = await browser.newContext({

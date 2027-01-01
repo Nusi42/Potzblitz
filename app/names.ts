@@ -179,19 +179,6 @@ export const MATERIALS: Names<Design["material"]> = {
   petg: softens(MATERIAL.petg),
   asa: softens(MATERIAL.asa),
 };
-export const LOOK: Names<Mark["look"]> = {
-  raised: t("Raised"),
-  engraved: t("Engraved"),
-  inlay: t("Flush, own colour"),
-  raisedPart: t("Raised, own colour"),
-};
-export const CONVERT: Names<Mark["convert"]> = {
-  shape: t("Shape: dark parts"),
-  edges: t("Lines: where it changes"),
-  dots: t("Dots: larger where darker"),
-  steps: t("Relief: deeper where darker"),
-  colours: t("Colours: a part for each"),
-};
 export const VIEW: Names<View> = {
   together: t("Assembled"),
   pot: t("Pot alone"),

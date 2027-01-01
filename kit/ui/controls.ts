@@ -80,6 +80,15 @@ export function segments<T extends string>(
 }
 
 let lines = 0;
+/** Counts how often the fields began to show something else. */
+let era = 0;
+/**
+ * What was typed and not understood goes when the fields are shown the next time, even where the
+ * value is the same: call it when they show another object than before.
+ */
+export function otherObject(): void {
+  era++;
+}
 
 /**
  * A text box that takes a value on Enter or when left. What it cannot read it marks, and
@@ -107,10 +116,10 @@ export function typed<V>(o: {
   const { step, t } = o;
   const line = h("p", { class: "told", id: `told${lines++}`, role: "alert" });
   /** What was set when it was said: another value makes it untrue. */
-  let told: { of: string; wrong: boolean } | undefined;
+  let told: { of: string; wrong: boolean; era: number } | undefined;
   const tell = (text: string | undefined, wrong = false) => {
     if (!text && !told) return;
-    told = text ? { of: o.text(), wrong } : undefined;
+    told = text ? { of: o.text(), wrong, era } : undefined;
     // What else describes it is the program's.
     const others = (element.getAttribute("aria-describedby") ?? "")
       .split(" ")
@@ -173,10 +182,12 @@ export function typed<V>(o: {
     });
   return {
     element,
+    /** Shows the value whatever was typed. */
+    write,
     show: () => {
       if (document.activeElement === element && element.value !== written) return;
       // What was not understood stays with its reason until it is mended or the value is another.
-      if (told?.wrong && told.of === o.text()) return;
+      if (told?.wrong && told.of === o.text() && told.era === era) return;
       write();
     },
   };
@@ -268,7 +279,7 @@ export function number(o: NumberOptions) {
       sign,
       () => {
         go(by);
-        box.show();
+        box.write();
       },
       { tabindex: -1, "aria-label": name },
     );

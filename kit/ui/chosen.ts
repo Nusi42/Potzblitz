@@ -74,10 +74,13 @@ export function handles(
     });
     handle.style.cursor = `${way}-resize`;
     handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || held) return;
       e.preventDefault();
       // What lies below would take it for its own.
       e.stopPropagation();
+      // What was typed counts first; later it would overwrite what is pulled.
+      const { activeElement } = document;
+      if (activeElement instanceof HTMLInputElement) activeElement.blur();
       held = { sides, by: e.pointerId };
       pull(sides, e, handle);
     });

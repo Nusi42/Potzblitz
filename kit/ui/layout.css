@@ -76,7 +76,8 @@ footer {
 #notes .failed {
   color: var(--wrong);
 }
-#notes .lead {
+#notes .lead,
+#facts .lead {
   min-height: 0;
   padding: 1px 8px;
   color: var(--text);

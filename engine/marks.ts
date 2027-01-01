@@ -10,6 +10,11 @@ import { standsOut, surface } from "./surface.ts";
 import { TURN } from "./turn.ts";
 
 export const LOOKS = ["raised", "engraved", "inlay", "raisedPart"] as const;
+/** What the four looks are made of: it stands out or is cut in, in a filament of its own or not. */
+export const isRaised = (look: Mark["look"]): boolean => look === "raised" || look === "raisedPart";
+export const hasOwn = (look: Mark["look"]): boolean => look === "raisedPart" || look === "inlay";
+export const lookOf = (raised: boolean, own: boolean): Mark["look"] =>
+  raised ? (own ? "raisedPart" : "raised") : own ? "inlay" : "engraved";
 export const CONVERTS = ["shape", "edges", "dots", "steps", "colours"] as const;
 
 export const COLOURS_FROM = ["filaments", "picture"] as const;
@@ -97,9 +102,7 @@ const ROOT = 0.5;
 
 /** How deep a mark really goes. */
 export const depthOf = (d: Design, m: Mark): number =>
-  d.solid || m.look === "raised" || m.look === "raisedPart"
-    ? m.depth
-    : Math.min(m.depth, Math.max(0.2, d.wall - BEHIND));
+  d.solid || isRaised(m.look) ? m.depth : Math.min(m.depth, Math.max(0.2, d.wall - BEHIND));
 
 export interface Marked {
   pot: Manifold;

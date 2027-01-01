@@ -73,8 +73,9 @@ their outlines with each build (`flatOf`), and `placed` says where they lie, the
 drawing follows, the pot when it is let go.
 Of a low pot it shows only a part of the way around, to be high enough for a finger; the wall is pushed aside, and moves along
 where something is dragged to its end. A new picture or text is looked at from the front once.
-It has the filament of the pot while the list of filaments is the usual one, and one of its own when the user or a design has set several: a printer with
-one nozzle would change them hundreds of times.
+It begins raised, in the filament that differs most from what it lies on, and so does a pattern that is drawn. Where the
+user has said that the printer does not change filaments, or there is only one, it has the filament of the pot. One press
+puts the whole pot into one filament (`inOne` in `engine/zones.ts`); what was flush is then engraved or stands out.
 
 ## Watering
 
@@ -226,8 +227,9 @@ A design of the catalogue may bring its filaments (`app/wear.ts`), which its sma
 not chosen any of their own; otherwise only those that are missing are added. A drawing of the user is never lost to a design.
 
 Who begins gets a light pot on a dark page and a dark one on a light page, with the other as the second filament
-(`usualOn`). As long as nobody has chosen filaments, they change with the page and with a reset. An opened file and a kept
-design keep theirs; what a file means that names none is `FILAMENTS`, and stays.
+(`usualOn`). As long as nobody has touched them, they go with the page, at the next visit, too, and that is no step
+to undo. A reset and deleting the last filament bring them back. An opened file keeps its own; what a file means that names
+none is `FILAMENTS`, and stays.
 
 A filament is matt, slightly glossy, silk or translucent. That is only for the view, not for the files; matt is the usual.
 

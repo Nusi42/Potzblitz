@@ -1,6 +1,5 @@
 // The tools in the header of a page and the menu beside them, the same in every program.
-import { explained, radios } from "./controls.ts";
-import type { Say } from "./filament.ts";
+import { otherObject, radios } from "./controls.ts";
 import type { iconSet } from "./icons.ts";
 import { button, h } from "./dom.ts";
 import { keysBox, type Key } from "./keys.ts";
@@ -8,7 +7,6 @@ import { LANGUAGES } from "./lang.ts";
 import { covered, languageEntries, nextTheme, shortcuts, theming, type Theme } from "./page.ts";
 import type { LengthUnit } from "../print/lengths.ts";
 import { welcomeHint, type Welcome } from "./welcome.ts";
-import { PRINTERS } from "../print/printers.ts";
 import type { Direction } from "../view/solids.ts";
 import type { OpenWork } from "../work/open.ts";
 import { keep, kept } from "../work/store.ts";
@@ -21,7 +19,11 @@ export interface Dress {
 
 export interface Tools {
   work: Pick<OpenWork<object>, "undo" | "redo" | "canUndo" | "canRedo" | "settled">;
-  /** Sets everything back, as one step to undo; false when there was nothing to set back. */
+  /**
+   * Sets everything back that is among the settings, as one step to undo; false when there was
+   * nothing to set back. The list of filaments is one of them and becomes the usual one for the
+   * page's colours of now. What is in the menu stays, and so does how one looks at the object.
+   */
   reset: { run: () => boolean };
   /** `tip` says what is opened or saved, in the page's language and without the key. */
   open: { tip: string; run: () => void };
@@ -61,11 +63,24 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
     b.append(h("span", {}, name));
     return b;
   };
-  const undo = square("undo", t("Undo"), `${t("Undo")} (Ctrl+Z)`, () => {
+  // None of them leaves in a field what was typed there and not understood.
+  const undoes = () => {
+    otherObject();
     o.work.undo();
+  };
+  const redoes = () => {
+    otherObject();
+    o.work.redo();
+  };
+  const opens = () => {
+    otherObject();
+    o.open.run();
+  };
+  const undo = square("undo", t("Undo"), `${t("Undo")} (Ctrl+Z)`, () => {
+    undoes();
   });
   const redo = square("redo", t("Redo"), `${t("Redo")} (Ctrl+Y)`, () => {
-    o.work.redo();
+    redoes();
   });
   const reset = t("Reset to standard settings");
   /** Whether it was said that the work gets lost; then the language counts more. */
@@ -143,13 +158,9 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
   });
   shortcuts({
     save: o.save.run,
-    open: o.open.run,
-    undo: () => {
-      o.work.undo();
-    },
-    redo: () => {
-      o.work.redo();
-    },
+    open: opens,
+    undo: undoes,
+    redo: redoes,
   });
   // What hangs on the button of the menu needs its rules.
   into.classList.add("tools");
@@ -157,9 +168,10 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
     undo,
     redo,
     square("reset", reset, reset, () => {
+      otherObject();
       if (o.reset.run()) o.say(t("Done. Undo brings your design back."));
     }),
-    file("open", t("Open"), `${o.open.tip} (Ctrl+O)`, o.open.run),
+    file("open", t("Open"), `${o.open.tip} (Ctrl+O)`, opens),
     file("store", t("Save"), `${o.save.tip} (Ctrl+S)`, o.save.run),
     menu,
     ...(hint ? [hint.element] : []),
@@ -172,7 +184,7 @@ export function headTools(into: HTMLElement, dress: Dress, o: Tools) {
   sync();
   return {
     openMenu,
-    /** Opens the menu at the printer, where the program has put `printerList`. */
+    /** Opens the menu at the printer, where the program has put `printerRows`. */
     toPrinter,
     /** A button that says which printer or bed counts and leads there; `sync` it when that changes. */
     printerButton: (says: () => string) => {
@@ -208,55 +220,6 @@ export function lengthChoice(
     ...all.map((one) => one.element),
   );
   return { element, sync };
-}
-
-/** The list of the printers with known beds; one that is not in it has the value "". */
-export function printerList(t: Dress["t"], change: (to: string) => void): HTMLSelectElement {
-  const list = h(
-    "select",
-    { id: "printer" },
-    h("option", { value: "" }, t("Not in the list")),
-    ...Object.entries(PRINTERS).map(([maker, all]) =>
-      h(
-        "optgroup",
-        { label: maker },
-        ...all.map((p) => h("option", { value: `${maker} ${p.name}` }, p.name)),
-      ),
-    ),
-  );
-  list.addEventListener("change", () => {
-    change(list.value);
-  });
-  return list;
-}
-
-/**
- * The row below the printer that asks for a bed for each filament, `oneFilament` of `UserBed`;
- * `layOut` keeps them apart by `sort`.
- */
-export function filamentBeds(
-  t: Say,
-  { get, put }: { get: () => boolean; put: (to: boolean) => void },
-): { element: HTMLElement; sync: () => void } {
-  const id = "one-filament";
-  const label = t("A print bed for each filament");
-  const input = h("input", { type: "checkbox", role: "switch", id });
-  input.addEventListener("change", () => {
-    put(input.checked);
-  });
-  const { mark, more } = explained(
-    t(
-      "For printers that do not change the filament by themselves. A piece of several filaments still needs the change.",
-    ),
-    `${id}-help`,
-    t("Help: {0}", label),
-  );
-  const sync = () => {
-    input.checked = get();
-  };
-  sync();
-  const name = h("div", { class: "name" }, h("label", { for: id }, label), mark);
-  return { element: h("div", { class: "row" }, name, input, more), sync };
 }
 
 /** Goes through the colours: like the system, light, dark. The page follows at once. */

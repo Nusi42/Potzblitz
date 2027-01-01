@@ -3,7 +3,8 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
-import { CREAM, plain, SLATE } from "./filaments.ts";
+import { AS_POT, CREAM, plain, SLATE } from "./filaments.ts";
+import { isRaised, lookOf, type Mark } from "./marks.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
 import { prism, stacked } from "./mesh.ts";
 import { inks } from "./textures.ts";
@@ -64,6 +65,24 @@ export const MIXES = {
   turn: { zones: [], stripes: "rings", stripeRows: 12, stripeWide: 1, stripesInTurn: true },
 } satisfies Record<string, { zones: Zone[] } & Partial<Design>>;
 export type Mix = keyof typeof MIXES;
+
+/** The same pot in one filament. What was flush is engraved or stands out, so it is still seen. */
+export function inOne(d: Design): Design {
+  const { pot } = d.wears;
+  const wears = Object.fromEntries(
+    Object.keys(d.wears).map((part) => [part, ZONES.some((z) => z === part) ? AS_POT : pot]),
+  ) as unknown as Design["wears"];
+  const marked = (m: Mark): Mark => ({
+    ...m,
+    look: lookOf(isRaised(m.look), false),
+    convert: m.convert === "colours" ? "shape" : m.convert,
+  });
+  return {
+    ...d,
+    ...{ wears, stripes: "none", stripesInTurn: false, inlaid: false },
+    ...{ picture: marked(d.picture), text: marked(d.text) },
+  };
+}
 
 /** What a mix changes of a design; the first filament that is not the pot's is added. */
 export function mixed(d: Design, mix: Mix): Partial<Design> {
