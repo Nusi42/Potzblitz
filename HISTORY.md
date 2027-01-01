@@ -1,6 +1,23 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.2.0 — 2027-01-01
+
+- **New: Three forms of pot.** Under **Opening**, keep it open **At the top**, plant it **In the wall, under a roof**, or choose **At the ends of two arms**.
+- **New: Arches from the rim** cut the wall from the top down, so an inner pot shows through. It can rise above the rim.
+- **New: A piece of wood to stand in.** Choose it under **Legs**, and set how far up it reaches and how rough it is.
+- **New: Cup at the foot, in one piece,** another way to water. The cup is printed together with the pot and catches what runs out.
+- **New: Openings like funnels.** Make them **Narrower towards the soil** so less falls out, or have them **Closed behind** from the top down.
+- **New: Twelve designs and two patterns,** **Hollows** and **Steep zigzag**.
+- **Improved: Pots of any shape can have others join them.** The ones around stay round. If another choice takes them away, the page now says so.
+- **Improved: Choices as small pictures** for place, legs, posture, edges, stripes and more. Settings that depend on others now sit below them.
+- **Improved: The page warns you of more.** It says when a pot tips over easily, when your text has letters its font lacks, and when a picture can use fewer colours than you asked for. A few leaning and narrow designs now stand more safely.
+- **Fixed: A very quick close of the page could lose your last change,** and saved work that could not be read might be written over.
+- **Fixed: Sizes in the print bed view were wrong for a pot in several filaments.** They now cover the whole pot.
+- **Fixed: A dropped drawing or an accented letter could fail.** Some SVG files were not taken as pictures, and some accented letters came out as empty frames.
+
+🎬 "I am Groot." — Guardians of the Galaxy (2014)
+
 ## v1.1.0 — 2027-01-01
 
 - **New: Work in inches.** Choose **mm** or **in** in the menu, and type fractions such as 4 1/2. A first visit with US English starts in inches. Your files stay the same either way.
