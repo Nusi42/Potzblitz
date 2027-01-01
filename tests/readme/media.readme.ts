@@ -201,6 +201,8 @@ test("forms", async ({ page }) => {
   /** One of the designs, and what one of its numbers does. */
   const show = async (kind: string, name: string, key: string, to: number) => {
     await r.choose(kinds, kind, 300);
+    // It may be further down in the list of designs.
+    await card(page, name).scrollIntoViewIfNeeded();
     await r.click(card(page, name), 1300);
     await r.slide(slider(page, key), to, 1200);
   };
