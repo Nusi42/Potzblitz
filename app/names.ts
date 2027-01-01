@@ -100,6 +100,8 @@ export const TEXTURE: Names<Design["texture"]> = {
   contours: t("Contour lines"),
   vine: t("Climbing plant"),
   lenses: t("Lenses"),
+  hollows: t("Hollows"),
+  herringbone: t("Steep zigzag"),
   rope: t("Rope"),
   craters: t("Craters"),
   thorns: t("Thorns"),
@@ -145,6 +147,7 @@ export const WATER: Names<Design["water"]> = {
   cup: t("Reservoir, soil as a wick"),
   cord: t("Reservoir, cords as wicks"),
   tubes: t("Glass tubes in a full pot"),
+  moat: t("Cup at the foot, in one piece"),
 };
 export const AROUND_WATER: Names<Design["aroundWater"]> = {
   same: t("Like the one in the middle"),
@@ -278,6 +281,10 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     t("Choose another place, no openings, or a larger pot."),
   ],
   "There is no room for openings.": [t("Openings"), t("Make the pot larger.")],
+  "The wall is too thin for a skin behind the openings.": [
+    t("Skin behind the openings"),
+    t("Make the wall thicker."),
+  ],
   "The pots around it are too small to join.": [t("Pots that join"), t("Make the pot larger.")],
 };
 /** The reason, what is left out for it, and what helps. */

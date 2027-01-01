@@ -79,10 +79,19 @@ async function flats(d: Design): Promise<Shaped["flat"]> {
 async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
   const step = Math.max(design.diameter, design.height) / 70;
   // Openings are cut, which takes the kernel.
-  if (design.open !== "none" || design.water === "wrap" || grouped(design) || onFeet(design)) {
+  if (
+    design.open !== "none" ||
+    ["wrap", "moat"].includes(design.water) ||
+    grouped(design) ||
+    onFeet(design)
+  ) {
     const parts = build(
       await kernel(),
-      { ...design, water: design.water === "wrap" ? "wrap" : "none", aroundWater: "none" },
+      {
+        ...design,
+        water: design.water === "wrap" || design.water === "moat" ? design.water : "none",
+        aroundWater: "none",
+      },
       step,
     ).parts;
     const pot = parts

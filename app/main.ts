@@ -12,6 +12,7 @@ import {
   bordered,
   hasReservoir,
   hiddenTray,
+  moated,
   onLegs,
   onTubes,
   opened,
@@ -140,7 +141,7 @@ try {
 const SIDE = 600;
 const file = designFile(VERSION);
 /** What a first visit begins with. */
-const first = CATALOGUE.find((s) => s.name === "Soft Serve")?.design ?? toDesign({});
+const first = CATALOGUE.find((s) => s.name === "Pinstripe")?.design ?? toDesign({});
 const THEME = "Potzblitz.theme";
 const isDark = () => page.isDark(THEME);
 const state = await OpenWork.start<Design>({
@@ -523,9 +524,9 @@ const varied = (d: Design) => byChance(d) || (opened(d) && d.open === "cells");
 const ALONE: Record<Alone, string> = {
   vase: noHollow,
   place: t("Only pots that stand without legs can join."),
-  round: t("Only pots that are round from above can join."),
   leans: t("A pot that leans cannot join others."),
   open: t("Pots with openings cannot join."),
+  cup: t("A pot with a cup at its foot cannot join others."),
 };
 
 /** A row that chooses a filament by its colour. */
@@ -867,6 +868,7 @@ const watering = section(
   }),
   onOff("overflow", t("Overflow hole"), only(hasReservoir)),
   number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapTray) }),
+  number("moatHigh", t("Height of the cup"), { times: 100, unit: "%", ...only(moated) }),
   number("tubes", t("Number of tubes"), only(onTubes)),
   number("tubeWidth", t("Tube diameter"), { length: unit, step: 0.5, ...only(onTubes) }),
 );
@@ -1153,6 +1155,17 @@ settings.append(
         ["openCount", t("Number around"), {}],
         ["openRows", t("Number upwards"), {}],
         ["bar", t("Bars between them"), { length: unit, step: 0.1 }],
+        ["openNarrow", t("Narrower towards the soil"), { times: 100, unit: "%" }],
+        [
+          "openSkin",
+          t("Closed behind"),
+          {
+            ...{ times: 100, unit: "%" },
+            help: t(
+              "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.",
+            ),
+          },
+        ],
       ] as const
     ).map(([key, label, o]) =>
       number(key, label, {
@@ -1175,9 +1188,12 @@ settings.append(
     "around",
     false,
     number("around", t("Pots around it"), {
-      help: t(
-        "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.",
-      ),
+      help: [
+        t(
+          "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.",
+        ),
+        t("They are round, whatever shape the one in the middle has."),
+      ].join(" "),
       blocked: () => {
         const why = alone(state.now);
         return why && ALONE[why];
@@ -1393,6 +1409,12 @@ function describe(shaped: Shaped): void {
   files.notes([
     ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
     ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
+    // What was chosen above takes them away: that is not to happen unseen.
+    ...[state.now.around > 0 ? alone(state.now) : undefined].flatMap((why) =>
+      why
+        ? [{ text: `${ALONE[why]} ${t("Left out: {0}.", t("Pots that join"))}`, wrong: true }]
+        : [],
+    ),
     ...(load?.zone === "breaks"
       ? [
           {

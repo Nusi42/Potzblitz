@@ -245,7 +245,6 @@
   "Says nothing": "Không nói gì",
   "Cells": "Ô tế bào",
   "Only pots that stand without legs can join.": "Chỉ chậu đứng không chân mới ghép được.",
-  "Only pots that are round from above can join.": "Chỉ chậu tròn khi nhìn từ trên mới ghép được.",
   "A pot that leans cannot join others.": "Chậu nghiêng không ghép được với chậu khác.",
   "Pots with openings cannot join.": "Chậu có lỗ hở không ghép được.",
   "Pots that join": "Chậu ghép",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Chọn vị trí khác, không lỗ hở, hoặc chậu lớn hơn.",
   "In vase mode nothing holds it up. Its back stays flat.": "Ở chế độ bình hoa không có gì giữ nó. Mặt sau vẫn phẳng.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Nổi hoặc khắc chìm thì có sợi nhựa của phần thành chậu nơi nó nằm.",
-  "There is only the pot.": "Chỉ có chậu."
+  "There is only the pot.": "Chỉ có chậu.",
+  "Cup at the foot, in one piece": "Chén ở chân, liền khối",
+  "Height of the cup": "Chiều cao của chén",
+  "Narrower towards the soil": "Hẹp dần về phía đất",
+  "Closed behind": "Bịt phía sau",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Đến mức đó, một lớp mỏng bịt chúng ở phía đất. Bên dưới chúng vẫn hở cho không khí và nước.",
+  "The wall is too thin for a skin behind the openings.": "Thành quá mỏng để chừa lớp bịt sau lỗ hở.",
+  "Skin behind the openings": "Lớp bịt sau lỗ hở",
+  "Make the wall thicker.": "Làm thành dày hơn.",
+  "A pot with a cup at its foot cannot join others.": "Chậu có chén ở chân không ghép được với chậu khác.",
+  "Hollows": "Hõm",
+  "Steep zigzag": "Zíc zắc dốc",
+  "They are round, whatever shape the one in the middle has.": "Chúng hình tròn, dù chậu ở giữa có hình gì."
 }

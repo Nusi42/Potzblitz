@@ -245,7 +245,6 @@
   "Says nothing": "कुछ नहीं कहता",
   "Cells": "कोशिकाएँ",
   "Only pots that stand without legs can join.": "केवल बिना पैरों के खड़े गमले जुड़ सकते हैं।",
-  "Only pots that are round from above can join.": "केवल ऊपर से गोल गमले जुड़ सकते हैं।",
   "A pot that leans cannot join others.": "झुका हुआ गमला दूसरों से नहीं जुड़ सकता।",
   "Pots with openings cannot join.": "छेदों वाले गमले नहीं जुड़ सकते।",
   "Pots that join": "जुड़ने वाले गमले",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "दूसरी जगह, बिना छिद्र, या बड़ा गमला चुनें।",
   "In vase mode nothing holds it up. Its back stays flat.": "फूलदान मोड में इसे कुछ नहीं थामता। इसका पिछला भाग सपाट रहता है।",
   "Raised or engraved, it has the filaments of the wall it is on.": "उभरा या उकेरा होने पर इसमें उसी दीवार के फ़िलामेंट होते हैं जिस पर यह है।",
-  "There is only the pot.": "केवल गमला ही है।"
+  "There is only the pot.": "केवल गमला ही है।",
+  "Cup at the foot, in one piece": "नीचे कटोरा, एक ही टुकड़े में",
+  "Height of the cup": "कटोरे की ऊँचाई",
+  "Narrower towards the soil": "मिट्टी की ओर सँकरे",
+  "Closed behind": "पीछे से बंद",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "यहाँ तक मिट्टी की ओर एक पतली परत इन्हें बंद रखती है। उसके नीचे ये हवा और पानी के लिए खुले रहते हैं।",
+  "The wall is too thin for a skin behind the openings.": "छिद्रों के पीछे परत के लिए दीवार बहुत पतली है।",
+  "Skin behind the openings": "छिद्रों के पीछे की परत",
+  "Make the wall thicker.": "दीवार मोटी करें।",
+  "A pot with a cup at its foot cannot join others.": "नीचे कटोरे वाला गमला दूसरों से नहीं जुड़ सकता।",
+  "Hollows": "खोखले",
+  "Steep zigzag": "तीखा ज़िगज़ैग",
+  "They are round, whatever shape the one in the middle has.": "बीच वाले का आकार कुछ भी हो, ये गोल होते हैं।"
 }

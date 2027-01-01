@@ -18,6 +18,10 @@ const CASES: [keyof typeof OUTLINES, Partial<Design>][] = [
   ["ball", { around: 5, aroundWide: 1, water: "cup" }],
   ["bowl", { around: 1, aroundWide: 1.3, aroundOut: 0.7, rim: "waves" }],
   ["hourglass", { around: 4, aroundOut: 0 }],
+  ["pot", { around: 5, section: "star" }],
+  ["cylinder", { around: 3, section: "box", diameter: 200 }],
+  ["ball", { around: 4, section: "polygon", sides: 6, twist: 40, water: "cord" }],
+  ["tub", { around: 2, section: "heart", water: "saucer" }],
   ["bottle", { around: 8, aroundWide: 0.5, twist: 90, texture: "honeycomb" }],
 ];
 
@@ -55,7 +59,7 @@ test("no slot goes through to the inside of a pot", async () => {
   const k = await freshKernel();
   for (const [outline, own] of CASES) {
     const d = toDesign({ outline: OUTLINES[outline], height: 110, ...own });
-    const { side } = group(k, d, 3);
+    const side = group(k, d, 3).sides[0]?.side ?? assert.fail();
     assert.equal(side.decompose().length, 1, outline);
     // A pot without a hole is a ball that was pushed in.
     assert.equal(side.genus(), 0, outline);
@@ -69,7 +73,6 @@ test("what cannot join says why, and has no other pots", async () => {
   for (const [own, why] of [
     [{ use: "hang" }, "place"],
     [{ legs: "straight" }, "place"],
-    [{ section: "star" }, "round"],
     [{ open: "slots" }, "open"],
     [{ leaning: "bow" }, "leans"],
     [{ solid: true }, "vase"],
@@ -95,7 +98,7 @@ test("the clearance is what a dovetail has around it", async () => {
   const k = await freshKernel();
   const slots = [0, 0.15, 0.4].map((aroundPlay) => {
     const d = toDesign({ outline: OUTLINES.cylinder, around: 2, aroundPlay });
-    return group(k, d, 3).side.volume();
+    return (group(k, d, 3).sides[0]?.side ?? assert.fail()).volume();
   });
   const [tight = 0, usual = 0, loose = 0] = slots;
   assert.ok(tight > usual && usual > loose);

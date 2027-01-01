@@ -109,11 +109,12 @@ test("grooves stay on the pot, as many as there is room for", () => {
 });
 
 test("little feet belong to the lowest part, stay out of the hollow and leave the pot its way", async () => {
-  for (const water of ["none", "saucer", "wrap", "tray"] as const) {
+  for (const water of ["none", "saucer", "wrap", "tray", "moat"] as const) {
     const bare = toDesign({ ...styled("Free Hugs"), water, legs: "none" });
     const { part: without } = await made(bare);
     const { part, parts } = await made({ ...bare, legs: "feet" });
-    const lowest = water === "none" ? "pot" : water === "tray" ? "tray" : "saucer";
+    const lowest =
+      water === "none" || water === "moat" ? "pot" : water === "tray" ? "tray" : "saucer";
     for (const { name } of parts) {
       const more = part(name).volume() - without(name).volume();
       if (name === lowest) assert.ok(more > 3000, `${water}: ${name} has feet`);

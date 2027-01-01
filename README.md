@@ -33,7 +33,7 @@ it is a coincidence, the _Blitz_ is a promise: every change is a new pot a momen
 
 ## A tour
 
-### Nearly two hundred to begin with
+### More than two hundred to begin with
 
 Classic vessels, grooves, geometric, woven, openwork, nature, wild ones, some in several colours, some
 that lean or change their mind halfway, long boxes for herbs, and pots that look back at you, wave, or hold a heart on two little feet. Each is only a set of settings, so any of them can be changed in every way. Or throw the dice: they mix the
@@ -75,7 +75,7 @@ each is, and see where on the pot the bands will come out, over all print beds.
 ### Water, or the lack of it
 
 Closed for a vase or a cachepot, with holes and a saucer, with a tray that hides in the foot and turns shut,
-or with a reservoir that waters by itself, through soil or cords, with a dipstick and an overflow.
+with a cup around the foot that is one piece with the pot, or with a reservoir that waters by itself, through soil or cords, with a dipstick and an overflow.
 **Cut open** shows what is going on in there. Glass tubes for cuttings fit, too.
 
 <img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, and glass tubes." width="100%">
@@ -90,7 +90,7 @@ Drag both to their place on the wall laid flat.
 
 ### Several that join
 
-A round pot in the middle and up to eight around it, cut to its curve: one at its side, one left and one right, or a
+A pot of any shape in the middle and up to eight round ones around it, cut to fit: one at its side, one left and one right, or a
 whole flower. They slide together from above. Every one is closed by itself, so nothing has to be sealed, and
 the group can be larger than your print bed. The ones around it can be closed, stand on trays that are cut to fit, or have reservoirs of their own. A small fit test shows which clearance suits your printer.
 
@@ -105,14 +105,16 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 ## What it makes
 
 - **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways
-- **Patterns**: 61, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
+- **Patterns**: 63, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall, dragged to their place on it: raised, engraved, flush, as a relief or split into filaments
 - **Filaments**: up to 16 with names, matt, slightly glossy, silk or translucent, plain or changing along the spool; for
   each part, and for the pattern, the rim, the foot, the inside and stripes
-- **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, with an inner pot for the soil
+- **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, straight through or like funnels that get
+  narrower towards the soil; with an inner pot, or closed behind by a skin as far down as you like
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
-- **Watering**: seven ways, from closed to a reservoir with wicks, dipstick and overflow
+- **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, dipstick
+  and overflow
 - **Place**: standing, on legs, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds

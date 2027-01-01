@@ -54,6 +54,7 @@ function mixed(chance: () => number): Design {
     seed: 1 + Math.floor(chance() * LIMITS.seed[1]),
     twist: face(skin) ? 0 : from().twist,
     ...{ open: open.open, openCount: open.openCount, openRows: open.openRows, bar: open.bar },
+    ...{ openNarrow: open.openNarrow, openSkin: open.openSkin },
     openWithin: false,
     around: 0,
     style: "",

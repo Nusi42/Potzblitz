@@ -25,7 +25,25 @@ const bodyOf = ({ Manifold, Mesh }: Kernel, at: number[], triangles: number[]): 
   );
 
 /** Rings around the middle, closed at both ends towards it. */
-export function stacked(kernel: Kernel, rings: Rings): Manifold {
+export const stacked = (kernel: Kernel, rings: Rings): Manifold =>
+  allStacked(kernel, [{ rings, x: 0, y: 0 }]);
+
+/** Several of them in one body, each around a place of its own; they must not touch. */
+export function allStacked(
+  kernel: Kernel,
+  all: readonly { rings: Rings; x: number; y: number }[],
+): Manifold {
+  const [at, triangles]: [number[], number[]] = [[], []];
+  for (const { rings, x, y } of all) {
+    const from = at.length / 3;
+    const one = stack(rings);
+    for (let i = 0; i < one.at.length; i += 3)
+      at.push((one.at[i] ?? 0) + x, (one.at[i + 1] ?? 0) + y, one.at[i + 2] ?? 0);
+    for (const k of one.triangles) triangles.push(from + k);
+  }
+  return bodyOf(kernel, at, triangles);
+}
+function stack(rings: Rings): { at: number[]; triangles: number[] } {
   const n = rings[0]?.length ?? 0;
   const middle = (ring: Rings[number] = []) => [0, 0, ring.reduce((sum, p) => sum + p[2], 0) / n];
   const at = [...rings.flat(2), ...middle(rings[0]), ...middle(rings.at(-1))];
@@ -36,7 +54,7 @@ export function stacked(kernel: Kernel, rings: Rings): Manifold {
     const k = (i + 1) % n;
     triangles.push(low, k, i, high, top + i, top + k);
   }
-  return bodyOf(kernel, at, triangles);
+  return { at, triangles };
 }
 
 /** Rings of an outer and an inner arc with `m` corners each, closed at both ends. */

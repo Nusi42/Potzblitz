@@ -245,7 +245,6 @@
   "Says nothing": "Нічого не каже",
   "Cells": "Комірки",
   "Only pots that stand without legs can join.": "З’єднати можна лише горщики, що стоять без ніжок.",
-  "Only pots that are round from above can join.": "З’єднати можна лише горщики, круглі зверху.",
   "A pot that leans cannot join others.": "Нахилений горщик не можна з’єднати з іншими.",
   "Pots with openings cannot join.": "Горщики з отворами не можна з’єднати.",
   "Pots that join": "З’єднувані горщики",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Виберіть інше місце, без отворів або більший горщик.",
   "In vase mode nothing holds it up. Its back stays flat.": "У режимі вази його ніщо не тримає. Задня сторона лишається пласкою.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Опуклий чи гравійований елемент має філаменти стінки, на якій він є.",
-  "There is only the pot.": "Є лише горщик."
+  "There is only the pot.": "Є лише горщик.",
+  "Cup at the foot, in one piece": "Чаша біля основи, одним цілим",
+  "Height of the cup": "Висота чаші",
+  "Narrower towards the soil": "Вужчі до землі",
+  "Closed behind": "Закриті ззаду",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "До цього місця з боку землі їх закриває тонка стінка. Нижче вони лишаються відкритими для повітря й води.",
+  "The wall is too thin for a skin behind the openings.": "Стінка затонка, щоб лишити шар за отворами.",
+  "Skin behind the openings": "Шар за отворами",
+  "Make the wall thicker.": "Зробіть стінку товщою.",
+  "A pot with a cup at its foot cannot join others.": "Горщик із чашею біля основи не можна з’єднати з іншими.",
+  "Hollows": "Западини",
+  "Steep zigzag": "Крутий зигзаг",
+  "They are round, whatever shape the one in the middle has.": "Вони круглі, хоч якої форми середній."
 }

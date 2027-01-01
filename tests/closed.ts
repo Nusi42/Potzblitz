@@ -35,6 +35,11 @@ export function closed(share: number): void {
         { water: "tray", bands: 3 },
         { water: "wrap", open: "diamonds", legs: "splayed" },
         { water: "tubes", tubes: 1 },
+        { water: "moat", legs: "straight" },
+        {
+          ...{ water: "moat", open: "honeycomb", openNarrow: 0.6, openSkin: 0.6, wall: 3 },
+          use: share % 2 ? "stand" : "wall",
+        },
       ] satisfies Partial<Design>[]) {
         const { parts, problems: found } = build(k, { ...design, ...over }, 3);
         for (const p of found) assert.ok(problems.includes(p), p);

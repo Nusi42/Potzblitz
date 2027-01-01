@@ -245,7 +245,6 @@
   "Says nothing": "不说",
   "Cells": "细胞孔",
   "Only pots that stand without legs can join.": "只有无脚立放的花盆才能拼接。",
-  "Only pots that are round from above can join.": "只有俯视为圆形的花盆才能拼接。",
   "A pot that leans cannot join others.": "倾斜的花盆不能与其他花盆拼接。",
   "Pots with openings cannot join.": "镂空的花盆不能拼接。",
   "Pots that join": "可拼接的花盆",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "请选择其他位置、不要镂空或更大的花盆。",
   "In vase mode nothing holds it up. Its back stays flat.": "花瓶模式下没有东西固定它。背面仍是平的。",
   "Raised or engraved, it has the filaments of the wall it is on.": "凸起或雕刻时，使用所在盆壁的耗材。",
-  "There is only the pot.": "只有花盆。"
+  "There is only the pot.": "只有花盆。",
+  "Cup at the foot, in one piece": "底部一体水杯",
+  "Height of the cup": "水杯高度",
+  "Narrower towards the soil": "朝土壤一侧收窄",
+  "Closed behind": "背面封闭",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "到此高度为止，土壤一侧由薄壁封闭。其下保持敞开，供空气和水通过。",
+  "The wall is too thin for a skin behind the openings.": "壁太薄，无法在镂空后留下薄壁。",
+  "Skin behind the openings": "镂空后的薄壁",
+  "Make the wall thicker.": "请加厚壁。",
+  "A pot with a cup at its foot cannot join others.": "底部带水杯的花盆不能与其他花盆拼接。",
+  "Hollows": "凹窝",
+  "Steep zigzag": "陡锯齿纹",
+  "They are round, whatever shape the one in the middle has.": "无论中间的花盆是什么形状，它们都是圆形。"
 }

@@ -31,6 +31,7 @@ export const OUTLINES = {
   waves: [0.8, 0.98, 0.86, 0.72, 0.84, 1, 0.88, 0.72, 0.86],
   pagoda: [0.9, 1, 0.68, 0.88, 0.6, 0.78, 0.52, 0.68, 0.74],
   flask: [0.94, 1, 1, 1, 1, 0.98, 0.72, 0.36, 0.36],
+  canister: [0.96, 1, 1, 1, 1, 1, 0.99, 0.95, 0.84],
   tray: [0.93, 0.95, 0.96, 0.97, 0.98, 0.99, 1, 1, 1],
 } satisfies Record<string, number[]>;
 
@@ -113,6 +114,9 @@ export const CATALOGUE: readonly Style[] = [
   style("classic", "Pagoda", "pagoda", 125, 200, { section: "polygon", sides: 8, ...edged }),
   // Folds and grooves from the foot to the rim.
   style("grooves", "Doric", "cylinder", 110, 150, { texture: "flutes", count: 20, depth: 3.5 }),
+  style("grooves", "Pinstripe", "canister", 130, 140, {
+    ...{ texture: "ribs", count: 64, depth: 1.8, plain: 0.34 },
+  }),
   style("grooves", "Corduroy", "pot", 130, 125, { texture: "ribs", count: 60, depth: 2 }),
   style("grooves", "Cupcake", "cone", 135, 105, {
     texture: "pleats",
@@ -855,6 +859,33 @@ export const CATALOGUE: readonly Style[] = [
   style("lopsided", "Undertow", "tub", 150, 115, {
     ...{ texture: "pleats", count: 44, depth: 3.5, twist: 60, water: "wrap", trayHigh: 0.45 },
     ...{ colours: [INK, SAGE], wears: { saucer: 1 } },
+  }),
+  // A cup at the foot, and openings like funnels that a skin closes in the upper part.
+  style("openwork", "Moat Point", "pot", 130, 130, {
+    ...{ open: "honeycomb", openCount: 14, openRows: 6, bar: 2.4, water: "moat" },
+    ...{ openNarrow: 0.5, openSkin: 0.65, wall: 5 },
+  }),
+  style("openwork", "Breathing Space", "tub", 140, 120, {
+    ...{ open: "rounds", openCount: 16, openRows: 6, bar: 3, water: "moat", moatHigh: 0.16 },
+    ...{ openNarrow: 0.6, openSkin: 0.6, wall: 5 },
+  }),
+  style("openwork", "Drip Castle", "cylinder", 125, 135, {
+    ...{ open: "slots", openCount: 16, openRows: 2, bar: 7, water: "moat", moatHigh: 0.18 },
+    ...{ openNarrow: 0.5, openSkin: 0.75, wall: 4.5, rim: "battlement", rimCount: 8, rimHeight: 9 },
+  }),
+  style("openwork", "Coral Reef", "ball", 145, 130, {
+    ...{ open: "cells", openCount: 12, openRows: 5, bar: 3.5, seed: 9 },
+    ...{ openNarrow: 0.7, openSkin: 1, wall: 6 },
+  }),
+  style("grooves", "High Tide", "cylinder", 120, 130, {
+    ...{ texture: "flutes", count: 32, depth: 2.5, water: "moat" },
+  }),
+  style("colourful", "Switchback", "cylinder", 125, 135, {
+    ...{ texture: "herringbone", count: 13, rows: 20, depth: 2.2, plain: 0.17 },
+    ...{ colours: [INK, COPPER], wears: { foot: 1 }, footZone: 0.15 },
+  }),
+  style("nature", "Seed Pod", "egg", 140, 180, {
+    ...{ texture: "hollows", count: 7, rows: 5, depth: 8, twist: 60 },
   }),
   style("lopsided", "Second Opinion", "tub", 140, 130, {
     ...{ texture: "lenses", count: 14, rows: 2, depth: 4, plain: 0.25, plainTilt: 0.45 },

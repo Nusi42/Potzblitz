@@ -245,7 +245,6 @@
   "Says nothing": "কিছু বলে না",
   "Cells": "কোষ",
   "Only pots that stand without legs can join.": "শুধু পা ছাড়া দাঁড়ানো টব জোড়া যায়।",
-  "Only pots that are round from above can join.": "শুধু উপর থেকে গোল টব জোড়া যায়।",
   "A pot that leans cannot join others.": "হেলানো টব অন্যের সঙ্গে জোড়া যায় না।",
   "Pots with openings cannot join.": "ফাঁকওয়ালা টব জোড়া যায় না।",
   "Pots that join": "জোড়া টব",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "অন্য জায়গা, ফাঁক ছাড়া, বা বড় টব বাছুন।",
   "In vase mode nothing holds it up. Its back stays flat.": "ফুলদানি মোডে একে ধরে রাখার কিছু নেই। এর পেছন সমতল থাকে।",
   "Raised or engraved, it has the filaments of the wall it is on.": "উঁচু বা খোদাই হলে এটি যে দেয়ালে আছে তার ফিলামেন্ট পায়।",
-  "There is only the pot.": "শুধু টবটিই আছে।"
+  "There is only the pot.": "শুধু টবটিই আছে।",
+  "Cup at the foot, in one piece": "গোড়ায় বাটি, এক খণ্ডে",
+  "Height of the cup": "বাটির উচ্চতা",
+  "Narrower towards the soil": "মাটির দিকে সরু",
+  "Closed behind": "পেছনে বন্ধ",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "মাটির দিকে একটি পাতলা আবরণ এই পর্যন্ত এগুলো বন্ধ রাখে। তার নিচে বাতাস ও পানির জন্য খোলা থাকে।",
+  "The wall is too thin for a skin behind the openings.": "ফাঁকের পেছনে আবরণের জন্য দেয়াল খুব পাতলা।",
+  "Skin behind the openings": "ফাঁকের পেছনের আবরণ",
+  "Make the wall thicker.": "দেয়াল মোটা করুন।",
+  "A pot with a cup at its foot cannot join others.": "গোড়ায় বাটিওয়ালা টব অন্যের সঙ্গে জোড়া যায় না।",
+  "Hollows": "গহ্বর",
+  "Steep zigzag": "খাড়া আঁকাবাঁকা",
+  "They are round, whatever shape the one in the middle has.": "মাঝেরটির আকৃতি যা-ই হোক, এগুলো গোল।"
 }

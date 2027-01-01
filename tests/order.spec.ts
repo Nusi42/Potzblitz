@@ -15,7 +15,10 @@ const WAYS: Record<string, object> = {
   "a pot on the wall with a text": { use: "wall", section: "box", text },
   "tubes and borders": { water: "tubes", rimZone: 0.2, footZone: 0.2, zoneEdge: "drips" },
   "openings in a wrap": { water: "wrap", open: "slots", openWithin: true, texture: "knit" },
-  "pots that join": { around: 3, aroundWater: "cord", section: "round" },
+  "funnels above a cup": {
+    ...{ water: "moat", open: "rounds", openNarrow: 0.5, openSkin: 0.6, wall: 4 },
+  },
+  "pots that join": { around: 3, aroundWater: "cord", section: "polygon" },
   "a drawing and stripes": { texture: "drawn", stripes: "rings", inlaid: true },
 };
 

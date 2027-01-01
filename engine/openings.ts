@@ -2,6 +2,7 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
 import { chance } from "./chance.ts";
+import { allStacked } from "./mesh.ts";
 import { standsOut, surface } from "./surface.ts";
 import { TURN } from "./turn.ts";
 
@@ -129,21 +130,40 @@ function cell(d: Design, i: number, j: number, w: number, h: number): [x: number
   return shape.length > 2 && size(xs) > 1.5 && size(ys) > 1.5 ? shape : [];
 }
 
+/** The skin that is left behind openings, in mm, and the wall that it takes. */
+const SKIN = { most: 1.6, least: 0.8 };
+export const SKINNED_WALL = 2 * SKIN.least;
+const skin = (wall: number): number => Math.min(SKIN.most, wall - SKIN.least);
+/** Whether openings are closed behind by a skin down to some height. */
+export const skinned = (d: Design): boolean => d.openSkin > 0 && d.wall >= SKINNED_WALL;
+
+/** One outline at its place along the wall laid flat, and its middle. */
+interface Hole {
+  points: Point[];
+  x: number;
+  z: number;
+}
+/** What to cut out of the wall, and whether some of it goes all the way through. */
+export interface Openings {
+  holes: Manifold;
+  through: boolean;
+}
+
 /** What to cut out of the wall between two heights; undefined if no opening has room. */
 export function openings(
-  { CrossSection }: Kernel,
+  kernel: Kernel,
   d: Design,
   from: number,
   to: number,
   closed: readonly Closed[],
-): Manifold | undefined {
+): Openings | undefined {
   const s = surface(d);
   // One row of diamonds is as high as two steps, one of combs as four thirds.
   const more = d.open === "diamonds" ? 1 : d.open === "honeycomb" ? 1 / 3 : 0;
   const h = (to - from) / (d.openRows + more);
   const first = from + (h * (1 + more)) / 2;
   const flat = TURN * d.diameter;
-  const all: Point[][] = [];
+  const all: Hole[] = [];
   for (let j = 0; j < d.openRows; j++) {
     const z = first + j * h;
     const v = z / d.height;
@@ -162,19 +182,63 @@ export function openings(
         d.open === "cells" ? cell(d, i, j, w, h) : inset(shapeOf(d.open, w, h), d.bar / 2);
       const outside = ([x, y]: Point) => s.cover(a + x / around, (z + y) / d.height) < 0;
       if (hole && hole.length > 0 && !(d.openWithin && hole.some(outside)))
-        all.push(hole.map(([x, y]) => [(a + x / around) * flat, z + y]));
+        all.push({
+          points: hole.map(([x, y]) => [(x / around) * flat, y]),
+          x: a * flat,
+          z,
+        });
     }
   }
   if (all.length === 0) return undefined;
   const beyond = standsOut(d) + 2;
-  return new CrossSection(all)
-    .extrude(1)
-    .refineToLength(4)
-    .warp((p) => {
+  /** Bends what is flat around the pot; `radius` is where each of its layers comes to lie. */
+  const bent = (
+    flatly: Manifold,
+    radius: (layer: number, base: number, a: number, v: number) => number,
+  ) =>
+    flatly.refineToLength(4).warp((p) => {
       const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
-      const base = s.base(a, v);
-      const r = p[2] < 0.5 ? 0.45 * base : base + beyond;
+      const r = radius(p[2], s.base(a, v), a, v);
       const w = TURN * s.turned(a, v);
       [p[0], p[1], p[2]] = [r * Math.sin(w), -r * Math.cos(w), s.z(a, v)];
     });
+  if (d.openNarrow === 0 && !skinned(d)) {
+    const placed = all.map((h) => h.points.map(([x, y]): Point => [h.x + x, h.z + y]));
+    const holes = new kernel.CrossSection(placed).extrude(1);
+    return {
+      holes: bent(holes, (p, base) => (p < 0.5 ? 0.45 * base : base + beyond)),
+      through: true,
+    };
+  }
+  // From the middle out to the soil, the face of the wall and beyond it. They get wider only
+  // in the wall itself, as far as they go into it.
+  const cut = (some: readonly Hole[], deep: number, farther: boolean): Manifold[] => {
+    if (some.length === 0) return [];
+    const inner = 1 - (d.openNarrow * deep) / d.wall;
+    const layers = [...(farther ? [[0, inner]] : []), [1, inner], [2, 1], [3, 1]];
+    const body = allStacked(
+      kernel,
+      some.map(({ points, x, z }) => ({
+        ...{ x, y: z },
+        rings: layers.map(([p = 0, size = 1]) =>
+          points.map(([x, y]) => [x * size, y * size, p] as const),
+        ),
+      })),
+    );
+    return [
+      bent(body, (p, base, a, v) => {
+        const face = Math.min(base, s.outer(a, v));
+        if (p <= 1) return farther ? 0.45 * base + p * (face - deep - 0.45 * base) : face - deep;
+        return p <= 2 ? face - deep + (p - 1) * (base - face + deep) : base + (p - 2) * beyond;
+      }),
+    ];
+  };
+  const border = skinned(d) ? (1 - d.openSkin) * d.height : Infinity;
+  const through = all.filter((h) => h.z < border);
+  const blind = all.filter((h) => h.z >= border);
+  const holes = kernel.Manifold.union([
+    ...cut(through, d.wall, true),
+    ...cut(blind, d.wall - skin(d.wall), false),
+  ]);
+  return { holes, through: through.length > 0 };
 }

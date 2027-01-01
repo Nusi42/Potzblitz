@@ -245,7 +245,6 @@
   "Says nothing": "Hiçbir şey söylemez",
   "Cells": "Hücreler",
   "Only pots that stand without legs can join.": "Yalnızca ayaksız duran saksılar birleşebilir.",
-  "Only pots that are round from above can join.": "Yalnızca üstten yuvarlak saksılar birleşebilir.",
   "A pot that leans cannot join others.": "Eğik bir saksı başkalarıyla birleşemez.",
   "Pots with openings cannot join.": "Açıklıklı saksılar birleşemez.",
   "Pots that join": "Birleşen saksılar",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Başka bir yer, açıklıksız ya da daha büyük bir saksı seçin.",
   "In vase mode nothing holds it up. Its back stays flat.": "Vazo modunda onu tutan bir şey yoktur. Arkası düz kalır.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Kabartma veya oyma, üzerinde bulunduğu duvarın filamentlerini alır.",
-  "There is only the pot.": "Yalnızca saksı var."
+  "There is only the pot.": "Yalnızca saksı var.",
+  "Cup at the foot, in one piece": "Tabanda kase, tek parça",
+  "Height of the cup": "Kasenin yüksekliği",
+  "Narrower towards the soil": "Toprağa doğru daralan",
+  "Closed behind": "Arkası kapalı",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Buraya kadar toprak tarafında ince bir zar onları kapatır. Altında hava ve su için açık kalırlar.",
+  "The wall is too thin for a skin behind the openings.": "Duvar, açıklıkların arkasında bir zar için çok ince.",
+  "Skin behind the openings": "Açıklıkların arkasındaki zar",
+  "Make the wall thicker.": "Duvarı kalınlaştırın.",
+  "A pot with a cup at its foot cannot join others.": "Tabanında kase olan bir saksı başkalarıyla birleşemez.",
+  "Hollows": "Oyuklar",
+  "Steep zigzag": "Dik zikzak",
+  "They are round, whatever shape the one in the middle has.": "Ortadakinin şekli ne olursa olsun bunlar yuvarlaktır."
 }

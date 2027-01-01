@@ -137,6 +137,7 @@ function* unusual(): Generator<Design> {
       ...{ hangCount: 5, hangHole: 8, hangBelow: 20, hangStrong: true },
       trayHigh: 0.5,
       trayPattern: true,
+      ...{ openNarrow: 0.4, openSkin: 0.5, moatHigh: 0.25 },
     },
     ...marks,
   });
@@ -144,6 +145,10 @@ function* unusual(): Generator<Design> {
     ...common,
     ...{ name: "On legs", legs: "splayed", legCount: 5, legHeight: 50, water: "tray" },
     ...{ texture: "knit", section: "star", rim: "zigzag", reservoir: 20 },
+  });
+  yield toDesign({
+    ...{ ...common, name: "With a cup", water: "moat", open: "cells", wall: 4 },
+    ...{ openNarrow: 0.6, openSkin: 0.6, moatHigh: 0.3, legs: "feet" },
   });
   yield toDesign({ ...common, name: "Vase", solid: true, texture: "seigaiha", twist: -90 });
   yield toDesign({ ...common, name: "Drawn", texture: "drawn", drawing: DRAWN, count: 5, rows: 2 });
@@ -163,6 +168,15 @@ test("every file that a version wrote opens as it did, and the newest have every
 
 test("no choice goes, no limit becomes narrower, and every new one is promised", () => {
   assert.deepEqual(promiseFaults(PROMISED, NOW), []);
+});
+
+test("a pot of another shape than round has none around it in a file from before it could", () => {
+  const good = file.write({ ...DEFAULTS, section: "star", around: 3 });
+  assert.equal(file.read(good).design.around, 3);
+  const { moatHigh: _, ...before } = good.design;
+  const old = file.read({ ...good, design: before });
+  assert.deepEqual([old.design.around, old.lost], [0, []]);
+  assert.equal(file.read({ ...good, design: { ...before, section: "round" } }).design.around, 3);
 });
 
 test("what is of another program, damaged or newer is refused", () => {

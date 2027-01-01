@@ -195,6 +195,14 @@ test("a tray with the pattern lets the pot in, and is as high as it should be", 
   }
 });
 
+test("a design brings the thick wall of its openings, unless the user has chosen one", () => {
+  const [plainOne, deep] = [styled("Terracotta"), styled("Coral Reef")];
+  const one = asOnPage(plainOne, plainOne, deep, true);
+  assert.equal(one.wall, 6);
+  assert.equal(asOnPage(one, deep, plainOne).wall, plainOne.wall);
+  assert.equal(asOnPage({ ...plainOne, wall: 3 }, plainOne, deep).wall, 3);
+});
+
 test("a design brings its tray, unless the user has chosen a watering", () => {
   const [plainOne, bowl] = [styled("Terracotta"), styled("Undertow")];
   const one = asOnPage(plainOne, plainOne, bowl, true);

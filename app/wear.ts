@@ -32,9 +32,9 @@ const KEPT = [
   ...["picture", "text", "tubes", "tubeWidth", "legs", "legCount", "legHeight"],
 ] as readonly (keyof Design)[];
 /** How it is watered: a few designs bring what they need. */
-const brings = (d: Design) => d.water === "wrap" || d.around > 0;
+const brings = (d: Design) => d.water === "wrap" || d.water === "moat" || d.around > 0;
 /** What can be left for it. */
-const WATERING = ["water", "reservoir", "overflow", "trayHigh", "trayPattern"] as const;
+const WATERING = ["water", "reservoir", "overflow", "trayHigh", "trayPattern", "moatHigh"] as const;
 const USUAL = { ...pick(DEFAULTS, WATERING), water: "saucer" as const };
 /** Where on the pot its filaments are. */
 const PLACES = [
@@ -76,6 +76,8 @@ export function dressed(
   // Little feet belong to a figure, and go with it.
   if (next.legs === "feet") out.legs = "feet";
   else if (was.legs === "feet" && now.legs === "feet") out.legs = "none";
+  // So does a thicker wall, which openings need to be deep.
+  if (now.wall === DEFAULTS.wall || now.wall === was.wall) out.wall = next.wall;
   const watered = pick(now, WATERING);
   const asWas = same(watered, pick(was, WATERING));
   if (!brings(next) || !(asWas || same(watered, USUAL)))

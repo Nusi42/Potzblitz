@@ -245,7 +245,6 @@
   "Says nothing": "말하지 않음",
   "Cells": "세포",
   "Only pots that stand without legs can join.": "다리 없이 서 있는 화분만 이을 수 있습니다.",
-  "Only pots that are round from above can join.": "위에서 보아 둥근 화분만 이을 수 있습니다.",
   "A pot that leans cannot join others.": "기울어진 화분은 다른 화분과 이을 수 없습니다.",
   "Pots with openings cannot join.": "구멍이 있는 화분은 이을 수 없습니다.",
   "Pots that join": "이어지는 화분",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "다른 위치, 구멍 없음 또는 더 큰 화분을 고르세요.",
   "In vase mode nothing holds it up. Its back stays flat.": "꽃병 모드에는 걸어 둘 장치가 없습니다. 뒷면은 평평하게 남습니다.",
   "Raised or engraved, it has the filaments of the wall it is on.": "볼록이나 오목은 그 자리 벽의 필라멘트를 씁니다.",
-  "There is only the pot.": "화분만 있습니다."
+  "There is only the pot.": "화분만 있습니다.",
+  "Cup at the foot, in one piece": "밑단의 컵, 한 몸",
+  "Height of the cup": "컵 높이",
+  "Narrower towards the soil": "흙 쪽으로 좁게",
+  "Closed behind": "뒤를 막음",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "여기까지는 흙 쪽을 얇은 막이 막습니다. 그 아래는 공기와 물을 위해 열려 있습니다.",
+  "The wall is too thin for a skin behind the openings.": "벽이 너무 얇아 구멍 뒤에 막을 둘 수 없습니다.",
+  "Skin behind the openings": "구멍 뒤의 막",
+  "Make the wall thicker.": "벽을 두껍게 하세요.",
+  "A pot with a cup at its foot cannot join others.": "밑단에 컵이 있는 화분은 다른 화분과 이을 수 없습니다.",
+  "Hollows": "움푹한 홈",
+  "Steep zigzag": "가파른 지그재그",
+  "They are round, whatever shape the one in the middle has.": "가운데 화분의 모양과 관계없이 둥급니다."
 }

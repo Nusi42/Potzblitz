@@ -92,7 +92,9 @@
       "mushrooms",
       "moons",
       "twigs",
-      "grain"
+      "grain",
+      "hollows",
+      "herringbone"
     ],
     "water": [
       "none",
@@ -101,7 +103,8 @@
       "tray",
       "cup",
       "cord",
-      "tubes"
+      "tubes",
+      "moat"
     ],
     "leaning": [
       "none",
@@ -307,6 +310,18 @@
     "trayHigh": [
       0.1,
       0.8
+    ],
+    "moatHigh": [
+      0.08,
+      0.5
+    ],
+    "openNarrow": [
+      0,
+      0.9
+    ],
+    "openSkin": [
+      0,
+      1
     ],
     "bar": [
       1.2,

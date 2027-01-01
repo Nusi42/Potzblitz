@@ -245,7 +245,6 @@
   "Says nothing": "Zegt niets",
   "Cells": "Cellen",
   "Only pots that stand without legs can join.": "Alleen staande potten zonder poten zijn te koppelen.",
-  "Only pots that are round from above can join.": "Alleen potten die van boven rond zijn, zijn te koppelen.",
   "A pot that leans cannot join others.": "Een hellende pot is niet aan andere te koppelen.",
   "Pots with openings cannot join.": "Potten met openingen zijn niet te koppelen.",
   "Pots that join": "Potten die koppelen",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Kies een andere plaats, geen openingen of een grotere pot.",
   "In vase mode nothing holds it up. Its back stays flat.": "In vaasmodus houdt niets hem vast. De achterkant blijft vlak.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Verhoogd of gegraveerd heeft het de filamenten van de wand waarop het staat.",
-  "There is only the pot.": "Er is alleen de pot."
+  "There is only the pot.": "Er is alleen de pot.",
+  "Cup at the foot, in one piece": "Kom aan de voet, uit één stuk",
+  "Height of the cup": "Hoogte van de kom",
+  "Narrower towards the soil": "Smaller naar de aarde toe",
+  "Closed behind": "Achter gesloten",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Tot daar sluit een vlies ze aan de kant van de aarde. Daaronder blijven ze open, voor lucht en water.",
+  "The wall is too thin for a skin behind the openings.": "De wand is te dun voor een vlies achter de openingen.",
+  "Skin behind the openings": "Vlies achter de openingen",
+  "Make the wall thicker.": "Maak de wand dikker.",
+  "A pot with a cup at its foot cannot join others.": "Een pot met een kom aan de voet is niet aan andere te koppelen.",
+  "Hollows": "Holtes",
+  "Steep zigzag": "Steile zigzag",
+  "They are round, whatever shape the one in the middle has.": "Ze zijn rond, welke vorm de middelste ook heeft."
 }

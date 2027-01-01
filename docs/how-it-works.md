@@ -54,6 +54,11 @@ round corners. Openings can stop where the pattern does. They begin above the wa
 and leave the wall closed behind a picture or a text. Unless it has a tray to drain into or a
 reservoir with an insert, an open pot comes with a closed **inner pot**.
 
+They can get **narrower towards the soil**: each keeps its size at the outside and shrinks towards its middle within the wall, so
+soil stays in and nothing hangs over. From the top down to a height that one chooses a **skin** can close them behind. It is 1.6 mm
+thick, or what a thin wall leaves beside grooves of 0.8 mm, so it takes a wall of 1.6 mm. An opening whose middle is
+above that height is closed, all others go through; where none does, no inner pot is needed.
+
 Grooves are rings of 1.86 mm, a little narrower where filament of 1.75 mm is pressed in. They
 leave at least 0.8 mm of wall, so it takes a wall of 1.8 mm.
 
@@ -106,6 +111,10 @@ Other ways, in `engine/extras.ts`:
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
   at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
   chosen another watering.
+- **Cup at the foot** (`engine/moat.ts`): one piece with the pot, both on the same floor. It is a pot of its own, as wide at each height
+  as the one inside takes with at least 5 mm of room, and its lip is 1 mm outside of the widest place above, as far as it
+  gets there leaning out by 45°. Around the floor are slots with a roof for the water. With legs its floor is 6 mm thicker; a
+  pot for the wall gets one that is flat and closed behind. It has the filament of the pot, and no other pots can join.
 - **A saucer below a hanging pot** has a hole in its rim for each cord. **On the wall** it has a flat back that goes up behind
   the pot and hangs on the same screw.
 - **Holes for cords** (`engine/holes.ts`): three to five, as wide and as far below the rim as wanted, but never so close to it that less
@@ -166,6 +175,10 @@ the middle. Files from before it existed have them closed. `engine/trays.ts` mak
   floor above it, with holes, and stands on posts and on the wall of the tray. No hole is above a post. The dovetails stay above the trays.
 - **Reservoir**: an insert that has, at each height, the shape that passes every narrower place of the hollow above it, less the play.
   It stands on a ring of the shape of the foot, has a tube to fill in water, two holes for cords and more to drain. One dipstick does for all.
+
+The one in the middle may have any shape from above, the others are round. Each is cut to how far the middle one reaches in
+its direction at every height, bulges below included and without what bends inwards, so around a box or a heart no two are the
+same. What keeps others away (another place, legs, openings, a cup at the foot, vase mode) is told in the notes.
 
 ## Surprise
 

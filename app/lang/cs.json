@@ -245,7 +245,6 @@
   "Says nothing": "Nic neříká",
   "Cells": "Buňky",
   "Only pots that stand without legs can join.": "Spojit lze jen stojící květináče bez nožiček.",
-  "Only pots that are round from above can join.": "Spojit lze jen květináče shora kulaté.",
   "A pot that leans cannot join others.": "Nakloněný květináč nelze spojit s jinými.",
   "Pots with openings cannot join.": "Květináče s otvory nelze spojit.",
   "Pots that join": "Spojované květináče",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Zvolte jiné místo, žádné otvory nebo větší květináč.",
   "In vase mode nothing holds it up. Its back stays flat.": "V režimu vázy ho nic nedrží. Zadní strana zůstává plochá.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Vystouplé i vyryté má filamenty stěny, na které je.",
-  "There is only the pot.": "Je tu jen květináč."
+  "There is only the pot.": "Je tu jen květináč.",
+  "Cup at the foot, in one piece": "Miska u paty, v jednom kuse",
+  "Height of the cup": "Výška misky u paty",
+  "Narrower towards the soil": "Užší směrem k zemině",
+  "Closed behind": "Vzadu uzavřené",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Až sem je na straně zeminy uzavírá tenká stěna. Pod ní zůstávají otevřené pro vzduch a vodu.",
+  "The wall is too thin for a skin behind the openings.": "Stěna je příliš tenká na vrstvu za otvory.",
+  "Skin behind the openings": "Vrstva za otvory",
+  "Make the wall thicker.": "Zesilte stěnu.",
+  "A pot with a cup at its foot cannot join others.": "Květináč s miskou u paty nelze spojit s jinými.",
+  "Hollows": "Prohlubně",
+  "Steep zigzag": "Strmý cikcak",
+  "They are round, whatever shape the one in the middle has.": "Jsou kulaté, ať má prostřední jakýkoli tvar."
 }

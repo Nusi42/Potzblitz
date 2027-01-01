@@ -245,7 +245,6 @@
   "Says nothing": "Ne dit rien",
   "Cells": "Cellules",
   "Only pots that stand without legs can join.": "Seuls des pots posés sans pieds peuvent s’assembler.",
-  "Only pots that are round from above can join.": "Seuls des pots ronds vus de dessus peuvent s’assembler.",
   "A pot that leans cannot join others.": "Un pot penché ne peut pas s’assembler à d’autres.",
   "Pots with openings cannot join.": "Les pots ajourés ne peuvent pas s’assembler.",
   "Pots that join": "Pots à assembler",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Choisissez un autre emplacement, aucune ouverture ou un pot plus grand.",
   "In vase mode nothing holds it up. Its back stays flat.": "En mode vase, rien ne le tient. Son dos reste plat.",
   "Raised or engraved, it has the filaments of the wall it is on.": "En relief ou gravé, il a les filaments de la paroi sur laquelle il se trouve.",
-  "There is only the pot.": "Il n’y a que le pot."
+  "There is only the pot.": "Il n’y a que le pot.",
+  "Cup at the foot, in one piece": "Coupe au pied, d’une seule pièce",
+  "Height of the cup": "Hauteur de la coupe",
+  "Narrower towards the soil": "Plus étroites vers la terre",
+  "Closed behind": "Fermées derrière",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Jusque-là, une peau les ferme du côté de la terre. En dessous, elles restent ouvertes pour l’air et l’eau.",
+  "The wall is too thin for a skin behind the openings.": "La paroi est trop fine pour une peau derrière les ouvertures.",
+  "Skin behind the openings": "Peau derrière les ouvertures",
+  "Make the wall thicker.": "Épaississez la paroi.",
+  "A pot with a cup at its foot cannot join others.": "Un pot avec une coupe au pied ne peut pas s’assembler à d’autres.",
+  "Hollows": "Creux",
+  "Steep zigzag": "Zigzag pentu",
+  "They are round, whatever shape the one in the middle has.": "Ils sont ronds, quelle que soit la forme de celui du milieu."
 }

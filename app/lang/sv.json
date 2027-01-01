@@ -245,7 +245,6 @@
   "Says nothing": "Säger inget",
   "Cells": "Celler",
   "Only pots that stand without legs can join.": "Bara stående krukor utan ben kan fogas ihop.",
-  "Only pots that are round from above can join.": "Bara krukor som är runda uppifrån kan fogas ihop.",
   "A pot that leans cannot join others.": "En lutande kruka kan inte fogas ihop med andra.",
   "Pots with openings cannot join.": "Krukor med öppningar kan inte fogas ihop.",
   "Pots that join": "Krukor som fogas ihop",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Välj en annan plats, inga öppningar eller en större kruka.",
   "In vase mode nothing holds it up. Its back stays flat.": "I vasläge håller inget upp den. Baksidan förblir platt.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Upphöjd eller graverad har den samma filament som väggen den sitter på.",
-  "There is only the pot.": "Det finns bara krukan."
+  "There is only the pot.": "Det finns bara krukan.",
+  "Cup at the foot, in one piece": "Skål vid foten, i ett stycke",
+  "Height of the cup": "Skålens höjd",
+  "Narrower towards the soil": "Smalare mot jorden",
+  "Closed behind": "Stängda baktill",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Dit stänger ett skal dem på jordens sida. Nedanför är de öppna, för luft och vatten.",
+  "The wall is too thin for a skin behind the openings.": "Väggen är för tunn för ett skal bakom öppningarna.",
+  "Skin behind the openings": "Skal bakom öppningarna",
+  "Make the wall thicker.": "Gör väggen tjockare.",
+  "A pot with a cup at its foot cannot join others.": "En kruka med en skål vid foten kan inte fogas ihop med andra.",
+  "Hollows": "Håligheter",
+  "Steep zigzag": "Brant sicksack",
+  "They are round, whatever shape the one in the middle has.": "De är runda, vilken form den i mitten än har."
 }

@@ -245,7 +245,6 @@
   "Says nothing": "Tidak berkata apa-apa",
   "Cells": "Sel",
   "Only pots that stand without legs can join.": "Hanya pot yang berdiri tanpa kaki yang bisa disambung.",
-  "Only pots that are round from above can join.": "Hanya pot yang bulat dari atas yang bisa disambung.",
   "A pot that leans cannot join others.": "Pot yang miring tidak bisa disambung dengan yang lain.",
   "Pots with openings cannot join.": "Pot dengan bukaan tidak bisa disambung.",
   "Pots that join": "Pot yang menyambung",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Pilih tempat lain, tanpa bukaan, atau pot yang lebih besar.",
   "In vase mode nothing holds it up. Its back stays flat.": "Dalam mode vas tidak ada yang menahannya. Bagian belakangnya tetap rata.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Timbul atau ukiran memakai filamen dinding tempatnya berada.",
-  "There is only the pot.": "Hanya ada pot."
+  "There is only the pot.": "Hanya ada pot.",
+  "Cup at the foot, in one piece": "Mangkuk di kaki, menyatu",
+  "Height of the cup": "Tinggi mangkuk",
+  "Narrower towards the soil": "Lebih sempit ke arah tanah",
+  "Closed behind": "Tertutup di belakang",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Sampai di situ, lapisan tipis menutupnya di sisi tanah. Di bawahnya tetap terbuka untuk udara dan air.",
+  "The wall is too thin for a skin behind the openings.": "Dinding terlalu tipis untuk lapisan di belakang bukaan.",
+  "Skin behind the openings": "Lapisan di belakang bukaan",
+  "Make the wall thicker.": "Tebalkan dinding.",
+  "A pot with a cup at its foot cannot join others.": "Pot dengan mangkuk di kakinya tidak bisa disambung dengan yang lain.",
+  "Hollows": "Ceruk",
+  "Steep zigzag": "Zigzag curam",
+  "They are round, whatever shape the one in the middle has.": "Semuanya bundar, apa pun bentuk pot di tengah."
 }

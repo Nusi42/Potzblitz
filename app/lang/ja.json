@@ -245,7 +245,6 @@
   "Says nothing": "言わざる",
   "Cells": "セル",
   "Only pots that stand without legs can join.": "つなげるのは、脚のない立てて置く鉢だけです。",
-  "Only pots that are round from above can join.": "つなげるのは、上から見て丸い鉢だけです。",
   "A pot that leans cannot join others.": "傾いた鉢は他の鉢とつなげません。",
   "Pots with openings cannot join.": "開口部のある鉢はつなげません。",
   "Pots that join": "つながる鉢",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "別の置き場所、開口なし、または大きい鉢を選んでください。",
   "In vase mode nothing holds it up. Its back stays flat.": "花瓶モードでは支えるものがありません。背面は平らなままです。",
   "Raised or engraved, it has the filaments of the wall it is on.": "浮き出しと彫り込みは、その場所の壁のフィラメントになります。",
-  "There is only the pot.": "鉢しかありません。"
+  "There is only the pot.": "鉢しかありません。",
+  "Cup at the foot, in one piece": "足元のカップ、一体型",
+  "Height of the cup": "カップの高さ",
+  "Narrower towards the soil": "土の側を狭く",
+  "Closed behind": "裏側をふさぐ",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "ここまでは土の側を薄い膜でふさぎます。その下は空気と水のために開いたままです。",
+  "The wall is too thin for a skin behind the openings.": "壁が薄すぎて開口の裏に膜を残せません。",
+  "Skin behind the openings": "開口の裏の膜",
+  "Make the wall thicker.": "壁を厚くしてください。",
+  "A pot with a cup at its foot cannot join others.": "足元にカップのある鉢はほかとつなげません。",
+  "Hollows": "えぐり",
+  "Steep zigzag": "急なジグザグ",
+  "They are round, whatever shape the one in the middle has.": "中央の鉢がどんな形でも、まわりの鉢は丸です。"
 }

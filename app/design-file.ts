@@ -1,12 +1,22 @@
 // The design file, which is also what the browser keeps: how it is written and read. The rules
 // are in kit/docs/working-rules.md.
 import { toDesign, type Design } from "../engine/design.ts";
+import { grouped } from "../engine/group.ts";
 import { leftOut, saved, type Step } from "../kit/work/saved.ts";
 
 export const PROGRAM = "Potzblitz";
 type Raw = Readonly<Record<string, unknown>>;
 /** From format 1 to 2, from 2 to 3 and so on; never changed once released. */
 const STEPS: readonly Step<Raw>[] = [];
+
+/**
+ * Up to 1.1 only round pots had others around them; any other kept the number without them, and
+ * still looks like that. Files since then have every setting, `moatHigh` too.
+ */
+const asThen = (design: Raw): Raw =>
+  !("moatHigh" in design) && design.section !== "round" && grouped(toDesign(design))
+    ? { ...design, around: 0 }
+    : design;
 
 export function designFile(version: string) {
   const file = saved({
@@ -16,8 +26,9 @@ export function designFile(version: string) {
     read: ({ design }) => {
       if (typeof design !== "object" || design === null)
         throw new Error("This file holds no design of this program.");
-      const taken = toDesign(design);
-      return { design: taken, lost: leftOut(design as Raw, taken) };
+      const meant = asThen(design as Raw);
+      const taken = toDesign(meant);
+      return { design: taken, lost: leftOut(meant, taken) };
     },
   });
   return {

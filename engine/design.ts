@@ -90,6 +90,8 @@ export const TEXTURES = [
   "moons",
   "twigs",
   "grain",
+  "hollows",
+  "herringbone",
 ] as const;
 /** The patterns that are a face, which there is once, in front. */
 export const FACES: readonly Design["texture"][] = [
@@ -99,7 +101,7 @@ export const FACES: readonly Design["texture"][] = [
 const SINGLE = ["facets", "gem", "drawn", ...FACES];
 /** What can be where the pattern is not. */
 export const RESTS = TEXTURES.filter((t) => !SINGLE.includes(t));
-export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes"] as const;
+export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes", "moat"] as const;
 export const OPENS = [
   "none",
   "diamonds",
@@ -121,6 +123,8 @@ export const hasReservoir = (d: Of<"water" | "solid">): boolean =>
   (d.water === "cup" || d.water === "cord") && !d.solid;
 export const hiddenTray = (d: Of<"water" | "solid">): boolean => d.water === "tray" && !d.solid;
 export const wrapTray = (d: Of<"water" | "solid">): boolean => d.water === "wrap" && !d.solid;
+/** A cup around the foot that is one piece with the pot. */
+export const moated = (d: Of<"water" | "solid">): boolean => d.water === "moat" && !d.solid;
 export const onTubes = (d: Of<"water" | "solid">): boolean => d.water === "tubes" && !d.solid;
 export const opened = (d: Of<"open" | "water" | "solid">): boolean =>
   d.open !== "none" && !d.solid && !onTubes(d);
@@ -205,6 +209,10 @@ export interface Design {
   /** Only where the pattern is. */
   openWithin: boolean;
   bar: number;
+  /** How much smaller they are on the side of the soil, as a part of their size. */
+  openNarrow: number;
+  /** Down to where a skin closes them behind, as a part of the height from the top. */
+  openSkin: number;
   /** Grooves to press filament into, the mm between them, and where their middle is. */
   bands: number;
   bandGap: number;
@@ -213,7 +221,8 @@ export interface Design {
   floor: number;
   /**
    * Closed, with holes and a saucer, a tray that wraps around or one that is the pot's own
-   * foot, with a reservoir and a way up for the water, or filled up around glass tubes.
+   * foot, with a reservoir and a way up for the water, filled up around glass tubes, or with
+   * holes into a cup around its foot that is one piece with it.
    */
   water: (typeof WATERS)[number];
   /** The height of the water in mm. */
@@ -223,6 +232,8 @@ export interface Design {
   /** How high a tray that wraps around rises, as a part of the pot, and whether it has the pattern. */
   trayHigh: number;
   trayPattern: boolean;
+  /** How high the cup around the foot is, as a part of the pot. */
+  moatHigh: number;
   tubes: number;
   /** The outside of a tube in mm. */
   tubeWidth: number;
@@ -321,6 +332,8 @@ export const DEFAULTS: Design = {
   openRows: 5,
   openWithin: false,
   bar: 3,
+  openNarrow: 0,
+  openSkin: 0,
   bands: 0,
   bandGap: 5,
   bandsUp: 0.8,
@@ -331,6 +344,7 @@ export const DEFAULTS: Design = {
   overflow: false,
   trayHigh: 0.4,
   trayPattern: false,
+  moatHigh: 0.2,
   tubes: 3,
   tubeWidth: 20,
   legs: "none",
@@ -394,6 +408,9 @@ export const LIMITS = {
   restCount: [1, 120],
   restRows: [1, 80],
   trayHigh: [0.1, 0.8],
+  moatHigh: [0.08, 0.5],
+  openNarrow: [0, 0.9],
+  openSkin: [0, 1],
   bar: [1.2, 15],
   bands: [0, 30],
   bandGap: [3, 50],

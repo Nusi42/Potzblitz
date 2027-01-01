@@ -2,6 +2,7 @@
 // for its shape how it was beside how it is. They lie over the view while a setting is used.
 import type { Design, NumberKey } from "../engine/design.ts";
 import { grooves, LEG, trayWater } from "../engine/extras.ts";
+import { moatHigh } from "../engine/moat.ts";
 import { depthOf, placed, type Flat, type Mark, type MarkNumber } from "../engine/marks.ts";
 import { outlineAt, surface } from "../engine/surface.ts";
 import { svg } from "../kit/ui/dom.ts";
@@ -237,6 +238,18 @@ const bars: Draw = (d) => {
   ];
 };
 
+/** The wall cut through one opening close by, the soil on the left. */
+const funnel: Draw = (d) => {
+  const [left, right, low, high] = [70, 170, 24, 136];
+  const less = (d.openNarrow * 64) / 2;
+  return [
+    rect("body", left, low, right - left, high - low),
+    path("opening", `M${right} 48L${left} ${48 + less}V${112 - less}L${right} 112Z`),
+    path("guide", `M${left} ${48 + less}H${left - 22}M${left} ${112 - less}H${left - 22}`),
+    word(right + 12, 85, percent(d.openNarrow), "start"),
+  ];
+};
+
 const reservoir: Draw = (d) => {
   const s = section(d);
   const tray = d.water === "tray";
@@ -359,6 +372,30 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
     return [body, ...pieces, word(beside, HIGH / 2 + 5, `${d.stripeTurns}\u00a0×`, "start")];
   },
   ...{ openCount: often("openCount", "around"), openRows: often("openRows", "up"), bar: bars },
+  openNarrow: funnel,
+  openSkin: (d) => {
+    const s = section(d);
+    const [low, high] = [(1 - d.openSkin) * d.height, d.height];
+    return [
+      s.body,
+      ...(d.openSkin > 0 ? [s.slice("lit", low, high, s.wall / 2)] : []),
+      s.room,
+      ...upright(s.y(high), s.y(low), s.beside, percent(d.openSkin)),
+    ];
+  },
+  moatHigh: (d) => {
+    const s = front(d);
+    const high = moatHigh(d);
+    const [low, top] = [
+      s.half(0) + 8,
+      Math.max(s.half(0) + 8, Math.min(s.widest + 3, s.half(0) + 22)),
+    ];
+    return [
+      path("lit", `M${s.x - low} ${s.y(0)}H${s.x + low}L${s.x + top} ${s.y(high)}H${s.x - top}Z`),
+      s.body,
+      ...upright(s.y(high), s.y(0), Math.max(s.beside, s.x + top + 10), long(high)),
+    ];
+  },
   ...{ bands: bands("bands"), bandGap: bands("bandGap"), bandsUp: bands("bandsUp") },
 };
 

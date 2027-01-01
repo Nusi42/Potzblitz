@@ -245,7 +245,6 @@
   "Says nothing": "No dice nada",
   "Cells": "Celdas",
   "Only pots that stand without legs can join.": "Solo se pueden unir macetas de pie y sin patas.",
-  "Only pots that are round from above can join.": "Solo se pueden unir macetas redondas vistas desde arriba.",
   "A pot that leans cannot join others.": "Una maceta inclinada no se puede unir a otras.",
   "Pots with openings cannot join.": "Las macetas con aberturas no se pueden unir.",
   "Pots that join": "Macetas que se unen",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Elige otro lugar, ninguna abertura o una maceta más grande.",
   "In vase mode nothing holds it up. Its back stays flat.": "En modo jarrón nada la sujeta. Su parte trasera sigue plana.",
   "Raised or engraved, it has the filaments of the wall it is on.": "En relieve o grabado, lleva los filamentos de la pared en la que está.",
-  "There is only the pot.": "Solo está la maceta."
+  "There is only the pot.": "Solo está la maceta.",
+  "Cup at the foot, in one piece": "Cuenco en la base, de una pieza",
+  "Height of the cup": "Altura del cuenco",
+  "Narrower towards the soil": "Más estrechas hacia la tierra",
+  "Closed behind": "Cerradas por detrás",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Hasta ahí, una piel las cierra por el lado de la tierra. Por debajo quedan abiertas para el aire y el agua.",
+  "The wall is too thin for a skin behind the openings.": "La pared es demasiado fina para una piel detrás de las aberturas.",
+  "Skin behind the openings": "Piel detrás de las aberturas",
+  "Make the wall thicker.": "Haz la pared más gruesa.",
+  "A pot with a cup at its foot cannot join others.": "Una maceta con un cuenco en la base no se puede unir a otras.",
+  "Hollows": "Cavidades",
+  "Steep zigzag": "Zigzag pronunciado",
+  "They are round, whatever shape the one in the middle has.": "Son redondas, tenga la forma que tenga la del centro."
 }

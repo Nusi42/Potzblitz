@@ -142,10 +142,10 @@ export function parted(
   };
 }
 
-/** Without the crumbs that a cut along a pattern or a flat back leaves. */
+/** Without the crumbs, up to a 2000th of it, that a cut along a pattern or a flat back leaves. */
 export function whole(m: Manifold): Manifold {
   const pieces = m.decompose();
-  const real = pieces.filter((p) => p.volume() > 1);
+  const real = pieces.filter((p) => p.volume() > Math.max(1, m.volume() / 2000));
   const [first] = real;
   if (!first || real.length === pieces.length) return m;
   return real.slice(1).reduce((all, p) => all.add(p), first);

@@ -30,7 +30,7 @@ async function visit(page: Page): Promise<void> {
 /** Many browsers that start at once make the first pot wait for some seconds. */
 const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ timeout: 15_000 });
 /** What the page begins with. */
-const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125\smm/;
+const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 140\smm/;
 const facts = (page: Page) => page.locator("#facts");
 /** One of a few choices that are shown as pictures. */
 const choice = (page: Page, row: string, name: string) =>
@@ -46,13 +46,13 @@ test("a size changes the solid, undo takes it back, and it is kept", async ({ pa
   await expect(facts(page)).toHaveText(FIRST);
   await diameter(page).fill("155,5");
   await diameter(page).press("Enter");
-  await expect(facts(page)).toHaveText(/^154\.\d × /);
+  await expect(facts(page)).toHaveText(/^15\d(\.\d)? × /);
   await page.keyboard.press("Control+z");
   await expect(facts(page)).toHaveText(FIRST);
   await page.keyboard.press("Control+Shift+z");
-  await expect(facts(page)).toHaveText(/^154\.\d × /);
+  await expect(facts(page)).toHaveText(/^15\d(\.\d)? × /);
   await page.reload();
-  await expect(facts(page)).toHaveText(/^154\.\d × /);
+  await expect(facts(page)).toHaveText(/^15\d(\.\d)? × /);
 });
 
 test("under a dialog no key and no file changes anything", async ({ page }) => {
@@ -64,7 +64,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await page.keyboard.press("Control+z");
   await drop(page, asFile(SMALL));
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(facts(page)).toHaveText(/^8\d(\.\d)? × /);
+  await expect(facts(page)).toHaveText(/^9\d(\.\d)? × /);
 });
 
 const saved = (design: object, format = 1) =>
@@ -446,7 +446,7 @@ test("a part leads to its settings, and the sizes are beside it", async ({ page 
   await expect(page.locator(".size")).toHaveText([
     /^13\d(\.\d)?\smm$/,
     /^13\d(\.\d)?\smm$/,
-    /^125\smm$/,
+    /^140\smm$/,
   ]);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Parts: 2/);
@@ -555,9 +555,9 @@ test("a drawing shows what a setting does, before and while it is changed", asyn
   await expect(drawing).toBeHidden();
   // Pointing at it is enough.
   await page.locator('[data-key="height"]').hover();
-  await expect(drawing).toContainText("125\u00a0mm");
+  await expect(drawing).toContainText("140\u00a0mm");
   await page.locator('[data-key="diameter"]').hover();
-  await expect(drawing).toContainText("135\u00a0mm");
+  await expect(drawing).toContainText("130\u00a0mm");
   await diameter(page).fill("90");
   await diameter(page).press("Enter");
   await expect(drawing).toContainText("90\u00a0mm");
@@ -699,18 +699,18 @@ test("the outline is changed with a handle, and undone", async ({ page }) => {
   await open(page);
   await page.locator("summary", { hasText: "Shape" }).click();
   const handle = page.getByRole("slider", { name: "Outline 9" });
-  await expect(handle).toHaveAttribute("aria-valuenow", "62");
+  await expect(handle).toHaveAttribute("aria-valuenow", "84");
   const at = await handle.boundingBox();
   if (!at) throw new Error("the handle is not there");
   await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
   await page.mouse.down();
   await page.mouse.move(at.x + 30, at.y + 4, { steps: 4 });
   await page.mouse.up();
-  await expect(handle).not.toHaveAttribute("aria-valuenow", "62");
+  await expect(handle).not.toHaveAttribute("aria-valuenow", "84");
   await page.keyboard.press("Control+z");
-  await expect(handle).toHaveAttribute("aria-valuenow", "62");
+  await expect(handle).toHaveAttribute("aria-valuenow", "84");
   await handle.press("ArrowRight");
-  await expect(handle).toHaveAttribute("aria-valuenow", "64");
+  await expect(handle).toHaveAttribute("aria-valuenow", "86");
 });
 
 test("a finger pulls the outline, from beside a handle too, and still scrolls", async ({
@@ -858,6 +858,45 @@ test("a design of several colours brings them, a plain one takes them back", asy
   expect(await colour()).not.toBe(cream);
 });
 
+test("pots stay around one that gets another shape, and it is said what takes them away", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "Four Seasons" }).click();
+  await expect(facts(page)).toContainText("Parts: 5");
+  const shape = page.locator("#settings details", {
+    has: page.locator("summary", { hasText: /^Shape/ }),
+  });
+  if ((await shape.getAttribute("open")) === null) await shape.locator("summary").click();
+  await shape.getByRole("radio", { name: "Star" }).check({ force: true });
+  await ready(page);
+  await expect(facts(page)).toContainText("Parts: 5");
+  await expect(page.locator("#notes")).not.toContainText("Left out");
+  await choice(page, "Place", "Hanging").check({ force: true });
+  await expect(page.locator("#notes")).toContainText("Left out: Pots that join.");
+});
+
+test("a cup at the foot is one part with the pot, and openings can be closed behind", async ({
+  page,
+}) => {
+  await open(page);
+  await page
+    .getByRole("combobox", { name: "Water", exact: true })
+    .selectOption("Cup at the foot, in one piece");
+  await ready(page);
+  await expect(facts(page)).toContainText("reservoir");
+  await expect(facts(page)).not.toContainText("Parts:");
+  await expect(page.locator('[data-key="moatHigh"]')).toBeVisible();
+  const openings = page.locator("details", { has: page.locator('[data-key="openSkin"]') });
+  await openings.locator("summary").click();
+  await expect(page.locator('[data-key="openSkin"]')).toBeHidden();
+  await openings.getByRole("radio", { name: "Circles" }).check({ force: true });
+  await page.locator('[data-key="openSkin"]').getByRole("textbox").fill("100");
+  await page.keyboard.press("Enter");
+  await ready(page);
+  await expect(page.locator("#notes")).not.toContainText("Left out");
+});
+
 test("pots join into a group that may be larger than the bed", async ({ page }) => {
   await open(page);
   const group = page.locator("#settings details", {
@@ -963,7 +1002,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Soft Serve.3mf");
+  expect(file.suggestedFilename()).toBe("Potzblitz Pinstripe.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
@@ -974,7 +1013,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
 test("a text is dragged to its place on the wall, and pulled to its size", async ({ page }) => {
   await open(page);
   // Slim enough that all of its wall is seen at once.
-  await diameter(page).fill("90");
+  await diameter(page).fill("75");
   await diameter(page).press("Enter");
   await page.locator("summary", { hasText: /^Text$/ }).click();
   const group = page.locator("details", { has: page.getByRole("textbox", { name: "Text" }) });
@@ -1688,7 +1727,7 @@ test("lengths are in inches for those who want them, in files never", async ({ p
   await page.getByRole("button", { name: "Menu" }).click();
   await page.locator("#unit").getByText("in", { exact: true }).click();
   await page.keyboard.press("Escape");
-  await expect(facts(page)).toHaveText(/× 4\.92\sin/);
+  await expect(facts(page)).toHaveText(/× 5\.51\sin/);
   await diameter(page).fill("4 1/2");
   await diameter(page).press("Enter");
   await expect(diameter(page)).toHaveValue("4.5");
@@ -1707,9 +1746,9 @@ test("the designs are one stop for Tab, and the arrow keys go through them", asy
   await page.getByRole("button", { name: "Surprise me" }).focus();
   await page.keyboard.press("Tab");
   const focused = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.name);
-  expect(await focused()).toBe("Soft Serve");
+  expect(await focused()).toBe("Pinstripe");
   await page.keyboard.press("ArrowRight");
-  expect(await focused()).not.toBe("Soft Serve");
+  expect(await focused()).not.toBe("Pinstripe");
   await page.keyboard.press("Tab");
   expect(await focused()).toBeUndefined();
 });

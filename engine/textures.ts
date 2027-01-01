@@ -97,6 +97,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   pleats: (a, _, d) => tent(a * d.count),
   sway: (a, v, d) => Math.sqrt(wave(a * d.count + 0.45 * Math.sin(2 * Math.PI * v * d.rows))),
   chevrons: (a, v, d) => tent(v * d.rows + 0.5 * tent(a * d.count)),
+  herringbone: (a, v, d) => tent(v * d.rows + 2 * tent(a * d.count)),
   rings: (_, v, d) => wave(v * d.rows) ** 0.75,
   terraces: (_, v, d) => fract(v * d.rows),
   ripples: (a, v, d) => wave(v * d.rows + 0.35 * Math.sin(2 * Math.PI * a * d.count)),
@@ -305,6 +306,14 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       most = Math.max(most, step(half, half - 0.06 * long, Math.abs(across)) * rib);
     }
     return most;
+  },
+  // Between lines that swing towards each other and away again, scooped out to a narrow edge.
+  hollows: (a, v, d) => {
+    const x = a * 2 * d.count;
+    const swing = 0.4 * Math.cos(Math.PI * v * d.rows);
+    const k = Math.round(x);
+    const near = [k - 1, k, k + 1].map((i) => Math.abs(x - i - (i % 2 === 0 ? swing : -swing)));
+    return 1 - clamp((Math.min(...near) - 0.05) / 0.75) ** 0.6;
   },
   lenses: (a, v, d) => {
     // Ribs that swing towards one neighbour and then towards the other.

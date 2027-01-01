@@ -6,6 +6,7 @@ import {
   DEFAULTS,
   hasReservoir,
   hiddenTray,
+  moated,
   onFeet,
   onLegs,
   onTubes,
@@ -14,9 +15,10 @@ import {
   type Design,
 } from "./design.ts";
 import * as extras from "./extras.ts";
-import { group, grouped, middleTray, watering } from "./group.ts";
+import { group, grouped, middleTray, watering, type Side } from "./group.ts";
 import { covers, marked } from "./marks.ts";
-import { openings } from "./openings.ts";
+import { moat, type Moat } from "./moat.ts";
+import { openings, skinned } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
 import { cordsAt, cordsBelow, HOOK, RING as THICKER, rings } from "./holes.ts";
@@ -161,11 +163,17 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const holes = extras.tubeHoles(kernel, d, made);
       pot = solid(shell({ ...d, solid: true }, step)).subtract(holes);
     });
-  const open = opened(d);
+  let fused: Moat | undefined;
+  if (moated(d))
+    attempt(() => {
+      fused = moat(kernel, d, outside(), step);
+      water = fused?.water ?? 0;
+    });
+  let open = opened(d);
   if (open)
     attempt(() => {
       // Above the water, and away from the holes to hang it by.
-      const from = (reservoir ? d.floor + d.reservoir : (seam?.top ?? d.floor)) + 4;
+      const from = (reservoir ? d.floor + d.reservoir : (seam?.top ?? fused?.top ?? d.floor)) + 4;
       const to =
         d.height -
         { stand: 6, hang: cordsBelow(d) + d.hangHole / 2 + (d.hangStrong ? 8 : 4.5), wall: 32 }[
@@ -174,8 +182,12 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       const closed = [...covers(d, d.picture, pixels), ...covers(d, d.text, undefined)];
       const holes = to - from < 12 ? undefined : openings(kernel, d, from, to, closed);
       if (!holes) throw new Error("There is no room for openings.");
-      pot = extras.whole(pot.subtract(holes));
+      pot = extras.whole(pot.subtract(holes.holes));
+      open = holes.through;
+      if (d.openSkin > 0 && !skinned(d))
+        throw new Error("The wall is too thin for a skin behind the openings.");
     });
+  if (fused) pot = extras.whole(pot.subtract(fused.drains));
   if (d.bands > 0)
     attempt(() => {
       pot = pot.subtract(extras.grooved(kernel, d, step));
@@ -218,7 +230,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   const below = !d.solid && ["saucer", "wrap", "tray"].includes(d.water);
   /** They belong to the pot, or to what is below it. */
   const potFeet =
-    onFeet(d) && !(below && d.water !== "tray")
+    onFeet(d) && !fused && !(below && d.water !== "tray")
       ? outOf(
           extras.littleFeet(kernel, d, (a) => surface(d).base(a, 0.05)),
           outside(),
@@ -239,7 +251,9 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   let middle: OnTray | undefined;
   if (joined && middleTray(d))
     attempt(() => {
-      const others = Array.from({ length: d.around }, (_, i) => joined.put(joined.full, i));
+      const others = Array.from({ length: d.around }, (_, i) =>
+        joined.put(joined.sides[i]?.full ?? outside(), i),
+      );
       middle = onTray(kernel, d, { pot, full: outside(), others });
     });
   // All that is done to a pot is done while it is straight.
@@ -254,7 +268,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   /** A part with what it has in colours of their own. */
   const addMarked = (name: PartName, straight: Manifold, only: (m: Manifold) => Manifold) => {
     // What joins it to others has the filament of the pot, whatever is around it.
-    const more = joined?.tails ?? (seam && name === "pot" ? undefined : potFeet);
+    const more = fused?.cup ?? joined?.tails ?? (seam && name === "pot" ? undefined : potFeet);
     const tails = more && only(more).subtract(straight);
     const body = bent(tails ? straight.add(tails) : straight);
     let left = straight;
@@ -282,15 +296,16 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   else addMarked("pot", pot, (m) => m);
   if (middle) add("saucer", middle.tray);
   if (joined) {
-    const { side, full, hollow: inside, top, design, put } = joined;
+    const { sides: all, top, design, put } = joined;
     const theirs = watering(d);
-    attempt(() => {
+    /** An outer pot with what it stands on and what goes into it. */
+    const finished = ({ side, full, hollow: inside }: Side, i: number) => {
       let body = side;
       let on: OnTray | undefined;
       let inner: Inner | undefined;
       if (theirs === "saucer")
         attempt(() => {
-          on = onTray(kernel, design, { pot: side, full, others: beside(full, put) });
+          on = onTray(kernel, design, { pot: side, full, others: beside(i) });
           body = on.pot;
         });
       if (theirs === "cord")
@@ -305,10 +320,19 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         });
       const cut = cutUp(kernel, design, body, step);
       const host = cut.pot.volume() < 1 ? cut.own.pop() : undefined;
-      const zone = host && { zone: host.name, turn: host.turn };
-      for (let i = 0; i < d.around; i++) {
-        const one = host?.solid ?? cut.pot;
-        add("side", one, put(one, i), false, zone ?? {}, body);
+      return { body, on, inner, cut, host };
+    };
+    attempt(() => {
+      // Those that are the same are made once.
+      const done = new Map<Side, ReturnType<typeof finished>>();
+      let stick: Manifold | undefined;
+      for (const [i, one] of all.entries()) {
+        const made = done.get(one) ?? finished(one, i);
+        done.set(one, made);
+        const { body, on, inner, cut, host } = made;
+        const zone = host && { zone: host.name, turn: host.turn };
+        const main = host?.solid ?? cut.pot;
+        add("side", main, put(main, i), false, zone ?? {}, body);
         for (const { name, solid, turn } of cut.own)
           add(name, solid, put(solid, i), true, { turn });
         if (on) add("saucer", on.tray, put(on.tray, i));
@@ -316,18 +340,17 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
           add("insert", inner.insert, put(inner.insert, i));
           add("stand", inner.stand, put(inner.stand, i));
           water += inner.water;
+          const [x, y] = inner.fill;
+          stick ??= put(dipstick().upright.translate([x, y - STICK.thick / 2, d.floor]), i);
         }
       }
       // One is enough to look into all of them.
-      if (inner && !reservoir) {
-        const [x, y] = inner.fill;
-        const { flat, upright } = dipstick();
-        add("dipstick", flat, put(upright.translate([x, y - STICK.thick / 2, d.floor]), 0));
-      }
+      if (stick && !reservoir) add("dipstick", dipstick().flat, stick);
     });
   }
 
-  const legged = onLegs(d);
+  if (fused?.legs) add("legs", fused.legs.legs, fused.legs.fitted);
+  const legged = onLegs(d) && !fused;
   const wrap = wrapTray(d);
   if (!middle && (wrap || legged || (d.water === "saucer" && !d.solid))) {
     const floor = legged ? extras.LEG_FLOOR : d.floor;
@@ -410,16 +433,17 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     attempt(() => (all = group(kernel, d, step, trays ? trayHigh(d) : 0)));
     return all;
   }
-  /** What stands beside one of the outer pots, seen from there: the one in the middle and its neighbours. */
-  function beside(full: Manifold, put: ReturnType<typeof group>["put"]): Manifold[] {
-    const home = joined?.away ?? 0;
+  /** What stands beside an outer pot, seen from there: the one in the middle and its neighbours. */
+  function beside(i: number): Manifold[] {
+    if (!joined) return [];
+    const { sides: all, at, put } = joined;
     const back = (m: Manifold) =>
-      m.rotate([0, 0, -360 * (joined?.at(0) ?? 0)]).translate([0, home, 0]);
-    const others = [
+      m.rotate([0, 0, -360 * at(i)]).translate([0, all[i]?.away ?? 0, 0]);
+    const next = [(i + 1) % d.around, (i + d.around - 1) % d.around];
+    return [
       outside(),
-      ...[1, d.around - 1].filter((i) => i % d.around > 0).map((i) => put(full, i)),
-    ];
-    return others.map(back);
+      ...next.filter((n) => n !== i).map((n) => put(all[n]?.full ?? outside(), n)),
+    ].map(back);
   }
 
   /** A plain pot that goes in from above and stands at this height. */

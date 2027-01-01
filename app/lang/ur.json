@@ -245,7 +245,6 @@
   "Says nothing": "کچھ نہیں کہتا",
   "Cells": "خلیے",
   "Only pots that stand without legs can join.": "صرف بغیر پایوں کے کھڑے گملے جڑ سکتے ہیں۔",
-  "Only pots that are round from above can join.": "صرف اوپر سے گول گملے جڑ سکتے ہیں۔",
   "A pot that leans cannot join others.": "جھکا ہوا گملا دوسروں سے نہیں جڑ سکتا۔",
   "Pots with openings cannot join.": "سوراخوں والے گملے نہیں جڑ سکتے۔",
   "Pots that join": "جڑنے والے گملے",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "کوئی اور جگہ، بغیر سوراخ، یا بڑا گملا منتخب کریں۔",
   "In vase mode nothing holds it up. Its back stays flat.": "گلدان موڈ میں اسے تھامنے والی کوئی چیز نہیں۔ اس کی پشت ہموار رہتی ہے۔",
   "Raised or engraved, it has the filaments of the wall it is on.": "ابھرا ہوا یا کندہ ہو تو اس کے فلامنٹ اسی دیوار کے ہوتے ہیں جس پر یہ ہے۔",
-  "There is only the pot.": "صرف گملا ہی ہے۔"
+  "There is only the pot.": "صرف گملا ہی ہے۔",
+  "Cup at the foot, in one piece": "نیچے پیالہ، ایک ہی ٹکڑے میں",
+  "Height of the cup": "پیالے کی اونچائی",
+  "Narrower towards the soil": "مٹی کی طرف تنگ",
+  "Closed behind": "پیچھے سے بند",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "یہاں تک مٹی کی طرف ایک پتلی تہہ انہیں بند رکھتی ہے۔ اس کے نیچے یہ ہوا اور پانی کے لیے کھلے رہتے ہیں۔",
+  "The wall is too thin for a skin behind the openings.": "سوراخوں کے پیچھے تہہ کے لیے دیوار بہت پتلی ہے۔",
+  "Skin behind the openings": "سوراخوں کے پیچھے کی تہہ",
+  "Make the wall thicker.": "دیوار موٹی کریں۔",
+  "A pot with a cup at its foot cannot join others.": "نیچے پیالے والا گملا دوسروں سے نہیں جڑ سکتا۔",
+  "Hollows": "کھوکھلے",
+  "Steep zigzag": "تیکھا زگ زیگ",
+  "They are round, whatever shape the one in the middle has.": "درمیان والے کی شکل جو بھی ہو، یہ گول ہوتے ہیں۔"
 }

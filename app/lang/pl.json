@@ -245,7 +245,6 @@
   "Says nothing": "Nic nie mówi",
   "Cells": "Komórki",
   "Only pots that stand without legs can join.": "Łączyć można tylko stojące doniczki bez nóżek.",
-  "Only pots that are round from above can join.": "Łączyć można tylko doniczki okrągłe z góry.",
   "A pot that leans cannot join others.": "Pochylonej doniczki nie można połączyć z innymi.",
   "Pots with openings cannot join.": "Doniczek z otworami nie można łączyć.",
   "Pots that join": "Łączone doniczki",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Wybierz inne miejsce, brak otworów lub większą doniczkę.",
   "In vase mode nothing holds it up. Its back stays flat.": "W trybie wazy nic jej nie trzyma. Tył pozostaje płaski.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Wypukłe lub wklęsłe ma filamenty ściany, na której jest.",
-  "There is only the pot.": "Jest tylko doniczka."
+  "There is only the pot.": "Jest tylko doniczka.",
+  "Cup at the foot, in one piece": "Miska u podstawy, w jednym kawałku",
+  "Height of the cup": "Wysokość miski",
+  "Narrower towards the soil": "Węższe od strony ziemi",
+  "Closed behind": "Zamknięte z tyłu",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Do tego miejsca od strony ziemi zamyka je cienka ścianka. Niżej pozostają otwarte dla powietrza i wody.",
+  "The wall is too thin for a skin behind the openings.": "Ścianka jest za cienka na warstwę za otworami.",
+  "Skin behind the openings": "Warstwa za otworami",
+  "Make the wall thicker.": "Pogrub ściankę.",
+  "A pot with a cup at its foot cannot join others.": "Doniczki z miską u podstawy nie można połączyć z innymi.",
+  "Hollows": "Wgłębienia",
+  "Steep zigzag": "Stromy zygzak",
+  "They are round, whatever shape the one in the middle has.": "Są okrągłe, niezależnie od kształtu środkowej."
 }

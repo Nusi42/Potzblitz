@@ -245,7 +245,6 @@
   "Says nothing": "Não diz nada",
   "Cells": "Células",
   "Only pots that stand without legs can join.": "Só vasos em pé e sem pernas podem ser unidos.",
-  "Only pots that are round from above can join.": "Só vasos redondos vistos de cima podem ser unidos.",
   "A pot that leans cannot join others.": "Um vaso inclinado não pode ser unido a outros.",
   "Pots with openings cannot join.": "Vasos com aberturas não podem ser unidos.",
   "Pots that join": "Vasos que se unem",
@@ -296,5 +295,17 @@
   "Choose another place, no openings, or a larger pot.": "Escolha outro lugar, nenhuma abertura ou um vaso maior.",
   "In vase mode nothing holds it up. Its back stays flat.": "No modo vaso nada o segura. A parte de trás continua plana.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Em relevo ou gravado, tem os filamentos da parede em que está.",
-  "There is only the pot.": "Só há o vaso."
+  "There is only the pot.": "Só há o vaso.",
+  "Cup at the foot, in one piece": "Taça na base, numa só peça",
+  "Height of the cup": "Altura da taça",
+  "Narrower towards the soil": "Mais estreitas para o lado da terra",
+  "Closed behind": "Fechadas por trás",
+  "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.": "Até ali, uma pele fecha-as do lado da terra. Abaixo ficam abertas, para o ar e a água.",
+  "The wall is too thin for a skin behind the openings.": "A parede é fina demais para uma pele atrás das aberturas.",
+  "Skin behind the openings": "Pele atrás das aberturas",
+  "Make the wall thicker.": "Engrosse a parede.",
+  "A pot with a cup at its foot cannot join others.": "Um vaso com uma taça na base não pode ser unido a outros.",
+  "Hollows": "Cavidades",
+  "Steep zigzag": "Ziguezague acentuado",
+  "They are round, whatever shape the one in the middle has.": "São redondos, seja qual for a forma do vaso do meio."
 }
