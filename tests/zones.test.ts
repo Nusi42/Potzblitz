@@ -8,6 +8,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { plain, usualOn, worn } from "../engine/filaments.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
+import { inks } from "../engine/textures.ts";
 import { plainly, wearing } from "../engine/uses.ts";
 import { mixed, MIXES, ZONES, zoned, type Mix } from "../engine/zones.ts";
 import { filamentFaults } from "../kit/testing/filaments.ts";
@@ -155,4 +156,31 @@ test("a filament that goes leaves its stripes out, engraves its text and keeps t
   assert.deepEqual([second.text.look, second.stripes, second.wears.stripes], ["inlay", "rings", 2]);
   assert.deepEqual([second.wears.pattern, second.drawing.map((s) => s.ink)], [0, [0, 1, 2]]);
   assert.equal(removed(wearing, { ...d, inlaid: true }, 3).inlaid, false);
+});
+
+test("a flush pattern stays flush while its other filaments are there", () => {
+  const at = [100, 500, 700, 500];
+  const strokes = (...own: number[]) => own.map((ink) => ({ tool: "brush", size: 90, ink, at }));
+  const four = { filaments: [...three, plain("#3355aa")], inlaid: true, text: {} };
+  const of = (texture: string, pattern: number, ...own: number[]) =>
+    toDesign({
+      ...four,
+      ...{ texture, drawing: strokes(...own), wears: { ...wears, pot: 0, pattern } },
+    });
+  const chips = removed(wearing, of("terrazzo", 1), 1);
+  assert.ok(chips.inlaid && zoned(chips, "pattern"));
+  assert.deepEqual(inks(chips).length, 2);
+  // Nothing was drawn in the pattern's own filament, or in the one that goes.
+  const others = removed(wearing, of("drawn", 1, 1, 2), 1);
+  assert.ok(others.inlaid && zoned(others, "pattern"));
+  assert.deepEqual(
+    others.drawing.map((s) => (others.wears.pattern + s.ink) % 3),
+    [1, 2],
+  );
+  assert.ok(removed(wearing, of("drawn", 0, 0, 1), 3).inlaid);
+  assert.ok(!removed(wearing, of("drawn", 1, 0, 1), 1).inlaid);
+  // What is not shown keeps its colours.
+  const hidden = of("spots", 1, 0, 1, 2);
+  for (const d of [plainly(hidden), removed(wearing, hidden, 3)])
+    assert.deepEqual(d.drawing, hidden.drawing);
 });

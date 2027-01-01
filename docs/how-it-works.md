@@ -74,7 +74,7 @@ drawing follows, the pot when it is let go.
 Of a low pot it shows only a part of the way around, to be high enough for a finger; the wall is pushed aside, and moves along
 where something is dragged to its end. A new picture or text is looked at from the front once.
 It begins raised, in the filament that differs most from what it lies on, and so does a pattern that is drawn. Where the
-user has said that the printer does not change filaments, or there is only one, it has the filament of the pot. One press
+user has said that the printer does not change filaments, or there is no filament left that it does not lie on, it is as the pot. One press
 puts the whole pot into one filament (`plainly` in `engine/uses.ts`); what was flush is then engraved or stands out.
 
 ## Watering

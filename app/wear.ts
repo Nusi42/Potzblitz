@@ -55,21 +55,22 @@ export const coloured = (d: Design): boolean =>
 /** Whether a design of the catalogue brings none, and so takes the usual ones. */
 const bringsNone = ({ filaments }: Design) => sameFilaments(filaments, FILAMENTS);
 /** Whether these are filaments that a design brought, not those the user has set. */
-export const brought = (filaments: readonly Filament[]): boolean =>
+const brought = (filaments: readonly Filament[]): boolean =>
   CATALOGUE.some(({ design }) => !bringsNone(design) && sameFilaments(filaments, design.filaments));
 
 /**
  * The next design, dressed as the pot of now; `was` is the one of the catalogue it came from,
- * `usual` the filaments of a design that brings none, and `free` says that nobody chose those of
- * now.
+ * `usual` the filaments of a design that brings none. `untouched` says whether the list of now is
+ * still the one the page began with, and comes back for the next.
  */
 export function dressed(
   now: Design,
   was: Design,
   next: Design,
   usual: readonly Filament[],
-  free: boolean,
-): Design {
+  untouched: boolean,
+): { design: Design; untouched: boolean } {
+  const free = untouched || brought(now.filaments);
   const theirs = bringsNone(next) ? usual : next.filaments;
   const out: Design = { ...next, ...pick(now, KEPT) };
   // Little feet belong to a figure, and go with it.
@@ -99,5 +100,5 @@ export function dressed(
   for (const part of Object.keys(wears) as (keyof Wears)[])
     wears[part] = Math.min(wears[part], out.filaments.length - 1);
   out.wears = wears;
-  return out;
+  return { design: out, untouched: free && sameFilaments(out.filaments, usual) };
 }

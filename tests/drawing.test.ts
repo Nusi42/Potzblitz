@@ -2,12 +2,12 @@
 // of the catalogue takes along.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { brought, dressed } from "../app/wear.ts";
+import { dressed } from "../app/wear.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
 import { inkAt, MOST_PLACES, REPEATS, toDrawing } from "../engine/drawing.ts";
-import { FILAMENTS, plain, sameFilaments, usualOn } from "../engine/filaments.ts";
+import { FILAMENTS, plain, usualOn } from "../engine/filaments.ts";
 import { aside, surface } from "../engine/surface.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
@@ -17,11 +17,9 @@ const drawn = (own: Record<string, unknown>) =>
 const styled = (name: string): Design =>
   CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);
 
-/** On a page whose user has chosen no filaments, unless they are of no design. */
-const asOnPage = (now: Design, was: Design, next: Design, usual = next.filaments) => {
-  const free = sameFilaments(now.filaments, FILAMENTS) || brought(now.filaments);
-  return dressed(now, was, next, usual, free || sameFilaments(now.filaments, usual));
-};
+/** The next design on a page; `untouched` while nobody has chosen filaments there. */
+const asOnPage = (now: Design, was: Design, next: Design, untouched = false, usual = FILAMENTS) =>
+  dressed(now, was, next, usual, untouched).design;
 
 test("every way to repeat a drawing meets itself again behind the pot", () => {
   for (const repeat of REPEATS)
@@ -115,7 +113,7 @@ test("a pot that leans keeps its foot and its volume, and one with an insert sta
 
 test("a design brings its colours, unless the user has filaments of their own", () => {
   const [plainOne, blue] = [styled("Terracotta"), styled("Porcelain")];
-  const one = asOnPage(plainOne, plainOne, blue);
+  const one = asOnPage(plainOne, plainOne, blue, true);
   assert.deepEqual(one.filaments, blue.filaments);
   assert.equal(one.wears.pattern, 1);
   // Back to one that has none.
@@ -124,10 +122,19 @@ test("a design brings its colours, unless the user has filaments of their own", 
   assert.equal(back.wears.pattern, -1);
   // On a page they are those that stand out from it, which nobody has chosen either.
   for (const dark of [true, false]) {
-    const there = asOnPage(one, blue, styled("Moon Jar"), usualOn(dark));
+    const there = asOnPage(one, blue, styled("Moon Jar"), false, usualOn(dark));
     assert.deepEqual(there.filaments, usualOn(dark));
-    assert.deepEqual(asOnPage(there, plainOne, blue, usualOn(dark)).filaments, blue.filaments);
+    assert.deepEqual(
+      asOnPage(there, plainOne, blue, true, usualOn(dark)).filaments,
+      blue.filaments,
+    );
   }
+  // Nobody has chosen those, and so they go on with the page; the same in a file stay.
+  const moon = styled("Moon Jar");
+  assert.equal(dressed(one, blue, moon, FILAMENTS, false).untouched, true);
+  assert.equal(dressed(plainOne, plainOne, moon, FILAMENTS, false).untouched, false);
+  const ofFile = asOnPage(plainOne, plainOne, blue);
+  assert.deepEqual(ofFile.filaments, FILAMENTS);
   // The user's own stay, and what they lack is added.
   const own = { ...plainOne, filaments: [plain("#123456")], wears: { ...DEFAULTS.wears, text: 0 } };
   const worn = asOnPage(own, plainOne, blue);
@@ -190,7 +197,7 @@ test("a tray with the pattern lets the pot in, and is as high as it should be", 
 
 test("a design brings its tray, unless the user has chosen a watering", () => {
   const [plainOne, bowl] = [styled("Terracotta"), styled("Undertow")];
-  const one = asOnPage(plainOne, plainOne, bowl);
+  const one = asOnPage(plainOne, plainOne, bowl, true);
   assert.equal(one.water, "wrap");
   assert.equal(one.wears.saucer, 1);
   const back = asOnPage(one, bowl, plainOne);

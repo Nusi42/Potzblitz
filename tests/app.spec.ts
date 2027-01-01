@@ -1368,38 +1368,58 @@ test("undo leaves the filaments of a file, and has untouched ones follow again",
   await expect(first).toHaveValue("#f4efe6");
 });
 
-test("work that version 1.0 kept goes with the page, if nobody had chosen its filaments", async ({
-  page,
-}) => {
+for (const [whose, usual] of [
+  ["usual filaments goes with the page", true],
+  ["those of a file without any stays", false],
+] as const)
+  test(`work of version 1.0 in ${whose}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await open(page);
+    const first = page.locator(".filament-list input[type=color]").first();
+    if (usual) {
+      await diameter(page).fill("90");
+      await diameter(page).press("Enter");
+    } else await drop(page, saved({ diameter: 90 }));
+    await expect(diameter(page)).toHaveValue("90");
+    await ready(page);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const ask = indexedDB.open("Potzblitz", 1);
+          ask.onsuccess = () => {
+            const t = ask.result.transaction("work", "readwrite");
+            const all = t.objectStore("work").getAllKeys();
+            // Only the design itself was kept then.
+            all.onsuccess = () => {
+              for (const key of all.result) if (key !== "design") t.objectStore("work").delete(key);
+            };
+            t.oncomplete = () => {
+              ask.result.close();
+              done();
+            };
+          };
+        }),
+    );
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("about:blank");
+    await visit(page);
+    await expect(diameter(page)).toHaveValue("90");
+    await expect(first).toHaveValue(usual ? "#f4efe6" : "#c4694a");
+  });
+
+test("the usual colours in a file stay when a design with its own is chosen", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await open(page);
   const first = page.locator(".filament-list input[type=color]").first();
-  await diameter(page).fill("90");
-  await diameter(page).press("Enter");
-  await ready(page);
-  await page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        const ask = indexedDB.open("Potzblitz", 1);
-        ask.onsuccess = () => {
-          const t = ask.result.transaction("work", "readwrite");
-          const all = t.objectStore("work").getAllKeys();
-          // Only the design itself was kept then.
-          all.onsuccess = () => {
-            for (const key of all.result) if (key !== "design") t.objectStore("work").delete(key);
-          };
-          t.oncomplete = () => {
-            ask.result.close();
-            done();
-          };
-        };
-      }),
-  );
+  const filaments = ["#43484e", "#f4efe6"].map((colour) => ({ colour }));
+  await drop(page, saved({ diameter: 70, filaments }));
+  await expect(diameter(page)).toHaveValue("70");
+  await page.getByRole("button", { name: "Porcelain" }).click();
+  await expect(diameter(page)).not.toHaveValue("70");
+  await expect(first).toHaveValue("#43484e");
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("about:blank");
-  await visit(page);
-  await expect(diameter(page)).toHaveValue("90");
-  await expect(first).toHaveValue("#f4efe6");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(first).toHaveValue("#43484e");
 });
 
 test("two filaments coloured at once come back one by one", async ({ page }) => {
@@ -1467,9 +1487,16 @@ test("what one draws is in a filament of its own", async ({ page }) => {
   await page.getByRole("radio", { name: "Honeycomb" }).first().check({ force: true });
   await expect(pattern).not.toBeChecked();
   await expect(facts(page)).not.toHaveText(/Filament changes/);
+  // What somebody chose meanwhile stays.
+  await page.getByRole("radio", { name: "My own" }).check({ force: true });
+  await expect(pattern).toBeChecked();
+  await page.getByRole("switch", { name: "Flush in the wall" }).check();
+  await page.getByRole("radio", { name: "Honeycomb" }).first().check({ force: true });
+  await expect(pattern).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Flush in the wall" })).toBeChecked();
 });
 
-test("a new text on a pattern in the other filament is not in that of the pot", async ({
+test("a new text on a pattern in the other filament is as the pot until there is a third", async ({
   page,
 }) => {
   await open(page);
@@ -1481,7 +1508,15 @@ test("a new text on a pattern in the other filament is not in that of the pot", 
   await input.fill("Fern");
   await input.press("Enter");
   const group = page.locator("details", { has: input });
-  await expect(group.getByRole("radio", { name: "Filament 2" })).toBeChecked();
+  await expect(group.getByRole("radio", { name: "As the pot" })).toBeChecked();
+  await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
+  await input.fill("");
+  await input.press("Enter");
+  await page.getByRole("button", { name: "Add a filament" }).click();
+  await page.keyboard.press("Escape");
+  await input.fill("Fern");
+  await input.press("Enter");
+  await expect(group.getByRole("radio", { name: "Filament 3" })).toBeChecked();
 });
 
 test("the dice give one filament where the printer changes none, and leave a text its own", async ({

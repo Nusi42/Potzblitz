@@ -1,11 +1,11 @@
 // Pots that join: they fit, they hold on to each other, and each holds its own water.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { brought, dressed } from "../app/wear.ts";
+import { dressed } from "../app/wear.ts";
 import { build, type Part } from "../engine/build.ts";
 import { CATALOGUE, OUTLINES } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
-import { FILAMENTS, sameFilaments } from "../engine/filaments.ts";
+import { FILAMENTS } from "../engine/filaments.ts";
 import { alone, group, grouped } from "../engine/group.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
@@ -21,11 +21,9 @@ const CASES: [keyof typeof OUTLINES, Partial<Design>][] = [
   ["bottle", { around: 8, aroundWide: 0.5, twist: 90, texture: "honeycomb" }],
 ];
 
-/** On a page whose user has chosen no filaments, unless they are of no design. */
-const asOnPage = (now: Design, was: Design, next: Design, usual = next.filaments) => {
-  const free = sameFilaments(now.filaments, FILAMENTS) || brought(now.filaments);
-  return dressed(now, was, next, usual, free || sameFilaments(now.filaments, usual));
-};
+/** The next design on a page; `untouched` while nobody has chosen filaments there. */
+const asOnPage = (now: Design, was: Design, next: Design, untouched = false, usual = FILAMENTS) =>
+  dressed(now, was, next, usual, untouched).design;
 
 test("pots around another touch none, slide in from above, and do not come off sideways", async () => {
   const k = await freshKernel();
@@ -85,7 +83,7 @@ test("what cannot join says why, and has no other pots", async () => {
 test("a design of several pots closes them, unless the user has chosen a watering", () => {
   const of = (name: string) => CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);
   const [plainOne, many] = [of("Terracotta"), of("Daisy Chain")];
-  const jar = asOnPage(plainOne, plainOne, of("Moon Jar"));
+  const jar = asOnPage(plainOne, plainOne, of("Moon Jar"), true);
   assert.equal(jar.water, "saucer");
   const flower = asOnPage(jar, of("Moon Jar"), many);
   assert.ok(grouped(flower));

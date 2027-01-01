@@ -50,28 +50,28 @@ export const wearing: Holder<Design, Filament> = {
     };
     const marks = { picture: mark("picture"), text: mark("text") };
 
+    const from = wears.pattern;
+    const flat = d.inlaid && from >= 0 && had > 1;
     // The inks of a drawing are counted on from the filament of the pattern.
-    const inks = inksOf(d.drawing);
-    const isOwn = d.wears.pattern >= 0;
-    const flat = d.inlaid && isOwn && had > 1;
-    const several = d.texture === "drawn" && isOwn && inks.some((ink) => ink > 0);
+    const inks = d.texture === "drawn" && from >= 0 && had > 1 ? inksOf(d.drawing) : [];
+    // Chips have every filament but that of the pot, so they are seen as long as there is one.
+    const several = d.texture === "terrazzo" || inks.some((ink) => ink > 0);
+    const byInk = several || inks.length > 0;
     const pattern = to({
-      at: wears.pattern,
-      ...(several && { named: true }),
-      ...(flat && { flush: true }),
+      at: from,
+      ...(from >= 0 && several && { named: true }),
+      ...(flat && !byInk && { flush: true }),
     });
     wears.pattern = pattern.at;
     let inlaid = d.inlaid && pattern.flush !== false;
-    const from = isOwn ? d.wears.pattern : d.wears.pot;
     const now = wears.pattern >= 0 ? wears.pattern : wears.pot;
     const count = Math.max(1, list.length);
     const moved = new Map<number, number>();
     for (const ink of inks) {
       const at = (from + ink) % had;
-      const back = to({
-        ...{ at, named: true },
-        ...(flat && d.texture === "drawn" && { flush: true }),
-      });
+      // What was in the filament of the pot before is no less seen than it was.
+      const isSeen = flat && at !== d.wears.pot;
+      const back = to({ at, named: true, ...(isSeen && { flush: true }) });
       if (back.flush === false) inlaid = false;
       if (back.at !== at || now !== from || count !== had)
         moved.set(ink, (((back.at - now) % count) + count) % count);

@@ -23,7 +23,6 @@ import {
 } from "../engine/design.ts";
 import {
   AS_POT,
-  FILAMENTS,
   plain,
   MOST_FILAMENTS,
   sameFilaments,
@@ -101,7 +100,7 @@ import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
 import { flatWall } from "./flat.ts";
 import { outlineEditor } from "./outline.ts";
-import { brought, dressed } from "./wear.ts";
+import { dressed } from "./wear.ts";
 import type { Answers, Request, Shaped } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 import ownLicense from "../LICENSE?raw";
@@ -163,7 +162,10 @@ const state = await OpenWork.start<Design>({
   lost: () => {
     toast(t("The browser cannot keep your work for the next visit. Use “Save”."), "lasting");
   },
-  changed: (_, by) => {
+  changed: (before, by) => {
+    // Somebody has said how the pattern lies.
+    if (before.inlaid !== state.now.inlaid || before.wears.pattern !== state.now.wears.pattern)
+      lent = undefined;
     // What it says is about what was there before.
     if (by !== "amend") toast.clear();
     if (by === "undo" || by === "redo") follow();
@@ -172,8 +174,7 @@ const state = await OpenWork.start<Design>({
   touched: (before, after) => touched(wearing, before, after),
   // Until 1.0 it was not kept whether somebody has touched them.
   wasUntouched: ({ filaments, wears }) =>
-    wears.pot === 0 &&
-    [FILAMENTS, usualOn(true), usualOn(false)].some((one) => sameFilaments(one, filaments)),
+    wears.pot === 0 && [usualOn(true), usualOn(false)].some((one) => sameFilaments(one, filaments)),
 });
 /** Filaments that nobody has touched go with the page; all others stay, as those of a file do. */
 const follow = () => {
@@ -216,18 +217,15 @@ let lastWorn = "";
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
-  const usual = usualOn(isDark());
-  const free = state.untouched || brought(state.now.filaments);
-  const next = then(dressed(state.now, asChosen(), design, usual, free));
+  const was = asChosen();
+  const put = (next: Design) => dressed(state.now, was, next, usualOn(isDark()), state.untouched);
+  const { design: next, untouched } = put(design);
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
-  const own = asChosen();
-  const untouched =
-    now === lastWorn ||
-    now === JSON.stringify({ ...dressed(state.now, own, own, usual, free), name: "" });
+  const asBefore = now === lastWorn || now === JSON.stringify({ ...put(was).design, name: "" });
   act(async () => {
-    await state.open(next, "", free && sameFilaments(next.filaments, usual));
+    await state.open(then(next), "", untouched);
     lastWorn = JSON.stringify({ ...state.now, name: "" });
-    if (!untouched) toast(t("Done. Undo brings your design back."));
+    if (!asBefore) toast(t("Done. Undo brings your design back."));
   });
 };
 const designs = gallery({
@@ -277,11 +275,11 @@ const tiles = new Tiles({
     }
     // What one draws is put on the pot, as a picture is.
     const pattern = wears.pattern < 0 ? standingOut() : AS_POT;
-    lent = pattern === AS_POT ? undefined : { to: pattern, inlaid };
     state.change({
       ...{ ...part, count: 8, rows: 3 },
       ...(pattern === AS_POT ? {} : { inlaid: false, wears: { ...wears, pattern } }),
     });
+    if (pattern !== AS_POT) lent = { to: pattern, inlaid };
   },
   draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
 });
@@ -963,6 +961,7 @@ const onPot = section(
       of: (d) => ({ ...d, ...mixed(d, mix) }),
       why: () => noMix(mix),
       press: () => {
+        lent = undefined;
         state.change(mixed(state.now, mix));
       },
     })),
