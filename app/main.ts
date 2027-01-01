@@ -60,7 +60,6 @@ import {
   saveJson,
   tellLost,
 } from "../kit/ui/files.ts";
-import { iconSet } from "../kit/ui/icons.ts";
 import { setDirection } from "../kit/ui/lang.ts";
 import * as page from "../kit/ui/page.ts";
 import {
@@ -96,11 +95,12 @@ import { OpenWork } from "../kit/work/open.ts";
 import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
 import { UserBed } from "../kit/work/bed.ts";
-import { arranged, VIEWS, type View } from "./arranged.ts";
+import { arranged, isPotAlone, VIEWS, type View } from "./arranged.ts";
 import { designFile } from "./design-file.ts";
 import { drawingEditor } from "./drawn.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
+import { icons } from "./icons.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import { exactly, long, onUnit, ownUnit, sizes, unit } from "./length.ts";
 import * as names from "./names.ts";
@@ -116,14 +116,6 @@ import manifoldLicense from "../node_modules/manifold-3d/LICENSE?raw";
 setDirection(language);
 const named = brand(byTag("h1"), appIcon);
 const box = (id: string) => byId(id, HTMLElement);
-const icons = iconSet({
-  link: {
-    d: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
-  },
-  dice: {
-    d: "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01",
-  },
-});
 const dress = { icons, t };
 const toast = page.announcer(box("toast"), 6000);
 const busy = page.progress(box("working"));
@@ -442,18 +434,7 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     ),
     (d) => d[key],
   );
-type Choice =
-  | "material"
-  | "aroundWater"
-  | "rest"
-  | "leaning"
-  | "repeat"
-  | "morph"
-  | "water"
-  | "use"
-  | "legs"
-  | "stripes"
-  | "zoneEdge";
+type Choice = "material" | "aroundWater" | "rest" | "water";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -468,6 +449,31 @@ const list = <K extends Choice>(
       (v) => {
         state.change({ [key]: v });
       },
+      o,
+    ),
+    (d) => d[key],
+  );
+/** A choice of few, each as a small picture; the name of the chosen one stands below. */
+const pictured = <
+  K extends "leaning" | "repeat" | "morph" | "use" | "legs" | "stripes" | "zoneEdge",
+>(
+  key: K,
+  label: string,
+  all: names.Names<Design[K]>,
+  o: RowOptions = {},
+  put = (v: Design[K]) => {
+    state.change({ [key]: v });
+  },
+) =>
+  setting(
+    rows.choice<Design[K]>(
+      label,
+      names.options<Design[K]>(all).map(([value, name]) => {
+        const icon = `${key}-${value}`;
+        return { value, label: name, ...(icons.has(icon) && { inside: icons.icon(icon) }) };
+      }),
+      () => state.now[key],
+      put,
       o,
     ),
     (d) => d[key],
@@ -598,7 +604,8 @@ const edged = (d: Design) => zoned(d, "rim") || zoned(d, "foot");
 const MIX_KEYS = Object.keys(names.MIX) as Mix[];
 /** Why a mix does nothing for the pot of now. */
 const noMix = (mix: Mix): string => {
-  if (state.now.solid) return t("In vase mode the pot has one filament.");
+  const one = oneFilament();
+  if (one !== undefined) return one;
   if (mix !== "pattern" && mix !== "flush") return "";
   if (!patterned(state.now)) return t("There is no pattern.");
   return mix === "flush" && faceted(state.now) ? t("Flat faces are the wall itself.") : "";
@@ -867,7 +874,7 @@ const place = section(
   t("Place"),
   "place",
   true,
-  list("use", t("Place"), names.USE, {
+  pictured("use", t("Place"), names.USE, {
     blocked: () =>
       !state.now.solid
         ? undefined
@@ -890,7 +897,7 @@ const place = section(
     help: t("A thicker ring inside the wall around each hole."),
     ...only(hangs),
   }),
-  list(
+  pictured(
     "legs",
     t("Legs"),
     names.LEGS,
@@ -918,9 +925,9 @@ const shape = section(
     unit: "%",
     ...only(shaped),
   }),
-  drawn("morph", list("morph", t("Where"), names.MORPH, only(shaped))),
+  drawn("morph", pictured("morph", t("Where"), names.MORPH, only(shaped))),
   number("twist", t("Twist"), { unit: "°" }),
-  list("leaning", t("Posture"), names.LEANING, {
+  pictured("leaning", t("Posture"), names.LEANING, {
     blocked: () =>
       straight(state.now) && !state.now.solid
         ? t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
@@ -965,7 +972,7 @@ const onPot = section(
     unit: "%",
     ...only((d) => zoned(d, "foot")),
   }),
-  list("zoneEdge", t("Their edge"), names.EDGE, only(edged)),
+  pictured("zoneEdge", t("Their edge"), names.EDGE, only(edged)),
   number(
     "zoneWaves",
     t("Number"),
@@ -980,23 +987,14 @@ const onPot = section(
     unit: "%",
     ...only((d) => edged(d) && d.zoneEdge === "slant"),
   }),
-  setting(
-    rows.list(
-      t("Stripes"),
-      () => names.options(names.STRIPES),
-      () => state.now.stripes,
-      (stripes) => {
-        const { wears } = state.now;
-        // In the filament of the pot they would not be seen.
-        const other = wears.stripes === wears.pot || wears.stripes < 0;
-        const own = other ? newIn(wearing, state.now, { several: true }) : wears.stripes;
-        const begin = state.now.stripes === "none";
-        state.change({ stripes, ...(begin ? { wears: { ...wears, stripes: own } } : {}) });
-      },
-      { blocked: oneFilament },
-    ),
-    (d) => d.stripes,
-  ),
+  pictured("stripes", t("Stripes"), names.STRIPES, { blocked: oneFilament }, (stripes) => {
+    const { wears } = state.now;
+    // In the filament of the pot they would not be seen.
+    const other = wears.stripes === wears.pot || wears.stripes < 0;
+    const own = other ? newIn(wearing, state.now, { several: true }) : wears.stripes;
+    const begin = state.now.stripes === "none";
+    state.change({ stripes, ...(begin ? { wears: { ...wears, stripes: own } } : {}) });
+  }),
   onOff("stripesInTurn", t("All filaments in turn"), only(striped)),
   zoneIn("stripes", { label: t("Filament"), when: () => striped(state.now) }),
   number(
@@ -1057,7 +1055,7 @@ settings.append(
     "pattern",
     false,
     setting(tiles.row("texture", t("Pattern"), names.TEXTURE), (d) => d.texture),
-    list("repeat", t("Repeat"), names.REPEAT, only(drawnOn)),
+    pictured("repeat", t("Repeat"), names.REPEAT, only(drawnOn)),
     number("count", t("Number around"), {
       far: 60,
       used: () =>
@@ -1440,7 +1438,7 @@ let laidFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
 const look = () => {
   if (!built || !viewer) return;
-  const { solids, beds } = arranged(built.parts, view, bed.now(), state.now);
+  const { solids, beds, first } = arranged(built.parts, view, bed.now(), state.now);
   viewer.show(
     solids,
     {
@@ -1448,23 +1446,33 @@ const look = () => {
       layer: LAYER,
       beds,
       // On a bed those of all together say nothing.
-      measured: view === "parts" ? "first" : "all",
+      measured: view === "parts" ? first : "all",
     },
     // The pot alone is looked at from where one saw it with its parts, to compare.
     view === "parts" ? "bed" : "pot",
   );
   looks.sync();
+  showViews();
 };
+/** Whether the pot alone would be the same view as all together. */
+const nothingElse = () => built !== undefined && isPotAlone(built.parts);
 const views = segments(
   { id: "view-of", label: t("View") },
-  VIEWS.map((value) => ({ value, label: names.VIEW[value] })),
+  VIEWS.map((value) => ({
+    value,
+    label: names.VIEW[value],
+    why: () => (value === "pot" && nothingElse() ? t("There is only the pot.") : undefined),
+  })),
   (chosen: View) => {
     view = chosen;
     keep("Potzblitz.view", view);
     look();
   },
 );
-views.show(view);
+const showViews = () => {
+  views.show(view === "pot" && nothingElse() ? "together" : view);
+};
+showViews();
 const looks = lookButtons(dress, {
   canvas: box("view"),
   keys: "digits",

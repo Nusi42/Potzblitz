@@ -149,10 +149,8 @@
 /* A phone held upright: the pot above, the settings below. */
 @media (max-width: 760px) {
   #views label {
-    flex: 0 1 auto;
-    text-align: center;
-    padding-inline: 8px;
-    font-size: 13px;
+    padding-inline: 5px;
+    font-size: 12px;
   }
   /* Sideways, so that a finger that goes down moves the settings. */
   .cards {

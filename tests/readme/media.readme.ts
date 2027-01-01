@@ -46,6 +46,10 @@ async function open(page: Page, design?: object): Promise<Recorder> {
 const group = (page: Page, title: string) =>
   page.locator("#settings details", { has: page.locator("summary", { hasText: title }) }).first();
 const list = (page: Page, name: string) => page.getByRole("combobox", { name, exact: true });
+const choice = (page: Page, row: string, name: string) =>
+  page
+    .getByRole("radiogroup", { name: row, exact: true, includeHidden: true })
+    .getByRole("radio", { name, exact: true, includeHidden: true });
 const card = (page: Page, name: string) => page.locator(`.card[data-name="${name}"]`);
 const tile = (page: Page, title: string, name: string) =>
   group(page, title).getByRole("radio", { name, includeHidden: true });
@@ -126,10 +130,9 @@ test("drawn", async ({ page }) => {
   );
   await line("brush", 3, [0.36, 0.7], [0.4, 0.76]);
   await line("spray", 2, [0.66, 0.3], [0.7, 0.34]);
-  const repeat = list(page, "Repeat");
-  await r.choose(repeat, "Diagonally around the pot", 1300);
-  await r.choose(repeat, "In one row around", 1100);
-  await r.choose(repeat, "Everywhere", 900);
+  await r.click(choice(page, "Repeat", "Diagonally around the pot"), 1300);
+  await r.click(choice(page, "Repeat", "In one row around"), 1100);
+  await r.click(choice(page, "Repeat", "Everywhere"), 900);
   await r.turn(150, 0, 10, 1200);
   r.save("drawn");
 });
@@ -232,10 +235,10 @@ test("picture", async ({ page }) => {
 test("place", async ({ page }) => {
   const r = await open(page, { outline: TUB, texture: "scales", count: 16, rows: 9, depth: 4 });
   await r.start();
-  await r.choose(list(page, "Legs"), "Splayed", 1100);
+  await r.click(choice(page, "Legs", "Splayed"), 1100);
   await r.slide(slider(page, "legHeight"), 95, 1000);
-  await r.choose(list(page, "Place"), "Hanging", 1200);
-  await r.choose(list(page, "Place"), "On the wall", 900);
+  await r.click(choice(page, "Place", "Hanging"), 1200);
+  await r.click(choice(page, "Place", "On the wall"), 900);
   await r.turn(120, 0, 10, 1200);
   r.save("place");
 });

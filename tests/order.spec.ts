@@ -9,6 +9,7 @@ const SIZE = { diameter: 60, height: 50 };
 const text = { what: "Fern", look: "inlay" };
 const WAYS: Record<string, object> = {
   "the usual pot": {},
+  "a pot in one filament": { filaments: [{ name: "", colour: "#c4694a" }], texture: "ribs" },
   "a polygon on legs": { section: "polygon", legs: "splayed", water: "tray", rim: "waves" },
   "a hanging pot": { use: "hang", texture: "ribs", morph: "top", leaning: "lean" },
   "a pot on the wall with a text": { use: "wall", section: "box", text },
@@ -37,5 +38,11 @@ for (const [name, design] of Object.entries(WAYS))
       for (const e of all) (e as HTMLDetailsElement).open = true;
     });
     // Which designs are shown, and the tools to draw with, set nothing of the pot.
-    expect(await orderFaults(page, { panel: "#settings", except: ".kinds, .sketch" })).toEqual([]);
+    expect(
+      await orderFaults(page, {
+        panel: "#settings",
+        except: ".kinds, .sketch",
+        buttons: ".mixes button",
+      }),
+    ).toEqual([]);
   });

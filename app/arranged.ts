@@ -59,13 +59,25 @@ const by = ([x, y, z]: readonly [number, number, number]) => [
   ...[x, y, z, 1],
 ];
 
-/** The parts in their own order, and the print beds they lie on, if any. */
+/** Whether nothing else is printed than the pot, in however many filaments. */
+export const isPotAlone = (parts: readonly Pick<Part, "inPot">[]): boolean =>
+  parts.every((p, i) => i === 0 || p.inPot);
+/** All of it moved up or down until it stands on the ground. */
+const grounded = (solids: readonly Shown[]): Shown[] => {
+  const low = Math.min(...solids.map((solid) => lowest(solid)));
+  return solids.map((solid) => ({ ...solid, ...moved<Ready>(solid, by([0, 0, -low])) }));
+};
+
+/**
+ * The parts in their own order, and the print beds they lie on, if any. The `first` so many solids
+ * are the pot, in its filaments.
+ */
 export function arranged(
   parts: readonly Seen[],
   view: View,
   bed: PrintBed,
   design: Pick<Design, "filaments" | "wears">,
-): { solids: Shown[]; beds: ReturnType<typeof bedsOf> } {
+): { solids: Shown[]; beds: ReturnType<typeof bedsOf>; first: number } {
   const { all, of } = worn(parts, design);
   const layout = laidOut(parts, bed, design);
   const spooled = layerColours(
@@ -79,6 +91,8 @@ export function arranged(
     const { colour, finish } = all[of[i] ?? 0] ?? plain(TERRACOTTA);
     return { colour: spooled[i] ?? colour, finish };
   };
+  const next = parts.findIndex((p, i) => i > 0 && !p.inPot);
+  const first = next > 0 ? next : parts.length;
   if (view === "together") {
     const solids = parts.map((part) => {
       if (!("positions" in part.fits))
@@ -86,7 +100,7 @@ export function arranged(
       const grew = GREW[part.name];
       return { ...shownAs(colourOf(part), part.fits), ...(grew ? { grew } : {}) };
     });
-    return { solids, beds: [] };
+    return { solids: grounded(solids), beds: [], first };
   }
   if (view === "parts") {
     const { groups, layout: placed } = layout;
@@ -98,9 +112,8 @@ export function arranged(
       const place = stand(item, on);
       return group.map((part) => shownAs(colourOf(part), moved<Ready>(part, place)));
     });
-    return { solids, beds };
+    return { solids, beds, first };
   }
-  const next = parts.findIndex((p, i) => i > 0 && !p.inPot);
-  const pot = parts.slice(0, next > 0 ? next : undefined);
-  return { solids: pot.map((part) => shownAs(colourOf(part), part)), beds: [] };
+  const pot = parts.slice(0, first);
+  return { solids: pot.map((part) => shownAs(colourOf(part), part)), beds: [], first };
 }

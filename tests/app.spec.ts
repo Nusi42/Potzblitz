@@ -17,7 +17,7 @@ import {
   untranslated,
 } from "../kit/testing/page.ts";
 import { alike } from "../kit/testing/pictures.ts";
-import { copyFaults } from "../kit/testing/site.ts";
+import { copyFaults, devFaults } from "../kit/testing/site.ts";
 
 async function open(page: Page): Promise<void> {
   await asUsual(page, "Potzblitz");
@@ -32,6 +32,11 @@ const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ 
 /** What the page begins with. */
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 125\smm/;
 const facts = (page: Page) => page.locator("#facts");
+/** One of a few choices that are shown as pictures. */
+const choice = (page: Page, row: string, name: string) =>
+  page
+    .getByRole("radiogroup", { name: row, exact: true })
+    .getByRole("radio", { name, exact: true });
 const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter", exact: true });
 
 const DESIGNS = CATALOGUE.length;
@@ -368,6 +373,23 @@ test("parts are looked at together, on the print bed, or the pot alone", async (
   await expect(views.getByRole("radio", { name: "Pot alone" })).toBeChecked();
 });
 
+test("the pot alone is a view only where there is more", async ({ page }) => {
+  await open(page);
+  const alone = page.locator("#views").getByRole("radio", { name: "Pot alone" });
+  const all = page.locator("#views").getByRole("radio", { name: "Assembled" });
+  await expect(alone).toBeDisabled();
+  await expect(alone).toHaveAccessibleDescription("There is only the pot.");
+  const water = page.getByRole("combobox", { name: "Water", exact: true });
+  await water.selectOption("saucer");
+  await alone.check();
+  await water.selectOption("none");
+  await expect(alone).toBeDisabled();
+  await expect(all).toBeChecked();
+  // It is still the one that was chosen.
+  await water.selectOption("saucer");
+  await expect(alone).toBeChecked();
+});
+
 test("the print bed and the pot are each looked at as they were last", async ({ page }) => {
   await open(page);
   const view = page.locator("#view");
@@ -559,7 +581,7 @@ test("places on the pot take filaments of their own, one by one or as a mix", as
   await expect(page.locator('[data-key="rimZone"]')).toBeVisible();
   await expect(page.locator('[data-key="zoneWaves"]')).toBeVisible();
   await expect(page.locator('[data-key="footZone"]')).toBeHidden();
-  await page.getByRole("combobox", { name: "Stripes" }).selectOption("Waves");
+  await choice(page, "Stripes", "Waves").check();
   await expect(page.locator('[data-key="stripeCount"]')).toBeVisible();
   // Another look keeps them, as it keeps the filaments.
   await page.locator(".card").nth(3).click();
@@ -570,10 +592,14 @@ test("places on the pot take filaments of their own, one by one or as a mix", as
     .getByRole("button", { name: /^Delete/ })
     .last()
     .click();
-  await expect(page.getByRole("combobox", { name: "Stripes" })).toBeDisabled();
+  await expect(choice(page, "Stripes", "Rings")).toBeDisabled();
   await ready(page);
   await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeHidden();
-  // A mix brings the second one along.
+  // A mix would change the list above it.
+  await expect(mix).toBeDisabled();
+  await expect(mix).toHaveAttribute("title", "Add a second filament first.");
+  await page.getByRole("button", { name: "Add a filament" }).click();
+  await page.keyboard.press("Escape");
   await mix.click();
   await expect(page.locator(".filament-list > li")).toHaveCount(2);
   await expect(facts(page).locator("span", { hasText: /^Filament changes/ })).toBeVisible();
@@ -811,7 +837,7 @@ test("a pattern is drawn with the brush, repeated diagonally, and taken back", a
   // A brush in the second filament makes a part of its own.
   await pattern.getByRole("radio", { name: "Filament 2" }).check({ force: true });
   await expect(facts(page)).toHaveText(/Filament changes/);
-  await pattern.getByRole("combobox", { name: "Repeat" }).selectOption("diagonal");
+  await choice(page, "Repeat", "Diagonally around the pot").check();
   await expect(pattern.getByText("Garlands")).toBeVisible();
   await expect.poll(() => seenIn(page.locator("#view"))).not.toBe(once);
   const clear = pattern.getByRole("button", { name: "Clear" });
@@ -868,7 +894,7 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
   const material = page.getByRole("combobox", { name: "Material" });
   await expect(material).toHaveValue("petg");
   await expect(facts(page)).toContainText("g PETG");
-  await page.getByRole("combobox", { name: "Place" }).selectOption("hang");
+  await choice(page, "Place", "Hanging").check();
   // How many cords, and how strong their holes are, is chosen right below.
   const holes = page.getByRole("textbox", { name: "Number of holes" });
   await holes.fill("4");
@@ -1186,7 +1212,7 @@ test("settings say what is really used, and why they do nothing", async ({ page 
   await open(page);
   await page.locator("summary", { hasText: /^Shape$/ }).click();
   await drop(page, asFile(saved({ section: "polygon", sides: 2, use: "wall", solid: true })));
-  await expect(page.getByRole("combobox", { name: "Legs" })).toBeDisabled();
+  await expect(choice(page, "Legs", "Splayed")).toBeDisabled();
   await expect(page.locator('[data-key="sides"] output')).toHaveText("3");
 });
 
@@ -1266,9 +1292,8 @@ test("the last filament can go, and the usual ones come back", async ({ page }) 
   );
   await expect(remove).toHaveCount(2);
   expect(await colours()).toEqual(["#f4efe6", "#43484e"]);
-  const stripes = page.getByRole("combobox", { name: "Stripes" });
-  await expect(stripes).toHaveValue("none");
-  await stripes.selectOption("rings");
+  await expect(choice(page, "Stripes", "None")).toBeChecked();
+  await choice(page, "Stripes", "Rings").check();
   await expect(facts(page)).toHaveText(/Filament changes/);
   await page.keyboard.press("Control+z");
   await page.keyboard.press("Control+z");
@@ -1435,7 +1460,7 @@ test("a deleted filament takes its stripes with it and engraves its flush text",
   await expect(page.locator(".filament-list > li")).toHaveCount(2);
   await ready(page);
   await expect(facts(page)).not.toHaveText(/Filament changes/);
-  await expect(page.getByRole("combobox", { name: "Stripes" })).toHaveValue("none");
+  await expect(choice(page, "Stripes", "None")).toBeChecked();
   await page.locator("summary", { hasText: /^Text/ }).click();
   const group = page.locator("details", { has: page.locator("summary", { hasText: /^Text/ }) });
   await expect(group.getByText("Flush", { exact: true })).toBeHidden();
@@ -1529,7 +1554,7 @@ test("the dice give one filament where the printer changes none, and leave a tex
   for (let i = 0; i < 3; i++) {
     await page.getByRole("button", { name: "Surprise me" }).click();
     await ready(page);
-    await expect(page.getByRole("combobox", { name: "Stripes" })).toHaveValue("none");
+    await expect(choice(page, "Stripes", "None")).toBeChecked();
     for (const place of ["Pattern", "Rim", "Foot", "Inside"])
       await expect(
         page
@@ -1605,7 +1630,7 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("tray");
   await ready(page);
   await expect(facts(page)).toHaveText(/Parts: 2/);
-  await page.getByRole("combobox", { name: "Legs" }).selectOption("splayed");
+  await choice(page, "Legs", "Splayed").check();
   await ready(page);
   await expect(facts(page)).toHaveText(/Parts: 4/);
   const openings = page.locator("details", { has: page.getByText("Bars between them") });
@@ -1722,4 +1747,10 @@ test("the website opens from its copy, and a new version comes one visit later",
   const before = (page: Page) => asUsual(page, "Potzblitz");
   expect(await copyFaults(context, { folder: "dist", before, ready })).toEqual([]);
   await context.close();
+});
+
+test("the page also starts as it is while somebody works on it", async ({ page }) => {
+  test.setTimeout(60_000);
+  const before = (page: Page) => asUsual(page, "Potzblitz");
+  expect(await devFaults(page, { before, ready })).toEqual([]);
 });

@@ -68,7 +68,7 @@ export const MIXES = {
 } satisfies Record<string, { zones: Zone[] } & Partial<Design>>;
 export type Mix = keyof typeof MIXES;
 
-/** What a mix changes of a design; a filament that stands out is added where there is one only. */
+/** What a mix changes of a design; with one filament only, it shows how it would look with another. */
 export function mixed(d: Design, mix: Mix): Partial<Design> {
   const { zones, ...own }: { zones: Zone[] } & Partial<Design> = MIXES[mix];
   const filaments =
