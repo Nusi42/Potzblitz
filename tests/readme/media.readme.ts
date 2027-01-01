@@ -147,6 +147,7 @@ test("joined", async ({ page }) => {
   await r.click(more, 900);
   for (let i = 0; i < 5; i++) await r.click(more, 450);
   await r.slide(slider(page, "aroundWide"), 0.65, 900);
+  await r.click(tile(page, "Shape", "Star"), 1100);
   await r.choose(list(page, "Watering of the others"), "Holes and saucer", 1100);
   await r.turn(120, -50, 10, 700);
   await r.click(page.getByRole("radio", { name: "Print bed" }), 1500);
@@ -187,6 +188,7 @@ test("water", async ({ page }) => {
     await r.choose(list(page, "Water"), name, 1500);
   await r.slide(slider(page, "reservoir"), 55, 1300);
   await r.choose(list(page, "Water"), "Glass tubes in a full pot", 1500);
+  await r.choose(list(page, "Water"), "Cup at the foot, in one piece", 1700);
   r.save("water");
 });
 

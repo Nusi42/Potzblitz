@@ -78,7 +78,7 @@ Closed for a vase or a cachepot, with holes and a saucer, with a tray that hides
 with a cup around the foot that is one piece with the pot, or with a reservoir that waters by itself, through soil or cords, with a dipstick and an overflow.
 **Cut open** shows what is going on in there. Glass tubes for cuttings fit, too.
 
-<img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, and glass tubes." width="100%">
+<img src="docs/media/water.gif" alt="A pot is cut open; it gets a saucer, a hidden tray, a reservoir that becomes larger, glass tubes, and a cup around the foot." width="100%">
 
 ### Your picture on it
 
@@ -94,7 +94,7 @@ A pot of any shape in the middle and up to eight round ones around it, cut to fi
 whole flower. They slide together from above. Every one is closed by itself, so nothing has to be sealed, and
 the group can be larger than your print bed. The ones around it can be closed, stand on trays that are cut to fit, or have reservoirs of their own. A small fit test shows which clearance suits your printer.
 
-<img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; these get trays that are cut to fit, and all lie on their print beds." width="100%">
+<img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; it becomes a star, the others get trays that are cut to fit, and all lie on their print beds." width="100%">
 
 ### Stand, hang, or climb the wall
 
