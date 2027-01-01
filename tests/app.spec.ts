@@ -5,16 +5,22 @@ import { designFile } from "../app/design-file.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { drawsAll, loseGraphics, plainly, seenIn } from "../kit/testing/graphics.ts";
+import { drawsAll, loseGraphics, seenIn } from "../kit/testing/graphics.ts";
+import {
+  asUsual,
+  covered,
+  drop,
+  firstVisitFaults,
+  inLanguage,
+  keepsNothing,
+  tooWide,
+  untranslated,
+} from "../kit/testing/page.ts";
 import { alike } from "../kit/testing/pictures.ts";
+import { copyFaults } from "../kit/testing/site.ts";
 
 async function open(page: Page): Promise<void> {
-  drawsAll(page);
-  await plainly(page, "Potzblitz.plain");
-  // The hint of a first visit has a test of its own.
-  await page.addInitScript(() => {
-    localStorage.setItem("Potzblitz.welcome", "seen");
-  });
+  await asUsual(page, "Potzblitz");
   await visit(page);
 }
 async function visit(page: Page): Promise<void> {
@@ -51,7 +57,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "About", exact: true }).click();
   await page.keyboard.press("Control+z");
-  await drop(page, SMALL);
+  await drop(page, asFile(SMALL));
   await page.getByRole("button", { name: "Close" }).click();
   await expect(facts(page)).toHaveText(/^8\d(\.\d)? × /);
 });
@@ -59,26 +65,15 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
 const saved = (design: object, format = 1) =>
   JSON.stringify({ program: "Potzblitz", format, version: "0.5.0", design });
 const SMALL = saved({ diameter: 60, height: 50 });
-/** Drops a file, or a text when it is undefined. */
-const drop = (page: Page, text: string | undefined) =>
-  page.evaluate((text) => {
-    const data = new DataTransfer();
-    if (text === undefined) data.setData("text/plain", "words");
-    else data.items.add(new File([text], "a.json"));
-    const event = (name: string) =>
-      new DragEvent(name, { dataTransfer: data, bubbles: true, cancelable: true });
-    document.body.dispatchEvent(event("dragover"));
-    const marked = document.body.classList.contains("over");
-    document.body.dispatchEvent(event("drop"));
-    return marked;
-  }, text);
+/** A file with this in it. */
+const asFile = (content: string) => ({ name: "a.json", content });
 
 test("a design is dropped, saved and exported", async ({ page }) => {
   await open(page);
-  expect(await drop(page, undefined)).toBe(false);
-  expect(await drop(page, SMALL)).toBe(true);
+  expect((await drop(page, "words")).marked).toBe(false);
+  expect(await drop(page, asFile(SMALL))).toEqual({ taken: true, marked: true });
   await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
-  await drop(page, "no design");
+  await drop(page, asFile("no design"));
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
   // In a field, too, and never the browser's own dialog.
   await diameter(page).fill("70");
@@ -101,7 +96,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     const toast = document.getElementById("toast");
     if (toast) toast.textContent = "";
   });
-  await drop(page, text);
+  await drop(page, asFile(text));
   await expect(facts(page)).toHaveText(/^70 × 70 × 50\smm/);
   await expect(page.locator("#toast")).toHaveText("");
   await ready(page);
@@ -306,20 +301,9 @@ test("a design has a name, and its file too", async ({ page }) => {
 });
 
 test("every text of the page goes through the translation", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("Potzblitz.language", "test");
-  });
+  await inLanguage(page, "Potzblitz", "test");
   await open(page);
-  const plain = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        "button:not([data-name]), summary:not([data-name]), label, .name span, [aria-label]",
-      ),
-    ]
-      .map((e) => e.getAttribute("aria-label") ?? e.textContent)
-      .filter((s) => /[a-z]{3}/i.test(s) && !s.startsWith("⟦")),
-  );
-  expect(plain).toEqual([]);
+  expect(await untranslated(page)).toEqual([]);
 });
 
 test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {
@@ -616,13 +600,16 @@ test("the usual pot stands out from the page, and a chosen colour stays", async 
   // What was kept opens as it was, whatever the page is by then.
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(colour).toBe(light);
-  await drop(page, saved({ diameter: 60, filaments: [{ colour: dark }, { colour: light }] }));
+  await drop(
+    page,
+    asFile(saved({ diameter: 60, filaments: [{ colour: dark }, { colour: light }] })),
+  );
   await expect.poll(colour).toBe(dark);
   await page.reload();
   await ready(page);
   expect(await colour()).toBe(dark);
   // One that was chosen stays with every page.
-  await drop(page, saved({ diameter: 60, filaments: [{ colour: "#2f6f73" }] }));
+  await drop(page, asFile(saved({ diameter: 60, filaments: [{ colour: "#2f6f73" }] })));
   await expect.poll(colour).toBe("#2f6f73");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -633,14 +620,14 @@ test("a file of another program is refused, and starting again takes all back", 
   page,
 }) => {
   await open(page);
-  await drop(page, '{ "format": 1, "kind": "bin", "width": 2 }');
+  await drop(page, asFile('{ "format": 1, "kind": "bin", "width": 2 }'));
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
-  await drop(page, saved({ diameter: 60 }, 99));
+  await drop(page, asFile(saved({ diameter: 60 }, 99)));
   await expect(page.locator("#toast")).toHaveText(
     "This file needs a newer version of this program.",
   );
   await expect(facts(page)).toHaveText(FIRST);
-  await drop(page, saved({ diameter: 60, height: 50, glow: true }));
+  await drop(page, asFile(saved({ diameter: 60, height: 50, glow: true })));
   await expect(page.locator("#toast")).toHaveText(/left out or changed: glow$/);
   await page.keyboard.press("Control+z");
   await expect(facts(page)).toHaveText(FIRST);
@@ -772,14 +759,7 @@ test("on a phone nothing over the view lies on anything else", async ({ page }) 
     await open(page);
     const looks = page.getByRole("button", { name: "Look from", exact: true });
     if (await looks.isVisible()) await looks.click();
-    const covered = await page.locator("#views label, .looks button").evaluateAll((all) =>
-      all.flatMap((e) => {
-        const { left, top, width, height } = e.getBoundingClientRect();
-        const there = document.elementFromPoint(left + width / 2, top + height / 2);
-        return e.contains(there) ? [] : [e.textContent || e.ariaLabel];
-      }),
-    );
-    expect(covered, `${width} x ${height}`).toEqual([]);
+    expect(await covered(page, "#views label, .looks button"), `${width} x ${height}`).toEqual([]);
   }
 });
 
@@ -912,12 +892,11 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
 test("nothing is wider than a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await open(page);
-  const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
-  expect(await wide()).toBeLessThanOrEqual(360);
+  expect(await tooWide(page)).toBe(0);
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("combobox", { name: "Language" }).selectOption("de");
   await ready(page);
-  expect(await wide()).toBeLessThanOrEqual(360);
+  expect(await tooWide(page)).toBe(0);
 });
 
 /** A red balloon on white, drawn here. */
@@ -1098,7 +1077,7 @@ test("a text behind a low pot stays on the drawing when the pot grows and shrink
   const text = { ...NO_TEXT, what: "Fern", around: 180 };
   await open(page);
   await page.locator("summary", { hasText: /^Text$/ }).click();
-  await drop(page, saved({ diameter: 190, height: 48, text }));
+  await drop(page, asFile(saved({ diameter: 190, height: 48, text })));
   const grip = page.locator(".flat .grip:visible");
   const tall = page
     .locator("details", { has: page.locator(".to-printer") })
@@ -1113,13 +1092,7 @@ test("a text behind a low pot stays on the drawing when the pot grows and shrink
 });
 
 test("a first visit is led to the printer, once", async ({ page }) => {
-  await visit(page);
-  const hint = page.locator("#welcome");
-  await hint.getByRole("button", { name: "Set up printer" }).click();
-  await expect(hint).toBeHidden();
-  await expect(page.locator("#printer")).toBeFocused();
-  await visit(page);
-  await expect(hint).toBeHidden();
+  expect(await firstVisitFaults(page, () => visit(page))).toEqual([]);
 });
 
 test("a pot that is built meanwhile takes nothing out of the hand", async ({ page }) => {
@@ -1166,7 +1139,7 @@ test("the wall stands still once two fingers have left it", async ({ browser }) 
   await open(page);
   await page.locator("summary", { hasText: /^Text$/ }).tap();
   const text = { ...NO_TEXT, what: "Fern", times: 8, size: 10 };
-  await drop(page, saved({ diameter: 190, height: 48, text }));
+  await drop(page, asFile(saved({ diameter: 190, height: 48, text })));
   const grips = page.locator(".flat .grip:visible");
   await expect(grips.nth(1)).toBeVisible();
   await grips.nth(1).scrollIntoViewIfNeeded();
@@ -1209,7 +1182,7 @@ test("the wall stands still once two fingers have left it", async ({ browser }) 
 test("settings say what is really used, and why they do nothing", async ({ page }) => {
   await open(page);
   await page.locator("summary", { hasText: /^Shape$/ }).click();
-  await drop(page, saved({ section: "polygon", sides: 2, use: "wall", solid: true }));
+  await drop(page, asFile(saved({ section: "polygon", sides: 2, use: "wall", solid: true })));
   await expect(page.getByRole("combobox", { name: "Legs" })).toBeDisabled();
   await expect(page.locator('[data-key="sides"] output')).toHaveText("3");
 });
@@ -1319,7 +1292,7 @@ test("untouched filaments go with the page at the next visit, those of a file ne
   await expect(diameter(page)).toHaveValue("90");
   await expect(undo).toBeDisabled();
   const filaments = ["#43484e", "#f4efe6"].map((colour) => ({ colour }));
-  await drop(page, saved({ diameter: 70, filaments }));
+  await drop(page, asFile(saved({ diameter: 70, filaments })));
   await expect(first).toHaveValue("#43484e");
   await page.reload();
   await expect(diameter(page)).toHaveValue("70");
@@ -1356,7 +1329,7 @@ test("undo leaves the filaments of a file, and has untouched ones follow again",
   const first = page.locator(".filament-list input[type=color]").first();
   const undo = page.getByRole("button", { name: "Undo" });
   const filaments = ["#f4efe6", "#43484e"].map((colour) => ({ colour }));
-  await drop(page, saved({ diameter: 70, filaments }));
+  await drop(page, asFile(saved({ diameter: 70, filaments })));
   await expect(first).toHaveValue("#f4efe6");
   await page.getByRole("button", { name: "Reset to standard settings" }).click();
   await expect(first).toHaveValue("#43484e");
@@ -1381,7 +1354,7 @@ for (const [whose, usual] of [
     if (usual) {
       await diameter(page).fill("90");
       await diameter(page).press("Enter");
-    } else await drop(page, saved({ diameter: 90 }));
+    } else await drop(page, asFile(saved({ diameter: 90 })));
     await expect(diameter(page)).toHaveValue("90");
     await ready(page);
     await page.evaluate(
@@ -1414,7 +1387,7 @@ test("the usual colours in a file stay when a design with its own is chosen", as
   await open(page);
   const first = page.locator(".filament-list input[type=color]").first();
   const filaments = ["#43484e", "#f4efe6"].map((colour) => ({ colour }));
-  await drop(page, saved({ diameter: 70, filaments }));
+  await drop(page, asFile(saved({ diameter: 70, filaments })));
   await expect(diameter(page)).toHaveValue("70");
   await page.getByRole("button", { name: "Porcelain" }).click();
   await expect(diameter(page)).not.toHaveValue("70");
@@ -1447,7 +1420,10 @@ test("a deleted filament takes its stripes with it and engraves its flush text",
   const filaments = ["#43484e", "#f4efe6", "#aa0000"].map((colour) => ({ colour }));
   const text = { what: "Fern", look: "inlay" };
   const wears = { text: 2, stripes: 2 };
-  await drop(page, saved({ ...{ diameter: 70, filaments, text, wears }, stripes: "rings" }));
+  await drop(
+    page,
+    asFile(saved({ ...{ diameter: 70, filaments, text, wears }, stripes: "rings" })),
+  );
   await expect(facts(page)).toHaveText(/Filament changes/);
   await page
     .getByRole("button", { name: /^Delete/ })
@@ -1465,14 +1441,7 @@ test("a deleted filament takes its stripes with it and engraves its flush text",
 
 test("the page also starts where the browser keeps nothing", async ({ page }) => {
   drawsAll(page);
-  await page.addInitScript(() => {
-    for (const name of ["localStorage", "indexedDB"])
-      Object.defineProperty(window, name, {
-        get: () => {
-          throw new DOMException("no storage", "SecurityError");
-        },
-      });
-  });
+  await keepsNothing(page);
   await visit(page);
   await expect(facts(page)).toHaveText(/×/);
 });
@@ -1740,4 +1709,14 @@ test("a closed group says how much was changed", async ({ page }) => {
   // A ready design is the standard for what comes after it.
   await page.locator('.card[data-name="Beehive"]').click();
   await expect(page.locator("#settings summary .count:not(:empty)")).toHaveCount(0);
+});
+
+test("the website opens from its copy, and a new version comes one visit later", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext();
+  const before = (page: Page) => asUsual(page, "Potzblitz");
+  expect(await copyFaults(context, { folder: "dist", before, ready })).toEqual([]);
+  await context.close();
 });

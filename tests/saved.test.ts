@@ -1,7 +1,7 @@
 // What people have saved stays readable. After a new setting, choice or limit, write what is
 // promised by the version that is being worked on: node tests/saved.test.ts --write
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { designFile } from "../app/design-file.ts";
 import { build } from "../engine/build.ts";
@@ -15,7 +15,14 @@ import { MATERIALS } from "../engine/strength.ts";
 import { EDGES, STRIPES } from "../engine/zones.ts";
 import { FINISHES } from "../kit/print/colour.ts";
 import { FONTS } from "../kit/print/text.ts";
-import { savedFaults, writeSamples, type Samples } from "../kit/testing/saved.ts";
+import {
+  promiseFaults,
+  savedFaults,
+  writePromise,
+  writeSamples,
+  type Promised,
+  type Samples,
+} from "../kit/testing/saved.ts";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 const file = designFile(version.replace("-dev", ""));
@@ -60,32 +67,13 @@ const CHOICES: Record<string, readonly string[]> = {
   font: FONTS.map((f) => f.value),
   finish: FINISHES,
 };
-type Limits = Record<string, readonly [number, number]>;
-interface Promised {
-  choices: Record<string, readonly string[]>;
-  limits: Limits;
-  mark: Limits;
-  stroke?: Limits;
-}
-const PROMISED = "tests/choices.json";
-const promised = (): Promised => JSON.parse(readFileSync(PROMISED, "utf8")) as Promised;
-/** What a file may have that this version would change or leave out. */
-function broken(): string[] {
-  const { choices, limits, mark, stroke = {} } = promised();
-  const out = Object.entries(choices).flatMap(([name, all]) =>
-    all.filter((v) => !CHOICES[name]?.includes(v)).map((v) => `${name} has no ${v} any more`),
-  );
-  for (const [was, now] of [
-    [limits, LIMITS],
-    [mark, MARK_LIMITS],
-    [stroke, STROKE_LIMITS],
-  ] as [Limits, Limits][])
-    for (const [name, [min, max]] of Object.entries(was)) {
-      const [low, high] = now[name] ?? [Infinity, -Infinity];
-      if (low > min || high < max) out.push(`${name} is narrower than ${min} to ${max}`);
-    }
-  return out;
-}
+const within = (part: string, limits: Promised["limits"]) =>
+  Object.fromEntries(Object.entries(limits).map(([name, l]) => [`${part}.${name}`, l]));
+const PROMISED = "tests/promised.json";
+const NOW: Promised = {
+  choices: CHOICES,
+  limits: { ...LIMITS, ...within("mark", MARK_LIMITS), ...within("stroke", STROKE_LIMITS) },
+};
 
 const DRAWN = [
   { tool: "brush", size: 50, ink: 1, at: [100, 200, 600, 700, 1100, 200] },
@@ -166,15 +154,7 @@ if (process.argv.includes("--write")) {
     samples,
     [...unusual()].map((d) => new TextEncoder().encode(JSON.stringify(file.write(d)))),
   );
-  const gone = existsSync(PROMISED) && JSON.stringify(broken()) !== "[]" ? broken() : [];
-  if (gone.length > 0) throw new Error(gone.join("; "));
-  const all: Promised = {
-    choices: CHOICES,
-    limits: LIMITS,
-    mark: MARK_LIMITS,
-    stroke: STROKE_LIMITS,
-  };
-  writeFileSync(PROMISED, `${JSON.stringify(all, null, 2)}\n`);
+  writePromise(PROMISED, NOW);
 }
 
 test("every file that a version wrote opens as it did, and the newest have every setting", async () => {
@@ -182,16 +162,7 @@ test("every file that a version wrote opens as it did, and the newest have every
 });
 
 test("no choice goes, no limit becomes narrower, and every new one is promised", () => {
-  assert.deepEqual(broken(), []);
-  const now = JSON.parse(
-    JSON.stringify({
-      choices: CHOICES,
-      limits: LIMITS,
-      mark: MARK_LIMITS,
-      stroke: STROKE_LIMITS,
-    }),
-  ) as Promised;
-  assert.deepEqual(promised(), now, "write anew: node tests/saved.test.ts --write");
+  assert.deepEqual(promiseFaults(PROMISED, NOW), []);
 });
 
 test("what is of another program, damaged or newer is refused", () => {

@@ -187,7 +187,7 @@ object. An OBJ holds all parts by their names, without colours.
 of the format, the version, and every setting. Files of others and of a newer format are refused, and what
 a file has and this version does not know is told. What is missing is as usual. That files stay readable is
 the rule in `kit/docs/working-rules.md`: `tests/saved/` holds files as each version wrote them, and
-`tests/choices.json` every choice and limit that a file may have. Neither loses anything after a release.
+`tests/promised.json` every choice and limit that a file may have. Neither loses anything after a release.
 
 Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
 line it took its own colours instead of those in the file. That is why a part's name says its

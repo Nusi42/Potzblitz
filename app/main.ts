@@ -1080,13 +1080,6 @@ settings.append(
     "pattern",
     false,
     setting(tiles.row("texture", t("Pattern"), names.TEXTURE), (d) => d.texture),
-    setting(
-      rows.follows(drawing.element, () => {
-        drawing.element.hidden = !drawnOn(state.now);
-        drawing.show();
-      }),
-      (d) => JSON.stringify(d.drawing),
-    ),
     list("repeat", t("Repeat"), names.REPEAT, only(drawnOn)),
     number("count", t("Number around"), {
       far: 60,
@@ -1106,6 +1099,14 @@ settings.append(
     number("strands", t("Garlands"), repeats("diagonal")),
     number("gap", t("Free rows between them"), repeats("diagonal")),
     onOff("leftwards", t("Climbs to the left"), repeats("diagonal")),
+    // Below what decides its shape.
+    setting(
+      rows.follows(drawing.element, () => {
+        drawing.element.hidden = !drawnOn(state.now);
+        drawing.show();
+      }),
+      (d) => JSON.stringify(d.drawing),
+    ),
     number("drawUp", t("Position in height"), {
       times: 100,
       unit: "%",
@@ -1241,6 +1242,22 @@ settings.append(
       ...only((d) => d.bands > 0),
     }),
   ),
+  // Decides which parts there are, each with a filament.
+  section(
+    t("Wall"),
+    "wall",
+    false,
+    number("wall", t("Wall thickness"), {
+      length: unit,
+      step: 0.1,
+      ...unless((d) => !d.solid, noHollow),
+    }),
+    number("floor", t("Floor thickness"), {
+      length: unit,
+      step: 0.1,
+      ...unless((d) => !d.solid, noHollow),
+    }),
+  ),
   section(
     t("Filaments in the printer"),
     "filaments",
@@ -1258,21 +1275,6 @@ settings.append(
   onPot,
   marks.picture,
   marks.text,
-  section(
-    t("Wall"),
-    "wall",
-    false,
-    number("wall", t("Wall thickness"), {
-      length: unit,
-      step: 0.1,
-      ...unless((d) => !d.solid, noHollow),
-    }),
-    number("floor", t("Floor thickness"), {
-      length: unit,
-      step: 0.1,
-      ...unless((d) => !d.solid, noHollow),
-    }),
-  ),
 );
 
 const figures = new Figures();

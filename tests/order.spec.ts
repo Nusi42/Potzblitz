@@ -1,0 +1,41 @@
+// A control changes only what lies below it, in pots that show different settings.
+import { expect, test } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+import { orderFaults } from "../kit/testing/order.ts";
+import { asUsual, drop } from "../kit/testing/page.ts";
+
+// Small, as all is built anew more than 200 times.
+const SIZE = { diameter: 60, height: 50 };
+const text = { what: "Fern", look: "inlay" };
+const WAYS: Record<string, object> = {
+  "the usual pot": {},
+  "a polygon on legs": { section: "polygon", legs: "splayed", water: "tray", rim: "waves" },
+  "a hanging pot": { use: "hang", texture: "ribs", morph: "top", leaning: "lean" },
+  "a pot on the wall with a text": { use: "wall", section: "box", text },
+  "tubes and borders": { water: "tubes", rimZone: 0.2, footZone: 0.2, zoneEdge: "drips" },
+  "openings in a wrap": { water: "wrap", open: "slots", openWithin: true, texture: "knit" },
+  "pots that join": { around: 3, aroundWater: "cord", section: "round" },
+  "a drawing and stripes": { texture: "drawn", stripes: "rings", inlaid: true },
+};
+
+for (const [name, design] of Object.entries(WAYS))
+  test(`nothing above a control changes: ${name}`, async ({ page }) => {
+    test.setTimeout(400_000);
+    await asUsual(page, "Potzblitz");
+    await page.goto(pathToFileURL("dist/index.html").href);
+    const ready = page.locator('body[data-ready="true"]');
+    await ready.waitFor({ timeout: 15_000 });
+    const content = JSON.stringify({
+      program: "Potzblitz",
+      format: 1,
+      version: "1.0.0",
+      design: { ...SIZE, ...design },
+    });
+    await drop(page, { name: "a.json", content });
+    await ready.waitFor({ timeout: 15_000 });
+    await page.locator("#settings details").evaluateAll((all) => {
+      for (const e of all) (e as HTMLDetailsElement).open = true;
+    });
+    // Which designs are shown, and the tools to draw with, set nothing of the pot.
+    expect(await orderFaults(page, { panel: "#settings", except: ".kinds, .sketch" })).toEqual([]);
+  });

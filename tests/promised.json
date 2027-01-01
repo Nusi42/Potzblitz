@@ -415,44 +415,40 @@
     "stripeAround": [
       -180,
       180
-    ]
-  },
-  "mark": {
-    "colours": [
+    ],
+    "mark.colours": [
       2,
       8
     ],
-    "size": [
+    "mark.size": [
       4,
       300
     ],
-    "depth": [
+    "mark.depth": [
       0.2,
       5
     ],
-    "around": [
+    "mark.around": [
       -180,
       180
     ],
-    "up": [
+    "mark.up": [
       0,
       1
     ],
-    "times": [
+    "mark.times": [
       1,
       24
-    ]
-  },
-  "stroke": {
-    "size": [
+    ],
+    "stroke.size": [
       5,
       400
     ],
-    "ink": [
+    "stroke.ink": [
       0,
       15
     ],
-    "at": [
+    "stroke.at": [
       -1000,
       2000
     ]
