@@ -66,11 +66,25 @@ export const MIXES = {
 } satisfies Record<string, { zones: Zone[] } & Partial<Design>>;
 export type Mix = keyof typeof MIXES;
 
+/** The same without places on the pot in filaments of their own. A flush pattern stands out. */
+export function plainPot(d: Design): Design {
+  const places = { pattern: AS_POT, rim: AS_POT, foot: AS_POT, inside: AS_POT };
+  // Stripes that are chosen later are to be seen.
+  const stripes = (d.wears.pot + 1) % Math.max(2, d.filaments.length);
+  return {
+    ...d,
+    ...{ wears: { ...d.wears, ...places, stripes } },
+    ...{ stripes: "none", stripesInTurn: false, inlaid: false },
+  };
+}
 /** The same pot in one filament. What was flush is engraved or stands out, so it is still seen. */
 export function inOne(d: Design): Design {
-  const { pot } = d.wears;
+  const plain = plainPot(d);
   const wears = Object.fromEntries(
-    Object.keys(d.wears).map((part) => [part, ZONES.some((z) => z === part) ? AS_POT : pot]),
+    Object.entries(plain.wears).map(([part, n]) => [
+      part,
+      ZONES.some((z) => z === part) ? n : d.wears.pot,
+    ]),
   ) as unknown as Design["wears"];
   const marked = (m: Mark): Mark => ({
     ...m,
@@ -78,8 +92,8 @@ export function inOne(d: Design): Design {
     convert: m.convert === "colours" ? "shape" : m.convert,
   });
   return {
-    ...d,
-    ...{ wears, stripes: "none", stripesInTurn: false, inlaid: false },
+    ...plain,
+    wears,
     ...{ picture: marked(d.picture), text: marked(d.text) },
   };
 }

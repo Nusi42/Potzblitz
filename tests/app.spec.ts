@@ -1279,6 +1279,7 @@ test("the last filament can go, and the usual ones come back", async ({ page }) 
       .locator("input[type=color]")
       .evaluateAll((all) => all.map((e) => (e as HTMLInputElement).value));
   const remove = list.getByRole("button", { name: /^Delete/ });
+  await page.locator(".mixes").getByRole("button", { name: "Rings" }).click();
   await remove.first().click();
   await expect(remove).toHaveCount(1);
   await remove.first().click();
@@ -1287,6 +1288,11 @@ test("the last filament can go, and the usual ones come back", async ({ page }) 
   );
   await expect(remove).toHaveCount(2);
   expect(await colours()).toEqual(["#f4efe6", "#43484e"]);
+  const stripes = page.getByRole("combobox", { name: "Stripes" });
+  await expect(stripes).toHaveValue("none");
+  await stripes.selectOption("rings");
+  await expect(facts(page)).toHaveText(/Filament changes/);
+  await page.keyboard.press("Control+z");
   await page.keyboard.press("Control+z");
   await expect(remove).toHaveCount(1);
   expect(await colours()).toEqual(["#43484e"]);
@@ -1326,6 +1332,54 @@ test("what one draws is in a filament of its own", async ({ page }) => {
     .getByRole("radiogroup", { name: "Pattern", exact: true })
     .getByRole("radio", { name: "Filament 2" });
   await expect(pattern).toBeChecked();
+  // Where nothing was drawn, it leaves nothing behind.
+  await page.getByRole("radio", { name: "Honeycomb" }).first().check({ force: true });
+  await expect(pattern).not.toBeChecked();
+  await expect(facts(page)).not.toHaveText(/Filament changes/);
+});
+
+test("a new text on a pattern in the other filament is not in that of the pot", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Pattern$/ }).click();
+  await page.getByRole("radio", { name: "Honeycomb" }).first().check({ force: true });
+  await page.locator(".mixes").getByRole("button", { name: "Two-tone pattern" }).click();
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  await input.fill("Fern");
+  await input.press("Enter");
+  const group = page.locator("details", { has: input });
+  await expect(group.getByRole("radio", { name: "Filament 2" })).toBeChecked();
+});
+
+test("the dice give one filament where the printer changes none, and leave a text its own", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const input = page.getByRole("textbox", { name: "Text" });
+  await input.fill("Fern");
+  await input.press("Enter");
+  await page.locator(".mixes").getByRole("button", { name: "Checks" }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("switch", { name: "Changes filaments by itself" }).uncheck();
+  await page.keyboard.press("Escape");
+  const text = page
+    .locator("details", { has: input })
+    .getByRole("radiogroup", { name: "Filament", exact: true });
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "Surprise me" }).click();
+    await ready(page);
+    await expect(page.getByRole("combobox", { name: "Stripes" })).toHaveValue("none");
+    for (const place of ["Pattern", "Rim", "Foot", "Inside"])
+      await expect(
+        page
+          .getByRole("radiogroup", { name: place, exact: true })
+          .getByRole("radio", { name: "As the pot" }),
+      ).toBeChecked();
+    await expect(text.getByRole("radio", { name: "As the pot" })).not.toBeChecked();
+  }
 });
 
 for (const [locale, unit] of [

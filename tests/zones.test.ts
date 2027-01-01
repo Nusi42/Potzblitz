@@ -94,7 +94,9 @@ test("every design can be put into one filament, whatever was on it", async () =
     const d = inOne(toDesign({ ...design, text: mark }));
     assert.ok(!ZONES.some((zone) => zoned(d, zone)), name);
     assert.equal(d.text.look, "engraved", name);
-    assert.ok(new Set(Object.values(d.wears).filter((n) => n >= 0)).size === 1, name);
+    const { stripes, ...wears } = d.wears;
+    assert.ok(new Set(Object.values(wears).filter((n) => n >= 0)).size === 1, name);
+    assert.notEqual(stripes, d.wears.pot, name);
   }
   const flush = toDesign({ texture: "spots", filaments: three, wears, inlaid: true, text: mark });
   const k = await freshKernel();

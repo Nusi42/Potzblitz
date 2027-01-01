@@ -84,7 +84,7 @@ import { themed } from "../kit/work/themed.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
 import { estimated, LAYER } from "../engine/takes.ts";
 import { filamentChanges } from "../kit/print/estimate.ts";
-import { inOne, mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
+import { inOne, mixed, plainPot, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -204,9 +204,9 @@ page.acceptFiles((file) => {
 /** The pot as the last design left it. */
 let lastWorn = "";
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
-const wear = (design: Design) => {
+const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
-  const next = dressed(state.now, asChosen(), design, usualOn(isDark()));
+  const next = then(dressed(state.now, asChosen(), design, usualOn(isDark())));
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
   const own = asChosen();
   const untouched =
@@ -227,26 +227,48 @@ const designs = gallery({
   },
   beside: icons.does("dice", t("Surprise me"), () => {
     const next = surprise(Math.random);
-    wear(bed.several ? next : inOne(next));
+    if (bed.several) {
+      wear(next);
+      return;
+    }
+    // A picture and a text keep what the user gave them.
+    const { picture, text } = next.wears;
+    const one = inOne(next);
+    wear({ ...one, wears: { ...one.wears, picture, text } }, plainPot);
   }),
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
 });
 
+/** The filament that an empty drawing was given, and how the pattern before it lay. */
+let lent: { to: number; inlaid: boolean } | undefined;
 const tiles = new Tiles({
   rows,
   now: () => state.now,
   put: (part) => {
     // An empty tile begins large enough to draw on.
-    const begins = part.texture === "drawn" && state.now.drawing.length === 0;
+    const { texture, drawing, wears, inlaid } = state.now;
+    const begins = part.texture === "drawn" && drawing.length === 0;
     if (!begins) {
-      state.change(part);
+      // Nothing was drawn: the next pattern is as it would have been before.
+      const back =
+        part.texture !== undefined &&
+        texture === "drawn" &&
+        drawing.length === 0 &&
+        lent !== undefined &&
+        wears.pattern === lent.to;
+      state.change(
+        back
+          ? { ...part, inlaid: lent?.inlaid ?? false, wears: { ...wears, pattern: AS_POT } }
+          : part,
+      );
       return;
     }
     // What one draws is put on the pot, as a picture is.
-    const pattern = state.now.wears.pattern < 0 ? standingOut() : undefined;
+    const pattern = wears.pattern < 0 ? standingOut() : undefined;
+    lent = pattern === undefined ? undefined : { to: pattern, inlaid };
     state.change({
       ...{ ...part, count: 8, rows: 3 },
-      ...(pattern === undefined ? {} : { inlaid: false, wears: { ...state.now.wears, pattern } }),
+      ...(pattern === undefined ? {} : { inlaid: false, wears: { ...wears, pattern } }),
     });
   },
   draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
@@ -565,10 +587,11 @@ const filaments = filamentList({
     state.change({ filaments: [...state.now.filaments, plain(colour)] });
   },
   usual: () => {
-    const wears = Object.fromEntries(
-      Object.entries(state.now.wears).map(([part, n]) => [part, Math.min(0, n)]),
-    ) as Wears;
-    state.change({ filaments: usualOn(isDark()), wears }, "");
+    const { wears } = state.now;
+    state.change(
+      inOne({ ...state.now, filaments: [...usualOn(isDark())], wears: { ...wears, pot: 0 } }),
+      "",
+    );
     ofPage.begun();
   },
   say: toast,
@@ -638,12 +661,14 @@ const noMix = (mix: Mix): string => {
 function standingOut(): number | undefined {
   const { solid, filaments, wears } = state.now;
   if (solid || filaments.length < 2 || !bed.several) return undefined;
-  const under = [wears.pot, wears.pattern].flatMap((i) => {
+  const below = [wears.pot, ...(zoned(state.now, "pattern") ? [wears.pattern] : [])];
+  const under = below.flatMap((i) => {
     const f = filaments[i];
     return f ? [usualColour(f)] : [];
   });
-  const at = standsOutFrom(filaments, under);
-  return at === wears.pot ? undefined : at;
+  const others = filaments.filter((_, i) => i !== wears.pot);
+  const at = standsOutFrom(others, under);
+  return at < wears.pot ? at : at + 1;
 }
 /** Puts a picture or a text on the pot. A new one is looked at once from the front, where it is. */
 function putOn(which: "picture" | "text", what: string): void {
@@ -1014,7 +1039,23 @@ const onPot = section(
     unit: "%",
     ...only((d) => edged(d) && d.zoneEdge === "slant"),
   }),
-  list("stripes", t("Stripes"), names.STRIPES, { blocked: oneFilament }),
+  setting(
+    rows.list(
+      t("Stripes"),
+      () => names.options(names.STRIPES),
+      () => state.now.stripes,
+      (stripes) => {
+        const { wears, filaments } = state.now;
+        // In the filament of the pot they would not be seen.
+        const other = wears.stripes === wears.pot || wears.stripes < 0;
+        const own = other ? (wears.pot + 1) % filaments.length : wears.stripes;
+        const begin = state.now.stripes === "none";
+        state.change({ stripes, ...(begin ? { wears: { ...wears, stripes: own } } : {}) });
+      },
+      { blocked: oneFilament },
+    ),
+    (d) => d.stripes,
+  ),
   onOff("stripesInTurn", t("All filaments in turn"), only(striped)),
   zoneIn("stripes", { label: t("Filament"), when: () => striped(state.now) }),
   number(
