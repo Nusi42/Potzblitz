@@ -1077,6 +1077,8 @@ test("quick strokes and pulls are taken back one by one", async ({ page }) => {
   for (const n of [3, 7]) {
     const dot = page.getByRole("slider", { name: `Outline ${n}`, exact: true });
     await dot.scrollIntoViewIfNeeded();
+    // It is drawn anew when a pot is ready, and has no place in that moment.
+    await expect.poll(() => dot.boundingBox()).not.toBeNull();
     const at = await dot.boundingBox();
     if (!at) throw new Error("no dot");
     await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
