@@ -116,7 +116,6 @@
   "Remove": "Verwijderen",
   "Choose a picture…": "Afbeelding kiezen…",
   "Turn it into": "Omzetten in",
-  "Number of colours": "Aantal kleuren",
   "Swap dark and light": "Donker en licht omwisselen",
   "Text": "Tekst",
   "Font": "Lettertype",
@@ -126,10 +125,6 @@
   "Engraved": "Gegraveerd",
   "Flush, own colour": "Vlak, eigen kleur",
   "Raised, own colour": "Verhoogd, eigen kleur",
-  "Lines": "Lijnen",
-  "Dots": "Stippen",
-  "Relief": "Reliëf",
-  "Colours": "Kleuren",
   "There is nothing to print in this picture or text.": "In deze afbeelding of tekst valt niets te printen.",
   "Number of tubes": "Aantal buisjes",
   "Tube diameter": "Diameter van de buisjes",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Er past geen binnenpot in.",
   "Choose another place, no openings, or a larger pot.": "Kies een andere plaats, geen openingen of een grotere pot.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Verhoogd of gegraveerd heeft het de filamenten van de wand waarop het staat.",
-  "In vase mode nothing holds it up. Its back stays flat.": "In vaasmodus houdt niets hem vast. De achterkant blijft vlak."
+  "In vase mode nothing holds it up. Its back stays flat.": "In vaasmodus houdt niets hem vast. De achterkant blijft vlak.",
+  "Shape: dark parts": "Vorm: donkere delen",
+  "Lines: where it changes": "Lijnen: waar het verandert",
+  "Dots: larger where darker": "Stippen: groter waar donkerder",
+  "Relief: deeper where darker": "Reliëf: dieper waar donkerder",
+  "Colours: a part for each": "Kleuren: elk een onderdeel",
+  "At most this many colours": "Hooguit zoveel kleuren"
 }

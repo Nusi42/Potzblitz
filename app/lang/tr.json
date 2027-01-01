@@ -116,7 +116,6 @@
   "Remove": "Kaldır",
   "Choose a picture…": "Resim seç…",
   "Turn it into": "Dönüştür",
-  "Number of colours": "Renk sayısı",
   "Swap dark and light": "Koyu ve açığı değiştir",
   "Text": "Metin",
   "Font": "Yazı tipi",
@@ -126,10 +125,6 @@
   "Engraved": "Oyma",
   "Flush, own colour": "Düz, kendi rengi",
   "Raised, own colour": "Kabartma, kendi rengi",
-  "Lines": "Çizgiler",
-  "Dots": "Noktalar",
-  "Relief": "Rölyef",
-  "Colours": "Renkler",
   "There is nothing to print in this picture or text.": "Bu resimde veya metinde basılacak bir şey yok.",
   "Number of tubes": "Tüp sayısı",
   "Tube diameter": "Tüp çapı",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "İçine bir iç saksı sığmıyor.",
   "Choose another place, no openings, or a larger pot.": "Başka bir yer, açıklıksız ya da daha büyük bir saksı seçin.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Kabartma veya oyma, üzerinde bulunduğu duvarın filamentlerini alır.",
-  "In vase mode nothing holds it up. Its back stays flat.": "Vazo modunda onu tutan bir şey yoktur. Arkası düz kalır."
+  "In vase mode nothing holds it up. Its back stays flat.": "Vazo modunda onu tutan bir şey yoktur. Arkası düz kalır.",
+  "Shape: dark parts": "Şekil: koyu kısımlar",
+  "Lines: where it changes": "Çizgiler: değiştiği yerler",
+  "Dots: larger where darker": "Noktalar: koyuda daha büyük",
+  "Relief: deeper where darker": "Rölyef: koyuda daha derin",
+  "Colours: a part for each": "Renkler: her birine bir parça",
+  "At most this many colours": "En fazla renk sayısı"
 }

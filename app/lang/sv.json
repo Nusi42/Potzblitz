@@ -116,7 +116,6 @@
   "Remove": "Ta bort",
   "Choose a picture…": "Välj bild…",
   "Turn it into": "Gör om till",
-  "Number of colours": "Antal färger",
   "Swap dark and light": "Byt mörkt och ljust",
   "Text": "Text",
   "Font": "Typsnitt",
@@ -126,10 +125,6 @@
   "Engraved": "Graverad",
   "Flush, own colour": "I nivå, egen färg",
   "Raised, own colour": "Upphöjd, egen färg",
-  "Lines": "Linjer",
-  "Dots": "Prickar",
-  "Relief": "Relief",
-  "Colours": "Färger",
   "There is nothing to print in this picture or text.": "Det finns inget att skriva ut i bilden eller texten.",
   "Number of tubes": "Antal rör",
   "Tube diameter": "Rörens diameter",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "En innerkruka får inte plats.",
   "Choose another place, no openings, or a larger pot.": "Välj en annan plats, inga öppningar eller en större kruka.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Upphöjd eller graverad har den samma filament som väggen den sitter på.",
-  "In vase mode nothing holds it up. Its back stays flat.": "I vasläge håller inget upp den. Baksidan förblir platt."
+  "In vase mode nothing holds it up. Its back stays flat.": "I vasläge håller inget upp den. Baksidan förblir platt.",
+  "Shape: dark parts": "Form: mörka delar",
+  "Lines: where it changes": "Linjer: där det ändras",
+  "Dots: larger where darker": "Prickar: större där det är mörkare",
+  "Relief: deeper where darker": "Relief: djupare där det är mörkare",
+  "Colours: a part for each": "Färger: en del för varje",
+  "At most this many colours": "Högst så här många färger"
 }

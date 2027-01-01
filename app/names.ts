@@ -186,16 +186,16 @@ export const LOOK: Names<Mark["look"]> = {
   raisedPart: t("Raised, own colour"),
 };
 export const CONVERT: Names<Mark["convert"]> = {
-  shape: t("Shape"),
-  edges: t("Lines"),
-  dots: t("Dots"),
-  steps: t("Relief"),
-  colours: t("Colours"),
+  shape: t("Shape: dark parts"),
+  edges: t("Lines: where it changes"),
+  dots: t("Dots: larger where darker"),
+  steps: t("Relief: deeper where darker"),
+  colours: t("Colours: a part for each"),
 };
 export const VIEW: Names<View> = {
   together: t("Assembled"),
-  parts: t("Print bed"),
   pot: t("Pot alone"),
+  parts: t("Print bed"),
 };
 export const COLOUR_FROM: Names<Mark["colourFrom"]> = {
   filaments: t("My filaments"),

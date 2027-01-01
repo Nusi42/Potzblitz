@@ -116,7 +116,6 @@
   "Remove": "إزالة",
   "Choose a picture…": "اختر صورة…",
   "Turn it into": "حولها إلى",
-  "Number of colours": "عدد الألوان",
   "Swap dark and light": "بدّل الداكن والفاتح",
   "Text": "نص",
   "Font": "الخط",
@@ -126,10 +125,6 @@
   "Engraved": "محفور",
   "Flush, own colour": "مستو، بلون خاص",
   "Raised, own colour": "بارز، بلون خاص",
-  "Lines": "خطوط",
-  "Dots": "نقاط",
-  "Relief": "نقش بارز",
-  "Colours": "ألوان",
   "There is nothing to print in this picture or text.": "لا يوجد ما يطبع في هذه الصورة أو النص.",
   "Number of tubes": "عدد الأنابيب",
   "Tube diameter": "قطر الأنبوب",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "لا يتسع هذا الأصيص لأصيص داخلي.",
   "Choose another place, no openings, or a larger pot.": "اختر مكانًا آخر أو بلا فتحات أو أصيصًا أكبر.",
   "Raised or engraved, it has the filaments of the wall it is on.": "البارز أو المحفور يأخذ خيوط الجدار الذي هو عليه.",
-  "In vase mode nothing holds it up. Its back stays flat.": "في وضع المزهرية لا شيء يحمله. يبقى ظهره مسطحًا."
+  "In vase mode nothing holds it up. Its back stays flat.": "في وضع المزهرية لا شيء يحمله. يبقى ظهره مسطحًا.",
+  "Shape: dark parts": "شكل: الأجزاء الداكنة",
+  "Lines: where it changes": "خطوط: عند التغيّر",
+  "Dots: larger where darker": "نقاط: أكبر حيث يكون أدكن",
+  "Relief: deeper where darker": "نحت: أعمق حيث يكون أدكن",
+  "Colours: a part for each": "ألوان: جزء لكل لون",
+  "At most this many colours": "الحد الأقصى للألوان"
 }

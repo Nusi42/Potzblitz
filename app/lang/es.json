@@ -116,7 +116,6 @@
   "Remove": "Quitar",
   "Choose a picture…": "Elegir imagen…",
   "Turn it into": "Convertir en",
-  "Number of colours": "Número de colores",
   "Swap dark and light": "Intercambiar claro y oscuro",
   "Text": "Texto",
   "Font": "Fuente",
@@ -126,10 +125,6 @@
   "Engraved": "Grabado",
   "Flush, own colour": "A ras, color propio",
   "Raised, own colour": "En relieve, color propio",
-  "Lines": "Líneas",
-  "Dots": "Puntos",
-  "Relief": "Relieve",
-  "Colours": "Colores",
   "There is nothing to print in this picture or text.": "No hay nada que imprimir en esta imagen o texto.",
   "Number of tubes": "Número de tubos",
   "Tube diameter": "Diámetro del tubo",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "No cabe una maceta interior.",
   "Choose another place, no openings, or a larger pot.": "Elige otro lugar, ninguna abertura o una maceta más grande.",
   "Raised or engraved, it has the filaments of the wall it is on.": "En relieve o grabado, lleva los filamentos de la pared en la que está.",
-  "In vase mode nothing holds it up. Its back stays flat.": "En modo jarrón nada la sujeta. Su parte trasera sigue plana."
+  "In vase mode nothing holds it up. Its back stays flat.": "En modo jarrón nada la sujeta. Su parte trasera sigue plana.",
+  "Shape: dark parts": "Forma: partes oscuras",
+  "Lines: where it changes": "Líneas: donde cambia",
+  "Dots: larger where darker": "Puntos: mayores en lo oscuro",
+  "Relief: deeper where darker": "Relieve: más hondo en lo oscuro",
+  "Colours: a part for each": "Colores: una pieza para cada uno",
+  "At most this many colours": "Número máximo de colores"
 }

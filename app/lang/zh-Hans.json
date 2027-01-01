@@ -116,7 +116,6 @@
   "Remove": "移除",
   "Choose a picture…": "选择图片…",
   "Turn it into": "转换为",
-  "Number of colours": "颜色数量",
   "Swap dark and light": "明暗互换",
   "Text": "文字",
   "Font": "字体",
@@ -126,10 +125,6 @@
   "Engraved": "雕刻",
   "Flush, own colour": "齐平，单独颜色",
   "Raised, own colour": "凸起，单独颜色",
-  "Lines": "线条",
-  "Dots": "圆点",
-  "Relief": "浮雕",
-  "Colours": "颜色",
   "There is nothing to print in this picture or text.": "此图片或文字中没有可打印的内容。",
   "Number of tubes": "玻璃管数量",
   "Tube diameter": "玻璃管直径",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "放不下内盆。",
   "Choose another place, no openings, or a larger pot.": "请选择其他位置、不要镂空或更大的花盆。",
   "Raised or engraved, it has the filaments of the wall it is on.": "凸起或雕刻时，使用所在盆壁的耗材。",
-  "In vase mode nothing holds it up. Its back stays flat.": "花瓶模式下没有东西固定它。背面仍是平的。"
+  "In vase mode nothing holds it up. Its back stays flat.": "花瓶模式下没有东西固定它。背面仍是平的。",
+  "Shape: dark parts": "形状：深色部分",
+  "Lines: where it changes": "线条：明暗变化处",
+  "Dots: larger where darker": "网点：越暗越大",
+  "Relief: deeper where darker": "浮雕：越暗越深",
+  "Colours: a part for each": "颜色：每种一个部件",
+  "At most this many colours": "颜色数量上限"
 }

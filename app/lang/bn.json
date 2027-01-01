@@ -116,7 +116,6 @@
   "Remove": "সরান",
   "Choose a picture…": "ছবি বাছুন…",
   "Turn it into": "রূপান্তর",
-  "Number of colours": "রঙের সংখ্যা",
   "Swap dark and light": "গাঢ় ও হালকা বদল",
   "Text": "লেখা",
   "Font": "ফন্ট",
@@ -126,10 +125,6 @@
   "Engraved": "খোদাই",
   "Flush, own colour": "সমতল, নিজস্ব রঙ",
   "Raised, own colour": "উঁচু, নিজস্ব রঙ",
-  "Lines": "রেখা",
-  "Dots": "বিন্দু",
-  "Relief": "রিলিফ",
-  "Colours": "রঙ",
   "There is nothing to print in this picture or text.": "এই ছবি বা লেখায় ছাপার মতো কিছু নেই।",
   "Number of tubes": "নলের সংখ্যা",
   "Tube diameter": "নলের ব্যাস",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "এই টবে ভেতরের টব ধরে না।",
   "Choose another place, no openings, or a larger pot.": "অন্য জায়গা, ফাঁক ছাড়া, বা বড় টব বাছুন।",
   "Raised or engraved, it has the filaments of the wall it is on.": "উঁচু বা খোদাই হলে এটি যে দেয়ালে আছে তার ফিলামেন্ট পায়।",
-  "In vase mode nothing holds it up. Its back stays flat.": "ফুলদানি মোডে একে ধরে রাখার কিছু নেই। এর পেছন সমতল থাকে।"
+  "In vase mode nothing holds it up. Its back stays flat.": "ফুলদানি মোডে একে ধরে রাখার কিছু নেই। এর পেছন সমতল থাকে।",
+  "Shape: dark parts": "আকৃতি: গাঢ় অংশ",
+  "Lines: where it changes": "রেখা: যেখানে বদলায়",
+  "Dots: larger where darker": "বিন্দু: যত গাঢ় তত বড়",
+  "Relief: deeper where darker": "রিলিফ: যত গাঢ় তত গভীর",
+  "Colours: a part for each": "রং: প্রতিটির আলাদা পার্ট",
+  "At most this many colours": "সর্বোচ্চ এতগুলো রং"
 }

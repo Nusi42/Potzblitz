@@ -25,7 +25,6 @@ import {
   AS_POT,
   plain,
   CREAM,
-  isUsual,
   MOST_FILAMENTS,
   sameFilaments,
   TERRACOTTA,
@@ -117,7 +116,7 @@ const icons = iconSet({
   },
 });
 const dress = { icons, t };
-const toast = page.announcer(box("toast"), 5000);
+const toast = page.announcer(box("toast"), 6000);
 const busy = page.progress(box("working"));
 const desk = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "newest" });
 /** Beside the first, so that pictures of the catalogue never keep a pot waiting. */
@@ -333,10 +332,8 @@ const tools = headTools(box("tools"), dress, {
   work: state,
   reset: {
     run: () => {
-      // The filaments are in the printer, whatever is designed.
-      const own = state.now.filaments;
-      const filaments = isUsual(own) ? usualOn(isDark()) : own;
-      const fresh = toDesign({ ...first, filaments, material: state.now.material });
+      // The settings go back, the filaments and the material among them; the menu stays.
+      const fresh = toDesign({ ...first, filaments: usualOn(isDark()) });
       if (JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
       act(() => state.open(fresh));
       return true;
@@ -745,8 +742,8 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
         ),
         (d) => d[which].colourFrom,
       ),
-      number("colours", t("Number of colours"), {
-        when: () => when() && mark().convert === "colours" && mark().colourFrom === "picture",
+      number("colours", t("At most this many colours"), {
+        when: () => when() && mark().convert === "colours",
       }),
       setting(
         rows.onOff(
@@ -1043,20 +1040,6 @@ settings.append(
   ),
   place,
   watering,
-  section(
-    t("Filaments in the printer"),
-    "filaments",
-    true,
-    list("material", t("Material"), names.MATERIALS, {
-      help: t(
-        "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
-      ),
-    }),
-    rows.follows(filaments.element, filaments.sync),
-    ...(Object.keys(names.PART) as PartName[])
-      .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
-      .map((part) => wornBy(part, names.PART[part])),
-  ),
   shape,
   section(
     t("Rim"),
@@ -1233,6 +1216,20 @@ settings.append(
       unit: "%",
       ...only((d) => d.bands > 0),
     }),
+  ),
+  section(
+    t("Filaments in the printer"),
+    "filaments",
+    true,
+    list("material", t("Material"), names.MATERIALS, {
+      help: t(
+        "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+      ),
+    }),
+    rows.follows(filaments.element, filaments.sync),
+    ...(Object.keys(names.PART) as PartName[])
+      .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
+      .map((part) => wornBy(part, names.PART[part])),
   ),
   onPot,
   marks.picture,

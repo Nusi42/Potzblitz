@@ -116,7 +116,6 @@
   "Remove": "제거",
   "Choose a picture…": "그림 고르기…",
   "Turn it into": "변환",
-  "Number of colours": "색 개수",
   "Swap dark and light": "어둡고 밝음 바꾸기",
   "Text": "글자",
   "Font": "글꼴",
@@ -126,10 +125,6 @@
   "Engraved": "오목",
   "Flush, own colour": "평평, 다른 색",
   "Raised, own colour": "볼록, 다른 색",
-  "Lines": "선",
-  "Dots": "점",
-  "Relief": "부조",
-  "Colours": "색상",
   "There is nothing to print in this picture or text.": "이 그림이나 글에는 인쇄할 것이 없습니다.",
   "Number of tubes": "관 개수",
   "Tube diameter": "관 지름",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "속 화분이 들어가지 않습니다.",
   "Choose another place, no openings, or a larger pot.": "다른 위치, 구멍 없음 또는 더 큰 화분을 고르세요.",
   "Raised or engraved, it has the filaments of the wall it is on.": "볼록이나 오목은 그 자리 벽의 필라멘트를 씁니다.",
-  "In vase mode nothing holds it up. Its back stays flat.": "꽃병 모드에는 걸어 둘 장치가 없습니다. 뒷면은 평평하게 남습니다."
+  "In vase mode nothing holds it up. Its back stays flat.": "꽃병 모드에는 걸어 둘 장치가 없습니다. 뒷면은 평평하게 남습니다.",
+  "Shape: dark parts": "도형: 어두운 부분",
+  "Lines: where it changes": "선: 밝기가 바뀌는 곳",
+  "Dots: larger where darker": "점: 어두울수록 크게",
+  "Relief: deeper where darker": "부조: 어두울수록 깊게",
+  "Colours: a part for each": "색: 색마다 부품 하나",
+  "At most this many colours": "최대 색 수"
 }

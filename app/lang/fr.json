@@ -116,7 +116,6 @@
   "Remove": "Retirer",
   "Choose a picture…": "Choisir une image…",
   "Turn it into": "Convertir en",
-  "Number of colours": "Nombre de couleurs",
   "Swap dark and light": "Inverser clair et foncé",
   "Text": "Texte",
   "Font": "Police",
@@ -126,10 +125,6 @@
   "Engraved": "Gravé",
   "Flush, own colour": "Affleurant, couleur propre",
   "Raised, own colour": "En relief, couleur propre",
-  "Lines": "Lignes",
-  "Dots": "Points",
-  "Relief": "Relief",
-  "Colours": "Couleurs",
   "There is nothing to print in this picture or text.": "Il n’y a rien à imprimer dans cette image ou ce texte.",
   "Number of tubes": "Nombre de tubes",
   "Tube diameter": "Diamètre du tube",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Un pot intérieur n’y entre pas.",
   "Choose another place, no openings, or a larger pot.": "Choisissez un autre emplacement, aucune ouverture ou un pot plus grand.",
   "Raised or engraved, it has the filaments of the wall it is on.": "En relief ou gravé, il a les filaments de la paroi sur laquelle il se trouve.",
-  "In vase mode nothing holds it up. Its back stays flat.": "En mode vase, rien ne le tient. Son dos reste plat."
+  "In vase mode nothing holds it up. Its back stays flat.": "En mode vase, rien ne le tient. Son dos reste plat.",
+  "Shape: dark parts": "Forme : parties sombres",
+  "Lines: where it changes": "Lignes : où cela change",
+  "Dots: larger where darker": "Points : plus gros si sombre",
+  "Relief: deeper where darker": "Relief : plus creux si sombre",
+  "Colours: a part for each": "Couleurs : une pièce pour chacune",
+  "At most this many colours": "Nombre maximal de couleurs"
 }

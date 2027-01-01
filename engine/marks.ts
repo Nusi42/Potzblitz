@@ -22,7 +22,7 @@ export interface Mark {
   invert: boolean;
   /** What a picture is split into: the filaments there are, or colours of its own. */
   colourFrom: (typeof COLOURS_FROM)[number];
-  /** At most so many colours of its own. */
+  /** At most so many colours, wherever they come from. */
   colours: number;
   look: (typeof LOOKS)[number];
   /** Its height, and how far it stands out or goes in, in mm. */

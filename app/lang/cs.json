@@ -116,7 +116,6 @@
   "Remove": "Odebrat",
   "Choose a picture…": "Vybrat obrázek…",
   "Turn it into": "Převést na",
-  "Number of colours": "Počet barev",
   "Swap dark and light": "Prohodit tmavé a světlé",
   "Text": "Text",
   "Font": "Písmo",
@@ -126,10 +125,6 @@
   "Engraved": "Vyryté",
   "Flush, own colour": "V rovině, vlastní barva",
   "Raised, own colour": "Vystouplé, vlastní barva",
-  "Lines": "Linky",
-  "Dots": "Tečky",
-  "Relief": "Reliéf",
-  "Colours": "Barvy",
   "There is nothing to print in this picture or text.": "V tomto obrázku nebo textu není co tisknout.",
   "Number of tubes": "Počet zkumavek",
   "Tube diameter": "Průměr zkumavky",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Vnitřní květináč se dovnitř nevejde.",
   "Choose another place, no openings, or a larger pot.": "Zvolte jiné místo, žádné otvory nebo větší květináč.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Vystouplé i vyryté má filamenty stěny, na které je.",
-  "In vase mode nothing holds it up. Its back stays flat.": "V režimu vázy ho nic nedrží. Zadní strana zůstává plochá."
+  "In vase mode nothing holds it up. Its back stays flat.": "V režimu vázy ho nic nedrží. Zadní strana zůstává plochá.",
+  "Shape: dark parts": "Tvar: tmavá místa",
+  "Lines: where it changes": "Linky: kde se mění jas",
+  "Dots: larger where darker": "Tečky: čím tmavší, tím větší",
+  "Relief: deeper where darker": "Reliéf: čím tmavší, tím hlubší",
+  "Colours: a part for each": "Barvy: díl pro každou",
+  "At most this many colours": "Nejvýše tolik barev"
 }

@@ -1,6 +1,7 @@
 // The built page, opened from disk as a user does.
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { NO_TEXT } from "../engine/marks.ts";
+import { designFile } from "../app/design-file.ts";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -200,6 +201,35 @@ test("a reset is undone", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm/);
 });
+
+for (const theme of ["light", "dark"] as const)
+  test(`a reset brings back the filaments that go with a ${theme} page`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await open(page);
+    const kept = async () => {
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Save", exact: true }).click(),
+      ]);
+      const text = readFileSync(await file.path(), "utf8");
+      const { filaments, material } = designFile("").read(JSON.parse(text)).design;
+      return [material, ...filaments.map((f) => f.colour)].join(" ");
+    };
+    const usual = theme === "dark" ? "petg #f4efe6 #43484e" : "petg #43484e #f4efe6";
+    await page.getByRole("combobox", { name: "Material" }).selectOption("asa");
+    await page.getByRole("button", { name: "Terracotta" }).click();
+    await page
+      .getByRole("group", { name: "Filaments in the printer" })
+      .getByRole("button", { name: "Add a filament" })
+      .click();
+    await page.keyboard.press("Escape");
+    await expect.poll(kept).toMatch(/^asa( #\w+){3}$/);
+    const own = await kept();
+    await page.getByRole("button", { name: "Reset to standard settings" }).click();
+    await expect.poll(kept).toBe(usual);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(kept).toBe(own);
+  });
 
 test("the picture follows while a slider is dragged", async ({ page }) => {
   await open(page);
@@ -599,7 +629,7 @@ test("the usual pot stands out from the page, and a chosen colour stays", async 
   expect(await colour()).toBe("#2f6f73");
 });
 
-test("a file of another program is refused, and starting again keeps the filaments", async ({
+test("a file of another program is refused, and starting again takes all back", async ({
   page,
 }) => {
   await open(page);
@@ -619,9 +649,11 @@ test("a file of another program is refused, and starting again keeps the filamen
   await page.keyboard.press("Tab");
   await diameter(page).fill("90");
   await diameter(page).press("Enter");
+  const filaments = page.locator(".filament-list > li");
+  await expect(filaments).toHaveCount(3);
   await page.locator("#reset").click();
   await expect(facts(page)).toHaveText(FIRST);
-  await expect(page.locator(".filament-list > li")).toHaveCount(3);
+  await expect(filaments).toHaveCount(2);
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {

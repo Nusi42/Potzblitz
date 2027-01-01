@@ -116,7 +116,6 @@
   "Remove": "Usuń",
   "Choose a picture…": "Wybierz obraz…",
   "Turn it into": "Zamień na",
-  "Number of colours": "Liczba kolorów",
   "Swap dark and light": "Zamień ciemne i jasne",
   "Text": "Tekst",
   "Font": "Czcionka",
@@ -126,10 +125,6 @@
   "Engraved": "Wklęsłe",
   "Flush, own colour": "Równo, własny kolor",
   "Raised, own colour": "Wypukłe, własny kolor",
-  "Lines": "Linie",
-  "Dots": "Kropki",
-  "Relief": "Relief",
-  "Colours": "Kolory",
   "There is nothing to print in this picture or text.": "W tym obrazie lub tekście nie ma nic do druku.",
   "Number of tubes": "Liczba probówek",
   "Tube diameter": "Średnica probówki",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Doniczka wewnętrzna się nie mieści.",
   "Choose another place, no openings, or a larger pot.": "Wybierz inne miejsce, brak otworów lub większą doniczkę.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Wypukłe lub wklęsłe ma filamenty ściany, na której jest.",
-  "In vase mode nothing holds it up. Its back stays flat.": "W trybie wazy nic jej nie trzyma. Tył pozostaje płaski."
+  "In vase mode nothing holds it up. Its back stays flat.": "W trybie wazy nic jej nie trzyma. Tył pozostaje płaski.",
+  "Shape: dark parts": "Kształt: ciemne miejsca",
+  "Lines: where it changes": "Linie: gdzie zmienia się jasność",
+  "Dots: larger where darker": "Kropki: ciemniej = większe",
+  "Relief: deeper where darker": "Relief: ciemniej = głębiej",
+  "Colours: a part for each": "Kolory: część na każdy",
+  "At most this many colours": "Najwyżej tyle kolorów"
 }

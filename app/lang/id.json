@@ -116,7 +116,6 @@
   "Remove": "Hapus",
   "Choose a picture…": "Pilih gambar…",
   "Turn it into": "Ubah menjadi",
-  "Number of colours": "Jumlah warna",
   "Swap dark and light": "Tukar gelap dan terang",
   "Text": "Teks",
   "Font": "Huruf",
@@ -126,10 +125,6 @@
   "Engraved": "Ukiran",
   "Flush, own colour": "Rata, warna sendiri",
   "Raised, own colour": "Timbul, warna sendiri",
-  "Lines": "Garis",
-  "Dots": "Titik",
-  "Relief": "Relief",
-  "Colours": "Warna",
   "There is nothing to print in this picture or text.": "Tidak ada yang bisa dicetak dari gambar atau teks ini.",
   "Number of tubes": "Jumlah tabung",
   "Tube diameter": "Diameter tabung",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Pot dalam tidak muat di dalamnya.",
   "Choose another place, no openings, or a larger pot.": "Pilih tempat lain, tanpa bukaan, atau pot yang lebih besar.",
   "Raised or engraved, it has the filaments of the wall it is on.": "Timbul atau ukiran memakai filamen dinding tempatnya berada.",
-  "In vase mode nothing holds it up. Its back stays flat.": "Dalam mode vas tidak ada yang menahannya. Bagian belakangnya tetap rata."
+  "In vase mode nothing holds it up. Its back stays flat.": "Dalam mode vas tidak ada yang menahannya. Bagian belakangnya tetap rata.",
+  "Shape: dark parts": "Bentuk: bagian gelap",
+  "Lines: where it changes": "Garis: di batas perubahan",
+  "Dots: larger where darker": "Titik: makin gelap makin besar",
+  "Relief: deeper where darker": "Relief: makin gelap makin dalam",
+  "Colours: a part for each": "Warna: satu bagian per warna",
+  "At most this many colours": "Jumlah warna maksimum"
 }

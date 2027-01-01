@@ -116,7 +116,6 @@
   "Remove": "Rimuovi",
   "Choose a picture…": "Scegli immagine…",
   "Turn it into": "Trasforma in",
-  "Number of colours": "Numero di colori",
   "Swap dark and light": "Scambia scuro e chiaro",
   "Text": "Testo",
   "Font": "Carattere",
@@ -126,10 +125,6 @@
   "Engraved": "Inciso",
   "Flush, own colour": "A filo, colore proprio",
   "Raised, own colour": "In rilievo, colore proprio",
-  "Lines": "Linee",
-  "Dots": "Punti",
-  "Relief": "Rilievo",
-  "Colours": "Colori",
   "There is nothing to print in this picture or text.": "Non c’è nulla da stampare in questa immagine o testo.",
   "Number of tubes": "Numero di provette",
   "Tube diameter": "Diametro della provetta",
@@ -325,5 +320,11 @@
   "An inner pot does not fit into this one.": "Un vaso interno non ci sta.",
   "Choose another place, no openings, or a larger pot.": "Scegli un altro posto, nessuna apertura o un vaso più grande.",
   "Raised or engraved, it has the filaments of the wall it is on.": "In rilievo o inciso, ha i filamenti della parete su cui si trova.",
-  "In vase mode nothing holds it up. Its back stays flat.": "In modalità vaso nulla lo regge. Il retro resta piatto."
+  "In vase mode nothing holds it up. Its back stays flat.": "In modalità vaso nulla lo regge. Il retro resta piatto.",
+  "Shape: dark parts": "Forma: parti scure",
+  "Lines: where it changes": "Linee: dove cambia",
+  "Dots: larger where darker": "Punti: più grandi se scuro",
+  "Relief: deeper where darker": "Rilievo: più profondo se scuro",
+  "Colours: a part for each": "Colori: un pezzo per ciascuno",
+  "At most this many colours": "Numero massimo di colori"
 }

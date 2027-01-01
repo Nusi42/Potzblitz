@@ -11,7 +11,7 @@ import type { Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
 import type { Shown } from "../kit/view/solids.ts";
 
-export const VIEWS = ["together", "parts", "pot"] as const;
+export const VIEWS = ["together", "pot", "parts"] as const;
 export type View = (typeof VIEWS)[number];
 
 /** A part with what the view needs of it; its corners are split, so it is not for a file. */
