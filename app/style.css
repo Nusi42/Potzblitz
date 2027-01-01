@@ -18,6 +18,11 @@
   /* Beside the buttons to look from. */
   max-width: calc(100% - 256px);
 }
+/* Each as wide as its words. */
+#views label {
+  flex: none;
+  padding-inline: 12px;
+}
 /* Where the kit puts those below each other; they may take two columns. */
 @container model (max-width: 560px) {
   #views {

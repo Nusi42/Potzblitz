@@ -45,14 +45,21 @@ import { STEEP, surprise } from "../engine/surprise.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
-import { radios } from "../kit/ui/controls.ts";
+import { segments } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
 import { CREATOR } from "../kit/ui/creator.ts";
 import { brand } from "../kit/ui/brand.ts";
 import { exportArea, tooLarge } from "../kit/ui/export.ts";
 import { fitTestRow } from "../kit/ui/fittest.ts";
 import { button, byId, byTag, h } from "../kit/ui/dom.ts";
-import { fileName as asFile, openFile, openJson, saveFile, saveJson } from "../kit/ui/files.ts";
+import {
+  fileName as asFile,
+  openFile,
+  openJson,
+  saveFile,
+  saveJson,
+  tellLost,
+} from "../kit/ui/files.ts";
 import { iconSet } from "../kit/ui/icons.ts";
 import { setDirection } from "../kit/ui/lang.ts";
 import * as page from "../kit/ui/page.ts";
@@ -68,10 +75,10 @@ import {
 } from "../engine/marks.ts";
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
-import { keptPicture } from "../kit/ui/pictures.ts";
+import { isPicture, keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
-import { changesFact, priceOf, sizeText, takenText } from "../kit/ui/filament.ts";
-import { filamentActions, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
+import { changesFact, ownPrice, sizeText, takenText } from "../kit/ui/filament.ts";
+import { filamentActions, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { foldable } from "../kit/ui/fold.ts";
 import { convertWords, markLook } from "../kit/ui/marks.ts";
@@ -83,7 +90,7 @@ import { filamentChanges } from "../kit/print/estimate.ts";
 import { plainPot, wearing } from "../engine/uses.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
-import { Desk, Superseded } from "../kit/work/desk.ts";
+import { Desk } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
 import { OpenWork } from "../kit/work/open.ts";
 import { keep, kept } from "../kit/work/store.ts";
@@ -128,12 +135,7 @@ const looker = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "
 const writer = new Desk<Request, Answers>(() => new EngineWorker(), { answers: "every" });
 const rows = new Rows({ t });
 
-/** Runs what a button asks for and says what went wrong. */
-function act(work: () => Promise<void>): void {
-  work().catch((e: unknown) => {
-    if (!(e instanceof Superseded)) toast(t(messageOf(e)));
-  });
-}
+const act = page.runner(t, toast);
 
 let viewer: SolidsView | undefined;
 try {
@@ -196,8 +198,7 @@ const save = () => {
 const openDesign = async (from: File) => {
   const { design, lost } = file.read(await openJson(from));
   await state.open(design);
-  if (lost.length > 0)
-    toast(t("Not known to this version, so left out or changed: {0}", lost.join(", ")));
+  tellLost(lost, t, toast);
 };
 const open = () => {
   act(async () => {
@@ -208,7 +209,7 @@ const open = () => {
 document.body.dataset.drop = t("Drop a design or a picture");
 page.acceptFiles((file) => {
   act(async () => {
-    if (!file.type.startsWith("image/")) return openDesign(file);
+    if (!isPicture(file)) return openDesign(file);
     putOn("picture", await keptPicture(file, SIDE));
   });
 });
@@ -311,7 +312,12 @@ aboutBox(about, {
   close: t("Close"),
 });
 /** What 1 kg of filament costs belongs to the user, as the printer does. */
-let price = priceOf(kept("Potzblitz.price"));
+const price = ownPrice("Potzblitz.price", {
+  before: undefined,
+  changed: () => {
+    if (built) describe(built);
+  },
+});
 /** The rows of the printer and its bed, in the menu. */
 const bed = new UserBed({
   storedAs: "Potzblitz.bed",
@@ -323,14 +329,7 @@ const bed = new UserBed({
 });
 const printing = printerRows({
   ...{ t, bed, unit: ownUnit, ofDesign: () => undefined },
-  price: {
-    get: () => price,
-    put: (to) => {
-      price = to;
-      keep("Potzblitz.price", String(to));
-      if (built) describe(built);
-    },
-  },
+  price,
 });
 onUnit(() => {
   show();
@@ -380,37 +379,18 @@ const toPrinter = tools.printerButton(() => {
   return printer || sizes([bedWidth, bedDepth]);
 });
 
-/** What a row sets, for those that a closed group counts when they were changed. */
-const sets = new Map<HTMLElement, (d: Design) => unknown>();
-const setting = (row: HTMLElement, value: (d: Design) => unknown): HTMLElement => {
-  sets.set(row, value);
-  return row;
-};
 /** What the chosen design came with. */
 const asChosen = () => CATALOGUE.find((s) => s.name === state.now.style)?.design ?? DEFAULTS;
-/** A group of settings; `name` is what its being open is kept under. */
-const section = (title: string, name: string, open: boolean, ...own: HTMLElement[]) => {
-  const counted = own.filter((row) => sets.has(row));
-  return group(
-    {
-      ...{ title, storedAs: `Potzblitz.open.${name}`, open },
-      changed: counted.length
-        ? {
-            ...{ rows, t },
-            count: () => {
-              const was = asChosen();
-              return counted.filter((row) => {
-                const value = sets.get(row);
-                const there = !row.hidden && !row.classList.contains("blocked");
-                return there && value?.(state.now) !== value?.(was);
-              }).length;
-            },
-          }
-        : undefined,
-    },
-    ...own,
+/** Has a closed group count a row that sets something else than the chosen design. */
+const setting = (row: HTMLElement, value: (d: Design) => unknown): HTMLElement =>
+  rows.counted(
+    row,
+    () => value(state.now),
+    () => value(asChosen()),
   );
-};
+/** A group of settings; `name` is what its being open is kept under. */
+const section = (title: string, name: string, open: boolean, ...own: HTMLElement[]) =>
+  group({ title, storedAs: `Potzblitz.open.${name}`, open, changed: { rows, t } }, ...own);
 
 /** The first choice for what need not have a filament of its own. */
 const likePot = {
@@ -549,20 +529,17 @@ const filamentRow = (
   o: RowOptions & { asPot?: boolean } = {},
 ): HTMLElement => {
   const { asPot, ...options } = o;
-  const choice = filamentChoice({
-    id: `wears-${part}`,
-    label,
-    t,
-    all: () => state.now.filaments,
-    none: asPot ? likePot : undefined,
-    get: () => state.now.wears[part],
-    put: (i) => {
-      state.change({ wears: { ...state.now.wears, [part]: i } });
-    },
-    narrow: false,
-  });
   return setting(
-    rows.row(label, rows.follows(choice.element, choice.sync), options),
+    rows.filament(label, {
+      ...options,
+      id: `wears-${part}`,
+      all: () => state.now.filaments,
+      none: asPot ? likePot : undefined,
+      get: () => state.now.wears[part],
+      put: (i) => {
+        state.change({ wears: { ...state.now.wears, [part]: i } });
+      },
+    }),
     (d) => d.wears[part],
   );
 };
@@ -927,7 +904,7 @@ const shape = section(
   t("Shape"),
   "shape",
   false,
-  setting(drawn("outline", rows.follows(outline.element, outline.show)), (d) => d.outline.join()),
+  setting(drawn("outline", rows.follows(outline.element, outline.show)), (d) => d.outline),
   drawn("smooth", onOff("smooth", t("Curved outline"))),
   setting(tiles.row("section", t("From above"), names.SECTION), (d) => d.section),
   number("sides", t("Corners"), {
@@ -1105,7 +1082,7 @@ settings.append(
         drawing.element.hidden = !drawnOn(state.now);
         drawing.show();
       }),
-      (d) => JSON.stringify(d.drawing),
+      (d) => d.drawing,
     ),
     number("drawUp", t("Position in height"), {
       times: 100,
@@ -1396,7 +1373,7 @@ function describe(shaped: Shaped): void {
       layout.plates,
       t,
     ),
-    takenText(takes, price, t),
+    takenText(takes, price.get(), t),
     changesFact(filamentChanges(onBed, LAYER), {
       several: bed.several,
       t,
@@ -1478,26 +1455,16 @@ const look = () => {
   );
   looks.sync();
 };
-const views = h(
-  "div",
-  { class: "segments words", role: "radiogroup", "aria-label": t("View") },
-  ...radios(
-    "view-of",
-    VIEWS.map((value) => ({
-      value,
-      label: names.VIEW[value],
-      inside: h("span", {}, names.VIEW[value]),
-    })),
-    (chosen: View) => {
-      view = chosen;
-      keep("Potzblitz.view", view);
-      look();
-    },
-  ).map(({ element, input, value }) => {
-    input.checked = value === view;
-    return element;
-  }),
+const views = segments(
+  { id: "view-of", label: t("View") },
+  VIEWS.map((value) => ({ value, label: names.VIEW[value] })),
+  (chosen: View) => {
+    view = chosen;
+    keep("Potzblitz.view", view);
+    look();
+  },
 );
+views.show(view);
 const looks = lookButtons(dress, {
   canvas: box("view"),
   keys: "digits",
@@ -1522,13 +1489,9 @@ const looks = lookButtons(dress, {
 });
 /** How large the squares are that the pot stands on, in mm. */
 const SQUARE = 10;
-const scale = h("p", { class: "scale" });
-const sayScale = () => {
-  scale.textContent = t("1 square = {0}", long(SQUARE));
-};
-sayScale();
-onUnit(sayScale);
-box("model").append(h("div", { id: "views" }, views), looks.element, scale);
+const scale = page.scaleLine(t, () => SQUARE, long);
+onUnit(scale.sync);
+box("model").append(h("div", { id: "views" }, views.element), looks.element, scale.element);
 
 const still = page.steady(settings);
 function show(): void {

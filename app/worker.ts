@@ -15,9 +15,9 @@ import { worn } from "../engine/filaments.ts";
 import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
 import { coloured } from "./wear.ts";
-import { loadKernel } from "../kit/print/kernel.ts";
+import { loadKernel, wasmOf } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
-import { messageOf } from "../kit/work/message.ts";
+import { serve } from "../kit/work/serve.ts";
 import type { ZipEntry } from "../kit/print/zip.ts";
 import { forView, type Seen } from "./arranged.ts";
 
@@ -42,7 +42,9 @@ export interface Answers {
   looks: Painted[];
 }
 
-const kernel = async () => loadKernel(new Uint8Array(await (await fetch(wasmUrl)).arrayBuffer()));
+const wasm = wasmOf(wasmUrl);
+/** A fresh one each time, as what it is asked to build is never given back. */
+const kernel = async () => loadKernel(await wasm);
 /** The size of the triangles: as fine as a nozzle needs, but no more than a slicer can take. */
 const fine = (d: Design) => Math.max(0.6, Math.max(d.diameter, d.height) / 260);
 const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
@@ -134,13 +136,4 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
   }
 }
 
-addEventListener("message", (e: MessageEvent<Request>) => {
-  answer(e.data).then(
-    (ok) => {
-      postMessage({ ok });
-    },
-    (error: unknown) => {
-      postMessage({ error: messageOf(error) });
-    },
-  );
-});
+serve<Request, Answers>(answer);

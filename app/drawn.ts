@@ -11,7 +11,7 @@ import {
   type Stroke,
 } from "../engine/drawing.ts";
 import { rgbOf } from "../kit/print/colour.ts";
-import { radios, slider } from "../kit/ui/controls.ts";
+import { segments, slider } from "../kit/ui/controls.ts";
 import { button, follow, h } from "../kit/ui/dom.ts";
 import { filamentChoice } from "../kit/ui/filaments.ts";
 import { t } from "./lang.ts";
@@ -49,13 +49,9 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
   const tile = document.createElement("canvas");
   tile.width = tile.height = FINE;
 
-  const tools = radios(
-    "drawing-tool",
-    TOOLS.map((value) => ({
-      value,
-      label: names.TOOL[value],
-      inside: h("span", {}, names.TOOL[value]),
-    })),
+  const tools = segments(
+    { id: "drawing-tool", label: t("Tool") },
+    TOOLS.map((value) => ({ value, label: names.TOOL[value] })),
     (value) => {
       tool = value;
       show();
@@ -182,11 +178,7 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
   const element = h(
     "div",
     { class: "sketch" },
-    h(
-      "div",
-      { class: "segments words", role: "radiogroup", "aria-label": t("Tool") },
-      ...tools.map((a) => a.element),
-    ),
+    tools.element,
     h("label", { class: "brush" }, h("span", {}, t("Width of the brush")), width.element),
     inks.element,
     canvas,
@@ -195,7 +187,7 @@ export function drawingEditor(o: { get: () => Design; put: (part: Partial<Design
   );
   function show() {
     const d = o.get();
-    for (const a of tools) a.input.checked = a.value === tool;
+    tools.show(tool);
     width.show(size);
     if (ink >= d.filaments.length) ink = 0;
     inks.sync();

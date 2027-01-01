@@ -303,7 +303,10 @@ test("a design has a name, and its file too", async ({ page }) => {
 test("every text of the page goes through the translation", async ({ page }) => {
   await inLanguage(page, "Potzblitz", "test");
   await open(page);
-  expect(await untranslated(page)).toEqual([]);
+  // Names of files, printers and designs are the same everywhere.
+  expect(
+    await untranslated(page, { same: [/^Potzblitz /], except: "#printer optgroup, .cards" }),
+  ).toEqual([]);
 });
 
 test("a design is chosen from its picture, and keeps the watering", async ({ page }) => {

@@ -9,6 +9,7 @@ import {
   type Wears,
 } from "../engine/filaments.ts";
 import { ZONES } from "../engine/zones.ts";
+import { same } from "../kit/work/saved.ts";
 
 const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Design, K> =>
   Object.fromEntries(keys.map((k) => [k, d[k]])) as Pick<Design, K>;
@@ -42,7 +43,6 @@ const PLACES = [
   "stripeAround",
 ] as readonly (keyof Design)[];
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const zonesOf = ({ wears }: Design) => [wears.pot, ...ZONES.map((zone) => wears[zone])];
 /** Whether the places are as a design has them. */
 const asIn = (d: Design, one: Design) =>
