@@ -67,5 +67,5 @@ test("a design keeps such a filament, and refuses what is none", () => {
   const [odd] = toDesign({
     filaments: [{ colour: "#112233", cycle: ["red", 3], metres: -5 }],
   }).filaments;
-  assert.deepEqual([odd?.cycle, odd?.metres], [[], 0.1]);
+  assert.deepEqual([odd?.cycle, odd?.metres], [[], 0.05]);
 });

@@ -75,7 +75,7 @@ Of a low pot it shows only a part of the way around, to be high enough for a fin
 where something is dragged to its end. A new picture or text is looked at from the front once.
 It begins raised, in the filament that differs most from what it lies on, and so does a pattern that is drawn. Where the
 user has said that the printer does not change filaments, or there is only one, it has the filament of the pot. One press
-puts the whole pot into one filament (`inOne` in `engine/zones.ts`); what was flush is then engraved or stands out.
+puts the whole pot into one filament (`plainly` in `engine/uses.ts`); what was flush is then engraved or stands out.
 
 ## Watering
 
@@ -228,7 +228,9 @@ not chosen any of their own; otherwise only those that are missing are added. A 
 
 Who begins gets a light pot on a dark page and a dark one on a light page, with the other as the second filament
 (`usualOn`). As long as nobody has touched them, they go with the page, at the next visit, too, and that is no step
-to undo. A reset and deleting the last filament bring them back. An opened file keeps its own; what a file means that names
+to undo; whether somebody has is kept beside the work. A reset and deleting the last filament bring them back. What was in
+a filament that is deleted is as the pot: a flush text is engraved, a flush pattern stands out, stripes are left out
+(`engine/uses.ts` says where a design names filaments, the rules are in the kit). An opened file keeps its own; what a file means that names
 none is `FILAMENTS`, and stays.
 
 A filament is matt, slightly glossy, silk or translucent. That is only for the view, not for the files; matt is the usual.

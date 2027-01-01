@@ -1,12 +1,17 @@
 // A pot of several filaments: what is cut out of it leaves no gap and lies in nothing else.
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { designFile } from "../app/design-file.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
-import { worn } from "../engine/filaments.ts";
+import { plain, usualOn, worn } from "../engine/filaments.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
-import { inOne, mixed, MIXES, ZONES, zoned, type Mix } from "../engine/zones.ts";
+import { plainly, wearing } from "../engine/uses.ts";
+import { mixed, MIXES, ZONES, zoned, type Mix } from "../engine/zones.ts";
+import { filamentFaults } from "../kit/testing/filaments.ts";
+import { removed } from "../kit/work/filaments.ts";
 
 const three = [
   { name: "", colour: "#aa2020" },
@@ -91,15 +96,63 @@ test("every mix gives a pot of several filaments, and leaves nothing of the mix 
 test("every design can be put into one filament, whatever was on it", async () => {
   const mark = { what: "Fern", look: "inlay" };
   for (const { name, design } of CATALOGUE) {
-    const d = inOne(toDesign({ ...design, text: mark }));
+    const d = plainly(toDesign({ ...design, text: mark }));
     assert.ok(!ZONES.some((zone) => zoned(d, zone)), name);
     assert.equal(d.text.look, "engraved", name);
-    const { stripes, ...wears } = d.wears;
-    assert.ok(new Set(Object.values(wears).filter((n) => n >= 0)).size === 1, name);
-    assert.notEqual(stripes, d.wears.pot, name);
+    assert.equal(new Set(Object.values(d.wears).filter((n) => n >= 0)).size, 1, name);
   }
   const flush = toDesign({ texture: "spots", filaments: three, wears, inlaid: true, text: mark });
   const k = await freshKernel();
   assert.ok(build(k, flush, 3).parts.length > 2);
-  assert.equal(build(k, inOne(flush), 3).parts.length, 1);
+  assert.equal(build(k, plainly(flush), 3).parts.length, 1);
+});
+
+test("what a change of the filaments does to a design leaves nothing unseen", () => {
+  const saved = readdirSync("tests/saved")
+    .filter((name) => /\d\.json$/.test(name))
+    .map(
+      (name) => designFile("").read(JSON.parse(readFileSync(`tests/saved/${name}`, "utf8"))).design,
+    );
+  const four = [...three, plain("#3355aa")];
+  const mark = { what: "Fern", look: "inlay" };
+  const at = [100, 500, 700, 500];
+  const drawing = [0, 1, 2].map((ink) => ({ tool: "brush", size: 90, ink, at }));
+  const all = [0, 1, 2, 3].flatMap((n) =>
+    [
+      { texture: "spots", stripes: "rings" },
+      { texture: "drawn", drawing },
+      { texture: "drawn", drawing: drawing.slice(1, 2) },
+      { texture: "terrazzo", stripes: "checks", stripesInTurn: true },
+    ].map((part) =>
+      toDesign({
+        ...{ filaments: four, inlaid: true, text: mark, picture: { ...mark, convert: "colours" } },
+        ...{ ...part, wears: { ...wears, pot: n, pattern: (n + 1) % 4, text: 3, stripes: 3 } },
+      }),
+    ),
+  );
+  const faults = filamentFaults(
+    wearing,
+    [...saved, ...CATALOGUE.map((s) => s.design), ...all],
+    [...usualOn(true)],
+  );
+  assert.deepEqual(faults, []);
+});
+
+test("a filament that goes leaves its stripes out, engraves its text and keeps the others", () => {
+  const four = [...three, plain("#3355aa")];
+  const at = [100, 500, 700, 500];
+  const drawing = [0, 1, 2].map((ink) => ({ tool: "brush", size: 90, ink, at }));
+  const d = toDesign({
+    ...{ filaments: four, texture: "drawn", drawing, stripes: "rings" },
+    ...{ text: { what: "Fern", look: "inlay" } },
+    wears: { ...wears, pot: 0, pattern: 1, rim: 2, foot: 3, text: 3, stripes: 3 },
+  });
+  const last = removed(wearing, d, 3);
+  assert.deepEqual([last.text.look, last.stripes, last.wears.foot], ["engraved", "none", -1]);
+  // The stroke that had it is as the pot, counted on from the filament of the pattern.
+  assert.deepEqual([last.wears.pattern, last.drawing.map((s) => s.ink)], [1, [0, 1, 2]]);
+  const second = removed(wearing, d, 1);
+  assert.deepEqual([second.text.look, second.stripes, second.wears.stripes], ["inlay", "rings", 2]);
+  assert.deepEqual([second.wears.pattern, second.drawing.map((s) => s.ink)], [0, [0, 1, 2]]);
+  assert.equal(removed(wearing, { ...d, inlaid: true }, 3).inlaid, false);
 });

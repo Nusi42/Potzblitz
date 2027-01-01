@@ -2,12 +2,12 @@
 // of the catalogue takes along.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dressed } from "../app/wear.ts";
+import { brought, dressed } from "../app/wear.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
 import { inkAt, MOST_PLACES, REPEATS, toDrawing } from "../engine/drawing.ts";
-import { FILAMENTS, plain, usualOn } from "../engine/filaments.ts";
+import { FILAMENTS, plain, sameFilaments, usualOn } from "../engine/filaments.ts";
 import { aside, surface } from "../engine/surface.ts";
 import { freshKernel, solidOf } from "../engine/testing.ts";
 
@@ -16,6 +16,12 @@ const drawn = (own: Record<string, unknown>) =>
   toDesign({ texture: "drawn", drawing: [line], count: 6, rows: 3, ...own });
 const styled = (name: string): Design =>
   CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);
+
+/** On a page whose user has chosen no filaments, unless they are of no design. */
+const asOnPage = (now: Design, was: Design, next: Design, usual = next.filaments) => {
+  const free = sameFilaments(now.filaments, FILAMENTS) || brought(now.filaments);
+  return dressed(now, was, next, usual, free || sameFilaments(now.filaments, usual));
+};
 
 test("every way to repeat a drawing meets itself again behind the pot", () => {
   for (const repeat of REPEATS)
@@ -109,34 +115,34 @@ test("a pot that leans keeps its foot and its volume, and one with an insert sta
 
 test("a design brings its colours, unless the user has filaments of their own", () => {
   const [plainOne, blue] = [styled("Terracotta"), styled("Porcelain")];
-  const one = dressed(plainOne, plainOne, blue);
+  const one = asOnPage(plainOne, plainOne, blue);
   assert.deepEqual(one.filaments, blue.filaments);
   assert.equal(one.wears.pattern, 1);
   // Back to one that has none.
-  const back = dressed(one, blue, styled("Moon Jar"));
+  const back = asOnPage(one, blue, styled("Moon Jar"));
   assert.deepEqual(back.filaments, FILAMENTS);
   assert.equal(back.wears.pattern, -1);
   // On a page they are those that stand out from it, which nobody has chosen either.
   for (const dark of [true, false]) {
-    const there = dressed(one, blue, styled("Moon Jar"), usualOn(dark));
+    const there = asOnPage(one, blue, styled("Moon Jar"), usualOn(dark));
     assert.deepEqual(there.filaments, usualOn(dark));
-    assert.deepEqual(dressed(there, plainOne, blue, usualOn(dark)).filaments, blue.filaments);
+    assert.deepEqual(asOnPage(there, plainOne, blue, usualOn(dark)).filaments, blue.filaments);
   }
   // The user's own stay, and what they lack is added.
   const own = { ...plainOne, filaments: [plain("#123456")], wears: { ...DEFAULTS.wears, text: 0 } };
-  const worn = dressed(own, plainOne, blue);
+  const worn = asOnPage(own, plainOne, blue);
   assert.deepEqual(
     worn.filaments.map((f) => f.colour),
     ["#123456", blue.filaments[1]?.colour],
   );
   // So do places the user chose, on a design that has none itself.
   const dipped = { ...plainOne, footZone: 0.4, wears: { ...plainOne.wears, foot: 1 } };
-  assert.equal(dressed(dipped, plainOne, styled("Moon Jar")).wears.foot, 1);
+  assert.equal(asOnPage(dipped, plainOne, styled("Moon Jar")).wears.foot, 1);
   // What suits the printer stays, too.
   const fits = { ...plainOne, aroundPlay: 0.05 };
-  assert.equal(dressed(fits, plainOne, styled("Daisy Chain")).aroundPlay, 0.05);
+  assert.equal(asOnPage(fits, plainOne, styled("Daisy Chain")).aroundPlay, 0.05);
   // A drawing is never lost.
-  assert.deepEqual(dressed(drawn({}), plainOne, styled("Doric")).drawing, drawn({}).drawing);
+  assert.deepEqual(asOnPage(drawn({}), plainOne, styled("Doric")).drawing, drawn({}).drawing);
 });
 
 test("a second pattern begins where the first ends", () => {
@@ -184,11 +190,11 @@ test("a tray with the pattern lets the pot in, and is as high as it should be", 
 
 test("a design brings its tray, unless the user has chosen a watering", () => {
   const [plainOne, bowl] = [styled("Terracotta"), styled("Undertow")];
-  const one = dressed(plainOne, plainOne, bowl);
+  const one = asOnPage(plainOne, plainOne, bowl);
   assert.equal(one.water, "wrap");
   assert.equal(one.wears.saucer, 1);
-  const back = dressed(one, bowl, plainOne);
+  const back = asOnPage(one, bowl, plainOne);
   assert.equal(back.water, "saucer");
   assert.equal(back.wears.saucer, 0);
-  assert.equal(dressed({ ...plainOne, water: "cup" }, plainOne, bowl).water, "cup");
+  assert.equal(asOnPage({ ...plainOne, water: "cup" }, plainOne, bowl).water, "cup");
 });

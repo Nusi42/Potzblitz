@@ -1,18 +1,9 @@
 // The user's filaments, and which part is printed in which of them.
-import { FINISHES, usualFilaments, type Finish } from "../kit/print/colour.ts";
+import { FINISHES, SPOOL_LIMITS, usualFilaments } from "../kit/print/colour.ts";
+import { AS_OBJECT, type Filament } from "../kit/work/filaments.ts";
 import type { Part, PartName } from "./build.ts";
 
-export interface Filament {
-  /** Empty for one that goes by its number. */
-  name: string;
-  /** As `#rrggbb`; of one that changes along the spool, the first. */
-  colour: string;
-  /** The colours along the spool, over and over; empty for a plain one. */
-  cycle: readonly string[];
-  /** Metres from one colour of the cycle to the next. */
-  metres: number;
-  finish: Finish;
-}
+export type { Filament };
 export const plain = (colour: string): Filament => ({
   name: "",
   colour,
@@ -20,28 +11,20 @@ export const plain = (colour: string): Filament => ({
   metres: 5,
   finish: "matt",
 });
-/** More colours along a spool than this are not told apart. */
-const MOST_COLOURS = 12;
 /** For each part the place of its filament in the list. */
 export type Wears = Record<PartName, number>;
 
 /** Of a place on the pot that is not printed in a filament of its own. */
-export const AS_POT = -1;
+export const AS_POT = AS_OBJECT;
 export const MOST_FILAMENTS = 16;
 export const TERRACOTTA = "#c4694a";
 export const CREAM = "#f4efe6";
-export const SLATE = "#43484e";
 /** What a file has that names none, and a design of the catalogue that brings none. */
 export const FILAMENTS: readonly Filament[] = [plain(TERRACOTTA), plain(CREAM)];
 /** What one begins with: a pot that stands out from a dark or a light page, and its opposite. */
 export const usualOn = (dark: boolean): readonly Filament[] => usualFilaments(dark).map(plain);
 export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
-/** All that one can begin with. */
-export const USUAL = [FILAMENTS, usualOn(true), usualOn(false)] as const;
-/** Whether nobody has touched these, not even a name or a price. */
-export const isUsual = (all: readonly Filament[]): boolean =>
-  USUAL.some((one) => sameFilaments(one, all));
 export const WEARS: Readonly<Wears> = {
   ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
   ...{ insert: 0, stand: 0, cup: 0, dipstick: 0 },
@@ -53,6 +36,7 @@ export const WEARS: Readonly<Wears> = {
 /** Filaments from anywhere; the usual ones where there is none that can be. */
 export function toFilaments(from: unknown): Filament[] {
   const all = Array.isArray(from) ? (from as unknown[]) : [];
+  const [least, most] = SPOOL_LIMITS.metres;
   const out = all.slice(0, MOST_FILAMENTS).flatMap((one): Filament[] => {
     const { name, colour, cycle, metres, finish } = (one ?? {}) as Record<string, unknown>;
     const isColour = (v: unknown): v is string =>
@@ -62,10 +46,11 @@ export function toFilaments(from: unknown): Filament[] {
     const long = typeof metres === "number" && Number.isFinite(metres) ? metres : 5;
     return [
       {
-        name: typeof name === "string" ? name.trim().slice(0, 60) : "",
+        name: typeof name === "string" ? name.trim().slice(0, SPOOL_LIMITS.name) : "",
         colour: colour.toLowerCase(),
-        cycle: turns.length > 1 ? turns.slice(0, MOST_COLOURS).map((c) => c.toLowerCase()) : [],
-        metres: Math.min(100, Math.max(0.1, long)),
+        cycle:
+          turns.length > 1 ? turns.slice(0, SPOOL_LIMITS.colours).map((c) => c.toLowerCase()) : [],
+        metres: Math.min(most, Math.max(least, long)),
         finish: FINISHES.find((f) => f === finish) ?? "matt",
       },
     ];

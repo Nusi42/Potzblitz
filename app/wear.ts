@@ -1,7 +1,13 @@
 // What a design of the catalogue changes, and what stays as the user has it.
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, type Design } from "../engine/design.ts";
-import { AS_POT, isUsual, sameFilaments, type Filament, type Wears } from "../engine/filaments.ts";
+import {
+  AS_POT,
+  FILAMENTS,
+  sameFilaments,
+  type Filament,
+  type Wears,
+} from "../engine/filaments.ts";
 import { ZONES } from "../engine/zones.ts";
 
 const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Design, K> =>
@@ -46,21 +52,25 @@ const asIn = (d: Design, one: Design) =>
 export const coloured = (d: Design): boolean =>
   d.stripes !== "none" || ZONES.some((zone) => zone !== "stripes" && d.wears[zone] > AS_POT);
 
+/** Whether a design of the catalogue brings none, and so takes the usual ones. */
+const bringsNone = ({ filaments }: Design) => sameFilaments(filaments, FILAMENTS);
 /** Whether these are filaments that a design brought, not those the user has set. */
-const brought = (filaments: readonly Filament[]) =>
-  isUsual(filaments) || CATALOGUE.some(({ design }) => sameFilaments(filaments, design.filaments));
+export const brought = (filaments: readonly Filament[]): boolean =>
+  CATALOGUE.some(({ design }) => !bringsNone(design) && sameFilaments(filaments, design.filaments));
 
 /**
- * The next design, dressed as the pot of now; `was` is the one of the catalogue it came from, and
- * `usual` the filaments of a design that brings none.
+ * The next design, dressed as the pot of now; `was` is the one of the catalogue it came from,
+ * `usual` the filaments of a design that brings none, and `free` says that nobody chose those of
+ * now.
  */
 export function dressed(
   now: Design,
   was: Design,
   next: Design,
-  usual: readonly Filament[] = next.filaments,
+  usual: readonly Filament[],
+  free: boolean,
 ): Design {
-  const theirs = isUsual(next.filaments) ? usual : next.filaments;
+  const theirs = bringsNone(next) ? usual : next.filaments;
   const out: Design = { ...next, ...pick(now, KEPT) };
   // Little feet belong to a figure, and go with it.
   if (next.legs === "feet") out.legs = "feet";
@@ -72,7 +82,7 @@ export function dressed(
     Object.assign(out, brings(was) && asWas ? USUAL : watered);
   // A drawing is work: another design does not take it away.
   if (next.drawing.length === 0) out.drawing = now.drawing;
-  if (brought(now.filaments)) out.filaments = theirs;
+  if (free) out.filaments = theirs;
   else out.filaments = [...now.filaments, ...theirs.slice(now.filaments.length)];
   const mine = !coloured(next) && !asIn(now, was);
   if (mine) Object.assign(out, pick(now, PLACES), { filaments: now.filaments });

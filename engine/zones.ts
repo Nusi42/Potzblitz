@@ -1,14 +1,16 @@
 // A pot of several filaments: what stands out of its pattern, its rim, its foot, its inside
 // and stripes are cut out of it and become bodies of their own, in the place they had.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { addedColour } from "../kit/print/colour.ts";
+import { newIn } from "../kit/work/filaments.ts";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
-import { AS_POT, CREAM, plain, SLATE } from "./filaments.ts";
-import { isRaised, lookOf, type Mark } from "./marks.ts";
+import { plain } from "./filaments.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
 import { prism, stacked } from "./mesh.ts";
 import { inks } from "./textures.ts";
 import { fract, TURN } from "./turn.ts";
+import { plainPot, wearing } from "./uses.ts";
 
 export const STRIPES = ["none", "rings", "waves", "upright", "checks"] as const;
 /** The line between the rim or the foot and the rest. */
@@ -66,47 +68,15 @@ export const MIXES = {
 } satisfies Record<string, { zones: Zone[] } & Partial<Design>>;
 export type Mix = keyof typeof MIXES;
 
-/** The same without places on the pot in filaments of their own. A flush pattern stands out. */
-export function plainPot(d: Design): Design {
-  const places = { pattern: AS_POT, rim: AS_POT, foot: AS_POT, inside: AS_POT };
-  // Stripes that are chosen later are to be seen.
-  const stripes = (d.wears.pot + 1) % Math.max(2, d.filaments.length);
-  return {
-    ...d,
-    ...{ wears: { ...d.wears, ...places, stripes } },
-    ...{ stripes: "none", stripesInTurn: false, inlaid: false },
-  };
-}
-/** The same pot in one filament. What was flush is engraved or stands out, so it is still seen. */
-export function inOne(d: Design): Design {
-  const plain = plainPot(d);
-  const wears = Object.fromEntries(
-    Object.entries(plain.wears).map(([part, n]) => [
-      part,
-      ZONES.some((z) => z === part) ? n : d.wears.pot,
-    ]),
-  ) as unknown as Design["wears"];
-  const marked = (m: Mark): Mark => ({
-    ...m,
-    look: lookOf(isRaised(m.look), false),
-    convert: m.convert === "colours" ? "shape" : m.convert,
-  });
-  return {
-    ...plain,
-    wears,
-    ...{ picture: marked(d.picture), text: marked(d.text) },
-  };
-}
-
-/** What a mix changes of a design; the first filament that is not the pot's is added. */
+/** What a mix changes of a design; a filament that stands out is added where there is one only. */
 export function mixed(d: Design, mix: Mix): Partial<Design> {
   const { zones, ...own }: { zones: Zone[] } & Partial<Design> = MIXES[mix];
   const filaments =
     d.filaments.length > 1
       ? d.filaments
-      : [...d.filaments, plain(d.filaments[0]?.colour === CREAM ? SLATE : CREAM)];
-  const other = (d.wears.pot + 1) % filaments.length;
-  const wears = { ...d.wears, ...{ pattern: -1, rim: -1, foot: -1, inside: -1 }, stripes: other };
+      : [...d.filaments, plain(addedColour(d.filaments.map((f) => f.colour)))];
+  const other = newIn(wearing, { ...d, filaments }, { several: true });
+  const wears = { ...plainPot(d).wears, stripes: other };
   for (const zone of zones) wears[zone] = other;
   return { stripes: "none", stripesInTurn: false, ...own, filaments, wears };
 }

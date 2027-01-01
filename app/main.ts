@@ -23,16 +23,14 @@ import {
 } from "../engine/design.ts";
 import {
   AS_POT,
+  FILAMENTS,
   plain,
-  CREAM,
   MOST_FILAMENTS,
   sameFilaments,
   TERRACOTTA,
   usualOn,
   WEARS,
   worn,
-  type Filament,
-  type Wears,
 } from "../engine/filaments.ts";
 import { cordsBelow } from "../engine/holes.ts";
 import {
@@ -74,17 +72,17 @@ import { FONTS } from "../kit/print/text.ts";
 import { keptPicture } from "../kit/ui/pictures.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { changesFact, priceOf, sizeText, takenText } from "../kit/ui/filament.ts";
-import { afterRemoval, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
+import { filamentActions, filamentChoice, filamentList } from "../kit/ui/filaments.ts";
 import { Inset } from "../kit/ui/inset.ts";
 import { foldable } from "../kit/ui/fold.ts";
-import { standsOutFrom, usualColour } from "../kit/print/colour.ts";
 import { convertWords, markLook } from "../kit/ui/marks.ts";
 import { printerRows } from "../kit/ui/printer.ts";
-import { themed } from "../kit/work/themed.ts";
+import { followed, inOne, newIn, touched } from "../kit/work/filaments.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
 import { estimated, LAYER } from "../engine/takes.ts";
 import { filamentChanges } from "../kit/print/estimate.ts";
-import { inOne, mixed, plainPot, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
+import { plainPot, wearing } from "../engine/uses.ts";
+import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
 import { Desk, Superseded } from "../kit/work/desk.ts";
 import { browserStore } from "../kit/work/database.ts";
@@ -98,12 +96,12 @@ import { drawingEditor } from "./drawn.ts";
 import { Figures, type FigureKey } from "./figures.ts";
 import { gallery } from "./gallery.ts";
 import { changeLanguage, language, t } from "./lang.ts";
-import { exactly, long, onUnit, ownLengths, sizes, unit } from "./length.ts";
+import { exactly, long, onUnit, ownUnit, sizes, unit } from "./length.ts";
 import * as names from "./names.ts";
 import { Tiles } from "./tiles.ts";
 import { flatWall } from "./flat.ts";
 import { outlineEditor } from "./outline.ts";
-import { dressed } from "./wear.ts";
+import { brought, dressed } from "./wear.ts";
 import type { Answers, Request, Shaped } from "./worker.ts";
 import EngineWorker from "./worker.ts?worker&inline";
 import ownLicense from "../LICENSE?raw";
@@ -168,10 +166,23 @@ const state = await OpenWork.start<Design>({
   changed: (_, by) => {
     // What it says is about what was there before.
     if (by !== "amend") toast.clear();
-    if (by === "undo" || by === "redo") ofPage.follow();
+    if (by === "undo" || by === "redo") follow();
     show();
   },
+  touched: (before, after) => touched(wearing, before, after),
+  // Until 1.0 it was not kept whether somebody has touched them.
+  wasUntouched: ({ filaments, wears }) =>
+    wears.pot === 0 &&
+    [FILAMENTS, usualOn(true), usualOn(false)].some((one) => sameFilaments(one, filaments)),
 });
+/** Filaments that nobody has touched go with the page; all others stay, as those of a file do. */
+const follow = () => {
+  const next = followed(wearing, state.now, {
+    each: (design, to) => to({ of: design, untouched: state.untouched }),
+    usual: usualOn(isDark()),
+  });
+  if (next) state.amend(next);
+};
 let built: Shaped | undefined;
 /** What files are called. */
 const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
@@ -183,7 +194,6 @@ const save = () => {
 const openDesign = async (from: File) => {
   const { design, lost } = file.read(await openJson(from));
   await state.open(design);
-  ofPage.opened();
   if (lost.length > 0)
     toast(t("Not known to this version, so left out or changed: {0}", lost.join(", ")));
 };
@@ -206,14 +216,16 @@ let lastWorn = "";
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
-  const next = then(dressed(state.now, asChosen(), design, usualOn(isDark())));
+  const usual = usualOn(isDark());
+  const free = state.untouched || brought(state.now.filaments);
+  const next = then(dressed(state.now, asChosen(), design, usual, free));
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
   const own = asChosen();
   const untouched =
     now === lastWorn ||
-    now === JSON.stringify({ ...dressed(state.now, own, own, usualOn(isDark())), name: "" });
+    now === JSON.stringify({ ...dressed(state.now, own, own, usual, free), name: "" });
   act(async () => {
-    await state.open(next);
+    await state.open(next, "", free && sameFilaments(next.filaments, usual));
     lastWorn = JSON.stringify({ ...state.now, name: "" });
     if (!untouched) toast(t("Done. Undo brings your design back."));
   });
@@ -233,7 +245,7 @@ const designs = gallery({
     }
     // A picture and a text keep what the user gave them.
     const { picture, text } = next.wears;
-    const one = inOne(next);
+    const one = inOne(wearing, next);
     wear({ ...one, wears: { ...one.wears, picture, text } }, plainPot);
   }),
   thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
@@ -264,11 +276,11 @@ const tiles = new Tiles({
       return;
     }
     // What one draws is put on the pot, as a picture is.
-    const pattern = wears.pattern < 0 ? standingOut() : undefined;
-    lent = pattern === undefined ? undefined : { to: pattern, inlaid };
+    const pattern = wears.pattern < 0 ? standingOut() : AS_POT;
+    lent = pattern === AS_POT ? undefined : { to: pattern, inlaid };
     state.change({
       ...{ ...part, count: 8, rows: 3 },
-      ...(pattern === undefined ? {} : { inlaid: false, wears: { ...wears, pattern } }),
+      ...(pattern === AS_POT ? {} : { inlaid: false, wears: { ...wears, pattern } }),
     });
   },
   draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
@@ -311,7 +323,7 @@ const bed = new UserBed({
   },
 });
 const printing = printerRows({
-  ...{ t, bed, unit: ownLengths, ofDesign: () => undefined },
+  ...{ t, bed, unit: ownUnit, ofDesign: () => undefined },
   price: {
     get: () => price,
     put: (to) => {
@@ -329,24 +341,14 @@ onUnit(() => {
 });
 /** Whether all of the page is there. */
 let complete = false;
-/** Filaments that nobody has touched go with the page; all others stay, as those of a file do. */
-const ofPage = themed({
-  storedAs: "Potzblitz.filaments",
-  dark: isDark,
-  is: (dark) => state.now.wears.pot === 0 && sameFilaments(state.now.filaments, usualOn(dark)),
-  put: (dark) => {
-    state.amend({ filaments: usualOn(dark) });
-  },
-});
 const tools = headTools(box("tools"), dress, {
   work: state,
   reset: {
     run: () => {
       // The settings go back, the filaments and the material among them; the menu stays.
       const fresh = toDesign({ ...first, filaments: usualOn(isDark()) });
-      if (JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
-      act(() => state.open(fresh));
-      ofPage.begun();
+      if (state.untouched && JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
+      act(() => state.open(fresh, "", true));
       return true;
     },
   },
@@ -357,7 +359,7 @@ const tools = headTools(box("tools"), dress, {
     storedAs: THEME,
     shown: () => {
       // It also runs while the header is made, when the rest is not there to be changed.
-      if (complete) ofPage.follow();
+      if (complete) follow();
       viewer?.draw();
       designs.repaint();
       tiles.repaint();
@@ -572,54 +574,26 @@ const wornBy = (part: PartName, label: string) =>
       state.now.filaments.length > 1 &&
       built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
   });
-function changeFilament(i: number, to: Partial<Filament>): void {
-  const all = state.now.filaments.map((f, k) => (k === i ? { ...f, ...to } : f));
-  state.change({ filaments: all });
-}
+/** What the list of filaments does to the design. */
+const filamentsDo = filamentActions({
+  holder: wearing,
+  now: () => state.now,
+  put: (d, tag, untouched) => {
+    state.change(d, tag, untouched);
+  },
+  usual: () => usualOn(isDark()),
+  made: plain,
+});
 const filaments = filamentList({
   id: "filament",
   label: t("Filaments in the printer"),
   icons,
   t,
-  all: () => state.now.filaments,
-  change: changeFilament,
-  added: (colour) => {
-    state.change({ filaments: [...state.now.filaments, plain(colour)] });
-  },
-  usual: () => {
-    const { wears } = state.now;
-    state.change(
-      inOne({ ...state.now, filaments: [...usualOn(isDark())], wears: { ...wears, pot: 0 } }),
-      "",
-    );
-    ofPage.begun();
-  },
+  ...filamentsDo,
   say: toast,
-  remove: (i) => {
-    const wears = Object.fromEntries(
-      Object.entries(state.now.wears).map(([part, n]) => [
-        part,
-        afterRemoval(n, i, Math.min(0, WEARS[part as PartName])),
-      ]),
-    ) as Wears;
-    // Two that go at once come back one by one.
-    state.change({ filaments: state.now.filaments.filter((_, k) => k !== i), wears }, "");
-  },
   most: MOST_FILAMENTS,
   more: undefined,
   form: () => "",
-  finishes: {
-    of: (i) => state.now.filaments[i]?.finish ?? "matt",
-    put: (i, finish) => {
-      changeFilament(i, { finish });
-    },
-  },
-  turns: {
-    of: (i) => state.now.filaments[i] ?? plain(CREAM),
-    put: (i, to) => {
-      changeFilament(i, to);
-    },
-  },
 });
 
 /** Which filament a place on the pot has, if one of its own. */
@@ -654,31 +628,21 @@ const noMix = (mix: Mix): string => {
   return mix === "flush" && faceted(state.now) ? t("Flat faces are the wall itself.") : "";
 };
 
-/**
- * The filament for something new on the pot, the one that differs most from what it lies on; none
- * where the printer does not change them, or there is no other.
- */
-function standingOut(): number | undefined {
-  const { solid, filaments, wears } = state.now;
-  if (solid || filaments.length < 2 || !bed.several) return undefined;
-  const below = [wears.pot, ...(zoned(state.now, "pattern") ? [wears.pattern] : [])];
-  const under = below.flatMap((i) => {
-    const f = filaments[i];
-    return f ? [usualColour(f)] : [];
+/** The filament for something new on the pot, so that it is seen on the wall and its pattern. */
+const standingOut = (): number =>
+  newIn(wearing, state.now, {
+    several: bed.several && !state.now.solid,
+    on: zoned(state.now, "pattern") ? [state.now.wears.pattern] : [],
   });
-  const others = filaments.filter((_, i) => i !== wears.pot);
-  const at = standsOutFrom(others, under);
-  return at < wears.pot ? at : at + 1;
-}
 /** Puts a picture or a text on the pot. A new one is looked at once from the front, where it is. */
 function putOn(which: "picture" | "text", what: string): void {
   const { wears, [which]: was } = state.now;
   const isNew = was.what.trim() === "" && what.trim() !== "";
-  const own = isNew && isRaised(was.look) ? standingOut() : undefined;
-  const look = isNew && isRaised(was.look) ? lookOf(true, own !== undefined) : was.look;
+  const own = isNew && isRaised(was.look) ? standingOut() : AS_POT;
+  const look = isNew && isRaised(was.look) ? lookOf(true, own !== AS_POT) : was.look;
   state.change({
     [which]: { ...was, what, look },
-    ...(own === undefined ? {} : { wears: { ...wears, [which]: own } }),
+    ...(own === AS_POT ? {} : { wears: { ...wears, [which]: own } }),
   });
   if (isNew && was.around === 0) viewer?.look("front");
 }
@@ -1045,10 +1009,10 @@ const onPot = section(
       () => names.options(names.STRIPES),
       () => state.now.stripes,
       (stripes) => {
-        const { wears, filaments } = state.now;
+        const { wears } = state.now;
         // In the filament of the pot they would not be seen.
         const other = wears.stripes === wears.pot || wears.stripes < 0;
-        const own = other ? (wears.pot + 1) % filaments.length : wears.stripes;
+        const own = other ? newIn(wearing, state.now, { several: true }) : wears.stripes;
         const begin = state.now.stripes === "none";
         state.change({ stripes, ...(begin ? { wears: { ...wears, stripes: own } } : {}) });
       },
@@ -1435,7 +1399,7 @@ function describe(shaped: Shaped): void {
       several: bed.several,
       t,
       toOne: () => {
-        state.change(inOne(state.now), "");
+        filamentsDo.toOne();
         toast(t("Done. Undo brings your design back."));
       },
     }),
@@ -1617,7 +1581,7 @@ function show(): void {
   });
 }
 complete = true;
-ofPage.follow();
+follow();
 show();
 designs.reveal();
 act(() => designs.load());

@@ -91,7 +91,15 @@ footer {
   #facts {
     order: -1;
     flex-basis: 100%;
+    /* One after the other, as the view needs the room. */
+    display: block;
     font-size: 12px;
+  }
+  #facts span + span::before {
+    content: " · ";
+  }
+  #facts .lead {
+    padding-block: 0;
   }
   .export {
     flex: 1;
@@ -101,6 +109,13 @@ footer {
   #name {
     flex: 1;
     width: 0;
+  }
+}
+/* Large enough for a finger, though in a line of text. */
+@media (pointer: coarse) {
+  #notes .lead,
+  #facts .lead {
+    min-height: 28px;
   }
 }
 /* A phone: the stage on top, the settings below it. */

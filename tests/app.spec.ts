@@ -1324,6 +1324,137 @@ test("untouched filaments go with the page at the next visit, those of a file ne
   await expect(first).toHaveValue("#43484e");
 });
 
+test("filaments that somebody chose stay, also where a page would begin with them", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page);
+  const list = page.getByRole("group", { name: "Filaments in the printer" });
+  const colours = page.locator(".filament-list input[type=color]");
+  await list
+    .getByRole("button", { name: /^Delete/ })
+    .first()
+    .click();
+  await list.getByRole("button", { name: "Add a filament" }).click();
+  await page.keyboard.press("Escape");
+  await colours.nth(1).fill("#43484e");
+  await expect(colours.first()).toHaveValue("#f4efe6");
+  await ready(page);
+  await page.reload();
+  await ready(page);
+  await expect(colours.nth(1)).toHaveValue("#43484e");
+  await expect(colours.first()).toHaveValue("#f4efe6");
+});
+
+test("undo leaves the filaments of a file, and has untouched ones follow again", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page);
+  const first = page.locator(".filament-list input[type=color]").first();
+  const undo = page.getByRole("button", { name: "Undo" });
+  const filaments = ["#f4efe6", "#43484e"].map((colour) => ({ colour }));
+  await drop(page, saved({ diameter: 70, filaments }));
+  await expect(first).toHaveValue("#f4efe6");
+  await page.getByRole("button", { name: "Reset to standard settings" }).click();
+  await expect(first).toHaveValue("#43484e");
+  await undo.click();
+  await expect(diameter(page)).toHaveValue("70");
+  await expect(first).toHaveValue("#f4efe6");
+  await undo.click();
+  await expect(facts(page)).toHaveText(FIRST);
+  await expect(first).toHaveValue("#43484e");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(first).toHaveValue("#f4efe6");
+});
+
+test("work that version 1.0 kept goes with the page, if nobody had chosen its filaments", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open(page);
+  const first = page.locator(".filament-list input[type=color]").first();
+  await diameter(page).fill("90");
+  await diameter(page).press("Enter");
+  await ready(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const ask = indexedDB.open("Potzblitz", 1);
+        ask.onsuccess = () => {
+          const t = ask.result.transaction("work", "readwrite");
+          const all = t.objectStore("work").getAllKeys();
+          // Only the design itself was kept then.
+          all.onsuccess = () => {
+            for (const key of all.result) if (key !== "design") t.objectStore("work").delete(key);
+          };
+          t.oncomplete = () => {
+            ask.result.close();
+            done();
+          };
+        };
+      }),
+  );
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("about:blank");
+  await visit(page);
+  await expect(diameter(page)).toHaveValue("90");
+  await expect(first).toHaveValue("#f4efe6");
+});
+
+test("two filaments coloured at once come back one by one", async ({ page }) => {
+  await open(page);
+  const colours = page.locator(".filament-list input[type=color]");
+  await colours.evaluateAll((all) => {
+    for (const [i, e] of (all as HTMLInputElement[]).entries()) {
+      e.value = ["#aa0000", "#00aa00"][i] ?? "";
+      e.dispatchEvent(new Event("input", { bubbles: true }));
+      e.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  await expect(colours.nth(1)).toHaveValue("#00aa00");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(colours.nth(1)).not.toHaveValue("#00aa00");
+  await expect(colours.first()).toHaveValue("#aa0000");
+});
+
+test("a deleted filament takes its stripes with it and engraves its flush text", async ({
+  page,
+}) => {
+  await open(page);
+  const filaments = ["#43484e", "#f4efe6", "#aa0000"].map((colour) => ({ colour }));
+  const text = { what: "Fern", look: "inlay" };
+  const wears = { text: 2, stripes: 2 };
+  await drop(page, saved({ ...{ diameter: 70, filaments, text, wears }, stripes: "rings" }));
+  await expect(facts(page)).toHaveText(/Filament changes/);
+  await page
+    .getByRole("button", { name: /^Delete/ })
+    .last()
+    .click();
+  await expect(page.locator(".filament-list > li")).toHaveCount(2);
+  await ready(page);
+  await expect(facts(page)).not.toHaveText(/Filament changes/);
+  await expect(page.getByRole("combobox", { name: "Stripes" })).toHaveValue("none");
+  await page.locator("summary", { hasText: /^Text/ }).click();
+  const group = page.locator("details", { has: page.locator("summary", { hasText: /^Text/ }) });
+  await expect(group.getByText("Flush", { exact: true })).toBeHidden();
+  await expect(group.getByText("Engraved", { exact: true })).toBeVisible();
+});
+
+test("the page also starts where the browser keeps nothing", async ({ page }) => {
+  drawsAll(page);
+  await page.addInitScript(() => {
+    for (const name of ["localStorage", "indexedDB"])
+      Object.defineProperty(window, name, {
+        get: () => {
+          throw new DOMException("no storage", "SecurityError");
+        },
+      });
+  });
+  await visit(page);
+  await expect(facts(page)).toHaveText(/×/);
+});
+
 test("what one draws is in a filament of its own", async ({ page }) => {
   await open(page);
   await page.locator("summary", { hasText: /^Pattern$/ }).click();
