@@ -2,7 +2,7 @@
 // height. All that is chosen comes together here, so any outline goes with any section,
 // twist, rim and pattern, and the solid made of it is always closed.
 import { chance } from "./chance.ts";
-import { bordered, KNOTS, patterned, type Design } from "./design.ts";
+import { bordered, covered, KNOTS, patterned, type Design } from "./design.ts";
 import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
 import { fract, TURN } from "./turn.ts";
 
@@ -287,7 +287,7 @@ export const standsOut = (d: Design): number =>
 
 /** Why a pot cannot lean: what stands in it or hangs it needs a straight one. */
 export const straight = (d: Design): boolean =>
-  d.use !== "stand" || d.open !== "none" || !["none", "saucer"].includes(d.water);
+  d.use !== "stand" || d.open !== "none" || !["none", "saucer"].includes(d.water) || covered(d);
 
 /** How far the middle is aside at a height, across and to the back, in mm. */
 export function aside(d: Design, z: number): [x: number, y: number] {

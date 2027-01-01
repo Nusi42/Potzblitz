@@ -2,7 +2,7 @@
 import type { PartName } from "../engine/build.ts";
 import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
-import { alone, grouped, type Alone } from "../engine/group.ts";
+import { alone, grouped, watering as wateringAround, type Alone } from "../engine/group.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import {
   arched,
@@ -22,7 +22,9 @@ import {
   patterned,
   settled,
   toDesign,
+  wraps,
   wrapTray,
+  coverable,
   type Design,
   type NumberKey,
 } from "../engine/design.ts";
@@ -52,7 +54,7 @@ import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
 import { armOf, armsOf, LOWER } from "../engine/arms.ts";
 import { moatFits, moatHigh } from "../engine/moat.ts";
-import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
+import { GROOVED_WALL, grooves, trayWater, wrapFlare, wrapHigh } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
 import { CREATOR } from "../kit/ui/creator.ts";
@@ -415,6 +417,7 @@ const FEW = new Set<string>([
   "arches",
   "legCount",
   "armCount",
+  "wrapWaves",
   "bands",
   "openRows",
   "colours",
@@ -473,7 +476,17 @@ const list = <K extends Choice>(
   );
 /** A choice of few, each as a small picture; the name of the chosen one stands below. */
 const pictured = <
-  K extends "form" | "leaning" | "repeat" | "morph" | "use" | "legs" | "stripes" | "zoneEdge",
+  K extends
+    | "form"
+    | "leaning"
+    | "repeat"
+    | "morph"
+    | "use"
+    | "legs"
+    | "stripes"
+    | "zoneEdge"
+    | "wrapEdge"
+    | "floatOf",
 >(
   key: K,
   label: string,
@@ -500,7 +513,7 @@ const onOff = (
   key:
     | ("smooth" | "overflow" | "solid" | "stripesInTurn")
     | ("inlaid" | "patternBelow" | "leftwards")
-    | ("openWithin" | "trayPattern" | "hangStrong"),
+    | ("openWithin" | "trayPattern" | "cover" | "hangStrong"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -838,6 +851,30 @@ byId("view", HTMLCanvasElement).setAttribute(
     "3D view. Drag to turn, scroll to zoom, right-drag to move; arrow keys and plus and minus work too.",
   ),
 );
+const uneven = (d: Design) => wraps(d) && d.wrapEdge !== "straight";
+/** Joined pots have trays that are cut like them, with a height only. */
+const notJoined = {
+  blocked: () => (grouped(now()) ? t("Not with pots that join.") : undefined),
+};
+/** But the height is used for the trays of joined pots. */
+const coversAlone = { blocked: () => (wrapTray(now()) ? undefined : notJoined.blocked()) };
+const floatRow = (when: (d: Design) => boolean) =>
+  pictured("floatOf", t("Float"), names.FLOAT, {
+    help: [
+      t(
+        "The stem rises and sinks with the water: an outlined drop means empty, a filled one full.",
+      ),
+      t(
+        "To fill: put cork or closed-cell foam in from below, where it stays by itself. It swims even if water gets in, but is heavier. The lid is an extra that you can leave out.",
+      ),
+    ].join(" "),
+    ...only(when),
+    // The room for it.
+    used: () =>
+      state.now.floatOf !== "air" && built?.cork
+        ? built.cork.map((mm) => long(Math.floor(mm * 10) / 10)).join(" × ")
+        : undefined,
+  });
 const watering = section(
   t("Watering"),
   "water",
@@ -872,7 +909,50 @@ const watering = section(
     },
   }),
   onOff("overflow", t("Overflow hole"), only(hasReservoir)),
-  number("trayHigh", t("Height of the tray"), { times: 100, unit: "%", ...only(wrapTray) }),
+  floatRow(hasReservoir),
+  onOff("cover", t("Wrap-around tray"), {
+    help: t("For its looks, in a filament of its own. It catches what the overflow lets out."),
+    ...only(coverable),
+    ...notJoined,
+  }),
+  pictured("wrapEdge", t("Its edge"), names.WRAP_EDGE, { ...only(wraps), ...notJoined }),
+  number("trayHigh", t("Height of the tray"), {
+    ...{ times: 100, unit: "%" },
+    ...only((d) => wraps(d) && !uneven(d)),
+    ...coversAlone,
+  }),
+  number("wrapLow", t("Its lowest place"), {
+    ...{ times: 100, unit: "%", ...only(uneven), ...notJoined },
+    used: () => {
+      const { low } = wrapHigh(now());
+      return Math.abs(low - state.now.wrapLow * state.now.height) > 0.5
+        ? long(Math.round(low))
+        : undefined;
+    },
+  }),
+  number("trayHigh", t("Rises by"), { times: 100, unit: "%", ...only(uneven), ...coversAlone }),
+  number("wrapWaves", t("Number"), {
+    ...only((d) => wraps(d) && ["waves", "zigzag"].includes(d.wrapEdge)),
+    ...notJoined,
+  }),
+  number("wrapTurn", t("Position around"), {
+    unit: "°",
+    ...only(uneven),
+    ...notJoined,
+  }),
+  number("wrapFlare", t("Wider at the top"), {
+    ...{ length: unit, step: 0.5, ...only(wraps), ...notJoined },
+    used: () => {
+      const really = wrapFlare(now());
+      return really < state.now.wrapFlare ? long(Math.round(really)) : undefined;
+    },
+  }),
+  number("wrapThick", t("Wall thickness"), {
+    length: unit,
+    step: 0.1,
+    ...only(wraps),
+    ...notJoined,
+  }),
   number("moatHigh", t("Height of the cup"), {
     ...{ times: 100, unit: "%", ...only(moated) },
     used: () => {
@@ -1189,7 +1269,7 @@ settings.append(
         flush(state.now) &&
         standsOut(state.now) === 0 &&
         // It still shapes the tray, and how soft the border is.
-        !(wrapTray(state.now) && state.now.trayPattern) &&
+        !(wraps(state.now) && state.now.trayPattern) &&
         !bordered(state.now)
           ? t("The pattern lies flush in the wall.")
           : undefined,
@@ -1224,7 +1304,7 @@ settings.append(
       ...only(byChance),
     }),
     onOff("trayPattern", t("The tray has the pattern, too"), {
-      when: () => wrapTray(state.now) && patterned(state.now),
+      when: () => wraps(state.now) && patterned(state.now),
       blocked: () => (faceted(state.now) ? t("Flat faces are the wall itself.") : undefined),
     }),
   ),
@@ -1320,6 +1400,8 @@ settings.append(
     number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
     number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
     list("aroundWater", t("Watering of the others"), names.AROUND_WATER, only(grouped)),
+    // Where only they have a reservoir.
+    floatRow((d) => grouped(d) && wateringAround(d) === "cord" && !hasReservoir(d)),
     number("aroundPlay", t("Clearance of the joints"), {
       length: unit,
       step: 0.05,

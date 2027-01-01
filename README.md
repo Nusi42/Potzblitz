@@ -125,7 +125,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
   down, with an inner pot that rises above it
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
 - **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, float
-  and overflow
+  and overflow; a tray can wrap around the foot with an edge, height and filament of its own
 - **Place**: standing, on legs, in a piece of wood, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds

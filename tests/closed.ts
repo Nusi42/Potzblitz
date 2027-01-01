@@ -35,7 +35,7 @@ export function closed(share: number): void {
         { water: "none", use: "wall" },
         { water: "saucer", use: "hang" },
         { water: "cup", overflow: true },
-        { water: "cord" },
+        { water: "cord", floatOf: "box" },
         { water: "tray", bands: 3 },
         { water: "wrap", open: "diamonds", legs: "splayed" },
         { water: "tubes", tubes: 1 },
@@ -57,6 +57,10 @@ export function closed(share: number): void {
         },
         { open: "arches", water: share % 2 ? "none" : "cup", innerUp: 15, legs: "stump" },
         { open: "arches", arches: 3, water: share % 2 ? "saucer" : "tray" },
+        {
+          ...{ water: share % 2 ? "cup" : "cord", cover: true, wrapFlare: 5 },
+          ...{ wrapEdge: share % 3 ? "waves" : "zigzag", legs: share % 2 ? "stump" : "splayed" },
+        },
         { water: share % 2 ? "wrap" : "none", legs: "stump", legCount: 6, stumpUp: 0.8 },
       ];
       for (const over of [...all, ...last.filter((_, i) => i % 2 === turn)]) {

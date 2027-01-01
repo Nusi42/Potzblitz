@@ -673,6 +673,11 @@ test("a file of another program is refused, and starting again takes all back", 
 });
 
 test("a surprise keeps the watering, and is undone", async ({ page }) => {
+  // The same dice each time, as a few designs bring a watering of their own.
+  await page.addInitScript(() => {
+    let last = 7;
+    Math.random = () => (last = (last * 16807) % 2147483647) / 2147483647;
+  });
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Parts: 2/);
@@ -930,6 +935,42 @@ test("a picture that is new goes below the opening of a pot with a roof", async 
   await text.press("Enter");
   const up = page.locator('[data-key="text.up"] input[type=range]');
   await expect.poll(async () => Number(await up.inputValue())).toBeLessThan(30);
+});
+
+test("a tray wraps around a pot with a reservoir, and a design that has one keeps it", async ({
+  page,
+}) => {
+  await open(page);
+  const water = page.getByRole("combobox", { name: "Water", exact: true });
+  const row = (key: string) => page.locator(`[data-key="${key}"]:visible`);
+  await expect(row("wrapFlare")).toHaveCount(0);
+  await water.selectOption("Reservoir, soil as a wick");
+  await expect(facts(page)).toContainText("Parts: 6");
+  await page.getByRole("switch", { name: "Wrap-around tray" }).check();
+  await expect(facts(page)).toContainText("Parts: 7");
+  await choice(page, "Its edge", "Waves").click();
+  await expect(row("wrapWaves")).toBeVisible();
+  await choice(page, "Its edge", "Straight").click();
+  await expect(row("wrapWaves")).toHaveCount(0);
+  await expect(row("wrapLow")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Wrap-around tray" }).uncheck();
+  await page.locator('.card[data-name="Undertow"]').click();
+  await expect(water).toHaveValue("cup");
+  await expect(page.getByRole("switch", { name: "Wrap-around tray" })).toBeChecked();
+});
+
+test("the float can be one to fill, with a lid of its own", async ({ page }) => {
+  await open(page);
+  const fill = page.getByRole("radio", { name: "To fill with cork or foam", exact: true });
+  await expect(fill).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: "Water", exact: true })
+    .selectOption("Reservoir, soil as a wick");
+  await expect(facts(page)).toContainText("Parts: 6");
+  await fill.click();
+  await expect(facts(page)).toContainText("Parts: 7");
+  // So large is the room in it.
+  await expect(page.locator("output.used", { hasText: /mm × .*mm × .*mm/ })).toBeVisible();
 });
 
 test("arches are only for a pot that stands", async ({ page }) => {

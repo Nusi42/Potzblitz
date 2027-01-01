@@ -850,14 +850,18 @@ export const CATALOGUE: readonly Style[] = [
   style("faces", "Said Nothing", "cylinder", 125, 140, { texture: "unsaid", depth: 14 }),
   style("lopsided", "Hatched", "pot", 135, 125, {
     ...{ texture: "cracks", count: 13, rows: 8, depth: 1.8, water: "wrap", trayPattern: true },
+    // Like the lower half of a broken egg.
+    ...{ cover: true, wrapEdge: "zigzag", wrapWaves: 9, wrapLow: 0.3, trayHigh: 0.16 },
     ...{ colours: [CREAM, SAGE], wears: { saucer: 1 } },
   }),
   style("lopsided", "Sidecar", "ball", 145, 125, {
     ...{ texture: "diamonds", count: 30, rows: 16, depth: 4, water: "wrap", trayHigh: 0.55 },
+    ...{ cover: true, wrapThick: 3, wrapTurn: -85 },
     ...{ colours: [SAND, WALNUT], wears: { saucer: 1 } },
   }),
   style("lopsided", "Undertow", "tub", 150, 115, {
-    ...{ texture: "pleats", count: 44, depth: 3.5, twist: 60, water: "wrap", trayHigh: 0.45 },
+    ...{ texture: "pleats", count: 44, depth: 3.5, twist: 60, water: "wrap", trayHigh: 0.24 },
+    ...{ cover: true, wrapEdge: "waves", wrapWaves: 5, wrapLow: 0.22, wrapFlare: 5 },
     ...{ colours: [INK, SAGE], wears: { saucer: 1 } },
   }),
   // A cup at the foot, and openings like funnels that a skin closes in the upper part.

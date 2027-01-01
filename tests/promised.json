@@ -176,6 +176,16 @@
       "upright",
       "checks"
     ],
+    "wrapEdge": [
+      "slant",
+      "straight",
+      "waves",
+      "zigzag"
+    ],
+    "floatOf": [
+      "air",
+      "box"
+    ],
     "look": [
       "raised",
       "engraved",
@@ -315,8 +325,28 @@
       80
     ],
     "trayHigh": [
-      0.1,
+      0.05,
       0.8
+    ],
+    "wrapLow": [
+      0.05,
+      0.8
+    ],
+    "wrapWaves": [
+      2,
+      40
+    ],
+    "wrapTurn": [
+      -180,
+      180
+    ],
+    "wrapFlare": [
+      0,
+      40
+    ],
+    "wrapThick": [
+      1.2,
+      8
     ],
     "moatHigh": [
       0.08,

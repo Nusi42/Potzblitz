@@ -1,7 +1,7 @@
 // What a pot can have besides its watering: a tray that is its own foot, a tray that wraps
 // around it, legs, grooves for filament, and holes for glass tubes.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import type { Design } from "./design.ts";
+import { wraps, type Design } from "./design.ts";
 import type { Shell } from "./shell.ts";
 import { cordsAt, HOOK } from "./holes.ts";
 import { stacked } from "./mesh.ts";
@@ -186,7 +186,19 @@ function raised(
   );
 }
 
-const wrapLow = (d: Design): number => Math.max(12, 0.12 * d.height);
+/** How high a tray that wraps around is at its lowest place, and how much higher at its highest. */
+export function wrapHigh(d: Design): { low: number; rise: number } {
+  const rise = d.trayHigh * Math.min(d.height, 1.5 * d.diameter);
+  if (d.wrapEdge === "straight") return { low: Math.max(12, rise), rise: 0 };
+  // At most as high as the pot.
+  const most = Math.max(12, 0.95 * d.height - rise);
+  return { low: Math.min(most, Math.max(12, d.wrapLow * d.height)), rise };
+}
+/** How much further out its top is: it leans out by 45° at most, to print without supports. */
+export function wrapFlare(d: Design): number {
+  const { low, rise } = wrapHigh(d);
+  return Math.min(d.wrapFlare, 0.9 * (low + rise));
+}
 /** A tray that follows the pot from below and is higher on one side. Its floor's radius too. */
 export function wrapped(
   kernel: Kernel,
@@ -196,8 +208,9 @@ export function wrapped(
 ): { tray: Manifold; r: number } {
   const { Manifold } = kernel;
   const s = surface(d);
-  const thick = 2;
-  const [low, rise] = [wrapLow(d), d.trayHigh * Math.min(d.height, 1.5 * d.diameter)];
+  const thick = d.wrapThick;
+  const { low, rise } = wrapHigh(d);
+  const flare = wrapFlare(d);
   const steps = 40;
   // The pot comes from above, so nothing may be narrower than what is below.
   let widest = 0;
@@ -207,7 +220,7 @@ export function wrapped(
       const v = ((low + rise) * 1.1 * (j + n / 3)) / steps / d.height;
       for (let i = 0; i < 720; i++) widest = Math.max(widest, s.outer(i / 720, Math.min(1, v)));
     }
-    return widest + 0.6;
+    return widest + 0.6 + (flare * j) / steps;
   });
   const z = (j: number) => floor + ((low + rise) * 1.1 * j) / steps;
   const last = wide[steps] ?? 0;
@@ -238,9 +251,27 @@ export function wrapped(
       [0, z(steps) + 1],
     ]),
   );
+  if (d.wrapEdge === "straight") return { tray: whole.trimByPlane([0, 0, -1], -(floor + low)), r };
+  const turned = (d.wrapTurn * Math.PI) / 180;
+  if (d.wrapEdge !== "slant") {
+    const n = d.wrapWaves * Math.ceil(240 / d.wrapWaves / 2) * 2;
+    const far = 1.2 * (last + thick + d.depth);
+    const edge = Array.from({ length: n }, (_, i) => {
+      const a = i / n;
+      const x = a * d.wrapWaves;
+      const up =
+        d.wrapEdge === "waves" ? 0.5 - 0.5 * Math.cos(TURN * x) : 1 - Math.abs(2 * (x % 1) - 1);
+      const w = TURN * a + turned;
+      return [far * Math.sin(w), -far * Math.cos(w), floor + low + rise * up] as const;
+    });
+    // Once more further in, so the edge is level across the wall.
+    const inner = edge.map(([x, y, z]) => [x / 2, y / 2, z] as const);
+    const down = edge.map(([x, y]) => [x, y, -1] as const);
+    return { tray: whole.intersect(stacked(kernel, [down, edge, inner])), r };
+  }
   // Below a plane that rises to the back on the right.
   const slope = rise / 2 / (last + thick);
-  const [x, y] = [slope * Math.sin(0.6), slope * Math.cos(0.6)];
+  const [x, y] = [slope * Math.sin(0.6 - turned), slope * Math.cos(0.6 - turned)];
   const middle = floor + low + rise / 2;
   return { tray: whole.trimByPlane([x, y, -1], -middle / Math.hypot(x, y, 1)), r };
 }
@@ -399,7 +430,7 @@ export function roped(
   height: number,
 ): Manifold {
   // A rim that is cut at a slant is lowest at this height.
-  const rim = d.water === "wrap" ? floor + wrapLow(d) : height;
+  const rim = wraps(d) ? floor + wrapHigh(d).low : height;
   const r = Math.min(d.hangHole / 2, 3);
   const { max } = saucer.boundingBox();
   const one = kernel.Manifold.cylinder(2 * Math.max(max[0], max[1]), r, r, 24)

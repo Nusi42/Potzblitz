@@ -104,6 +104,7 @@ const SINGLE = ["facets", "gem", "drawn", ...FACES];
 /** What can be where the pattern is not. */
 export const RESTS = TEXTURES.filter((t) => !SINGLE.includes(t));
 export const WATERS = ["none", "saucer", "wrap", "tray", "cup", "cord", "tubes", "moat"] as const;
+export const FLOATS = ["air", "box"] as const;
 export const OPENS = [
   "none",
   "diamonds",
@@ -129,6 +130,17 @@ export const hasReservoir = (d: Of<"water" | "solid">): boolean =>
   (d.water === "cup" || d.water === "cord") && !d.solid;
 export const hiddenTray = (d: Of<"water" | "solid">): boolean => d.water === "tray" && !d.solid;
 export const wrapTray = (d: Of<"water" | "solid">): boolean => d.water === "wrap" && !d.solid;
+/** How a tray that wraps around a pot ends above. */
+export const WRAP_EDGES = ["slant", "straight", "waves", "zigzag"] as const;
+/** What needs no tray, so that one can wrap around it for its looks and for what is spilt. */
+const ALONE: readonly string[] = ["none", "cup", "cord", "tubes"];
+export const coverable = (d: Of<"water" | "solid" | "form">): boolean =>
+  ALONE.includes(d.water) && !d.solid && d.form !== "arms";
+/** Whether a tray wraps around the pot, for water or not. Between joined pots there is no room. */
+export const covered = (d: Of<"water" | "solid" | "form" | "cover">): boolean =>
+  d.cover && coverable(d);
+export const wraps = (d: Of<"water" | "solid" | "form" | "cover">): boolean =>
+  wrapTray(d) || covered(d);
 /** A cup around the foot that is one piece with the pot. */
 export const moated = (d: Of<"water" | "solid">): boolean => d.water === "moat" && !d.solid;
 export const onTubes = (d: Of<"water" | "solid">): boolean => d.water === "tubes" && !d.solid;
@@ -266,8 +278,20 @@ export interface Design {
   reservoir: number;
   /** A hole in the wall that lets out what is too much. */
   overflow: boolean;
+  /** What swims in the reservoir: a closed box of air, or one to fill with cork or foam. */
+  floatOf: (typeof FLOATS)[number];
   /** How high a tray that wraps around rises, as a part of the pot, and whether it has the pattern. */
   trayHigh: number;
+  /** Whether such a tray is there without the water needing it. */
+  cover: boolean;
+  /** How it ends above, its lowest place as a part of the pot, its waves, and turned by degrees. */
+  wrapEdge: (typeof WRAP_EDGES)[number];
+  wrapLow: number;
+  wrapWaves: number;
+  wrapTurn: number;
+  /** How much further out it is at its top than at its foot, and its wall, in mm. */
+  wrapFlare: number;
+  wrapThick: number;
   trayPattern: boolean;
   /** How high the cup around the foot is, as a part of the pot. */
   moatHigh: number;
@@ -389,7 +413,10 @@ export const DEFAULTS: Design = {
   water: "none",
   reservoir: 30,
   overflow: false,
+  floatOf: "air",
   trayHigh: 0.4,
+  ...{ cover: false, wrapEdge: "slant", wrapLow: 0.12, wrapWaves: 5, wrapTurn: 0 },
+  ...{ wrapFlare: 0, wrapThick: 2 },
   trayPattern: false,
   moatHigh: 0.2,
   tubes: 3,
@@ -455,7 +482,12 @@ export const LIMITS = {
   openRows: [1, 30],
   restCount: [1, 120],
   restRows: [1, 80],
-  trayHigh: [0.1, 0.8],
+  trayHigh: [0.05, 0.8],
+  wrapLow: [0.05, 0.8],
+  wrapWaves: [2, 40],
+  wrapTurn: [-180, 180],
+  wrapFlare: [0, 40],
+  wrapThick: [1.2, 8],
   moatHigh: [0.08, 0.5],
   openNarrow: [0, 0.9],
   openSkin: [0, 1],
@@ -507,7 +539,7 @@ export const LIMITS = {
 export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
   ...["sides", "rimCount", "count", "rows", "seed", "strands", "gap"],
-  ...["zoneWaves", "stripeCount", "stripeRows"],
+  ...["zoneWaves", "wrapWaves", "armCount", "stripeCount", "stripeRows"],
   ...[
     "restCount",
     "restRows",
@@ -559,11 +591,14 @@ export function toDesign(from: unknown): Design {
   out.stripesInTurn = yes(raw.stripesInTurn, DEFAULTS.stripesInTurn);
   out.patternBelow = yes(raw.patternBelow, DEFAULTS.patternBelow);
   out.openWithin = yes(raw.openWithin, DEFAULTS.openWithin);
+  out.cover = yes(raw.cover, DEFAULTS.cover);
+  out.wrapEdge = one(WRAP_EDGES, raw.wrapEdge, DEFAULTS.wrapEdge);
   out.trayPattern = yes(raw.trayPattern, DEFAULTS.trayPattern);
   out.rest = one(RESTS, raw.rest, DEFAULTS.rest);
   out.inlaid = yes(raw.inlaid, DEFAULTS.inlaid);
   out.leftwards = yes(raw.leftwards, DEFAULTS.leftwards);
   out.smooth = yes(raw.smooth, DEFAULTS.smooth);
+  out.floatOf = one(FLOATS, raw.floatOf, DEFAULTS.floatOf);
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);
   out.hangStrong = yes(raw.hangStrong, DEFAULTS.hangStrong);
   out.solid = yes(raw.solid, DEFAULTS.solid);

@@ -211,5 +211,11 @@ test("a design brings its tray, unless the user has chosen a watering", () => {
   const back = asOnPage(one, bowl, plainOne);
   assert.equal(back.water, "saucer");
   assert.equal(back.wears.saucer, 0);
-  assert.equal(asOnPage({ ...plainOne, water: "cup" }, plainOne, bowl).water, "cup");
+  // Then the tray is there for its looks, and goes with the design.
+  const cup = asOnPage({ ...plainOne, water: "cup" }, plainOne, bowl);
+  assert.deepEqual([cup.water, cup.cover, cup.wrapEdge], ["cup", true, "waves"]);
+  assert.deepEqual([asOnPage(cup, bowl, plainOne).cover, back.cover], [false, false]);
+  // One that was changed stays as it is.
+  const mine = asOnPage({ ...plainOne, cover: true, wrapEdge: "straight" }, plainOne, bowl);
+  assert.deepEqual([mine.cover, mine.wrapEdge], [true, "straight"]);
 });

@@ -64,6 +64,20 @@ export const icons = iconSet({
     fill: "M4 4h16v5h-1.5v3a1.5 1.5 0 0 1-3 0V9H14v6.5a1.5 1.5 0 0 1-3 0V9H9v2a1.5 1.5 0 0 1-3 0V9H4Z",
   },
   "zoneEdge-slant": { d: WALL, fill: "M4 4h16v3L4 16Z" },
+  // What swims, with its stem, in the water.
+  "floatOf-air": { d: "M12 2v8M4 10h16v8H4ZM2 15h2M20 15h2" },
+  "floatOf-box": { d: "M12 2v8M4 18v-8h16v8M3 21h18M2 15h2M20 15h2", fill: "M7 13h10v5H7Z" },
+  // A tray that wraps around the pot, and how it ends.
+  "wrapEdge-slant": { d: POT, fill: "M4.500 15L19 7.500L17.500 21H6.500Z" },
+  "wrapEdge-straight": { d: POT, fill: "M4.500 11h15L17.500 21h-11Z" },
+  "wrapEdge-waves": {
+    d: POT,
+    fill: "M4.500 13c1.300-4 2.500-4 3.800-1s2.400 3 3.700 0 2.400-3 3.700 0 2.500 3 3.800-1L17.500 21h-11Z",
+  },
+  "wrapEdge-zigzag": {
+    d: POT,
+    fill: "M4.500 9.500l2.500 4 2.500-4 2.500 4 2.500-4 2.500 4 2.500-4L17.500 21h-11Z",
+  },
   // The tiles on the wall.
   "repeat-all": {
     fill: dots(...THREE.flatMap((x) => THREE.map((y) => [x, y] as [number, number]))),

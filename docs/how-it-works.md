@@ -124,8 +124,10 @@ tests put all designs together with every watering and make sure that no two par
 
 The **float** (`engine/float.ts`) has walls of two lines and nothing inside, and is as high as it has to be to stay 2.5 mm
 above the water with its stem, calculated for the heaviest usual filament. With 30 mm of water it lies 7 to 10 mm deep and
-rises by 17 to 20 mm. The stem has two notches: the upper one is level with the tube when the float stands on the floor, the lower one when the reservoir is
-full. With less than about 15 mm of water it would hardly move, and is left out. It has not been test printed.
+rises by 17 to 20 mm. The stem has two plates, with the outline of a drop for empty and a filled one for full: the lower end of each is level with the
+top of the tube when the float stands on the floor and when the reservoir is full. With less than about 15 mm of water it would hardly move, and is left out. It has not been test printed. Or it is a box
+to **fill** (`floatOf`): printed on its roof and open below for cork or closed-cell foam, which stays in by itself as it pushes
+upwards. It swims even if it leaks, but is heavier. Its lid is a part of its own that may be left out.
 
 In a test print, ring and insert of a small pot went in and out easily. The pot and the trays held water, printed in PLA on one printer.
 
@@ -137,8 +139,10 @@ Other ways, in `engine/extras.ts`:
   onto the slanted seam, which holds it in the middle. Shut, 0.1 mm of play is left, which a few degrees more take away.
   In a test print with 0.6 mm it held but rattled; like this it gets tight and is firm. The plug begins above the water.
 - **Wrap-around tray**: as wide at each height as the widest place of the pot below it, cut off
-  at a slant. The pattern of the pot can go on around it. A few designs bring one, unless the user has
-  chosen another watering.
+  above. The pattern of the pot can go on around it.
+  Its edge is slanted, straight, in waves or a zigzag, and it can get wider upwards, leaning out by at most 45°.
+  A pot that is closed or has a reservoir can have it, too (`cover`): then no water goes into it but what the overflow lets
+  out. Designs that have it keep it with another watering. Joined pots have trays cut like themselves instead.
 - **Cup at the foot** (`engine/moat.ts`): one piece with the pot, both on the same floor. It is a pot of its own, as wide at each height
   as the one inside takes with at least 5 mm of room, and its lip is 1 mm outside of the widest place above, as far as it
   gets there leaning out by 45°. Around the floor are slots with a roof for the water. With legs its floor is 6 mm thicker; a

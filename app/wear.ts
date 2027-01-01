@@ -34,7 +34,12 @@ const KEPT = [
 /** How it is watered: a few designs bring what they need. */
 const brings = (d: Design) => d.water === "wrap" || d.water === "moat" || d.around > 0;
 /** What can be left for it. */
-const WATERING = ["water", "reservoir", "overflow", "trayHigh", "trayPattern", "moatHigh"] as const;
+const WATERING = ["water", "reservoir", "overflow", "floatOf", "moatHigh"] as const;
+/** The tray that wraps around a pot is a part of its look, and goes with any watering it can. */
+const WRAP = [
+  ...(["cover", "trayHigh", "trayPattern", "wrapEdge", "wrapLow", "wrapWaves"] as const),
+  ...(["wrapTurn", "wrapFlare", "wrapThick"] as const),
+] as const;
 const USUAL = { ...pick(DEFAULTS, WATERING), water: "saucer" as const };
 /** Where on the pot its filaments are. */
 const PLACES = [
@@ -84,6 +89,9 @@ export function dressed(
   if (!brings(next) || !(asWas || same(watered, USUAL)))
     // What a design brought goes with it, and leaves the usual.
     Object.assign(out, brings(was) && asWas ? USUAL : watered);
+  const wrapped = pick(now, WRAP);
+  if (!same(wrapped, pick(was, WRAP)) && !same(wrapped, pick(DEFAULTS, WRAP)))
+    Object.assign(out, wrapped, { cover: now.cover || next.cover });
   // A drawing is work: another design does not take it away.
   if (next.drawing.length === 0) out.drawing = now.drawing;
   if (free) out.filaments = theirs;

@@ -16,7 +16,7 @@ import {
   onTubes,
   opened,
   settled,
-  wrapTray,
+  wraps,
   type Design,
 } from "./design.ts";
 import * as extras from "./extras.ts";
@@ -65,6 +65,8 @@ export interface Built {
   skinless: boolean;
   /** Where the opening in the wall really begins and ends, or how far down arches go, in mm. */
   window?: { low: number; high: number };
+  /** How wide, deep and high the room for cork or foam in the float is, in mm. */
+  cork?: [number, number, number];
   /** The part of the outside that leans out too far to print well. */
   steep: number;
   /** How far it can be tilted before it falls over, in degrees, if it stands. */
@@ -212,6 +214,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
   const shut = seam?.top ?? fused?.top ?? d.floor;
   /** What goes from the front of the pot, with all that is on it there. */
   let away: Manifold | undefined;
+  let cork: Built["cork"];
   let really: Built["window"];
   if (roofed) {
     attempt(() => {
@@ -291,7 +294,8 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     const to = (wide + 2 * by) / wide;
     return feet.subtract(full.scale([to, to, 1]));
   };
-  const below = !d.solid && ["saucer", "wrap", "tray"].includes(d.water);
+  const below =
+    !d.solid && (["saucer", "tray"].includes(d.water) || (wraps(d) && (!joined || middleTray(d))));
   /** They belong to the pot, or to what is below it. */
   const potFeet =
     onFeet(d) && !fused && !(below && d.water !== "tray")
@@ -404,7 +408,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
         attempt(() => {
           swims = float(kernel, {
             ...{ at: below.fill, room: below.room, water: d.reservoir },
-            ...{ tube: below.high - d.floor, top: top - d.floor },
+            ...{ tube: below.high - d.floor, top: top - d.floor, of: d.floatOf },
           });
           below.stand = notched(below.stand, swims);
         });
@@ -429,8 +433,10 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
           water += inner.water;
         }
         if (swims) {
-          const { box, stem } = swims;
-          add("float", box, put(box.translate([0, 0, d.floor]), i));
+          const { boxes, stem } = swims;
+          for (const { flat, upright } of boxes)
+            add("float", flat, put(upright.translate([0, 0, d.floor]), i));
+          cork ??= swims.cork;
           add("dipstick", stem.flat, put(stem.upright.translate([0, 0, d.floor]), i));
         }
       }
@@ -439,7 +445,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
 
   if (fused?.legs) add("legs", fused.legs.legs, fused.legs.fitted);
   const legged = onLegs(d) && !fused;
-  const wrap = wrapTray(d);
+  const wrap = wraps(d) && !joined;
   if (!middle && (wrap || legged || (d.water === "saucer" && !d.solid))) {
     const floor = legged ? extras.LEG_FLOOR : d.floor;
     const plate: Design = {
@@ -535,6 +541,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       : {}),
     skinless,
     ...(really ? { window: really } : {}),
+    ...(cork ? { cork } : {}),
     ...(stress === undefined ? {} : { strain: stress }),
     problems,
   };
@@ -680,6 +687,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
         water: d.reservoir,
         tube: high - d.floor,
         top: made.top - d.floor,
+        of: d.floatOf,
       });
     });
     if (swims) stand = notched(stand, swims);
@@ -702,7 +710,9 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       add("cup", cup, cup.rotate([180, 0, 0]).translate([0, 0, low + INSERT.floor + 1.6]));
     }
     if (swims) {
-      add("float", swims.box, d.floor);
+      for (const { flat, upright } of swims.boxes)
+        add("float", flat, upright.translate([0, 0, d.floor]));
+      cork ??= swims.cork;
       add("dipstick", swims.stem.flat, swims.stem.upright.translate([0, 0, d.floor]));
     }
   }

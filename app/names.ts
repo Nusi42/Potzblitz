@@ -207,6 +207,16 @@ export const EDGE: Names<Design["zoneEdge"]> = {
   drips: t("Drips"),
   slant: t("Slanted"),
 };
+export const WRAP_EDGE: Names<Design["wrapEdge"]> = {
+  slant: EDGE.slant,
+  straight: EDGE.straight,
+  waves: EDGE.waves,
+  zigzag: EDGE.zigzag,
+};
+export const FLOAT: Names<Design["floatOf"]> = {
+  air: t("Closed, full of air"),
+  box: t("To fill with cork or foam"),
+};
 export const MIX: Names<Mix> = {
   pattern: t("Two-tone pattern"),
   flush: t("Flush pattern"),
