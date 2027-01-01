@@ -1,8 +1,8 @@
 // Builds off the page's thread, so the page never stops.
 import wasmUrl from "manifold-3d/manifold.wasm?url";
-import { build, type Built } from "../engine/build.ts";
+import { build, type Built, type PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import { onFeet, type Design } from "../engine/design.ts";
+import { arched, onFeet, onStump, settled, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
 import { flatOf, type Flat } from "../engine/marks.ts";
 import { fileOf, inPlace, type Format, type PrintBed } from "../engine/files.ts";
@@ -50,7 +50,9 @@ const wasm = wasmOf(wasmUrl);
 const kernel = async () => loadKernel(await wasm);
 /** The size of the triangles: as fine as a nozzle needs, but no more than a slicer can take. */
 const fine = (d: Design) => Math.max(0.6, Math.max(d.diameter, d.height) / 260);
-const coarse = (d: Design) => Math.max(1, Math.max(d.diameter, d.height) / 120);
+/** Two arms are several pots to make and to bend, which would take too long as fine as others. */
+const coarse = (d: Design) =>
+  Math.max(1, Math.max(d.diameter, d.height) / 120) * (settled(d).form === "arms" ? 1.7 : 1);
 
 /** The picture as it was read last: what it was turned into is kept with it. */
 let read: { what: string; pixels: ReturnType<typeof pixelsOf> } | undefined;
@@ -86,7 +88,9 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
     design.open !== "none" ||
     ["wrap", "moat"].includes(design.water) ||
     grouped(design) ||
-    onFeet(design)
+    onFeet(design) ||
+    onStump(design) ||
+    (design.form !== "top" && !design.solid)
   ) {
     const parts = build(
       await kernel(),
@@ -97,8 +101,14 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
       },
       step,
     ).parts;
+    const shown = [
+      ...(["saucer", "side"] as const),
+      ...(onStump(design) ? (["legs"] as const) : []),
+      // It is seen through them.
+      ...(arched(design) ? (["inner"] as const) : []),
+    ] as PartName[];
     const pot = parts
-      .filter((p, i) => i === 0 || p.inPot || p.name === "saucer" || p.name === "side")
+      .filter((p, i) => i === 0 || p.inPot || shown.includes(p.name))
       .map((p) => ({ ...p, positions: inPlace(p) }));
     const { all, of } = worn(pot, design);
     const picture = thumb(pot, THUMB, tilt);

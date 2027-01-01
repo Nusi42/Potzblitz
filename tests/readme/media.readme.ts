@@ -192,6 +192,25 @@ test("water", async ({ page }) => {
   r.save("water");
 });
 
+test("forms", async ({ page }) => {
+  const r = await open(page);
+  // The small pictures of the cards come after the pot.
+  await page.waitForTimeout(4000);
+  await r.start();
+  const kinds = page.getByRole("combobox", { name: "Kind of design" });
+  /** One of the designs, and what one of its numbers does. */
+  const show = async (kind: string, name: string, key: string, to: number) => {
+    await r.choose(kinds, kind, 300);
+    await r.click(card(page, name), 1300);
+    await r.slide(slider(page, key), to, 1200);
+  };
+  await show("Wild", "Early Bird", "windowWide", 88);
+  await show("Grooves", "Tuning Fork", "armLow", 100);
+  await show("Several colours", "Plus One", "innerUp", 50);
+  await show("Nature", "Stumped", "stumpUp", 75);
+  r.save("forms");
+});
+
 /** A bird, drawn for this. */
 const BIRD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <path d="M20 118C48 60 108 44 142 76L182 84 148 104C142 156 78 172 48 138L8 152Z" fill="#2f6f73"/>

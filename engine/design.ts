@@ -6,6 +6,8 @@ import { MATERIALS, type Material } from "./strength.ts";
 import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
+/** Where it is open: at the top, in its wall below a closed roof, or at the ends of two arms. */
+export const FORMS = ["top", "side", "arms"] as const;
 /** What is seen from above. */
 export const SECTIONS = [
   "round",
@@ -110,11 +112,15 @@ export const OPENS = [
   "rounds",
   "leaves",
   "cells",
+  "arches",
 ] as const;
-export const LEGS = ["none", "straight", "splayed", "feet"] as const;
+export const LEGS = ["none", "straight", "splayed", "feet", "stump"] as const;
 /** Whether it stands on legs of its own to put in; little feet are a part of it. */
 export const onLegs = (d: Pick<Design, "legs" | "use">): boolean =>
-  d.legs !== "none" && d.legs !== "feet" && d.use === "stand";
+  (d.legs === "straight" || d.legs === "splayed") && d.use === "stand";
+/** Whether it stands in a piece of wood that is open at the top. */
+export const onStump = (d: Pick<Design, "legs" | "use">): boolean =>
+  d.legs === "stump" && d.use === "stand";
 export const onFeet = (d: Pick<Design, "legs" | "use">): boolean =>
   d.legs === "feet" && d.use === "stand";
 /** What is really there: some choices rule out others, which are kept for when they are not. */
@@ -128,6 +134,13 @@ export const moated = (d: Of<"water" | "solid">): boolean => d.water === "moat" 
 export const onTubes = (d: Of<"water" | "solid">): boolean => d.water === "tubes" && !d.solid;
 export const opened = (d: Of<"open" | "water" | "solid">): boolean =>
   d.open !== "none" && !d.solid && !onTubes(d);
+/** Cut from the rim down, so that what stands in the pot is seen. */
+export const arched = (d: Of<"open" | "water" | "solid" | "use">): boolean =>
+  opened(d) && d.open === "arches" && d.use === "stand";
+/** Whether a pot or an insert stands in this one and can rise above its rim. */
+export const lined = (d: Of<"open" | "water" | "solid" | "use">): boolean =>
+  (arched(d) || (opened(d) && d.open !== "arches" && d.use !== "wall")) &&
+  (arched(d) || d.water === "none" || hiddenTray(d) || hasReservoir(d));
 export const patterned = (d: Of<"texture">): boolean => d.texture !== "none";
 /** Whether there are places without the pattern. */
 export const bordered = (d: Of<"texture" | "plain" | "plainTilt" | "patternWide">): boolean =>
@@ -151,6 +164,18 @@ export interface Design {
   outline: number[];
   /** Whether the outline is a curve; otherwise it has edges. */
   smooth: boolean;
+  form: (typeof FORMS)[number];
+  /** An opening in the wall: its lower end and its height, as parts of the pot's height. */
+  windowLow: number;
+  windowHigh: number;
+  /** How wide it is there, as a part of the pot, and where, in degrees to the right of the front. */
+  windowWide: number;
+  windowAround: number;
+  /** Two arms: the room between them in mm, and how high the lower one is, as a part of the other. */
+  armGap: number;
+  armLow: number;
+  /** One of two arms, whose foot is the middle between them. Never chosen or saved. */
+  halved?: true | undefined;
   section: (typeof SECTIONS)[number];
   /** Corners, petals or teeth. */
   sides: number;
@@ -213,6 +238,12 @@ export interface Design {
   openNarrow: number;
   /** Down to where a skin closes them behind, as a part of the height from the top. */
   openSkin: number;
+  /** Cut from the rim down: how many, how wide, as a part of the way to the next, and how deep. */
+  arches: number;
+  archWide: number;
+  archDeep: number;
+  /** How far the pot that stands in this one rises above its rim, in mm. */
+  innerUp: number;
   /** Grooves to press filament into, the mm between them, and where their middle is. */
   bands: number;
   bandGap: number;
@@ -241,6 +272,9 @@ export interface Design {
   legs: (typeof LEGS)[number];
   legCount: number;
   legHeight: number;
+  /** How far up a piece of wood reaches around the pot, as a part of it, and how rough it is. */
+  stumpUp: number;
+  stumpRough: number;
   use: (typeof USES)[number];
   /** The holes for cords: how many, how wide, how far below the rim, and thicker around them. */
   hangCount: number;
@@ -294,6 +328,9 @@ export const DEFAULTS: Design = {
   diameter: 120,
   outline: [0.72, 0.755, 0.79, 0.825, 0.86, 0.895, 0.93, 0.965, 1],
   smooth: true,
+  form: "top",
+  ...{ windowLow: 0.42, windowHigh: 0.48, windowWide: 0.65, windowAround: 0 },
+  ...{ armGap: 20, armLow: 0.75 },
   section: "round",
   sides: 6,
   sharp: 1,
@@ -334,6 +371,9 @@ export const DEFAULTS: Design = {
   bar: 3,
   openNarrow: 0,
   openSkin: 0,
+  ...{ arches: 2, archWide: 0.5, archDeep: 0.7 },
+  // Before there was a choice it ended below the rim.
+  innerUp: -3,
   bands: 0,
   bandGap: 5,
   bandsUp: 0.8,
@@ -350,6 +390,7 @@ export const DEFAULTS: Design = {
   legs: "none",
   legCount: 4,
   legHeight: 60,
+  ...{ stumpUp: 0.55, stumpRough: 0.6 },
   use: "stand",
   ...{ hangCount: 3, hangHole: 5, hangBelow: 9 },
   // As it was before one could choose; the designs of the catalogue have it.
@@ -412,6 +453,18 @@ export const LIMITS = {
   openNarrow: [0, 0.9],
   openSkin: [0, 1],
   bar: [1.2, 15],
+  windowLow: [0.15, 0.75],
+  windowHigh: [0.15, 0.75],
+  windowWide: [0.3, 0.95],
+  windowAround: [-180, 180],
+  armGap: [4, 200],
+  armLow: [0.3, 1],
+  arches: [1, 8],
+  archWide: [0.2, 0.9],
+  archDeep: [0.1, 0.9],
+  innerUp: [-10, 200],
+  stumpUp: [0.1, 0.8],
+  stumpRough: [0, 1],
   bands: [0, 30],
   bandGap: [3, 50],
   bandsUp: [0, 1],
@@ -448,6 +501,7 @@ const WHOLE: readonly NumberKey[] = [
     "restRows",
     "openCount",
     "openRows",
+    "arches",
     "bands",
     "tubes",
     "legCount",
@@ -474,6 +528,7 @@ export function toDesign(from: unknown): Design {
   const yes = (v: unknown, usual: boolean) => (typeof v === "boolean" ? v : usual);
   out.style = typeof raw.style === "string" ? raw.style.slice(0, 60) : "";
   out.name = typeof raw.name === "string" ? raw.name.slice(0, 60) : "";
+  out.form = one(FORMS, raw.form, DEFAULTS.form);
   out.section = one(SECTIONS, raw.section, DEFAULTS.section);
   out.morph = one(MORPHS, raw.morph, DEFAULTS.morph);
   out.leaning = one(LEANINGS, raw.leaning, DEFAULTS.leaning);
@@ -511,4 +566,24 @@ export function toDesign(from: unknown): Design {
       ? outline.map((v) => Math.min(1, Math.max(NARROWEST, v)))
       : [...DEFAULTS.outline];
   return out;
+}
+
+/** What a closed roof leaves to choose: nothing goes in from above, and nothing holds it up there. */
+const ROOFED: readonly Design["water"][] = ["none", "saucer", "wrap", "tray", "moat"];
+/** Without what its form rules out; that is kept in the design for when it is open at the top. */
+export function settled(d: Design): Design {
+  if (d.solid) return d.form === "top" ? d : { ...d, form: "top" };
+  const alone = { use: "stand", open: "none", around: 0 } as const;
+  switch (d.form) {
+    case "top":
+      return d;
+    case "side":
+      return {
+        // One that leans would have a ceiling that leans, too, and need supports.
+        ...{ ...d, ...alone, rim: "flat", leaning: "none" },
+        water: ROOFED.includes(d.water) ? d.water : "none",
+      };
+    case "arms":
+      return { ...d, ...alone, water: "none", legs: "none", leaning: "none" };
+  }
 }

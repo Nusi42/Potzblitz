@@ -314,6 +314,15 @@ export function leaned(d: Design, positions: Float32Array): Float32Array {
   return out;
 }
 
+/** How much of the height the roof over a pot that is open at its side takes, at most. */
+const ROOF = 0.6;
+/** The outline of that roof: round, and steep enough inside to print without supports. */
+export function roofAt(d: Design, v: number): number {
+  const high = Math.min(ROOF, (0.6 * d.diameter * outlineAt(d, 1 - ROOF / 2)) / d.height);
+  const t = (Math.min(1, v) - 1 + high) / high;
+  return t <= 0 ? 1 : (1 - t * t) ** 0.62;
+}
+
 /** Where the flat back of a pot for the wall is, as a part of its radius. */
 export const FLAT_BACK = 0.3;
 export function surface(d: Design): Surface {
@@ -329,7 +338,9 @@ export function surface(d: Design): Surface {
     return behind > 0 ? Math.min(r, (FLAT_BACK * radius) / behind) : r;
   };
   const morph = MORPH[d.morph];
-  const free = (a: number, v: number) => radius * outlineAt(d, v) * sectionAt(d, to(a), morph(v));
+  const roof = d.form === "side" ? (v: number) => roofAt(d, v) : () => 1;
+  const free = (a: number, v: number) =>
+    radius * outlineAt(d, v) * roof(v) * sectionAt(d, to(a), morph(v));
   const base = (a: number, v: number) => flat(free(a, v), a, v);
   const pattern = PATTERNS[d.texture];
   const cut = isFaceted(d) ? faces(d, free, turned) : undefined;
@@ -353,13 +364,13 @@ export function surface(d: Design): Surface {
   };
   const other = PATTERNS[d.rest];
   const else_ = { ...d, count: d.restCount, rows: d.restRows };
+  /** It goes on into the other arm where there is one. */
+  const ends = (v: number) => Math.min(d.halved ? 1 : (v * d.height) / 2, ((1 - v) * d.height) / 2);
   const rest = (a: number, v: number) =>
     d.rest === "none"
       ? 0
-      : other(fract(a), v, else_) *
-        Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, Math.max(0, -cover(a, v)));
-  const fade = (a: number, v: number) =>
-    Math.max(0, Math.min(1, (v * d.height) / 2, ((1 - v) * d.height) / 2, cover(a, v)));
+      : other(fract(a), v, else_) * Math.min(1, ends(v), Math.max(0, -cover(a, v)));
+  const fade = (a: number, v: number) => Math.max(0, Math.min(1, ends(v), cover(a, v)));
   const faceted = (a: number, v: number) => {
     const much = Math.min(1, cover(a, v));
     const r = free(a, v);

@@ -2,9 +2,12 @@
 // for its shape how it was beside how it is. They lie over the view while a setting is used.
 import type { Design, NumberKey } from "../engine/design.ts";
 import { grooves, LEG, trayWater } from "../engine/extras.ts";
+import { armsOf } from "../engine/arms.ts";
+import { settled } from "../engine/design.ts";
 import { moatHigh } from "../engine/moat.ts";
+import { windowAt } from "../engine/window.ts";
 import { depthOf, placed, type Flat, type Mark, type MarkNumber } from "../engine/marks.ts";
-import { outlineAt, surface } from "../engine/surface.ts";
+import { outlineAt, roofAt, surface } from "../engine/surface.ts";
 import { svg } from "../kit/ui/dom.ts";
 import {
   across,
@@ -45,7 +48,9 @@ function front(d: Design, below = 0) {
   const foot = HIGH - 10 - below * scale;
   const y = (z: number) => foot - z * scale;
   /** Half its width at a height, in the drawing. */
-  const half = (z: number) => (d.diameter / 2) * outlineAt(d, z / d.height) * scale;
+  const roof = settled(d).form === "side" ? (v: number) => roofAt(d, v) : () => 1;
+  const half = (z: number) =>
+    (d.diameter / 2) * outlineAt(d, z / d.height) * roof(z / d.height) * scale;
   /** What lies between two heights, `less` narrower on each side. */
   const slice = (kind: Kind, from: number, to: number, less = 0) => {
     const side = steps(32).map((t) => {
@@ -289,8 +294,117 @@ function zone(d: Design, from: number, to: number, part: number): Shape[] {
   return [body, slice("lit", low, high), ...upright(y(high), y(low), beside, percent(part))];
 }
 
+/** The opening in the wall from the front, with what a number measures of it. */
+const opening =
+  (which: "low" | "high" | "wide"): Draw =>
+  (d) => {
+    const { x, y, half, body, beside } = front(d);
+    const { low, high } = windowAt(d);
+    const middle = (low + high) / 2;
+    const wide = d.windowWide * half(middle);
+    return [
+      body,
+      svg("ellipse", {
+        class: "opening",
+        ...{ cx: x, cy: y(middle), rx: wide, ry: (y(low) - y(high)) / 2 },
+      }),
+      ...(which === "low"
+        ? upright(y(low), y(0), beside, percent(d.windowLow))
+        : which === "high"
+          ? upright(y(high), y(low), beside, percent(d.windowHigh))
+          : across(x - wide, x + wide, y(middle), percent(d.windowWide))),
+    ];
+  };
+/** Two arms from the front. */
+const twoArms =
+  (which: "gap" | "low" | "high"): Draw =>
+  (d) => {
+    const { bend, high } = armsOf(d);
+    const r = bend - d.armGap / 2;
+    const scale = Math.min((HIGH - 34) / high[0], 130 / (2 * (bend + r)));
+    const ground = HIGH - 8;
+    const [x, out, inner] = [86, (bend + r) * scale, (bend - r) * scale];
+    const [low, tall] = [ground - high[1] * scale, ground - high[0] * scale];
+    const turn = ground - out;
+    const shape =
+      `M${x - out} ${Math.min(low, turn)}V${turn}A${out} ${out} 0 0 0 ${x + out} ${turn}V${tall}` +
+      `H${x + inner}V${turn}A${inner} ${inner} 0 0 1 ${x - inner} ${turn}V${Math.min(low, turn)}Z`;
+    return [
+      path("body", shape),
+      ...(which === "gap"
+        ? across(x - inner, x + inner, Math.max(18, tall + 8), long(d.armGap))
+        : which === "low"
+          ? [
+              path("guide", `M${x} ${low}H${x + out + 14}`),
+              ...upright(low, ground, x + out + 12, percent(d.armLow)),
+            ]
+          : upright(tall, ground, x + out + 12, long(high[0]))),
+    ];
+  };
+/** Arches from the rim down, and the pot that is seen through them. */
+const archesIn =
+  (which: "wide" | "deep" | "up"): Draw =>
+  (d) => {
+    const more = Math.max(0, d.innerUp);
+    const f = front({ ...d, height: d.height + more });
+    const scale = f.scale;
+    const y = (z: number) => HIGH - 10 - z * scale;
+    const half = (d.diameter / 2) * outlineAt(d, 1) * scale;
+    const low = (1 - d.archDeep) * d.height;
+    const wide = Math.min(
+      0.96 * half,
+      half * Math.sin(Math.min(1.5, (d.archWide * Math.PI) / d.arches)),
+    );
+    const turn = Math.min(wide, (d.archDeep * d.height * scale) / 2);
+    const beside = f.x + half + 14;
+    return [
+      path(
+        "lit",
+        `M${f.x - half + 3} ${y(d.height + d.innerUp)}h${2 * half - 6}V${y(3)}h${6 - 2 * half}Z`,
+      ),
+      path(
+        "body",
+        `M${f.x - half} ${y(0)}V${y(d.height)}H${f.x - wide}V${y(low) - turn}A${wide} ${turn} 0 0 0 ` +
+          `${f.x + wide} ${y(low) - turn}V${y(d.height)}H${f.x + half}V${y(0)}Z`,
+      ),
+      ...(which === "wide"
+        ? across(f.x - wide, f.x + wide, y(d.height) + 12, percent(d.archWide))
+        : which === "deep"
+          ? upright(y(d.height), y(low), beside, percent(d.archDeep))
+          : upright(
+              Math.min(y(d.height), y(d.height + d.innerUp)),
+              Math.max(y(d.height), y(d.height + d.innerUp)),
+              beside,
+              long(d.innerUp),
+            )),
+    ];
+  };
+/** The pot in its piece of wood. */
+const wood =
+  (which: "up" | "lift"): Draw =>
+  (d) => {
+    const f = front(d, d.legHeight);
+    const [ground, foot, top] = [f.y(-d.legHeight), f.y(0), f.y(d.stumpUp * d.height)];
+    const [low, high] = [f.half(0) + 9, f.half(d.stumpUp * d.height) + 7];
+    return [
+      f.body,
+      path(
+        "lit",
+        `M${f.x - low} ${ground}L${f.x - high} ${top}H${f.x + high}L${f.x + low} ${ground}Z`,
+      ),
+      ...(which === "up"
+        ? upright(top, foot, f.beside + 4, percent(d.stumpUp))
+        : upright(foot, ground, f.beside + 4, long(d.legHeight))),
+    ];
+  };
+
 const NUMBERS: Partial<Record<NumberKey, Draw>> = {
+  ...{ windowLow: opening("low"), windowHigh: opening("high"), windowWide: opening("wide") },
+  ...{ armGap: twoArms("gap"), armLow: twoArms("low") },
+  ...{ archWide: archesIn("wide"), archDeep: archesIn("deep"), innerUp: archesIn("up") },
+  stumpUp: wood("up"),
   height: (d) => {
+    if (settled(d).form === "arms") return twoArms("high")(d);
     const { y, body, beside, x } = front(d);
     return [
       path("guide", `M${x} ${y(0)}H${beside + 6}M${x} ${y(d.height)}H${beside + 6}`),
@@ -336,7 +450,10 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
   },
   reservoir,
   ...{ tubes: tubes("tubes"), tubeWidth: tubes("tubeWidth") },
-  ...{ legCount: legs("legCount"), legHeight: legs("legHeight") },
+  ...{
+    legCount: legs("legCount"),
+    legHeight: (d) => (d.legs === "stump" ? wood("lift")(d) : legs("legHeight")(d)),
+  },
   ...{ rimCount: rim("rimCount"), rimHeight: rim("rimHeight") },
   ...{ count: often("count", "around"), rows: often("rows", "up"), depth: relief },
   plain: (d) => {

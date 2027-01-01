@@ -21,9 +21,10 @@ export const WALLED = { behind: 2.5, beside: 3 };
 const STEPS = 60;
 
 /** Why nothing can stand around this pot, if so. */
-export type Alone = "place" | "open" | "vase" | "leans" | "cup";
+export type Alone = "place" | "open" | "vase" | "leans" | "cup" | "form";
 export function alone(d: Design): Alone | undefined {
   if (d.solid) return "vase";
+  if (d.form !== "top") return "form";
   if (d.use !== "stand" || d.legs !== "none") return "place";
   if (d.leaning !== "none" && !straight(d)) return "leans";
   if (d.water === "moat") return "cup";

@@ -24,6 +24,6 @@ playwright-report/
 
 # Your own setup: notes, Claude Code settings. Never committed.
 *.local
-*.local.md
+*.local.*
 /.claude/local/
 /.claude/settings.local.json

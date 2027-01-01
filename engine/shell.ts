@@ -13,6 +13,8 @@ const LEAN = 2.5;
 export interface Shell extends Triangles {
   /** The least radius of the hollow at each height, going up. */
   hollow: { z: number; r: number }[];
+  /** Its least radius where the rim rises above the highest of them. */
+  mouth: number;
   /** What fits into the hollow up to a height, in ml. */
   holds: (z: number) => number;
   /** The lowest place of the rim. */
@@ -26,8 +28,11 @@ export interface Shell extends Triangles {
   apart?: { filled: Triangles; hollow: Triangles };
 }
 
-/** `step` is the size of the triangles in mm, and `high` how high they are if not the same. */
-export function shell(d: Design, step: number, high = step): Shell {
+/**
+ * `step` is the size of the triangles in mm, and `high` how high they are if not the same;
+ * `full` has it made without its hollow.
+ */
+export function shell(d: Design, step: number, high = step, full = d.solid): Shell {
   const s = surface(d);
   // Columns lie on the corners of the section or the pattern, so edges stay sharp.
   const cut = faceted(d);
@@ -101,8 +106,9 @@ export function shell(d: Design, step: number, high = step): Shell {
   const columns: number[][] = Array.from({ length: around }, () => []);
   const areas: number[] = [];
   let top = Infinity;
+  let mouth = Infinity;
   let apart: Shell["apart"];
-  if (d.solid) {
+  if (full) {
     // A rim that goes up and down is closed at its lowest place's height in the middle.
     for (let i = 0; i < around; i++) top = Math.min(top, s.z(i / around, 1));
     fan(up * around, top, false);
@@ -167,6 +173,8 @@ export function shell(d: Design, step: number, high = step): Shell {
     fan(below, d.floor, false);
     // A rim that rises takes the wall below it along, so each column is looked at by itself.
     for (const column of columns) {
+      for (let n = 0; n < column.length; n += 2)
+        if ((column[n] ?? 0) >= d.height) mouth = Math.min(mouth, column[n + 1] ?? Infinity);
       let k = 2;
       for (const h of hollow) {
         while (k < column.length - 2 && (column[k] ?? 0) < h.z) k += 2;
@@ -214,6 +222,7 @@ export function shell(d: Design, step: number, high = step): Shell {
     positions: new Float32Array(positions),
     triangles: new Uint32Array(triangles),
     hollow,
+    mouth,
     holds,
     top,
     steep: steep / (up * around),

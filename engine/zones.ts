@@ -9,6 +9,7 @@ import { plain } from "./filaments.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
 import { prism, stacked } from "./mesh.ts";
 import { inks } from "./textures.ts";
+import { roofThick } from "./window.ts";
 import { fract, TURN } from "./turn.ts";
 import { plainPot, wearing } from "./uses.ts";
 
@@ -369,7 +370,10 @@ export function cutUp(
       // Flat faces of a pattern can lie behind the wall without it.
       const wall = (a: number, v: number) => Math.min(s.base(a, v), s.outer(a, v));
       const half = (a: number, v: number) => wall(a, v) - d.wall / 2;
-      return [{ cutter: within(kernel, d, s, half, d.floor / 2, step) }];
+      const all = within(kernel, d, s, half, d.floor / 2, step);
+      // A roof is closed by the filament of the pot.
+      const roof = d.height - roofThick(d) / 2;
+      return [{ cutter: d.form === "side" ? all.trimByPlane([0, 0, -1], -roof) : all }];
     },
     stripes: () => stripes(kernel, d, s).map((cutter, turn) => ({ cutter, turn })),
   };

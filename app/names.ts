@@ -24,6 +24,11 @@ export const KIND: Names<Kind> = {
   drawn: t("Drawn by hand"),
   joined: t("Pots that join"),
 };
+export const FORM: Names<Design["form"]> = {
+  top: t("At the top"),
+  side: t("In the wall, under a roof"),
+  arms: t("At the ends of two arms"),
+};
 export const SECTION: Names<Design["section"]> = {
   round: t("Round"),
   polygon: t("Polygon"),
@@ -162,12 +167,14 @@ export const OPEN: Names<Design["open"]> = {
   rounds: t("Circles"),
   leaves: t("Leaves"),
   cells: t("Cells"),
+  arches: t("Arches from the rim"),
 };
 export const LEGS: Names<Design["legs"]> = {
   none: t("None"),
   straight: t("Straight"),
   splayed: t("Splayed"),
   feet: t("Little feet"),
+  stump: t("Piece of wood"),
 };
 export const USE: Names<Design["use"]> = {
   stand: t("Standing"),
@@ -276,6 +283,10 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     t("Choose another place, no openings, or a larger pot."),
   ],
   "There is no room for openings.": [t("Openings"), t("Make the pot larger.")],
+  "Only a pot that stands can have arches.": [
+    t("Openings"),
+    t("Choose another place or other openings."),
+  ],
   "The wall is too thin for a skin behind the openings.": [
     t("Skin behind the openings"),
     t("Make the wall thicker."),

@@ -21,7 +21,7 @@ export const OUTLINES = {
   bottle: [0.7, 0.95, 1, 0.92, 0.65, 0.36, 0.28, 0.27, 0.32],
   gourd: [0.65, 0.95, 1, 0.82, 0.5, 0.62, 0.66, 0.45, 0.32],
   plum: [0.5, 0.56, 0.64, 0.75, 0.88, 0.98, 0.98, 0.7, 0.38],
-  amphora: [0.3, 0.5, 0.72, 0.9, 1, 0.93, 0.6, 0.42, 0.52],
+  amphora: [0.38, 0.54, 0.72, 0.9, 1, 0.93, 0.6, 0.42, 0.52],
   baluster: [0.62, 0.55, 0.68, 0.9, 1, 0.92, 0.65, 0.5, 0.66],
   moon: [0.42, 0.74, 0.91, 0.99, 1, 0.97, 0.87, 0.66, 0.42],
   urn: [0.55, 0.42, 0.55, 0.82, 0.97, 1, 0.93, 0.85, 0.96],
@@ -279,7 +279,7 @@ export const CATALOGUE: readonly Style[] = [
     depth: 2.4,
     seed: 3,
   }),
-  style("geometric", "Obelisk", "cone", 110, 200, { section: "polygon", sides: 5, ...edged }),
+  style("geometric", "Obelisk", "cone", 125, 195, { section: "polygon", sides: 5, ...edged }),
   // As if made of yarn, rope or cane.
   style("woven", "Grandma's Jumper", "tub", 135, 130, {
     texture: "knit",
@@ -716,12 +716,12 @@ export const CATALOGUE: readonly Style[] = [
   }),
   // No two sides alike.
   style("lopsided", "Tipsy", "tub", 115, 175, { leaning: "lean", lean: 0.32, leanTo: 80 }),
-  style("lopsided", "Slow Dance", "plum", 110, 215, {
-    ...{ leaning: "sway", lean: 0.5, leanTo: 90, texture: "ribs", count: 26, depth: 2, twist: 60 },
+  style("lopsided", "Slow Dance", "plum", 120, 210, {
+    ...{ leaning: "sway", lean: 0.4, leanTo: 90, texture: "ribs", count: 26, depth: 2, twist: 60 },
   }),
-  style("lopsided", "Banana", "bottle", 110, 210, { leaning: "bow", lean: 0.4, leanTo: 90 }),
+  style("lopsided", "Banana", "bottle", 115, 210, { leaning: "bow", lean: 0.36, leanTo: 90 }),
   style("lopsided", "Windswept", "bell", 135, 185, {
-    ...{ leaning: "lean", lean: 0.3, leanTo: 100, section: "wavy", sides: 8, sharp: 0.5 },
+    ...{ leaning: "lean", lean: 0.14, leanTo: 100, section: "wavy", sides: 8, sharp: 0.5 },
     ...{ morph: "top", rim: "slant", rimHeight: 25 },
   }),
   style("lopsided", "Pebble Beach", "ball", 160, 115, { section: "pebble" }),
@@ -894,6 +894,23 @@ export const CATALOGUE: readonly Style[] = [
   style("lopsided", "Mixed Feelings", "cylinder", 125, 130, {
     ...{ texture: "stepped", count: 10, rows: 6, depth: 4, patternWide: 0.5, patternAround: 45 },
     ...{ rest: "ribs", restCount: 44 },
+  }),
+  // Open at the side, bent to two arms, with arches around another pot, and in a piece of wood.
+  style("wild", "Early Bird", "bowl", 120, 155, {
+    ...{ form: "side", windowLow: 0.42, windowHigh: 0.46, windowWide: 0.68 },
+    ...{ colours: [INK, COPPER], wears: { inside: 1 } },
+  }),
+  style("grooves", "Tuning Fork", "cylinder", 58, 180, {
+    ...{ form: "arms", armGap: 22, armLow: 0.78, texture: "ribs", count: 26, depth: 1.8 },
+  }),
+  style("colourful", "Plus One", "cylinder", 90, 170, {
+    ...{ open: "arches", arches: 2, archWide: 0.42, archDeep: 0.72, innerUp: 28 },
+    ...{ texture: "ribs", count: 44, depth: 1.4, colours: [SAND, CREAM], wears: { inner: 1 } },
+  }),
+  style("nature", "Stumped", "pot", 115, 105, {
+    ...{ texture: "facets", count: 9, rows: 5, depth: 2.5, seed: 4 },
+    ...{ legs: "stump", legCount: 4, legHeight: 32, stumpUp: 0.55 },
+    ...{ colours: ["#8d8c88", WALNUT], wears: { legs: 1 } },
   }),
   // Figures with arms and feet, boxes, small motifs, and things that grew.
   style("faces", "Free Hugs", "tub", 135, 125, { texture: "hug", depth: 9, legs: "feet" }),

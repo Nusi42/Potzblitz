@@ -2,15 +2,20 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
+import { archClosed, arches, archLow } from "./arches.ts";
+import { arms } from "./arms.ts";
 import {
+  arched,
   DEFAULTS,
   hasReservoir,
   hiddenTray,
   moated,
   onFeet,
   onLegs,
+  onStump,
   onTubes,
   opened,
+  settled,
   wrapTray,
   type Design,
 } from "./design.ts";
@@ -23,7 +28,10 @@ import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
 import { cordsAt, cordsBelow, HOOK, RING as THICKER, rings } from "./holes.ts";
 import { legStrain, strain } from "./strength.ts";
+import { stump } from "./stump.ts";
+import { tipsAt } from "./tipping.ts";
 import { innerPot, onTray, trayHigh, type Inner, type OnTray } from "./trays.ts";
+import { roomUnder, roomy, window, windowAt } from "./window.ts";
 import { cutUp, type Zone } from "./zones.ts";
 
 export type PartName =
@@ -54,8 +62,12 @@ export interface Built {
   water: number;
   /** No opening is so high up that the skin that was asked for closes it. */
   skinless: boolean;
+  /** Where the opening in the wall really begins and ends, or how far down arches go, in mm. */
+  window?: { low: number; high: number };
   /** The part of the outside that leans out too far to print well. */
   steep: number;
+  /** How far it can be tilted before it falls over, in degrees, if it stands. */
+  tips?: number;
   /** The highest stress for each kg, in MPa, of a pot that hangs or is on legs. */
   strain?: number;
   /** What could not be made, and why. */
@@ -63,8 +75,10 @@ export interface Built {
 }
 
 const { PLAY, sides } = extras;
-/** The insert: its wall, its floor, and how far its rim stays below the pot's. */
+/** The insert: its wall, its floor, and how far its rim stays below the pot's as a rule. */
 const INSERT = { wall: 1.6, floor: 2, below: 3 };
+/** As high an inner pot was before one could choose it, in mm above the rim. */
+const INNER_BELOW = -3;
 /** The tube to fill in water, which the dipstick stands in: its radius outside and inside. */
 const TUBE = { out: 8, in: 6.6 };
 /** The wall of the ring that the insert stands on, and the dipstick. */
@@ -86,7 +100,8 @@ const trianglesOf = (solid: Manifold): Triangles => {
 };
 
 /** `pixels` are those of the design's picture, if it has one. */
-export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels): Built {
+export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixels): Built {
+  const d = settled(given);
   const { Manifold } = kernel;
   const tube = extras.tubes(kernel);
   const solid = (m: Triangles) =>
@@ -94,8 +109,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
     );
   const made = shell(d, step);
-  let pot = solid(made);
-  const uncut = pot;
+  /** Closed by a roof, and opened at its side at the end. */
+  const roofed = d.form === "side";
+  if (roofed) made.top = d.height;
+  const inside = () => {
+    if (!made.apart) return Manifold.union([]);
+    const room = solid(made.apart.hollow);
+    return roofed ? roomUnder(kernel, d, room) : room;
+  };
   // What goes in from above has to pass the thicker places around the holes.
   if (d.use === "hang" && d.hangStrong)
     for (const h of made.hollow)
@@ -103,6 +124,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         h.r -= THICKER.thick;
   const parts: Part[] = [];
   let place: readonly [number, number, number] = [0, 0, 0];
+  const [solidOf, bentWall] = [solid, d.form === "arms"];
   /** `fits` is how high it stands in the pot as it is put together, or all of it there. */
   const add = (
     name: PartName,
@@ -117,7 +139,9 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     const size = [0, 1, 2].map((k) => (max[k] ?? 0) - (min[k] ?? 0)) as Part["size"];
     // What belongs into the pot moves with it.
     if (!inPot) place = [-(min[0] + max[0]) / 2, -(min[1] + max[1]) / 2, -min[2]];
-    const at = solid.translate([...place]).getMesh();
+    const placed = solid.translate([...place]);
+    // Rounded to what a file holds, a bent wall can leave crumbs without a volume.
+    const at = (bentWall ? extras.whole(solidOf(trianglesOf(placed))) : placed).getMesh();
     parts.push({
       name,
       size,
@@ -139,6 +163,8 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       .translate([0, 0, z])
       .rotate([0, 0, 360 * turn]);
   const reservoir = hasReservoir(d);
+  /** What goes into a pot inside that is higher than usual, in ml. */
+  let inner: number | undefined;
   let water = 0;
 
   const problems: string[] = [];
@@ -152,13 +178,18 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       return false;
     }
   };
+  if (d.form === "arms") return twoArmed();
+  // Not as in vase mode: a flush pattern does not stand out.
+  const filled = () => solid(shell(d, step, step, true));
+  let pot = roofed ? filled().subtract(inside()) : solid(made);
+  const uncut = pot;
   const tray = hiddenTray(d);
   let seam: extras.Seam | undefined;
   let hollow: Manifold | undefined;
   if (tray)
     attempt(() => {
       seam = extras.seam(d, made);
-      if (made.apart) [pot, hollow] = [solid(made.apart.filled), solid(made.apart.hollow)];
+      if (made.apart) [pot, hollow] = [roofed ? filled() : solid(made.apart.filled), inside()];
       water = (Math.PI * (seam.plug + PLAY) ** 2 * extras.trayWater(d)) / 1000;
     });
   if (onTubes(d))
@@ -174,10 +205,31 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     });
   let open = opened(d);
   let skinless = false;
-  if (open)
+  /** What stays closed below an opening. */
+  const shut = seam?.top ?? fused?.top ?? d.floor;
+  /** What goes from the front of the pot, with all that is on it there. */
+  let away: Manifold | undefined;
+  let really: Built["window"];
+  if (roofed) {
     attempt(() => {
+      const at = windowAt(d, shut);
+      if (!roomy(at)) throw new Error("There is no room for openings.");
+      away = window(kernel, d, shut);
+      really = at;
+    });
+  }
+  const inArches = arched(d);
+  if (inArches)
+    attempt(() => {
+      away = arches(kernel, d, archClosed(d, shut));
+      if (!away) throw new Error("There is no room for openings.");
+      really = { low: archLow(d, archClosed(d, shut)), high: d.height };
+    });
+  else if (open)
+    attempt(() => {
+      if (d.open === "arches") throw new Error("Only a pot that stands can have arches.");
       // Above the water, and away from the holes to hang it by.
-      const from = (reservoir ? d.floor + d.reservoir : (seam?.top ?? fused?.top ?? d.floor)) + 4;
+      const from = (reservoir ? d.floor + d.reservoir : shut) + 4;
       const to =
         d.height -
         { stand: 6, hang: cordsBelow(d) + d.hangHole / 2 + (d.hangStrong ? 8 : 4.5), wall: 32 }[
@@ -263,6 +315,11 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     fused.cup = marks.reduce((all, m) => all.subtract(m.solid), fused.cup);
   }
   if (kept) pot = pot.add(marks.reduce((all, m) => all.subtract(m.solid), kept));
+  if (away) {
+    const gone = away;
+    pot = extras.whole(pot.subtract(gone));
+    for (const m of marks) m.solid = m.solid.subtract(gone);
+  }
   /** In a group it stands on a tray that is cut like it. */
   let middle: OnTray | undefined;
   if (joined && middleTray(d))
@@ -418,7 +475,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
     water = 0;
   }
   // What stands in an open pot needs a wall of its own.
-  if (open && (d.water === "none" || tray))
+  if (open && (d.open !== "arches" || away) && (inArches ? !reservoir : d.water === "none" || tray))
     attempt(() => {
       const low = seam ? seam.h + 1.5 * d.floor : d.floor;
       // Above the hidden tray the floor rises to the outside, as the seam below it does.
@@ -431,21 +488,58 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
         throw new Error("An inner pot does not fit into this one.", { cause: e });
       }
       const { body, bottom } = lined;
-      add("inner", tray ? extras.drained(kernel, body, bottom - 4, -1, 9) : body, low);
+      const closed = d.water === "none";
+      add("inner", closed ? body : extras.drained(kernel, body, bottom - 4, -1, 9), low);
+    });
+  /** All of it as it is put together. */
+  function together(): Manifold[] {
+    return parts.map(({ positions, triangles, fits }) =>
+      solid(
+        "positions" in fits
+          ? fits
+          : { triangles, positions: positions.map((v, i) => v + (fits[i % 3] ?? 0)) },
+      ),
+    );
+  }
+  if (onStump(d))
+    attempt(() => {
+      const made = stump(kernel, d, together(), step);
+      add("legs", made, made);
     });
   return {
     parts,
     holds:
       d.solid || onTubes(d)
         ? 0
-        : made.holds(made.top) - (middle ? made.holds(trayHigh(d) + d.floor) : 0),
+        : inner !== undefined
+          ? inner
+          : made.holds(roofed ? (really?.low ?? 0) : made.top) -
+            (middle ? made.holds(trayHigh(d) + d.floor) : 0),
     water,
     steep: made.steep,
+    ...(d.use === "stand"
+      ? { tips: tipsAt(kernel, together(), inside().trimByPlane([0, 0, -1], -made.top)) }
+      : {}),
     skinless,
+    ...(really ? { window: really } : {}),
     ...(stress === undefined ? {} : { strain: stress }),
     problems,
   };
 
+  /** Two arms have nothing but what is on their wall. */
+  function twoArmed(): Built {
+    const { pot, zones, marks, room, holds, problems } = arms(kernel, d, step, pixels);
+    // Something has to be there that the others lie in.
+    const host = pot.volume() < 1 ? zones.pop() : undefined;
+    const main = host?.solid ?? pot;
+    const body = Manifold.union([main, ...zones.map((z) => z.solid)]);
+    add("pot", main, 0, false, host ? { zone: host.name, turn: host.turn } : {}, body);
+    for (const { name, solid, turn } of zones) add(name, solid, 0, true, { turn });
+    for (const { name, solid, colour } of marks)
+      add(name, solid, 0, true, colour === undefined ? {} : { colour });
+    const tips = tipsAt(kernel, [body, ...marks.map((m) => m.solid)], room);
+    return { parts, holds, water: 0, steep: 0, tips, skinless: false, problems };
+  }
   function attemptGroup() {
     let all: ReturnType<typeof group> | undefined;
     const trays = middleTray(d) || watering(d) === "saucer";
@@ -468,12 +562,14 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
   /** A plain pot that goes in from above and stands at this height. */
   function liner(low: number, room: (z: number) => number = () => Infinity) {
     if (d.use === "wall") throw new Error("An insert does not fit in front of a flat back.");
-    const high = made.top - INSERT.below;
+    const high = made.top + (open ? d.innerUp : -INSERT.below);
     if (high - low < 25) throw new Error("The pot is too low for this much water.");
     // It has to pass every narrower place above on its way down.
     const steps = 48;
     const wide: number[] = [];
-    let least = Infinity;
+    // Above the rim it is as wide as at the rim.
+    let least = made.hollow.at(-1)?.r ?? Infinity;
+    if (high > made.top) least = Math.min(least, made.mouth);
     for (let i = steps; i >= 0; i--) {
       const z = low + ((high - low) * i) / steps;
       const next = made.hollow.findIndex((h) => h.z >= z);
@@ -512,6 +608,11 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
       [within(high - low), high - low + 1],
       [0, high - low + 1],
     ]);
+    // Where it was always below the rim, what the pot holds says enough.
+    if (open && d.innerUp > INNER_BELOW)
+      inner =
+        inside.trimByPlane([0, 0, -1], low - high).volume() / 1000 +
+        made.holds(reservoir ? low : 0);
     return { body: outside.subtract(inside), bottom, high };
   }
 
@@ -580,7 +681,7 @@ export function build(kernel: Kernel, d: Design, step: number, pixels?: Pixels):
 
   /** Lies flat; a notch for every centimetre of water, a hole to hang it up. */
   function dipstick(): { flat: Manifold; upright: Manifold } {
-    const length = made.top - d.floor + 15;
+    const length = made.top - d.floor + 15 + (open ? Math.max(0, d.innerUp) : 0);
     let stick = Manifold.cube([length, STICK.wide, STICK.thick]);
     for (let z = 10; z <= d.reservoir + 0.1; z += 10)
       stick = stick.subtract(Manifold.cube([1, 4, 9], true).translate([z, 0, 0]));

@@ -1,9 +1,9 @@
 {
   "settings": {
     "style": "",
-    "name": "Vase",
-    "height": 120,
-    "diameter": 120,
+    "name": "Two arms",
+    "height": 160,
+    "diameter": 50,
     "outline": [
       0.6,
       0.7,
@@ -16,19 +16,26 @@
       0.85
     ],
     "smooth": false,
+    "form": "arms",
+    "windowLow": 0.42,
+    "windowHigh": 0.48,
+    "windowWide": 0.65,
+    "windowAround": 0,
+    "armGap": 30,
+    "armLow": 0.7,
     "section": "round",
     "sides": 6,
     "sharp": 1,
     "morph": "all",
-    "twist": -90,
+    "twist": 0,
     "leaning": "none",
     "lean": 0.2,
     "leanTo": 90,
     "rim": "flat",
     "rimCount": 8,
     "rimHeight": 8,
-    "texture": "seigaiha",
-    "count": 24,
+    "texture": "ribs",
+    "count": 20,
     "rows": 8,
     "depth": 3,
     "seed": 1,
@@ -56,6 +63,10 @@
     "bar": 3,
     "openNarrow": 0,
     "openSkin": 0,
+    "arches": 2,
+    "archWide": 0.5,
+    "archDeep": 0.7,
+    "innerUp": -3,
     "bands": 0,
     "bandGap": 5,
     "bandsUp": 0.8,
@@ -69,9 +80,11 @@
     "moatHigh": 0.2,
     "tubes": 3,
     "tubeWidth": 20,
-    "legs": "none",
+    "legs": "stump",
     "legCount": 4,
     "legHeight": 60,
+    "stumpUp": 0.55,
+    "stumpRough": 0.6,
     "use": "stand",
     "hangCount": 3,
     "hangHole": 5,
@@ -83,7 +96,7 @@
     "aroundOut": 0.2,
     "aroundPlay": 0.1,
     "aroundWater": "none",
-    "solid": true,
+    "solid": false,
     "picture": {
       "what": "",
       "font": "rounded",
@@ -164,8 +177,8 @@
     }
   },
   "figures": {
-    "width": 125.73667907714844,
-    "depth": 125.95277404785156,
-    "height": 120
+    "width": 141.36280822753906,
+    "depth": 55.0809927667268,
+    "height": 159.94999317731163
   }
 }

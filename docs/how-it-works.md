@@ -45,6 +45,25 @@ more is taken sideways, at most 2.5 times as much.
 
 In vase mode there is no hollow: the slicer draws the one wall.
 
+## Other forms
+
+A pot is open at the top, in its wall, or at the ends of two arms. What a form rules out is left out when it is built and
+kept in the design (`settled`), so it is back when the pot is open at the top again.
+
+**In the wall** (`engine/window.ts`): the outline is drawn in to a round roof, at most 60 % of the height. The hollow below it ends in a
+cone that leans out by at most 60°, so the roof prints without supports. The opening is cut from the front to the middle
+when everything else is done; what is on the wall there goes with it. It stays above the water, and the pot holds
+as much as there is room below it.
+
+**Two arms** (`engine/arms.ts`): each is a pot of its own without a floor, as high as the arm is long, with its pattern,
+colours and marks. Then it is bent by a quarter circle towards the other. Both begin in the middle between them, where the pattern does not
+fade. Three tenths of the radius are cut off below for it to stand on. Where the hollow lies flat its ceiling is made 35° steep, which
+makes the wall thicker there. An arm ends at least 5 mm above the bend. The floor reaches 0.3 mm into
+the wall, and colours are cut out after bending, as what is bent by itself does not quite meet its neighbour.
+
+**Arches** (`engine/arches.ts`) are openings from the rim down. The pot that stands inside is seen through them, and may
+rise above the rim; it is closed, or has holes where the pot around it has some.
+
 ## Openings and grooves
 
 `engine/openings.ts` draws one opening for each place in the rows, as wide as the wall is
@@ -126,6 +145,19 @@ Other ways, in `engine/extras.ts`:
 - **Little feet** are a part of the pot, or of the saucer or tray below it, which leaves the pot its way out.
   They end inside the wall. A design with feet brings them, and the next one takes them away.
 - **Glass tubes**: the pot is full, with holes down to the floor.
+
+## The piece of wood
+
+`engine/stump.ts` makes a stand for whatever it is given, a pot with its saucer or cup too. It is cut into slices of 1 mm to
+find how far out it reaches in each direction; going up, the room in the wood never gets narrower, so the pot goes in from
+above. The edge of its foot lies on a ledge of 6 mm, below which the wood gets wider by 45°. Gaps from above and arches from below
+part it into staves and feet, and leave 8 mm between them. Nothing says how much it carries.
+
+## Whether it stands
+
+`engine/tipping.ts` finds the middle of what the parts weigh, empty and filled, and how far it is from the edge of the area
+that all feet span. So it knows by how many degrees the pot can be tilted before it falls. Below 10° the page warns; every design of the
+catalogue bears 12°, which a test checks. What grows in it is not counted.
 
 ## What it carries
 

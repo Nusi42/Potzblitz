@@ -55,6 +55,8 @@ function mixed(chance: () => number): Design {
     twist: face(skin) ? 0 : from().twist,
     ...{ open: open.open, openCount: open.openCount, openRows: open.openRows, bar: open.bar },
     ...{ openNarrow: open.openNarrow, openSkin: open.openSkin },
+    ...{ arches: open.arches, archWide: open.archWide, archDeep: open.archDeep },
+    innerUp: open.innerUp,
     openWithin: false,
     around: 0,
     style: "",

@@ -16,6 +16,13 @@
       0.85
     ],
     "smooth": false,
+    "form": "side",
+    "windowLow": 0.5,
+    "windowHigh": 0.3,
+    "windowWide": 0.5,
+    "windowAround": 60,
+    "armGap": 40,
+    "armLow": 0.6,
     "section": "flower",
     "sides": 5,
     "sharp": 0.6,
@@ -90,6 +97,10 @@
     "bar": 4,
     "openNarrow": 0.4,
     "openSkin": 0.5,
+    "arches": 3,
+    "archWide": 0.4,
+    "archDeep": 0.5,
+    "innerUp": 12,
     "bands": 2,
     "bandGap": 9,
     "bandsUp": 0.6,
@@ -106,6 +117,8 @@
     "legs": "none",
     "legCount": 4,
     "legHeight": 60,
+    "stumpUp": 0.4,
+    "stumpRough": 0.3,
     "use": "wall",
     "hangCount": 5,
     "hangHole": 8,
@@ -198,8 +211,8 @@
     }
   },
   "figures": {
-    "width": 151.09823608398438,
-    "depth": 98.94083404541016,
-    "height": 149
+    "width": 148.2294464111328,
+    "depth": 149.0067138671875,
+    "height": 140
   }
 }

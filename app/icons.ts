@@ -26,6 +26,16 @@ export const icons = iconSet({
   "legs-feet": {
     fill: "M5 4h14l-1.5 13h-11ZM6.5 18h4v1a2 2 0 0 1-4 0ZM13.5 18h4v1a2 2 0 0 1-4 0Z",
   },
+  "legs-stump": {
+    d: "M7 4h10",
+    fill: "M4 22L6 8l2 3 2-4 2 5 2-6 2 4 2-2 2 14h-4l-2-4h-4l-2 4Z",
+  },
+  // Where it is open.
+  "form-top": { d: "M5 4h14", fill: "M5 7h14l-2 14H7Z" },
+  "form-side": {
+    d: "M12 2c5 0 8 7 8 12a8 8 0 0 1-16 0c0-5 3-12 8-12ZM12 7c-2.500 0-4 3-4 5a4 4 0 0 0 8 0c0-2-1.500-5-4-5Z",
+  },
+  "form-arms": { fill: "M3 8h6v6a3 3 0 0 0 6 0V3h6v11a9 8 0 0 1-18 0Z" },
   "leaning-none": { d: COLUMN },
   "leaning-lean": { d: "M12 3h8l-8 18H4Z" },
   "leaning-bow": { d: "M5 21c7-5 7-13 0-18h8c7 5 7 13 0 18Z" },

@@ -14,7 +14,13 @@ import { painted } from "../engine/zones.ts";
 test("a small picture has the colours that are cut out of the pot", async () => {
   const k = await freshKernel();
   for (const { name, design } of CATALOGUE) {
-    if (!coloured(design) || design.open !== "none" || design.around > 0 || design.legs === "feet")
+    if (
+      !coloured(design) ||
+      design.open !== "none" ||
+      design.form !== "top" ||
+      design.around > 0 ||
+      design.legs === "feet"
+    )
       continue;
     const step = Math.max(design.diameter, design.height) / 70;
     const pot = build(k, { ...design, water: "none" }, step).parts.filter(

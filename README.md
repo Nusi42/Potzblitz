@@ -96,6 +96,14 @@ the group can be larger than your print bed. The ones around it can be closed, s
 
 <img src="docs/media/joined.gif" alt="A round pot gets one neighbour, then more until six stand around it like petals; it becomes a star, the others get trays that are cut to fit, and all lie on their print beds." width="100%">
 
+### A roof, two arms, or a piece of wood
+
+Close the pot with a roof and plant it through an opening in its wall. Bend it to two arms with an opening at each end. Cut
+arches down from the rim, and another vase stands in it and shows. Or set a stone in a rough piece of wood that
+follows its shape.
+
+<img src="docs/media/forms.gif" alt="An egg is planted through an opening in its wall, which moves and gets wider; a ribbed tube with two arms gets one of them longer; a pale vase rises out of another with arches; a stone stands in a piece of wood that reaches further up." width="100%">
+
 ### Stand, hang, or climb the wall
 
 Legs to turn in, three to five strengthened holes for cords, or a flat back with a hook for a screw. A saucer hangs along.
@@ -104,18 +112,20 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 
 ## What it makes
 
-- **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways
+- **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways; open at the top, in the
+  wall under a roof, or at the ends of two arms
 - **Patterns**: 63, from knitted to cracked, or your own drawing, as deep and as dense as you like, and a
   second one where the first ends
 - **Pictures and text** around the wall, dragged to their place on it: raised, engraved, flush, as a relief or split into filaments
 - **Filaments**: up to 16 with names, matt, slightly glossy, silk or translucent, plain or changing along the spool; for
   each part, and for the pattern, the rim, the foot, the inside and stripes
 - **Openings**: diamonds, honeycomb, slots, circles, leaves or cells, straight through or like funnels that get
-  narrower towards the soil; with an inner pot, or closed behind by a skin as far down as you like
+  narrower towards the soil; with an inner pot, or closed behind by a skin as far down as you like. Or arches from the rim
+  down, with an inner pot that rises above it
 - **Two colours without a colour changer**: a plain foot as a tray of its own, or grooves to press filament into
 - **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, dipstick
   and overflow
-- **Place**: standing, on legs, hanging, or flat against a wall
+- **Place**: standing, on legs, in a piece of wood, hanging, or flat against a wall
 - **Vase mode** for prints with a single wall
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds
 - **Before you slice**: size, volume, weight, print time, cost, filament changes, and warnings when a part is

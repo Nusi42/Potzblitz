@@ -23,7 +23,7 @@ const alone = (d: Design): Design => ({
   ...d,
   drawing: d.drawing.length > 0 ? d.drawing : EXAMPLE,
   ...{ style: "", name: "", picture: NO_PICTURE, text: NO_TEXT },
-  ...{ water: "none", use: "stand", legs: "none", bands: 0, around: 0 },
+  ...{ water: "none", use: "stand", legs: "none", bands: 0, around: 0, form: "top" },
 });
 /** One that is painted in the colour of the pot afterwards. */
 const plainly = (d: Design): Design => ({
@@ -77,10 +77,18 @@ export class Tiles {
     label: string,
     names: Names<Design[K]>,
     o: RowOptions = {},
+    /** Why one of them cannot be chosen now. */
+    why: (value: Design[K]) => string | undefined = () => undefined,
   ): HTMLElement {
     const tiles = options<Design[K]>(names).map(([value, name]) => {
       const canvas = h("canvas", { width: THUMB, height: THUMB });
-      return { value, canvas, label: name, inside: h("span", {}, canvas, h("span", {}, name)) };
+      return {
+        value,
+        canvas,
+        label: name,
+        why: () => why(value),
+        inside: h("span", {}, canvas, h("span", {}, name)),
+      };
     });
     const row = this.o.rows.choice<Design[K]>(
       label,

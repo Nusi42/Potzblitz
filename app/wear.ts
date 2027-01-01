@@ -73,9 +73,10 @@ export function dressed(
   const free = untouched || brought(now.filaments);
   const theirs = bringsNone(next) ? usual : next.filaments;
   const out: Design = { ...next, ...pick(now, KEPT) };
-  // Little feet belong to a figure, and go with it.
-  if (next.legs === "feet") out.legs = "feet";
-  else if (was.legs === "feet" && now.legs === "feet") out.legs = "none";
+  // Little feet belong to a figure and wood to a stone, and they go with it.
+  const own = (d: Design) => d.legs === "feet" || d.legs === "stump";
+  if (own(next)) Object.assign(out, pick(next, ["legs", "legCount", "legHeight"]));
+  else if (own(was) && now.legs === was.legs) out.legs = "none";
   // So does a thicker wall, which openings need to be deep.
   if (now.wall === DEFAULTS.wall || now.wall === was.wall) out.wall = next.wall;
   const watered = pick(now, WATERING);

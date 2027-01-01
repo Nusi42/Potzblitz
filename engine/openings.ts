@@ -37,8 +37,9 @@ function inset(points: Point[], by: number): Point[] | undefined {
 function shapeOf(open: Design["open"], w: number, h: number): Point[] {
   const x = w / 2;
   switch (open) {
-    // Those of cells are made below, each from its neighbours.
+    // Those of cells are made below, each from its neighbours, and arches elsewhere.
     case "cells":
+    case "arches":
     case "none":
       return [];
     case "diamonds":

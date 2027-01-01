@@ -886,6 +886,53 @@ test("pots stay around one that gets another shape, and it is said what takes th
   await expect(around).toBeDisabled();
 });
 
+test("a form that is not open at the top says what it rules out, and gives it back", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Place$/ }).waitFor();
+  const water = page.getByRole("combobox", { name: "Water", exact: true });
+  await water.selectOption("Reservoir, soil as a wick");
+  await expect(facts(page)).toContainText("reservoir");
+  await choice(page, "Opening", "In the wall, under a roof").click();
+  await expect(facts(page)).not.toContainText("reservoir");
+  await expect(water).toHaveValue("cup");
+  const used = page.locator("#settings output.used:visible", { hasText: "Closed" });
+  await expect(used).toBeVisible();
+  await expect(choice(page, "Place", "Hanging")).toBeDisabled();
+  await expect(page.locator('[data-key="windowLow"]')).toBeVisible();
+  await expect(page.locator('[data-key="armGap"]')).toBeHidden();
+  await choice(page, "Opening", "At the ends of two arms").click();
+  await expect(water).toBeDisabled();
+  await expect(choice(page, "Legs", "Piece of wood")).toBeDisabled();
+  await expect(page.locator('[data-key="armGap"]')).toBeVisible();
+  await choice(page, "Opening", "At the top").click();
+  await expect(water).toHaveValue("cup");
+  await expect(facts(page)).toContainText("reservoir");
+  await expect(choice(page, "Place", "Hanging")).toBeEnabled();
+});
+
+test("a picture that is new goes below the opening of a pot with a roof", async ({ page }) => {
+  await open(page);
+  await page.locator('.card[data-name="Early Bird"]').click();
+  await expect(facts(page)).toContainText("155");
+  await page.locator("summary", { hasText: /^Text$/ }).click();
+  const text = page.getByRole("textbox", { name: "Text", exact: true });
+  await text.fill("Egg");
+  await text.press("Enter");
+  const up = page.locator('[data-key="text.up"] input[type=range]');
+  await expect.poll(async () => Number(await up.inputValue())).toBeLessThan(30);
+});
+
+test("arches are only for a pot that stands", async ({ page }) => {
+  await open(page);
+  await page.locator('.card[data-name="Plus One"]').click();
+  await expect(facts(page)).toContainText("Parts: 2");
+  await expect(page.locator('[data-key="innerUp"]')).toBeAttached();
+  await choice(page, "Place", "Hanging").click();
+  await expect(page.locator("#notes")).toContainText("Only a pot that stands can have arches.");
+});
+
 test("a cup at the foot is one part with the pot, and openings can be closed behind", async ({
   page,
 }) => {

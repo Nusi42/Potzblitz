@@ -19,6 +19,9 @@ const WAYS: Record<string, object> = {
     ...{ water: "moat", open: "rounds", openNarrow: 0.5, openSkin: 0.6, wall: 4 },
   },
   "pots that join": { around: 3, aroundWater: "cord", section: "polygon" },
+  "a roof over a tray": { form: "side", water: "tray", height: 90, texture: "ribs" },
+  "two arms": { form: "arms", diameter: 30, height: 90, rim: "waves", stripes: "rings" },
+  "arches in a piece of wood": { open: "arches", legs: "stump", innerUp: 10, legHeight: 20 },
   "a drawing and stripes": { texture: "drawn", stripes: "rings", inlaid: true },
 };
 

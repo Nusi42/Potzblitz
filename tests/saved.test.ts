@@ -46,6 +46,7 @@ const samples: Samples<Design> = {
 
 /** Every list to choose from, by what it is for. */
 const CHOICES: Record<string, readonly string[]> = {
+  form: design.FORMS,
   section: design.SECTIONS,
   morph: design.MORPHS,
   rim: design.RIMS,
@@ -138,6 +139,9 @@ function* unusual(): Generator<Design> {
       trayHigh: 0.5,
       trayPattern: true,
       ...{ openNarrow: 0.4, openSkin: 0.5, moatHigh: 0.25 },
+      ...{ form: "side", windowLow: 0.5, windowHigh: 0.3, windowWide: 0.5, windowAround: 60 },
+      ...{ armGap: 40, armLow: 0.6, arches: 3, archWide: 0.4, archDeep: 0.5, innerUp: 12 },
+      ...{ stumpUp: 0.4, stumpRough: 0.3 },
     },
     ...marks,
   });
@@ -149,6 +153,14 @@ function* unusual(): Generator<Design> {
   yield toDesign({
     ...{ ...common, name: "With a cup", water: "moat", open: "cells", wall: 4 },
     ...{ openNarrow: 0.6, openSkin: 0.6, moatHigh: 0.3, legs: "feet" },
+  });
+  yield toDesign({
+    ...{ ...common, name: "Two arms", form: "arms", diameter: 50, height: 160, legs: "stump" },
+    ...{ armGap: 30, armLow: 0.7, texture: "ribs", count: 20 },
+  });
+  yield toDesign({
+    ...{ ...common, name: "In wood", open: "arches", arches: 3, innerUp: 15, water: "saucer" },
+    ...{ legs: "stump", legCount: 5, legHeight: 30, stumpUp: 0.4, stumpRough: 0.9 },
   });
   yield toDesign({ ...common, name: "Vase", solid: true, texture: "seigaiha", twist: -90 });
   yield toDesign({ ...common, name: "Drawn", texture: "drawn", drawing: DRAWN, count: 5, rows: 2 });

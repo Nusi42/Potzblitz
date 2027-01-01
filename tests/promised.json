@@ -1,5 +1,10 @@
 {
   "choices": {
+    "form": [
+      "top",
+      "side",
+      "arms"
+    ],
     "section": [
       "round",
       "polygon",
@@ -131,13 +136,15 @@
       "slots",
       "rounds",
       "leaves",
-      "cells"
+      "cells",
+      "arches"
     ],
     "legs": [
       "none",
       "straight",
       "splayed",
-      "feet"
+      "feet",
+      "stump"
     ],
     "use": [
       "stand",
@@ -326,6 +333,54 @@
     "bar": [
       1.2,
       15
+    ],
+    "windowLow": [
+      0.15,
+      0.75
+    ],
+    "windowHigh": [
+      0.15,
+      0.75
+    ],
+    "windowWide": [
+      0.3,
+      0.95
+    ],
+    "windowAround": [
+      -180,
+      180
+    ],
+    "armGap": [
+      4,
+      200
+    ],
+    "armLow": [
+      0.3,
+      1
+    ],
+    "arches": [
+      1,
+      8
+    ],
+    "archWide": [
+      0.2,
+      0.9
+    ],
+    "archDeep": [
+      0.1,
+      0.9
+    ],
+    "innerUp": [
+      -10,
+      200
+    ],
+    "stumpUp": [
+      0.1,
+      0.8
+    ],
+    "stumpRough": [
+      0,
+      1
     ],
     "bands": [
       0,

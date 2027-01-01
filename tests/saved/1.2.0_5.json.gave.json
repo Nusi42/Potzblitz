@@ -1,7 +1,7 @@
 {
   "settings": {
     "style": "",
-    "name": "Drawn",
+    "name": "In wood",
     "height": 120,
     "diameter": 120,
     "outline": [
@@ -16,6 +16,13 @@
       0.85
     ],
     "smooth": false,
+    "form": "top",
+    "windowLow": 0.42,
+    "windowHigh": 0.48,
+    "windowWide": 0.65,
+    "windowAround": 0,
+    "armGap": 20,
+    "armLow": 0.75,
     "section": "round",
     "sides": 6,
     "sharp": 1,
@@ -27,9 +34,9 @@
     "rim": "flat",
     "rimCount": 8,
     "rimHeight": 8,
-    "texture": "drawn",
-    "count": 5,
-    "rows": 2,
+    "texture": "none",
+    "count": 24,
+    "rows": 8,
     "depth": 3,
     "seed": 1,
     "plain": 0,
@@ -41,41 +48,7 @@
     "rest": "none",
     "restCount": 24,
     "restRows": 8,
-    "drawing": [
-      {
-        "tool": "brush",
-        "size": 50,
-        "ink": 1,
-        "at": [
-          100,
-          200,
-          600,
-          700,
-          1100,
-          200
-        ]
-      },
-      {
-        "tool": "spray",
-        "size": 200,
-        "ink": 0,
-        "at": [
-          500,
-          500
-        ]
-      },
-      {
-        "tool": "eraser",
-        "size": 30,
-        "ink": 0,
-        "at": [
-          600,
-          700,
-          650,
-          750
-        ]
-      }
-    ],
+    "drawing": [],
     "repeat": "all",
     "shift": 0,
     "strands": 2,
@@ -83,19 +56,23 @@
     "leftwards": false,
     "drawUp": 0.5,
     "drawAround": 0,
-    "open": "none",
+    "open": "arches",
     "openCount": 16,
     "openRows": 5,
     "openWithin": false,
     "bar": 3,
     "openNarrow": 0,
     "openSkin": 0,
+    "arches": 3,
+    "archWide": 0.5,
+    "archDeep": 0.7,
+    "innerUp": 15,
     "bands": 0,
     "bandGap": 5,
     "bandsUp": 0.8,
     "wall": 2,
     "floor": 2.4,
-    "water": "none",
+    "water": "saucer",
     "reservoir": 30,
     "overflow": true,
     "trayHigh": 0.4,
@@ -103,9 +80,11 @@
     "moatHigh": 0.2,
     "tubes": 3,
     "tubeWidth": 20,
-    "legs": "none",
-    "legCount": 4,
-    "legHeight": 60,
+    "legs": "stump",
+    "legCount": 5,
+    "legHeight": 30,
+    "stumpUp": 0.4,
+    "stumpRough": 0.9,
     "use": "stand",
     "hangCount": 3,
     "hangHole": 5,
@@ -198,8 +177,8 @@
     }
   },
   "figures": {
-    "width": 123.6849594116211,
-    "depth": 125.16466903686523,
+    "width": 119.96269989013672,
+    "depth": 112.01748104924204,
     "height": 120
   }
 }

@@ -5,6 +5,7 @@ import aboutPicture from "../docs/media/about.png?inline";
 import { alone, grouped, type Alone } from "../engine/group.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import {
+  arched,
   DEFAULTS,
   FACES,
   LIMITS,
@@ -12,11 +13,14 @@ import {
   bordered,
   hasReservoir,
   hiddenTray,
+  lined,
   moated,
   onLegs,
+  onStump,
   onTubes,
   opened,
   patterned,
+  settled,
   toDesign,
   wrapTray,
   type Design,
@@ -43,8 +47,10 @@ import {
 } from "../engine/files.ts";
 import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
+import { TIPSY } from "../engine/tipping.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
+import { armOf, armsOf } from "../engine/arms.ts";
 import { moatFits, moatHigh } from "../engine/moat.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
@@ -406,6 +412,7 @@ const drawn = (key: FigureKey, row: HTMLElement): HTMLElement => {
 const FEW = new Set<string>([
   "sides",
   "tubes",
+  "arches",
   "legCount",
   "bands",
   "openRows",
@@ -437,6 +444,13 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
     ),
     (d) => d[key],
   );
+/** The pot as it is made: without what its form rules out, which is kept for another one. */
+const now = () => settled(state.now);
+/** The wall that a picture is on; of two arms, the higher one. */
+const walled = () => (now().form === "arms" ? armOf(now()) : state.now);
+/** Why something is not there. */
+const openAbove = (d: Design) => d.solid || d.form === "top";
+const NOT_OPEN = t("Only for a pot that is open at the top.");
 type Choice = "material" | "aroundWater" | "rest" | "water";
 const list = <K extends Choice>(
   key: K,
@@ -448,7 +462,7 @@ const list = <K extends Choice>(
     rows.list<Design[K]>(
       label,
       () => names.options(all),
-      () => state.now[key],
+      () => now()[key],
       (v) => {
         state.change({ [key]: v });
       },
@@ -458,7 +472,7 @@ const list = <K extends Choice>(
   );
 /** A choice of few, each as a small picture; the name of the chosen one stands below. */
 const pictured = <
-  K extends "leaning" | "repeat" | "morph" | "use" | "legs" | "stripes" | "zoneEdge",
+  K extends "form" | "leaning" | "repeat" | "morph" | "use" | "legs" | "stripes" | "zoneEdge",
 >(
   key: K,
   label: string,
@@ -475,7 +489,7 @@ const pictured = <
         const icon = `${key}-${value}`;
         return { value, label: name, ...(icons.has(icon) && { inside: icons.icon(icon) }) };
       }),
-      () => state.now[key],
+      () => now()[key],
       put,
       o,
     ),
@@ -502,14 +516,14 @@ const onOff = (
   );
 /** Why a setting does nothing now. */
 const unless = (works: (d: Design) => boolean, why: string) => ({
-  blocked: () => (works(state.now) ? undefined : why),
+  blocked: () => (works(now()) ? undefined : why),
 });
 /** A setting that is only there where a choice above it has a use for it. */
-const only = (works: (d: Design) => boolean) => ({ when: () => works(state.now) });
+const only = (works: (d: Design) => boolean) => ({ when: () => works(now()) });
 const hangs = (d: Design) => d.use === "hang" && !d.solid;
 const noHollow = t("In vase mode there is no hollow.");
 const face = (d: Design) => d.texture === "none" || FACES.includes(d.texture);
-const leans = (d: Design) => d.leaning !== "none" && (d.solid || !straight(d));
+const leans = (d: Design) => settled(d).leaning !== "none" && (d.solid || !straight(d));
 const drawnOn = (d: Design) => d.texture === "drawn";
 const repeats = (...all: Design["repeat"][]) => only((d) => drawnOn(d) && all.includes(d.repeat));
 const shaped = (d: Design) => d.section !== "round";
@@ -529,6 +543,7 @@ const ALONE: Record<Alone, string> = {
   leans: t("A pot that leans cannot join others."),
   open: t("Pots with openings cannot join."),
   cup: t("A pot with a cup at its foot cannot join others."),
+  form: NOT_OPEN,
 };
 
 /** A row that chooses a filament by its colour. */
@@ -625,9 +640,15 @@ function putOn(which: "picture" | "text", what: string): void {
   const { wears, [which]: was } = state.now;
   const isNew = was.what.trim() === "" && what.trim() !== "";
   const own = isNew && isRaised(was.look) ? standingOut() : AS_POT;
+  // In the opening there is no wall to put it on.
+  const { form, windowAround, height } = now();
+  const below = built?.window?.low;
+  const inFront = isNew && form === "side" && Math.abs(windowAround) < 90 && was.around === 0;
+  const lower = inFront &&
+    below !== undefined && { up: below / 2 / height, size: Math.min(was.size, 0.7 * below) };
   const look = isNew && isRaised(was.look) ? lookOf(true, own !== AS_POT) : was.look;
   state.change({
-    [which]: { ...was, what, look },
+    [which]: { ...was, what, look, ...lower },
     ...(own === AS_POT ? {} : { wears: { ...wears, [which]: own } }),
   });
   if (isNew && was.around === 0) viewer?.look("front");
@@ -664,7 +685,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       (d) => d[which][key],
     );
   const flat = flatWall(which, {
-    get: () => state.now,
+    get: walled,
     flat: () => built?.flat ?? {},
     colour: (name) =>
       built?.parts.some((p) => p.name === name)
@@ -776,7 +797,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       used: () => {
         const flat = built?.flat[which];
         if (!flat) return undefined;
-        const really = 2 * placed(state.now, mark(), flat.size).half;
+        const really = 2 * placed(walled(), mark(), flat.size).half;
         return really < mark().size - 0.5 ? long(Math.round(really)) : undefined;
       },
     }),
@@ -785,7 +806,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       step: 0.1,
       far: 3,
       used: () => {
-        const used = depthOf(state.now, mark());
+        const used = depthOf(walled(), mark());
         return used < mark().depth ? exactly(used) : undefined;
       },
     }),
@@ -820,11 +841,25 @@ const watering = section(
   t("Watering"),
   "water",
   true,
-  list(
-    "water",
-    t("Water"),
-    names.WATER,
-    unless((d) => !d.solid, noHollow),
+  setting(
+    rows.list<Design["water"]>(
+      t("Water"),
+      () => names.options(names.WATER),
+      // Under a roof what was chosen stays, and beside it stands what is used in its place.
+      () => (now().form === "side" ? state.now.water : now().water),
+      (water) => {
+        state.change({ water });
+      },
+      {
+        blocked: () =>
+          state.now.solid ? noHollow : state.now.form === "arms" ? NOT_OPEN : undefined,
+        used: () =>
+          now().form === "side" && now().water !== state.now.water
+            ? names.WATER[now().water]
+            : undefined,
+      },
+    ),
+    (d) => d.water,
   ),
   number("reservoir", t("Water level"), {
     length: unit,
@@ -855,7 +890,9 @@ const place = section(
   pictured("use", t("Place"), names.USE, {
     blocked: () =>
       !state.now.solid
-        ? undefined
+        ? openAbove(state.now)
+          ? undefined
+          : NOT_OPEN
         : state.now.use === "wall"
           ? t("In vase mode nothing holds it up. Its back stays flat.")
           : noHollow,
@@ -875,14 +912,26 @@ const place = section(
     help: t("A thicker ring inside the wall around each hole."),
     ...only(hangs),
   }),
-  pictured(
-    "legs",
-    t("Legs"),
-    names.LEGS,
-    unless((d) => d.use === "stand", t("Only for a pot that stands.")),
+  pictured("legs", t("Legs"), names.LEGS, {
+    blocked: () =>
+      now().form === "arms"
+        ? NOT_OPEN
+        : now().use === "stand"
+          ? undefined
+          : t("Only for a pot that stands."),
+  }),
+  number(
+    "legCount",
+    t("Number of legs"),
+    only((d) => onLegs(d) || onStump(d)),
   ),
-  number("legCount", t("Number of legs"), only(onLegs)),
-  number("legHeight", t("Leg height"), { length: unit, far: 120, ...only(onLegs) }),
+  number("legHeight", t("Leg height"), {
+    length: unit,
+    far: 120,
+    ...only((d) => onLegs(d) || onStump(d)),
+  }),
+  number("stumpUp", t("How far up it reaches"), { times: 100, unit: "%", ...only(onStump) }),
+  number("stumpRough", t("Roughness"), { times: 100, unit: "%", ...only(onStump) }),
 );
 const marks = { picture: markGroup("picture"), text: markGroup("text") };
 const shape = section(
@@ -907,9 +956,13 @@ const shape = section(
   number("twist", t("Twist"), { unit: "°" }),
   pictured("leaning", t("Posture"), names.LEANING, {
     blocked: () =>
-      straight(state.now) && !state.now.solid
-        ? t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
-        : undefined,
+      now().form === "arms"
+        ? NOT_OPEN
+        : now().form === "side"
+          ? t("A roof closes it.")
+          : straight(now()) && !state.now.solid
+            ? t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
+            : undefined,
   }),
   number("lean", t("How far aside"), { times: 100, unit: "%", ...only(leans) }),
   number("leanTo", t("To which side"), { unit: "°", ...only(leans) }),
@@ -1000,18 +1053,66 @@ const onPot = section(
     ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
   }),
 );
+const PART = { times: 100, unit: "%" };
+const inWall = (d: Design) => d.form === "side";
+const twoArms = (d: Design) => d.form === "arms";
 settings.append(
   section(t("Design"), "design", true, rows.follows(designs.element, designs.show)),
   section(
     t("Size"),
     "size",
     true,
-    number("height", t("Height"), { length: unit, far: 300 }),
+    number("height", t("Height"), {
+      ...{ length: unit, far: 300 },
+      used: () => {
+        if (!twoArms(now())) return undefined;
+        const [high] = armsOf(now()).high;
+        return high > state.now.height ? long(Math.ceil(high)) : undefined;
+      },
+    }),
     number("diameter", t("Diameter"), { length: unit, far: 300 }),
     onOff("solid", t("Vase mode"), {
       help: t(
         "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
       ),
+    }),
+    pictured(
+      "form",
+      t("Opening"),
+      names.FORM,
+      unless((d) => !d.solid, noHollow),
+    ),
+    number("windowLow", t("Lower edge"), {
+      ...PART,
+      ...only(inWall),
+      used: () => {
+        const at = inWall(now()) ? built?.window : undefined;
+        const { windowLow, height } = state.now;
+        return at && Math.abs(at.low - windowLow * height) > 0.5
+          ? long(Math.round(at.low))
+          : undefined;
+      },
+    }),
+    number("windowHigh", t("Height of the opening"), {
+      ...{ ...PART, ...only(inWall) },
+      used: () => {
+        const at = built?.window;
+        const { windowHigh, height } = state.now;
+        if (!at || !inWall(now())) return undefined;
+        const really = at.high - at.low;
+        return Math.abs(really - windowHigh * height) > 0.5 ? long(Math.round(really)) : undefined;
+      },
+    }),
+    number("windowWide", t("Width of the opening"), { ...PART, ...only(inWall) }),
+    number("windowAround", t("Position around"), { unit: "°", ...only(inWall) }),
+    number("armGap", t("Room between the arms"), { length: unit, far: 120, ...only(twoArms) }),
+    number("armLow", t("Height of the lower arm"), {
+      ...{ ...PART, ...only(twoArms) },
+      used: () => {
+        if (!twoArms(now())) return undefined;
+        const [high, low] = armsOf(now()).high;
+        return low > state.now.armLow * high + 0.5 ? long(Math.round(low)) : undefined;
+      },
     }),
     rows.row(t("Printer"), rows.follows(toPrinter.element, toPrinter.sync)),
   ),
@@ -1022,7 +1123,15 @@ settings.append(
     t("Rim"),
     "rim",
     false,
-    setting(tiles.row("rim", t("Shape"), names.RIM), (d) => d.rim),
+    setting(
+      tiles.row(
+        "rim",
+        t("Shape"),
+        names.RIM,
+        unless((d) => d.form !== "side", t("A roof closes it.")),
+      ),
+      (d) => d.rim,
+    ),
     number("rimCount", t("Number"), {
       ...only((d) => !["flat", "slant", "ears"].includes(d.rim)),
     }),
@@ -1122,7 +1231,18 @@ settings.append(
         "open",
         t("Shape"),
         names.OPEN,
-        unless((d) => !d.solid && !onTubes(d), t("A full pot has no openings.")),
+        {
+          blocked: () =>
+            !openAbove(state.now)
+              ? NOT_OPEN
+              : state.now.solid || onTubes(state.now)
+                ? t("A full pot has no openings.")
+                : undefined,
+        },
+        (open) =>
+          open === "arches" && state.now.use !== "stand"
+            ? t("Only for a pot that stands.")
+            : undefined,
       ),
       (d) => d.open,
     ),
@@ -1147,9 +1267,22 @@ settings.append(
     ).map(([key, label, o]) =>
       number(key, label, {
         ...o,
-        ...only(opened),
+        ...only((d) => opened(d) && d.open !== "arches"),
       }),
     ),
+    number("arches", t("Number around"), only(arched)),
+    number("archWide", t("Width"), { ...PART, ...only(arched) }),
+    number("archDeep", t("How far down"), {
+      ...{ ...PART, ...only(arched) },
+      used: () => {
+        const at = arched(now()) ? built?.window : undefined;
+        const { archDeep, height } = state.now;
+        return at && at.low > (1 - archDeep) * height + 0.5
+          ? long(Math.round(height - at.low))
+          : undefined;
+      },
+    }),
+    number("innerUp", t("Inner pot above the rim"), { length: unit, far: 80, ...only(lined) }),
     number("seed", t("Variant"), {
       far: 50,
       ...only((d) => opened(d) && d.open === "cells" && !byChance(d)),
@@ -1157,7 +1290,7 @@ settings.append(
     onOff(
       "openWithin",
       t("Only where the pattern is"),
-      only((d) => opened(d) && bordered(d)),
+      only((d) => opened(d) && d.open !== "arches" && bordered(d)),
     ),
   ),
   section(
@@ -1253,7 +1386,12 @@ const inset = new Inset({
   panel: settings,
   view: box("stage"),
   content: (row, first) =>
-    figures.of(row.dataset.key as FigureKey, state.now, first, built?.flat ?? {}),
+    figures.of(
+      row.dataset.key as FigureKey,
+      row.dataset.key?.includes(".") ? walled() : state.now,
+      first,
+      built?.flat ?? {},
+    ),
 });
 box("stage").append(inset.element);
 
@@ -1331,7 +1469,7 @@ function acrossAll(parts: Shaped["parts"]): [number, number] {
 }
 
 function describe(shaped: Shaped): void {
-  const { parts, holds, water, steep, problems, taken } = shaped;
+  const { parts, holds, water, steep, tips = Infinity, problems, taken } = shaped;
   const [pot] = parts;
   const laid = laidOut(parts, bed.now(), state.now);
   const { layout } = laid;
@@ -1433,6 +1571,14 @@ function describe(shaped: Shaped): void {
             text: t(
               "PLA gets soft in the sun and gives way. Outdoors PETG is better, and ASA is best.",
             ),
+            wrong: false,
+          },
+        ]
+      : []),
+    ...(tips < TIPSY
+      ? [
+          {
+            text: t("It tips over easily. Make it lower or its foot wider, or let it lean less."),
             wrong: false,
           },
         ]
