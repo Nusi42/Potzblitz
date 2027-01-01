@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "গোড়ায় বাটিওয়ালা টব অন্যের সঙ্গে জোড়া যায় না।",
   "Hollows": "গহ্বর",
   "Steep zigzag": "খাড়া আঁকাবাঁকা",
-  "They are round, whatever shape the one in the middle has.": "মাঝেরটির আকৃতি যা-ই হোক, এগুলো গোল।"
+  "They are round, whatever shape the one in the middle has.": "মাঝেরটির আকৃতি যা-ই হোক, এগুলো গোল।",
+  "The text “{0}” has letters that this font lacks: {1}": "“{0}” লেখায় এমন অক্ষর আছে যা এই ফন্টে নেই: {1}"
 }

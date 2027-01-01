@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "底部帶水杯的花盆不能與其他花盆拼接。",
   "Hollows": "凹窩",
   "Steep zigzag": "陡鋸齒紋",
-  "They are round, whatever shape the one in the middle has.": "無論中間的花盆是什麼形狀，它們都是圓形。"
+  "They are round, whatever shape the one in the middle has.": "無論中間的花盆是什麼形狀，它們都是圓形。",
+  "The text “{0}” has letters that this font lacks: {1}": "文字「{0}」中有此字型沒有的字元：{1}"
 }

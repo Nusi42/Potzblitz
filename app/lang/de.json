@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "Ein Topf mit einem Becher am Fuß lässt sich nicht mit anderen verbinden.",
   "Hollows": "Mulden",
   "Steep zigzag": "Steiler Zickzack",
-  "They are round, whatever shape the one in the middle has.": "Sie sind rund, egal welche Form der mittlere hat."
+  "They are round, whatever shape the one in the middle has.": "Sie sind rund, egal welche Form der mittlere hat.",
+  "The text “{0}” has letters that this font lacks: {1}": "Der Text „{0}“ hat Buchstaben, die dieser Schrift fehlen: {1}"
 }

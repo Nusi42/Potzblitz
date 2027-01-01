@@ -1388,6 +1388,18 @@ function describe(shaped: Shaped): void {
   files.notes([
     ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
     ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
+    ...(shaped.lacks.length > 0
+      ? [
+          {
+            text: t(
+              "The text “{0}” has letters that this font lacks: {1}",
+              state.now.text.what.trim(),
+              shaped.lacks.join(" "),
+            ),
+            wrong: true,
+          },
+        ]
+      : []),
     // What was chosen above takes them away: that is not to happen unseen.
     ...[state.now.around > 0 ? alone(state.now) : undefined].flatMap((why) =>
       why

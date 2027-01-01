@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "Tabanında kase olan bir saksı başkalarıyla birleşemez.",
   "Hollows": "Oyuklar",
   "Steep zigzag": "Dik zikzak",
-  "They are round, whatever shape the one in the middle has.": "Ortadakinin şekli ne olursa olsun bunlar yuvarlaktır."
+  "They are round, whatever shape the one in the middle has.": "Ortadakinin şekli ne olursa olsun bunlar yuvarlaktır.",
+  "The text “{0}” has letters that this font lacks: {1}": "“{0}” metninde bu yazı tipinde bulunmayan harfler var: {1}"
 }

@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "لا يمكن وصل أصيص له كأس عند قاعدته بغيره.",
   "Hollows": "تجاويف",
   "Steep zigzag": "تعرج حاد",
-  "They are round, whatever shape the one in the middle has.": "وهي مستديرة، أيًا كان شكل الأصيص الأوسط."
+  "They are round, whatever shape the one in the middle has.": "وهي مستديرة، أيًا كان شكل الأصيص الأوسط.",
+  "The text “{0}” has letters that this font lacks: {1}": "النص «{0}» فيه حروف لا توجد في هذا الخط: {1}"
 }

@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "En kruka med en skål vid foten kan inte fogas ihop med andra.",
   "Hollows": "Håligheter",
   "Steep zigzag": "Brant sicksack",
-  "They are round, whatever shape the one in the middle has.": "De är runda, vilken form den i mitten än har."
+  "They are round, whatever shape the one in the middle has.": "De är runda, vilken form den i mitten än har.",
+  "The text “{0}” has letters that this font lacks: {1}": "Texten ”{0}” har bokstäver som saknas i det här typsnittet: {1}"
 }

@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "밑단에 컵이 있는 화분은 다른 화분과 이을 수 없습니다.",
   "Hollows": "움푹한 홈",
   "Steep zigzag": "가파른 지그재그",
-  "They are round, whatever shape the one in the middle has.": "가운데 화분의 모양과 관계없이 둥급니다."
+  "They are round, whatever shape the one in the middle has.": "가운데 화분의 모양과 관계없이 둥급니다.",
+  "The text “{0}” has letters that this font lacks: {1}": "텍스트 “{0}”에 이 글꼴에 없는 글자가 있습니다: {1}"
 }

@@ -15,6 +15,7 @@ import { worn } from "../engine/filaments.ts";
 import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
 import { coloured } from "./wear.ts";
+import { missingLetters } from "../kit/print/text.ts";
 import { loadKernel, wasmOf } from "../kit/print/kernel.ts";
 import { pixelsOf } from "../kit/ui/pictures.ts";
 import { serve } from "../kit/work/serve.ts";
@@ -33,6 +34,8 @@ export type Shaped = Omit<Built, "parts"> & {
   taken: Taken;
   /** The picture and the text as they lie flat, if there are any. */
   flat: Partial<Record<"picture" | "text", Flat>>;
+  /** Letters of the text that its font lacks. */
+  lacks: string[];
 };
 export interface Answers {
   build: Shaped;
@@ -130,6 +133,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
         parts: built.parts.map((part) => forView(part, q.design)),
         taken: taken(built.parts, q.design),
         flat: await flats(q.design),
+        lacks: missingLetters(q.design.text.what, q.design.text.font),
       };
     }
     case "save": {

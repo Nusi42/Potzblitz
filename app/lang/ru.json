@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "Горшок с чашей у основания нельзя соединить с другими.",
   "Hollows": "Впадины",
   "Steep zigzag": "Крутой зигзаг",
-  "They are round, whatever shape the one in the middle has.": "Они круглые, какой бы формы ни был средний."
+  "They are round, whatever shape the one in the middle has.": "Они круглые, какой бы формы ни был средний.",
+  "The text “{0}” has letters that this font lacks: {1}": "В тексте «{0}» есть буквы, которых нет в этом шрифте: {1}"
 }

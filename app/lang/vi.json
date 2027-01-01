@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "Chậu có chén ở chân không ghép được với chậu khác.",
   "Hollows": "Hõm",
   "Steep zigzag": "Zíc zắc dốc",
-  "They are round, whatever shape the one in the middle has.": "Chúng hình tròn, dù chậu ở giữa có hình gì."
+  "They are round, whatever shape the one in the middle has.": "Chúng hình tròn, dù chậu ở giữa có hình gì.",
+  "The text “{0}” has letters that this font lacks: {1}": "Văn bản “{0}” có chữ mà phông này không có: {1}"
 }

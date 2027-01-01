@@ -1020,6 +1020,22 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
   await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
 });
 
+test("letters that a font lacks are told, as they would be printed as frames", async ({ page }) => {
+  await open(page);
+  const text = page.locator("#settings details", {
+    has: page.locator("summary", { hasText: /^Text/ }),
+  });
+  await text.locator("summary").click();
+  const field = text.getByRole("textbox", { name: "Text", exact: true });
+  const notes = page.locator("#notes");
+  await field.fill("Łódź");
+  await field.press("Enter");
+  await expect(notes).toContainText("has letters that this font lacks: Ł ź");
+  await field.fill("Ficus");
+  await field.press("Enter");
+  await expect(notes).not.toContainText("lacks");
+});
+
 test("a text is dragged to its place on the wall, and pulled to its size", async ({ page }) => {
   await open(page);
   // Slim enough that all of its wall is seen at once.

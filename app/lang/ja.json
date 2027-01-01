@@ -304,5 +304,6 @@
   "A pot with a cup at its foot cannot join others.": "足元にカップのある鉢はほかとつなげません。",
   "Hollows": "えぐり",
   "Steep zigzag": "急なジグザグ",
-  "They are round, whatever shape the one in the middle has.": "中央の鉢がどんな形でも、まわりの鉢は丸です。"
+  "They are round, whatever shape the one in the middle has.": "中央の鉢がどんな形でも、まわりの鉢は丸です。",
+  "The text “{0}” has letters that this font lacks: {1}": "文字「{0}」には、このフォントにない文字があります: {1}"
 }
