@@ -45,7 +45,7 @@ import { carries, MATERIAL } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
-import { moatHigh } from "../engine/moat.ts";
+import { moatFits, moatHigh } from "../engine/moat.ts";
 import { GROOVED_WALL, grooves, trayWater } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
 import { aboutBox, linkOut } from "../kit/ui/about.ts";
@@ -840,6 +840,7 @@ const watering = section(
   number("moatHigh", t("Height of the cup"), {
     ...{ times: 100, unit: "%", ...only(moated) },
     used: () => {
+      if (!moatFits(state.now)) return undefined;
       const high = moatHigh(state.now);
       return Math.abs(high - state.now.moatHigh * state.now.height) > 0.05 ? long(high) : undefined;
     },

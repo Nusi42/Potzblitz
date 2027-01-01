@@ -22,12 +22,16 @@ const lowest = (d: Design): number =>
 function highest(d: Design): number {
   if (d.use !== "wall") return Infinity;
   const s = surface(d);
-  const rim = Math.min(...Array.from({ length: 120 }, (_, i) => s.z(i / 120, 1)));
+  // Waves are lowest halfway from one top to the next.
+  const n = 2 * d.rimCount * Math.ceil(60 / d.rimCount);
+  const rim = Math.min(...Array.from({ length: n }, (_, i) => s.z(i / n, 1)));
   return rim - HOOK.below - HOOK.head - MARGIN;
 }
 /** Its height in mm. */
 export const moatHigh = (d: Design): number =>
   Math.max(lowest(d), Math.min(highest(d), d.moatHigh * d.height));
+/** Whether there is room for one. */
+export const moatFits = (d: Design): boolean => lowest(d) <= highest(d);
 /** Between the pot and the cup: wide enough to pour and to wipe. */
 const room = (d: Design): number => Math.max(5, 0.045 * d.diameter);
 /** How far its lip is outside of what drips from the widest place above it. */
@@ -92,6 +96,7 @@ function cupOf(d: Design, floor: number): Design {
  * are far apart, as towards the corners of a triangle, it would get thinner between them.
  */
 function meshOf(cup: Design, step: number): number {
+  if (cup.section === "round") return step;
   const shape = surface(cup);
   const n = 720;
   const at = (i: number) => {
@@ -105,7 +110,7 @@ function meshOf(cup: Design, step: number): number {
     }),
   );
   const even = Math.PI * cup.diameter;
-  return Math.max(Math.min(Math.max(1.2, step), (0.6 * cup.wall * even) / most), even / 1200);
+  return Math.max(Math.min(step, (0.6 * cup.wall * even) / most), even / 1200);
 }
 
 export interface Moat {
@@ -134,13 +139,14 @@ export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): M
     new Manifold(
       new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
     );
-  if (moatHigh(d) > highest(d)) throw new Error("The pot is too low for this much water.");
+  if (!moatFits(d)) throw new Error("The pot is too low for this much water.");
   const down = onLegs(d) ? -PLATE : 0;
   const cup = cupOf(d, d.floor - down);
-  const fine = meshOf(cup, step);
-  const { apart } = shell(cup, fine);
+  const coarse = Math.max(1.2, step);
+  const fine = meshOf(cup, coarse);
+  const { apart } = shell(cup, fine, coarse);
   if (!apart) return undefined;
-  let filled = solid(shell({ ...cup, solid: true }, fine));
+  let filled = solid(shell({ ...cup, solid: true }, fine, coarse));
   let hollow = solid(apart.hollow);
   const back = (FLAT_BACK * d.diameter) / 2;
   const behind = back - Math.max(THINNEST, d.wall);

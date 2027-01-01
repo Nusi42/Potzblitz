@@ -26,8 +26,8 @@ export interface Shell extends Triangles {
   apart?: { filled: Triangles; hollow: Triangles };
 }
 
-/** `step` is the size of the triangles in mm. */
-export function shell(d: Design, step: number): Shell {
+/** `step` is the size of the triangles in mm, and `high` how high they are if not the same. */
+export function shell(d: Design, step: number, high = step): Shell {
   const s = surface(d);
   // Columns lie on the corners of the section or the pattern, so edges stay sharp.
   const cut = faceted(d);
@@ -38,7 +38,7 @@ export function shell(d: Design, step: number): Shell {
       : 2 * Math.max(3, d.sides);
   const around = often * Math.ceil(Math.max(48, (Math.PI * d.diameter) / step) / often);
   const rows = d.texture === "none" ? 1 : d.rows;
-  const up = rows * Math.ceil(Math.max(24, d.height / step) / rows);
+  const up = rows * Math.ceil(Math.max(24, d.height / high) / rows);
   const from = Math.min(0.5, d.floor / d.height);
   const upInside = Math.max(12, Math.ceil(up / 2));
 

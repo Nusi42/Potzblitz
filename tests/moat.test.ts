@@ -153,8 +153,8 @@ test("the cup's wall is as thick as the pot's, also on a triangle", () => {
 });
 
 test("on the wall the cup ends below the hole for the screw, or there is none", () => {
-  const filled = (height: number, moatHigh: number) => {
-    const { pot, problems } = made({ use: "wall", water: "moat", height, moatHigh });
+  const filled = (height: number, moatHigh: number, more = {}) => {
+    const { pot, problems } = made({ use: "wall", water: "moat", height, moatHigh, ...more });
     const back = pot.boundingBox().max[1];
     const head = k.Manifold.cylinder(1, HOOK.head - 0.2, HOOK.head - 0.2, 32)
       .rotate([-90, 0, 0])
@@ -162,6 +162,8 @@ test("on the wall the cup ends below the hole for the screw, or there is none", 
     return { filled: pot.intersect(head).volume() / head.volume(), problems };
   };
   assert.deepEqual(filled(45, 0.5), { filled: 0, problems: [] });
+  const waves = { rim: "waves", rimCount: 40, rimHeight: 10 };
+  assert.deepEqual(filled(50, 0.5, waves), { filled: 0, problems: [] });
   assert.deepEqual(filled(35, 0.2), {
     filled: 0,
     problems: ["The pot is too low for this much water."],
