@@ -1,6 +1,22 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.1.0 — 2027-01-01
+
+- **New: Work in inches.** Choose **mm** or **in** in the menu, and type fractions such as 4 1/2. A first visit with US English starts in inches. Your files stay the same either way.
+- **New: Say whether your printer changes filaments.** A first visit leads you to **Set up printer**. If **Changes filaments by itself** is off, new things on the pot stay in the pot's filament, and **Surprise me** colours the pot in one.
+- **New: One filament puts the whole pot into one filament** with one press. The button appears below the view when filament changes would cost much time, or have to be done by hand.
+- **Improved: New pictures, texts, drawings and stripes stand out at once,** in another filament where your printer can change it. For pictures and texts, choose **Raised** or **Engraved** and the **Filament** separately.
+- **Improved: Looking after your filaments.** You can delete the last one to get the usual ones back. After deleting one, flush text is engraved and flush patterns stand out, so they stay visible. **Reset to standard settings** now resets filaments and material too.
+- **Improved: More room on phones.** Fold or drag away the settings to see more of the pot. The viewing buttons wait behind **Look from**.
+- **Improved: The page explains more.** It says when a number is not understood or beyond its limit. When something does not fit your pot, it says what was left out and what helps. It also shows the number of parts and the size of a square under the pot.
+- **Improved: Softer shadows** in the 3D view, also while you turn it.
+- **Fixed: Pictures and text were hard to place on low pots.** The flat wall is now high enough for a finger, and you can push it sideways.
+- **Fixed: Pulling the outline or typing a text could be interrupted** while the pot was still being built. Quick strokes and pulls are now also undone one by one.
+- **Fixed: Raised text or a picture on a flush pattern stood out too far.** It now stands out by its **Depth** only.
+
+🎬 "They call it a Royale with cheese." — Pulp Fiction (1994)
+
 ## v1.0.0 — 2026-12-31
 
 - **New: Drag your picture and text into place** on a drawing of the wall laid flat. Move them or pull them larger with the mouse or a finger. The number fields are still there for exact values.
