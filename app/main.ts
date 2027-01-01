@@ -164,7 +164,8 @@ const state = await OpenWork.start<Design>({
   },
   changed: (before, by) => {
     // Somebody has said how the pattern lies.
-    if (before.inlaid !== state.now.inlaid || before.wears.pattern !== state.now.wears.pattern)
+    const { inlaid, wears } = state.now;
+    if (by === "open" || before.inlaid !== inlaid || before.wears.pattern !== wears.pattern)
       lent = undefined;
     // What it says is about what was there before.
     if (by !== "amend") toast.clear();
@@ -279,7 +280,7 @@ const tiles = new Tiles({
       ...{ ...part, count: 8, rows: 3 },
       ...(pattern === AS_POT ? {} : { inlaid: false, wears: { ...wears, pattern } }),
     });
-    if (pattern !== AS_POT) lent = { to: pattern, inlaid };
+    lent = pattern === AS_POT ? undefined : { to: pattern, inlaid };
   },
   draw: (designs, how) => looker.ask({ do: "looks", designs, ...how }),
 });

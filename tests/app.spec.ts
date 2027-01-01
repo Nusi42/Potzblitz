@@ -1496,6 +1496,24 @@ test("what one draws is in a filament of its own", async ({ page }) => {
   await expect(page.getByRole("switch", { name: "Flush in the wall" })).toBeChecked();
 });
 
+test("trying a drawing leaves the filaments of a design chosen since", async ({ page }) => {
+  await open(page);
+  await page.locator("summary", { hasText: /^Pattern$/ }).click();
+  const own = page.getByRole("radio", { name: "My own" });
+  const pattern = page
+    .getByRole("radiogroup", { name: "Pattern", exact: true })
+    .getByRole("radio", { name: "Filament 2" });
+  await own.check({ force: true });
+  await expect(pattern).toBeChecked();
+  await page.getByRole("button", { name: "Ivy League" }).click();
+  await expect(own).not.toBeChecked();
+  await expect(pattern).toBeChecked();
+  await own.check({ force: true });
+  await page.getByRole("radio", { name: "Honeycomb" }).first().check({ force: true });
+  await expect(own).not.toBeChecked();
+  await expect(pattern).toBeChecked();
+});
+
 test("a new text on a pattern in the other filament is as the pot until there is a third", async ({
   page,
 }) => {

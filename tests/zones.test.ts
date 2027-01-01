@@ -181,6 +181,15 @@ test("a flush pattern stays flush while its other filaments are there", () => {
   assert.ok(!removed(wearing, of("drawn", 1, 0, 1), 1).inlaid);
   // What is not shown keeps its colours.
   const hidden = of("spots", 1, 0, 1, 2);
-  for (const d of [plainly(hidden), removed(wearing, hidden, 3)])
-    assert.deepEqual(d.drawing, hidden.drawing);
+  assert.deepEqual(plainly(hidden).drawing, hidden.drawing);
+  const colours = ({ drawing, filaments, wears }: Design) =>
+    drawing.map((s) => filaments[(wears.pattern + s.ink) % filaments.length]?.colour);
+  const last = of("spots", 2, 0, 1, 2);
+  const longer = [...last.filaments, plain("#778899")];
+  const added = wearing.put(last, longer, (use) => use);
+  assert.deepEqual(colours(added), colours(last));
+  // The last stroke is in the first filament, past the end of the list.
+  assert.deepEqual(colours(removed(wearing, last, 1)), colours(last));
+  const [a, , c] = colours(last);
+  assert.deepEqual(colours(removed(wearing, last, 3)), [a, last.filaments[0]?.colour, c]);
 });
