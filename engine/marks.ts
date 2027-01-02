@@ -280,3 +280,29 @@ export function marked(
     own: first ? [{ solid: Manifold.union(own.map((o) => o.solid)) }] : [],
   };
 }
+
+/**
+ * Puts the picture and then the text on the pot, each by itself, as one that fails leaves the
+ * other: `attempt` runs them. What has a filament of its own comes with its name.
+ */
+export function bothMarked(
+  kernel: Kernel,
+  d: Design,
+  onto: Manifold,
+  pixels: Pixels | undefined,
+  step: number,
+  attempt: (work: () => void) => unknown,
+): { pot: Manifold; own: ({ name: "picture" | "text" } & Marked["own"][number])[] } {
+  let pot = onto;
+  const own: ReturnType<typeof bothMarked>["own"] = [];
+  for (const name of ["picture", "text"] as const)
+    attempt(() => {
+      const done = marked(kernel, d, pot, d[name], name === "picture" ? pixels : undefined, step);
+      pot = done.pot;
+      // A text goes over the picture.
+      if (name === "text")
+        for (const m of own) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
+      own.push(...done.own.map((o) => ({ name, ...o })));
+    });
+  return { pot, own };
+}

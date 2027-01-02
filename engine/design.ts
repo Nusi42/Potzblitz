@@ -154,6 +154,9 @@ export const lined = (d: Of<"open" | "water" | "solid" | "use" | "light">): bool
   !d.light &&
   (arched(d) || (opened(d) && d.open !== "arches" && d.use !== "wall")) &&
   (arched(d) || d.water === "none" || hiddenTray(d) || hasReservoir(d));
+/** The section of what stands around a pot and is not twisted, so a twisted one has room in it. */
+export const sectionAround = (d: Of<"twist" | "section">): Design["section"] =>
+  d.twist === 0 && ["polygon", "oval", "box"].includes(d.section) ? d.section : "round";
 export const patterned = (d: Of<"texture">): boolean => d.texture !== "none";
 /** Whether there are places without the pattern. */
 export const bordered = (d: Of<"texture" | "plain" | "plainTilt" | "patternWide">): boolean =>

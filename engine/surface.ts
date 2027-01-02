@@ -1,6 +1,7 @@
 // The outside of a pot as a function: how far the wall is from the middle at each angle and
 // height. All that is chosen comes together here, so any outline goes with any section,
 // twist, rim and pattern, and the solid made of it is always closed.
+import type { Manifold } from "manifold-3d";
 import { chance } from "./chance.ts";
 import { bordered, covered, KNOTS, patterned, type Design } from "./design.ts";
 import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
@@ -392,4 +393,24 @@ export function surface(d: Design): Surface {
       ),
     z: (a, v) => v * d.height + rimAt(d, a) * d.rimHeight * v ** 3,
   };
+}
+
+/**
+ * Bends what lies flat around the pot, `flat` mm for once around; `radius` is where each of its
+ * layers comes to lie. What is higher than the pot stays so far above its rim if it `rises`.
+ */
+export function bentAround(
+  d: Design,
+  body: Manifold,
+  flat: number,
+  radius: (layer: number, base: number, a: number, v: number) => number,
+  rises = false,
+): Manifold {
+  const s = surface(d);
+  return body.refineToLength(4).warp((p) => {
+    const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
+    const r = radius(p[2], s.base(a, v), a, v);
+    const z = s.z(a, v) + (rises ? Math.max(0, p[1] - d.height) : 0);
+    [p[0], p[1], p[2]] = placeAt(s.turned(a, v), r, z);
+  });
 }

@@ -6,7 +6,7 @@ import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Design } from "./design.ts";
 import { grooved, whole } from "./extras.ts";
-import { marked } from "./marks.ts";
+import { bothMarked } from "./marks.ts";
 import { shell } from "./shell.ts";
 import { TURN } from "./turn.ts";
 import { standsOut, surface } from "./surface.ts";
@@ -161,25 +161,9 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
       attempt(() => {
         pot = pot.subtract(grooved(kernel, arm, step));
       });
-    const own: Arms["marks"] = [];
     // They are on the first arm, which is the highest.
-    if (which === 0)
-      for (const name of ["picture", "text"] as const)
-        attempt(() => {
-          const done = marked(
-            kernel,
-            arm,
-            pot,
-            d[name],
-            name === "picture" ? pixels : undefined,
-            step,
-          );
-          pot = done.pot;
-          // A text goes over the picture.
-          if (name === "text")
-            for (const m of own) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
-          own.push(...done.own.map((o) => ({ name, ...o })));
-        });
+    let own: Arms["marks"] = [];
+    if (which === 0) ({ pot, own } = bothMarked(kernel, arm, pot, pixels, step, attempt));
     marks.push(...own.map((m) => ({ ...m, solid: nearer(bent(m.solid, which), which) })));
     const cut = cutUp(kernel, arm, pot, step);
     // Bent with its colours and cut once more at the end: bent by itself, each of them would leave

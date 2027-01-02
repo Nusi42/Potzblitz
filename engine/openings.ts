@@ -3,8 +3,8 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import type { Design } from "./design.ts";
 import { chance } from "./chance.ts";
 import { allStacked } from "./mesh.ts";
-import { standsOut, surface } from "./surface.ts";
-import { placeAt, TURN } from "./turn.ts";
+import { bentAround, standsOut, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
 type Point = [number, number];
 /** A place that stays closed: its middle and half its size, in turns and in mm. */
@@ -209,16 +209,8 @@ export function openings(
   }
   if (all.length === 0) return undefined;
   const beyond = standsOut(d) + 2;
-  /** Bends what is flat around the pot; `radius` is where each of its layers comes to lie. */
-  const bent = (
-    flatly: Manifold,
-    radius: (layer: number, base: number, a: number, v: number) => number,
-  ) =>
-    flatly.refineToLength(4).warp((p) => {
-      const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
-      const r = radius(p[2], s.base(a, v), a, v);
-      [p[0], p[1], p[2]] = placeAt(s.turned(a, v), r, s.z(a, v));
-    });
+  const bent = (flatly: Manifold, radius: Parameters<typeof bentAround>[3]) =>
+    bentAround(d, flatly, flat, radius);
   if (d.openNarrow === 0 && !skinned(d)) {
     const placed = all.map((h) => h.points.map(([x, y]): Point => [h.x + x, h.z + y]));
     const holes = new kernel.CrossSection(placed).extrude(1);

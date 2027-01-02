@@ -135,11 +135,15 @@ export function thumb(
         }
       }
   }
+  /** How far across and up a pixel is in the picture, in mm. */
+  const placeOf = (i: number): [across: number, up: number] => [
+    ((i % side) + 0.5 - side / 2) / scale + mx,
+    (side / 2 - Math.floor(i / side) - 0.5) / scale + my,
+  ];
   if (of)
     for (let i = 0; i < out.length; i++) {
       if (out[i] === 0) continue;
-      const up = (side / 2 - Math.floor(i / side) - 0.5) / scale + my;
-      const [to, across] = [near[i] ?? 0, ((i % side) + 0.5 - side / 2) / scale + mx];
+      const [to, [across, up]] = [near[i] ?? 0, placeOf(i)];
       which[i] = of(across, up * s - to * c, up * c + to * s);
     }
   if (lit) {
@@ -150,8 +154,7 @@ export function thumb(
     }
     for (let i = 0; i < out.length; i++) {
       if (out[i] === 0) continue;
-      const up = (side / 2 - Math.floor(i / side) - 0.5) / scale + my;
-      const [to, across] = [near[i] ?? 0, ((i % side) + 0.5 - side / 2) / scale + mx];
+      const [to, [across, up]] = [near[i] ?? 0, placeOf(i)];
       const far = Math.hypot(
         across - lit.at[0],
         up * s - to * c - lit.at[1],

@@ -3,7 +3,15 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { solidOf } from "../kit/print/kernel.ts";
 import type { Triangles } from "../kit/print/stl.ts";
-import { DEFAULTS, KNOTS, NARROWEST, onFeet, onLegs, type Design } from "./design.ts";
+import {
+  DEFAULTS,
+  KNOTS,
+  NARROWEST,
+  onFeet,
+  onLegs,
+  sectionAround,
+  type Design,
+} from "./design.ts";
 import { legs, littleFeet } from "./extras.ts";
 import { HOOK } from "./holes.ts";
 import { shell } from "./shell.ts";
@@ -55,7 +63,7 @@ function cupOf(d: Design, floor: number): Design {
   const high = moatHigh(d) + more;
   const like: Design = {
     ...DEFAULTS,
-    section: d.twist === 0 && ["polygon", "oval", "box"].includes(d.section) ? d.section : "round",
+    section: sectionAround(d),
     ...{ sides: d.sides, sharp: d.morph === "all" ? d.sharp : 0, diameter: 2 },
     outline: Array.from({ length: KNOTS }, () => 1),
     ...{ wall, floor, height: high },

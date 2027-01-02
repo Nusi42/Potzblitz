@@ -1,8 +1,8 @@
 // Arches from the rim down into the wall, through which the pot that stands inside is seen.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { hasReservoir, type Design } from "./design.ts";
-import { standsOut, surface } from "./surface.ts";
-import { placeAt, TURN } from "./turn.ts";
+import { bentAround, standsOut, surface } from "./surface.ts";
+import { TURN } from "./turn.ts";
 
 /** Lower is no arch, in mm. */
 const LEAST = 15;
@@ -36,14 +36,6 @@ export function arches(kernel: Kernel, d: Design, closed: number): Manifold | un
   const all = Array.from({ length: d.arches }, (_, i) =>
     shape.map(([x, z]): [number, number] => [x + (i * flat) / d.arches, z]),
   );
-  return new kernel.CrossSection(all)
-    .extrude(1)
-    .refineToLength(4)
-    .warp((p) => {
-      const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
-      const base = s.base(a, v);
-      const r = p[2] < 0.5 ? 0.45 * base : base + beyond;
-      const z = s.z(a, v) + Math.max(0, p[1] - d.height);
-      [p[0], p[1], p[2]] = placeAt(s.turned(a, v), r, z);
-    });
+  const through = (layer: number, base: number) => (layer < 0.5 ? 0.45 * base : base + beyond);
+  return bentAround(d, new kernel.CrossSection(all).extrude(1), flat, through, true);
 }

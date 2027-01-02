@@ -17,6 +17,7 @@ import {
   onStump,
   onTubes,
   opened,
+  sectionAround,
   settled,
   wraps,
   type Design,
@@ -24,7 +25,7 @@ import {
 import * as extras from "./extras.ts";
 import { group, grouped, middleTray, watering, type Side } from "./group.ts";
 import { inLamp, notchOf, type Lamp } from "./lamp.ts";
-import { covers, marked } from "./marks.ts";
+import { bothMarked, covers } from "./marks.ts";
 import { moat, type Moat } from "./moat.ts";
 import { openings, skinned } from "./openings.ts";
 import { shell, type Shell } from "./shell.ts";
@@ -309,16 +310,9 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
           -Math.min(0.5, d.wall / 3),
         )
       : undefined;
-  const marks: (Pick<Part, "name" | "colour" | "turn"> & { solid: Manifold })[] = [];
-  for (const name of ["picture", "text"] as const)
-    attempt(() => {
-      const done = marked(kernel, d, pot, d[name], name === "picture" ? pixels : undefined, step);
-      pot = done.pot;
-      // A text goes over the picture.
-      if (name === "text")
-        for (const m of marks) for (const o of done.own) m.solid = m.solid.subtract(o.solid);
-      marks.push(...done.own.map((o) => ({ name, ...o })));
-    });
+  const onIt = bothMarked(kernel, d, pot, pixels, step, attempt);
+  pot = onIt.pot;
+  const marks: (Pick<Part, "name" | "colour" | "turn"> & { solid: Manifold })[] = onIt.own;
   if (fused && marks.length > 0) {
     // In the pot the picture and the text go before the cup, around it the cup before them.
     const around = fused.cup.subtract(outside());
@@ -456,8 +450,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     const plate: Design = {
       ...DEFAULTS,
       // It is not twisted, so a pot that is has to have room all around.
-      section:
-        d.twist === 0 && ["polygon", "oval", "box"].includes(d.section) ? d.section : "round",
+      section: sectionAround(d),
       sides: d.sides,
       sharp:
         d.morph === "top"

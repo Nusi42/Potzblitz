@@ -56,39 +56,51 @@ export interface Style {
   design: Design;
 }
 
-type Own = Partial<Omit<Design, "outline" | "style" | "filaments" | "wears">> & {
+/** A design where it is not as usual. */
+export type Own = Partial<Omit<Design, "outline" | "style" | "filaments" | "wears">> & {
   /** Its filaments, that of the pot first, and which of them a place on the pot has. */
   colours?: string[];
   wears?: Partial<Wears>;
 };
-/** The size is the widest diameter by the height, in mm. */
+/** A design by its outline; the size is the widest diameter by the height, in mm. */
+export const designed = (
+  name: string,
+  outline: readonly number[],
+  diameter: number,
+  height: number,
+  { colours, wears, ...own }: Own,
+): Design =>
+  toDesign({
+    ...{ ...DEFAULTS, aroundWater: "same", hangStrong: true, ...own },
+    ...{ style: name, diameter, height, outline },
+    ...(colours ? { filaments: colours.map(plain) } : {}),
+    wears: { ...WEARS, ...wears },
+  });
 const style = (
   kind: Kind,
   name: string,
   outline: keyof typeof OUTLINES,
   diameter: number,
   height: number,
-  { colours, wears, ...own }: Own = {},
+  own: Own = {},
 ): Style => ({
   name,
   kind,
-  design: toDesign({
-    ...DEFAULTS,
-    ...{ aroundWater: "same", hangStrong: true },
-    ...own,
-    style: name,
-    diameter,
-    height,
-    outline: OUTLINES[outline],
-    ...(colours ? { filaments: colours.map(plain) } : {}),
-    wears: { ...WEARS, ...wears },
-  }),
+  design: designed(name, OUTLINES[outline], diameter, height, own),
 });
 const edged = { smooth: false } as const;
 
 const PATTERN = { pattern: 1 } as const;
-const [CREAM, INK, GOLD, COPPER, WALNUT] = ["#f4efe6", "#26282b", "#d3a13f", "#b8693d", "#6b4a34"];
-const [SAGE, TEAL, NAVY, CRIMSON, ROSE] = ["#7f9672", "#1f7a78", "#24406b", "#b3283a", "#e3a4ab"];
+export const [CREAM, INK, GOLD, COPPER, WALNUT] = [
+  ...(["#f4efe6", "#26282b", "#d3a13f", "#b8693d", "#6b4a34"] as const),
+];
+export const [SAGE, TEAL, NAVY, CRIMSON, ROSE] = [
+  "#7f9672",
+  "#1f7a78",
+  "#24406b",
+  "#b3283a",
+  "#e3a4ab",
+];
 const [TERRACOTTA, SAND] = ["#c4694a", "#d9bf94"];
 
 export const CATALOGUE: readonly Style[] = [
