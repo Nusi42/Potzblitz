@@ -257,7 +257,8 @@ const designs = gallery({
     if (kind === "faces") viewer?.look("front");
   },
   beside: icons.does("dice", t("Surprise me"), () => {
-    const next = surprise(Math.random, state.now.light);
+    const { light, lightWide, lightWideSet } = state.now;
+    const next = surprise(Math.random, light, lightWideSet ? lightWide : undefined);
     if (bed.several) {
       wear(next);
       return;

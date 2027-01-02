@@ -7,12 +7,17 @@ import { shell } from "./shell.ts";
 /** More of the outside leaning out than this may need supports. */
 export const STEEP = 0.12;
 const TRIES = 12;
+/** So much less room a lamp can have, in mm, than it seems to in the large triangles here. */
+const COARSE = 3;
 
 /** What is deeper, in mm, is dark in a lamp, over whatever shape chance brings below it. */
 const SHALLOW = 2;
 
-/** `chance` gives a number from 0 to below 1, another one each time; `light` asks for a lamp. */
-export function surprise(chance: () => number, light = false): Design {
+/**
+ * `chance` gives a number from 0 to below 1, another one each time; `light` asks for a lamp, for a
+ * light as `wide` as the user said, in mm, or else as the design says.
+ */
+export function surprise(chance: () => number, light = false, wide?: number): Design {
   const all = (light ? lamps() : pots()).map((s) => s.design);
   let best: Design | undefined;
   let least = Infinity;
@@ -21,7 +26,8 @@ export function surprise(chance: () => number, light = false): Design {
     const as = settled(design);
     const made = shell(as, Math.max(design.diameter, design.height) / 40);
     // A lamp without room for its light is worse than one that needs supports.
-    const wrong = made.steep + (light && inLamp(as, made).room < design.lightWide ? 1 : 0);
+    const wrong =
+      made.steep + (light && inLamp(as, made).room - COARSE < (wide ?? design.lightWide) ? 1 : 0);
     if (wrong < least) [best, least] = [design, wrong];
     if (wrong <= STEEP / 2) break;
   }

@@ -247,7 +247,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
           d.use
         ];
       const closed = [...covers(d, d.picture, pixels), ...covers(d, d.text, undefined)];
-      const holes = to - from < 12 ? undefined : openings(kernel, d, from, to, closed);
+      const holes = to - from < 12 ? undefined : openings(kernel, d, from, to, closed, step);
       if (!holes) throw new Error("There is no room for openings.");
       pot = extras.whole(pot.subtract(holes.holes));
       open = holes.through;

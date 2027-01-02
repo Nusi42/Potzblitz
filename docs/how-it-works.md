@@ -75,7 +75,8 @@ It keeps its distance from the lines between the corners outside, not only from 
 
 Where the pattern stands out, the wall is thicker, and so darker in the light. Where it is deep that would be nearly black:
 then the inside **follows the pattern**, and the wall is equally thick everywhere: by itself where the pattern is deeper than 2.5 mm,
-or as the user says (`lightEven`). What is engraved into such a wall, and grooves for filament, are measured
+or as the user says (`lightEven`). What is engraved into such a wall, grooves for filament, the skin behind openings and the
+root of a raised text are measured
 from its real face and never reach what is behind it (`behindFace` in `engine/shell.ts`). What is wide only at its
 rim has its outline **turned over** (`lightTurned`); faces, texts and drawings stay upright. A **notch** at the foot lets
 the cable out. It goes through what has a colour of its own, too, and openings begin above it. In vase mode there is none.

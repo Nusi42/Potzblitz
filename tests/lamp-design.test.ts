@@ -43,6 +43,16 @@ test("a surprise is a lamp while a light is inside, and has room for it", () => 
   }
 });
 
+test("a surprise has room for the light that the user has", () => {
+  let last = 11;
+  const chance = () => (last = (last * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 25; i++) {
+    const as = settled(surprise(chance, true, 75));
+    const { room } = inLamp(as, shell(as, 3));
+    assert.ok(room >= 75, `${i}: ${room.toFixed(0)}`);
+  }
+});
+
 test("a pot of the catalogue knows what it needs to be a lamp, and is the same pot", () => {
   assert.equal(pots().length, CATALOGUE.length);
   for (const { name, design } of pots()) {

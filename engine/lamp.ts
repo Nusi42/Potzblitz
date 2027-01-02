@@ -33,13 +33,17 @@ export function inLamp(d: Design, made: Shell): Lamp {
     ? shell({ ...d, solid: false, lightEven: "yes", wall: LINE }, 3)
     : made;
   let room = Infinity;
+  // The air goes up past the light, and a neck can be narrower than the rim.
+  let neck = Math.min(mouth, hollow.at(-1)?.r ?? 0);
+  let beside = true;
   for (const { z, r } of hollow) {
-    room = Math.min(room, r - Math.hypot(...aside(d, z)));
-    if (z >= HIGH) break;
+    if (beside) room = Math.min(room, r - Math.hypot(...aside(d, z)));
+    else neck = Math.min(neck, r);
+    if (z >= HIGH) beside = false;
   }
   return {
     room: 2 * room,
-    top: 2 * Math.min(mouth, hollow.at(-1)?.r ?? 0),
+    top: 2 * neck,
     at: lampAt(d),
     ...(d.solid ? { wall: LINE } : {}),
   };

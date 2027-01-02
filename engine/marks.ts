@@ -235,14 +235,18 @@ export function marked(
         : m.look;
   for (const { flat, depth, colour } of some) {
     const far = deep * depth;
-    const raised = () =>
-      around(
+    const raised = () => {
+      const behind = behindFace(kernel, d, ROOT, step);
+      const letters = around(
         bent(
           flat,
           (r) => r - ROOT,
           (r) => r + top + far,
         ),
       );
+      // Or it would stand out on the inside, too.
+      return behind ? letters.subtract(behind) : letters;
+    };
     const sunk = () => {
       const behind = behindFace(kernel, d, far, step);
       const cutter = around(

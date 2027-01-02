@@ -1,8 +1,9 @@
 // Openings through the wall, in rows around it, with bars of an even width between them.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import type { Design } from "./design.ts";
+import { evenly, type Design } from "./design.ts";
 import { chance } from "./chance.ts";
 import { allStacked } from "./mesh.ts";
+import { behindFace } from "./shell.ts";
 import { bentAround, standsOut, surface } from "./surface.ts";
 import { TURN } from "./turn.ts";
 
@@ -165,13 +166,17 @@ export interface Openings {
   closed: number;
 }
 
-/** What to cut out of the wall between two heights; undefined if no opening has room. */
+/**
+ * What to cut out of the wall between two heights; undefined if no opening has room. `step` is the
+ * size of the triangles.
+ */
 export function openings(
   kernel: Kernel,
   d: Design,
   from: number,
   to: number,
   closed: readonly Closed[],
+  step: number,
 ): Openings | undefined {
   const s = surface(d);
   // One row of diamonds is as high as two steps, one of combs as four thirds.
@@ -235,13 +240,17 @@ export function openings(
         ),
       })),
     );
-    return [
-      bent(body, (p, base, a, v) => {
-        const face = Math.min(base, s.outer(a, v));
-        if (p <= 1) return farther ? 0.45 * base + p * (face - deep - 0.45 * base) : face - deep;
-        return p <= 2 ? face - deep + (p - 1) * (base - face + deep) : base + (p - 2) * beyond;
-      }),
-    ];
+    // Where the inside follows the pattern the wall is at its face, and the skin as well.
+    const behind = farther ? undefined : behindFace(kernel, d, deep, step);
+    const into = behind ? d.wall : deep;
+    const cutter = bent(body, (p, base, a, v) => {
+      const outer = s.outer(a, v);
+      const face = evenly(d) ? outer : Math.min(base, outer);
+      const from = Math.max(base, face);
+      if (p <= 1) return farther ? 0.45 * base + p * (face - into - 0.45 * base) : face - into;
+      return p <= 2 ? face - into + (p - 1) * (from - face + into) : from + (p - 2) * beyond;
+    });
+    return [behind ? cutter.subtract(behind) : cutter];
   };
   const border = skinned(d) ? (1 - d.openSkin) * d.height : Infinity;
   const through = all.filter((h) => h.z < border);

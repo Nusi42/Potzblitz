@@ -170,6 +170,13 @@ test("in vase mode it stays a full solid for the slicer, without a notch", async
   );
 });
 
+test("air is held back by a neck below a wider rim, too", async () => {
+  const outline = [1, 1, 1, 1, 0.9, 0.6, 0.2, 0.5, 0.9];
+  const { lamp } = build(await freshKernel(), { ...LIGHT, diameter: 120, outline }, 3);
+  assert.ok(lamp && lamp.top < 30, String(lamp?.top));
+  assert.ok(hintsOf({ ...LIGHT, outline }, lamp).some(({ what }) => what === "narrow top"));
+});
+
 test("hints say what does not go well with a light", () => {
   const lamp = { room: 100, top: 60, at: [0, 0, 25] } as const;
   const hints = (d: Partial<Design>, more = {}) =>
