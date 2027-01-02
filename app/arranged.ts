@@ -63,22 +63,25 @@ const by = ([x, y, z]: readonly [number, number, number]) => [
 /** Whether nothing else is printed than the pot, in however many filaments. */
 export const isPotAlone = (parts: readonly Pick<Part, "inPot">[]): boolean =>
   parts.every((p, i) => i === 0 || p.inPot);
-/** All of it moved up or down until it stands on the ground. */
-const grounded = (solids: readonly Shown[]): Shown[] => {
-  const low = Math.min(...solids.map((solid) => lowest(solid)));
-  return solids.map((solid) => ({ ...solid, ...moved<Ready>(solid, by([0, 0, -low])) }));
+/** All of it moved up or down until it stands on the ground, and how far. */
+const grounded = (solids: readonly Shown[]): { solids: Shown[]; raised: number } => {
+  const raised = -Math.min(...solids.map((solid) => lowest(solid)));
+  return {
+    solids: solids.map((solid) => ({ ...solid, ...moved<Ready>(solid, by([0, 0, raised])) })),
+    raised,
+  };
 };
 
 /**
  * The parts in their own order, and the print beds they lie on, if any. The `first` so many solids
- * are the pot, in its filaments.
+ * are the pot, in its filaments. Put together it is `raised` by so many mm, to stand on the ground.
  */
 export function arranged(
   parts: readonly Seen[],
   view: View,
   bed: BedOfDesign,
   design: Pick<Design, "filaments" | "wears">,
-): { solids: Shown[]; beds: ReturnType<typeof bedsOf>; first: number } {
+): { solids: Shown[]; beds: ReturnType<typeof bedsOf>; first: number; raised: number } {
   const { all, of } = worn(parts, design);
   const layout = laidOut(parts, bed, design);
   const spooled = layerColours(
@@ -101,7 +104,7 @@ export function arranged(
       const grew = GREW[part.name];
       return { ...shownAs(colourOf(part), part.fits), ...(grew ? { grew } : {}) };
     });
-    return { solids: grounded(solids), beds: [], first };
+    return { ...grounded(solids), beds: [], first };
   }
   if (view === "parts") {
     const { groups, layout: placed } = layout;
@@ -113,8 +116,8 @@ export function arranged(
       const place = stand(item, on);
       return group.map((part) => shownAs(colourOf(part), moved<Ready>(part, place)));
     });
-    return { solids, beds, first };
+    return { solids, beds, first, raised: 0 };
   }
   const pot = parts.slice(0, first);
-  return { solids: pot.map((part) => shownAs(colourOf(part), part)), beds: [], first };
+  return { solids: pot.map((part) => shownAs(colourOf(part), part)), beds: [], first, raised: 0 };
 }

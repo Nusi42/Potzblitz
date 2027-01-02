@@ -1,6 +1,6 @@
 // The designs as shades for a light: what each of the catalogue needs for it, and some that are
 // made for nothing else. Each is only data, as in the catalogue.
-import { CATALOGUE, OUTLINES, type Style } from "./catalogue.ts";
+import { CATALOGUE, OUTLINES, type Kind, type Style } from "./catalogue.ts";
 import { DEFAULTS, patterned, toDesign, type Design } from "./design.ts";
 import { plain, WEARS, type Wears } from "./filaments.ts";
 
@@ -232,8 +232,33 @@ export const LAMPS: readonly { name: string; design: Design }[] = [
   }),
 ];
 
+/** Something to choose: `lamp` is the kind of those that are nothing else. */
+export interface Choosable {
+  name: string;
+  kind: Kind | "lamp";
+  design: Design;
+}
 /** Every lamp there is: first those that are nothing else. */
-export const lamps = (): { name: string; design: Design }[] => [
-  ...LAMPS,
-  ...CATALOGUE.filter(canLight).map((s) => ({ name: s.name, design: lampOf(s) })),
+export const lamps = (): Choosable[] => [
+  ...LAMPS.map((s) => ({ ...s, kind: "lamp" as const })),
+  ...CATALOGUE.filter(canLight).map((s) => ({ ...s, design: lampOf(s) })),
 ];
+
+/** What a design says for when a light goes inside. As long as none does it changes nothing. */
+export const lightNeeds = ({ lightWide, lightTurned, lightEven, lightWall }: Design) => ({
+  ...{ lightWide, lightTurned, lightEven, lightWall },
+});
+/** A pot of the catalogue that knows what it needs to be a lamp. */
+const readyToLight = (s: Style): Design =>
+  canLight(s) ? { ...s.design, ...lightNeeds(lampOf(s)) } : s.design;
+/** Every pot there is, each ready to become a lamp. */
+export const pots = (): Choosable[] => CATALOGUE.map((s) => ({ ...s, design: readyToLight(s) }));
+
+/** The design of that name as a lamp or as a pot; one that is only a lamp is a pot of its shape. */
+export function named(name: string, light: boolean): Design | undefined {
+  const own = LAMPS.find((s) => s.name === name);
+  if (own) return { ...own.design, light };
+  const pot = CATALOGUE.find((s) => s.name === name);
+  if (!pot) return undefined;
+  return light ? { ...lampOf(pot), light } : readyToLight(pot);
+}

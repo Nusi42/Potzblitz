@@ -1,6 +1,7 @@
 // What a design of the catalogue changes, and what stays as the user has it.
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, type Design } from "../engine/design.ts";
+import { LAMPS } from "../engine/lamps.ts";
 import {
   AS_POT,
   FILAMENTS,
@@ -16,6 +17,7 @@ const pick = <K extends keyof Design>(d: Design, keys: readonly K[]): Pick<Desig
 
 /** What the pot is for and how it is printed. */
 const KEPT = [
+  ...["light", "notch", "notchWide", "notchAround"],
   ...[
     "name",
     "use",
@@ -61,7 +63,9 @@ export const coloured = (d: Design): boolean =>
 const bringsNone = ({ filaments }: Design) => sameFilaments(filaments, FILAMENTS);
 /** Whether these are filaments that a design brought, not those the user has set. */
 const brought = (filaments: readonly Filament[]): boolean =>
-  CATALOGUE.some(({ design }) => !bringsNone(design) && sameFilaments(filaments, design.filaments));
+  [...LAMPS, ...CATALOGUE].some(
+    ({ design }) => !bringsNone(design) && sameFilaments(filaments, design.filaments),
+  );
 
 /**
  * The next design, dressed as the pot of now; `was` is the one of the catalogue it came from,
@@ -84,6 +88,9 @@ export function dressed(
   else if (own(was) && now.legs === was.legs) out.legs = "none";
   // So does a thicker wall, which openings need to be deep.
   if (now.wall === DEFAULTS.wall || now.wall === was.wall) out.wall = next.wall;
+  // A design says how wide a light fits into it. Once that was changed it is the user's own light.
+  for (const key of ["lightWide", "lightWall"] as const)
+    if (now[key] !== was[key]) out[key] = now[key];
   const watered = pick(now, WATERING);
   const asWas = same(watered, pick(was, WATERING));
   if (!brings(next) || !(asWas || same(watered, USUAL)))

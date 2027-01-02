@@ -647,7 +647,8 @@ export function toDesign(from: unknown): Design {
 
 /** What a closed roof leaves to choose: nothing goes in from above, and nothing holds it up there. */
 const ROOFED: readonly Design["water"][] = ["none", "saucer", "wrap", "tray", "moat"];
-const TURNED = { all: "all", top: "bottom", bottom: "top", middle: "middle" } as const;
+/** What of the height has the shape, once it is the other way up. */
+export const TURNED = { all: "all", top: "bottom", bottom: "top", middle: "middle" } as const;
 /** A lamp as it is built. Settled once more it stays the same. */
 function lamp(d: Design): Design {
   const turned = d.lightTurned && {

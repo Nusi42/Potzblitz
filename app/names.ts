@@ -1,6 +1,6 @@
 // What the choices of a design are called on the page.
 import type { PartName } from "../engine/build.ts";
-import type { Kind } from "../engine/catalogue.ts";
+import type { Choosable } from "../engine/lamps.ts";
 import type { Design } from "../engine/design.ts";
 import type { Stroke } from "../engine/drawing.ts";
 import type { Mix } from "../engine/zones.ts";
@@ -9,7 +9,8 @@ import { t } from "./lang.ts";
 
 export type Names<K extends string> = Record<K, string>;
 
-export const KIND: Names<Kind> = {
+export const KIND: Names<Choosable["kind"]> = {
+  lamp: t("Lamps"),
   classic: t("Classic"),
   grooves: t("Grooves"),
   geometric: t("Geometric"),
@@ -137,7 +138,7 @@ export const TOOL: Names<Stroke["tool"]> = {
 };
 export const REPEAT: Names<Design["repeat"]> = {
   all: t("Everywhere"),
-  diagonal: t("Diagonally around the pot"),
+  diagonal: t("Diagonally around"),
   around: t("In one row around"),
   up: t("In one column upwards"),
   once: t("Only once"),
@@ -244,6 +245,10 @@ export const PART: Names<PartName> = {
   stripes: t("Stripes"),
 };
 
+/** What a part is called, whether its design is a pot or a lamp. */
+export const partOf = (part: PartName, light: boolean): string =>
+  light && part === "pot" ? t("Shade") : PART[part];
+
 export const options = <K extends string>(names: Names<K>): [K, string][] =>
   Object.entries(names) as [K, string][];
 
@@ -287,7 +292,7 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     PART.inner,
     t("Choose another place, no openings, or a larger pot."),
   ],
-  "There is no room for openings.": [t("Openings"), t("Make the pot larger.")],
+  "There is no room for openings.": [t("Openings"), t("Make it larger.")],
   "Only a pot that stands can have arches.": [
     t("Openings"),
     t("Choose another place or other openings."),

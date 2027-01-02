@@ -149,6 +149,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     );
     parts.push({
       name,
+      ...(d.light && name === "pot" ? { called: "shade" } : {}),
       size,
       ...mesh,
       inPot,

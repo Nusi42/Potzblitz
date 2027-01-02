@@ -3,12 +3,14 @@ import type { PartName } from "../engine/build.ts";
 import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { alone, grouped, watering as wateringAround, type Alone } from "../engine/group.ts";
-import { CATALOGUE } from "../engine/catalogue.ts";
+import { AIR, hintsOf, type Hint } from "../engine/lamp.ts";
+import { named as designNamed } from "../engine/lamps.ts";
 import {
   arched,
   DEFAULTS,
   FACES,
   LIMITS,
+  notched,
   RESTS,
   bordered,
   hasReservoir,
@@ -22,6 +24,7 @@ import {
   patterned,
   settled,
   toDesign,
+  TURNED,
   wraps,
   wrapTray,
   coverable,
@@ -97,8 +100,9 @@ import { pictureRows, markLook } from "../kit/ui/marks.ts";
 import { printerRows } from "../kit/ui/printer.ts";
 import { followed, inOne, newIn, touched } from "../kit/work/filaments.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
-import { estimated, LAYER } from "../engine/takes.ts";
+import { estimated, LAYER, LINE } from "../engine/takes.ts";
 import { filamentChanges, materialOf } from "../kit/print/estimate.ts";
+import { ledNote } from "../kit/print/film.ts";
 import { roughVolume } from "../kit/print/lengths.ts";
 import { plainPot, wearing } from "../engine/uses.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
@@ -118,6 +122,7 @@ import { icons } from "./icons.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import { exactly, long, onUnit, ownUnit, sizes, unit } from "./length.ts";
 import * as names from "./names.ts";
+import { passes } from "./shines.ts";
 import { Tiles } from "./tiles.ts";
 import { flatWall } from "./flat.ts";
 import { outlineEditor } from "./outline.ts";
@@ -154,14 +159,14 @@ try {
 const SIDE = 600;
 const file = designFile(VERSION);
 /** What a first visit begins with. */
-const first = CATALOGUE.find((s) => s.name === "Pinstripe")?.design ?? toDesign({});
+const first = designNamed("Pinstripe", false) ?? toDesign({});
 const THEME = "Potsblitz.theme";
 const isDark = () => page.isDark(THEME);
 const state = await OpenWork.start<Design>({
   store: browserStore("Potsblitz"),
   key: "design",
   earlier: undefined,
-  first: () => ({ ...first, filaments: usualOn(isDark()) }),
+  first: () => ({ ...first, filaments: usualOn(isDark(), false) }),
   pack: file.write,
   unpack: (kept) => file.read(kept).design,
   fit: toDesign,
@@ -183,19 +188,29 @@ const state = await OpenWork.start<Design>({
   touched: (before, after) => touched(wearing, before, after),
   // Until 1.0 it was not kept whether somebody has touched them.
   wasUntouched: ({ filaments, wears }) =>
-    wears.pot === 0 && [usualOn(true), usualOn(false)].some((one) => sameFilaments(one, filaments)),
+    wears.pot === 0 &&
+    [usualOn(true, false), usualOn(false, false)].some((one) => sameFilaments(one, filaments)),
 });
+/** The filaments that a pot begins with on this page, or a lamp. */
+const usual = (light = state.now.light) => usualOn(isDark(), light);
 /** Filaments that nobody has touched go with the page; all others stay, as those of a file do. */
-const follow = () => {
-  const next = followed(wearing, state.now, {
+const withUsual = (design: Design): Design | undefined =>
+  followed(wearing, design, {
     each: (design, to) => to({ of: design, untouched: state.untouched }),
-    usual: usualOn(isDark()),
+    usual: usual(design.light),
   });
+const follow = () => {
+  const next = withUsual(state.now);
   if (next) state.amend(next);
+};
+/** Puts a light inside, or takes it out. All that it rules out is kept for when it is out again. */
+const lightUp = (light: boolean) => {
+  const next = { ...state.now, light };
+  state.change(withUsual(next) ?? next, "", state.untouched);
 };
 let built: Shaped | undefined;
 /** What files are called. */
-const ownName = () => state.now.style || "pot";
+const ownName = () => state.now.style || (state.now.light ? "lamp" : "pot");
 const fileName = () => asFile(state.now.name, ownName());
 
 const save = () => {
@@ -232,7 +247,7 @@ let lastWorn = "";
 const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
   const was = asChosen();
-  const put = (next: Design) => dressed(state.now, was, next, usualOn(isDark()), state.untouched);
+  const put = (next: Design) => dressed(state.now, was, next, usual(), state.untouched);
   const { design: next, untouched } = put(design);
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
   const asBefore = now === lastWorn || now === JSON.stringify({ ...put(was).design, name: "" });
@@ -243,6 +258,8 @@ const wear = (design: Design, then = (d: Design) => d) => {
   });
 };
 const designs = gallery({
+  act,
+  light: () => state.now.light,
   chosen: () => state.now.style,
   choose: ({ design, kind }) => {
     wear(design);
@@ -250,7 +267,7 @@ const designs = gallery({
     if (kind === "faces") viewer?.look("front");
   },
   beside: icons.does("dice", t("Surprise me"), () => {
-    const next = surprise(Math.random);
+    const next = surprise(Math.random, state.now.light);
     if (bed.several) {
       wear(next);
       return;
@@ -260,7 +277,7 @@ const designs = gallery({
     const one = inOne(wearing, next);
     wear({ ...one, wears: { ...one.wears, picture, text } }, plainPot);
   }),
-  thumbs: (from, to) => painter.ask({ do: "thumbs", from, to }),
+  thumbs: (light, from, to) => painter.ask({ do: "thumbs", light, from, to }),
 });
 
 /** The filament that an empty drawing was given, and how the pattern before it lay. */
@@ -306,7 +323,7 @@ aboutBox(about, {
   ...{ t, name: PROGRAM, version: VERSION },
   picture: { src: aboutPicture, alt: t("Plant pots of several kinds, made with this program") },
   what: t(
-    "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
+    "Designs plant pots, vases and lamp shades for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
   ),
   source: "https://github.com/Nusi42/Potsblitz",
   more: [],
@@ -348,7 +365,7 @@ const tools = headTools(box("tools"), dress, {
   reset: {
     run: () => {
       // The settings go back, the filaments and the material among them; the menu stays.
-      const fresh = toDesign({ ...first, filaments: usualOn(isDark()) });
+      const fresh = toDesign({ ...first, filaments: usual(false) });
       if (state.untouched && JSON.stringify(fresh) === JSON.stringify(state.now)) {
         // A field may still show what was only begun.
         show();
@@ -388,7 +405,8 @@ const toPrinter = tools.printerButton(() => {
 });
 
 /** What the chosen design came with. */
-const asChosen = () => CATALOGUE.find((s) => s.name === state.now.style)?.design ?? DEFAULTS;
+const asChosen = () =>
+  designNamed(state.now.style, state.now.light) ?? { ...DEFAULTS, light: state.now.light };
 /** Has a closed group count a row that sets something else than the chosen design. */
 const setting = (row: HTMLElement, value: (d: Design) => unknown): HTMLElement =>
   rows.counted(
@@ -402,7 +420,7 @@ const section = (title: string, name: string, open: boolean, ...own: HTMLElement
 
 /** The first choice for what need not have a filament of its own. */
 const likePot = {
-  label: t("As the pot"),
+  label: t("As the rest"),
   icon: () => icons.icon("link"),
   colours: () => {
     const f = state.now.filaments[state.now.wears.pot];
@@ -456,11 +474,13 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
 /** The pot as it is made: without what its form rules out, which is kept for another one. */
 const now = () => settled(state.now);
 /** The wall that a picture is on; of several arms, the first one. */
-const walled = () => (now().form === "arms" ? armOf(now()) : state.now);
+const walled = () => (now().form === "arms" ? armOf(now()) : now());
 /** Why something is not there. */
 const openAbove = (d: Design) => d.solid || d.form === "top";
 const NOT_OPEN = t("Only for a pot that is open at the top.");
 type Choice = "aroundWater" | "rest" | "water";
+/** The pot is for plants. */
+const noLight = () => !state.now.light;
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -518,7 +538,8 @@ const onOff = (
   key:
     | ("smooth" | "overflow" | "solid" | "stripesInTurn")
     | ("inlaid" | "patternBelow" | "leftwards")
-    | ("openWithin" | "trayPattern" | "cover" | "hangStrong"),
+    | ("openWithin" | "trayPattern" | "cover" | "hangStrong")
+    | ("lightEven" | "lightTurned" | "notch"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -587,9 +608,10 @@ const filamentRow = (
   );
 };
 /** Which filament a part is printed in, while there is such a part and a choice. */
-const wornBy = (part: PartName, label: string) =>
+const wornBy = (part: PartName, label: string, there = () => true) =>
   filamentRow(part, label, {
     when: () =>
+      there() &&
       state.now.filaments.length > 1 &&
       built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
   });
@@ -600,7 +622,7 @@ const filamentsDo = filamentActions({
   put: (d, tag, untouched) => {
     state.change(d, tag, untouched);
   },
-  usual: () => usualOn(isDark()),
+  usual,
   made: plain,
 });
 const filaments = filamentList({
@@ -632,7 +654,7 @@ const zoneIn = (
 /** Why the pot has no places in other filaments now. */
 const oneFilament = () =>
   state.now.solid
-    ? t("In vase mode the pot has one filament.")
+    ? t("In vase mode there is only one filament.")
     : state.now.filaments.length < 2
       ? t("Add a second filament first.")
       : undefined;
@@ -834,11 +856,13 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
     number("times", t("Times around")),
   );
 }
+/** Whether it is made the other way up than its outline is kept. */
+const isTurned = () => state.now.light && state.now.lightTurned;
 const outline = outlineEditor({
   label: t("Outline"),
-  get: () => state.now,
-  put: (outline, tag) => {
-    state.change({ outline }, tag);
+  get: now,
+  put: (shown, tag) => {
+    state.change({ outline: isTurned() ? shown.toReversed() : shown }, tag);
   },
 });
 const drawing = drawingEditor({
@@ -1038,7 +1062,12 @@ const shape = section(
     unit: "%",
     ...only(shaped),
   }),
-  drawn("morph", pictured("morph", t("Where"), names.MORPH, only(shaped))),
+  drawn(
+    "morph",
+    pictured("morph", t("Where"), names.MORPH, only(shaped), (shown) => {
+      state.change({ morph: isTurned() ? TURNED[shown] : shown });
+    }),
+  ),
   number("twist", t("Twist"), { unit: "°" }),
   pictured("leaning", t("Posture"), names.LEANING, {
     blocked: () =>
@@ -1047,14 +1076,16 @@ const shape = section(
         : now().form === "side"
           ? t("A roof closes it.")
           : straight(now()) && !state.now.solid
-            ? t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
+            ? state.now.light
+              ? t("Only a lamp without openings can lean.")
+              : t("Only a pot that stands, without openings, closed or with a saucer, can lean.")
             : undefined,
   }),
   number("lean", t("How far aside"), { times: 100, unit: "%", ...only(leans) }),
   number("leanTo", t("To which side"), { unit: "°", ...only(leans) }),
 );
 const onPot = section(
-  t("Filaments on the pot"),
+  t("Where each filament goes"),
   "onPot",
   true,
   tiles.buttons(
@@ -1130,7 +1161,7 @@ const onPot = section(
     step: 0.05,
     ...only((d) => striped(d) && d.stripes !== "checks"),
   }),
-  number("stripeTurns", t("Turns around the pot"), {
+  number("stripeTurns", t("Turns around"), {
     step: 0.05,
     ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
   }),
@@ -1139,10 +1170,70 @@ const onPot = section(
     ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
   }),
 );
+/** Why a light makes no even wall where there is nothing to follow. */
+const noRelief = () =>
+  state.now.solid
+    ? noHollow
+    : !patterned(state.now)
+      ? t("There is no pattern.")
+      : flush(now()) && standsOut(now()) === 0
+        ? t("The pattern lies flush in the wall.")
+        : undefined;
+const lamp = rows.shownWhen(
+  section(
+    t("Light"),
+    "light",
+    true,
+    number("lightWall", t("Wall thickness"), {
+      ...{ length: unit, step: 0.1 },
+      blocked: () =>
+        state.now.solid ? t("In vase mode the slicer makes one thin wall.") : undefined,
+    }),
+    onOff("lightEven", t("The inside follows the pattern"), {
+      help: t("The wall is equally thick everywhere, so a deep pattern is not dark in the light."),
+      blocked: noRelief,
+    }),
+    onOff("lightTurned", t("Turned over"), {
+      help: t("What was the rim stands on the table. A lamp needs room for the light at its foot."),
+    }),
+    number("lightWide", t("Width of your light"), {
+      ...{ length: unit, far: 120 },
+      help: t("The widest part of what you put inside. It is only used to check that it fits."),
+    }),
+    onOff("notch", t("Notch for the cable"), {
+      blocked: () =>
+        state.now.solid
+          ? t("In vase mode the wall has no notch. Use a light with a battery.")
+          : undefined,
+    }),
+    number("notchWide", t("Its width"), { length: unit, step: 0.5, ...only(notched) }),
+    number("notchAround", t("Position around"), { unit: "°", ...only(notched) }),
+  ),
+  () => state.now.light,
+);
+/** The one choice that decides what all the others are for, so it is above them. */
+const lightSwitch = rows.onOff(t("Light inside"), () => state.now.light, lightUp, {
+  help: t("Makes a lamp shade of it, to put over a small LED light."),
+});
+lightSwitch.querySelector(".name")?.prepend(icons.icon("bulb"));
+const lightSays = h("p", { class: "hint", role: "status" });
+const lightBox = h(
+  "div",
+  { id: "light-inside" },
+  lightSwitch,
+  rows.follows(lightSays, () => {
+    lightSays.textContent = state.now.light
+      ? t(
+          "Open below, with a thin wall. Place, watering and joined pots are put away, and come back when you turn this off.",
+        )
+      : "";
+  }),
+);
 const PART = { times: 100, unit: "%" };
 const inWall = (d: Design) => d.form === "side";
 const withArms = (d: Design) => d.form === "arms";
 settings.append(
+  lightBox,
   section(t("Design"), "design", true, rows.follows(designs.element, designs.show)),
   section(
     t("Size"),
@@ -1162,12 +1253,10 @@ settings.append(
         "The file holds a full body. Turn on vase mode in the slicer, too: it prints only the outside, as one thin wall.",
       ),
     }),
-    pictured(
-      "form",
-      t("Opening"),
-      names.FORM,
-      unless((d) => !d.solid, noHollow),
-    ),
+    pictured("form", t("Opening"), names.FORM, {
+      when: noLight,
+      ...unless((d) => !d.solid, noHollow),
+    }),
     number("windowLow", t("Lower edge"), {
       ...PART,
       ...only(inWall),
@@ -1206,8 +1295,9 @@ settings.append(
       }),
     ),
   ),
-  place,
-  watering,
+  lamp,
+  rows.shownWhen(place, noLight),
+  rows.shownWhen(watering, noLight),
   shape,
   section(
     t("Rim"),
@@ -1270,10 +1360,10 @@ settings.append(
       step: 0.5,
       ...only(patterned),
       blocked: () =>
-        flush(state.now) &&
-        standsOut(state.now) === 0 &&
+        flush(now()) &&
+        standsOut(now()) === 0 &&
         // It still shapes the tray, and how soft the border is.
-        !(wraps(state.now) && state.now.trayPattern) &&
+        !(wraps(now()) && state.now.trayPattern) &&
         !bordered(state.now)
           ? t("The pattern lies flush in the wall.")
           : undefined,
@@ -1308,7 +1398,7 @@ settings.append(
       ...only(byChance),
     }),
     onOff("trayPattern", t("The tray has the pattern, too"), {
-      when: () => wraps(state.now) && patterned(state.now),
+      when: () => wraps(now()) && patterned(state.now),
       blocked: () => (faceted(state.now) ? t("Flat faces are the wall itself.") : undefined),
     }),
   ),
@@ -1323,16 +1413,16 @@ settings.append(
         names.OPEN,
         {
           blocked: () =>
-            !openAbove(state.now)
+            !openAbove(now())
               ? NOT_OPEN
-              : state.now.solid || onTubes(state.now)
-                ? t("A full pot has no openings.")
-                : undefined,
+              : state.now.solid
+                ? t("In vase mode there are no openings.")
+                : onTubes(now())
+                  ? t("A full pot has no openings.")
+                  : undefined,
         },
         (open) =>
-          open === "arches" && state.now.use !== "stand"
-            ? t("Only for a pot that stands.")
-            : undefined,
+          open === "arches" && now().use !== "stand" ? t("Only for a pot that stands.") : undefined,
       ),
       (d) => d.open,
     ),
@@ -1341,7 +1431,7 @@ settings.append(
         ["openCount", t("Number around"), {}],
         ["openRows", t("Number upwards"), {}],
         ["bar", t("Bars between them"), { length: unit, step: 0.1 }],
-        ["openNarrow", t("Narrower towards the soil"), { times: 100, unit: "%" }],
+        ["openNarrow", t("Narrower towards the inside"), { times: 100, unit: "%" }],
         [
           "openSkin",
           t("Closed behind"),
@@ -1349,7 +1439,7 @@ settings.append(
             ...{ times: 100, unit: "%" },
             used: () => (built?.skinless && state.now.openSkin > 0 ? "0\u00a0%" : undefined),
             help: t(
-              "A skin closes them on the side of the soil down to there. Below it they stay open, for air and water.",
+              "A skin closes them on the inside down to there. Below it they stay open, for air and water.",
             ),
           },
         ],
@@ -1383,37 +1473,40 @@ settings.append(
       only((d) => opened(d) && d.open !== "arches" && bordered(d)),
     ),
   ),
-  section(
-    t("Pots that join"),
-    "around",
-    false,
-    number("around", t("Pots around it"), {
-      help: [
-        t(
-          "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.",
-        ),
-        t("They are round, whatever shape the one in the middle has."),
-      ].join(" "),
-      blocked: () => {
-        // What is left from before can be taken back to none.
-        const why = state.now.around > 0 ? undefined : alone(state.now);
-        return why && ALONE[why];
-      },
-      used: () => (state.now.around > 0 && alone(state.now) ? "0" : undefined),
-    }),
-    number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
-    number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
-    list("aroundWater", t("Watering of the others"), names.AROUND_WATER, only(grouped)),
-    // Where only they have a reservoir.
-    floatRow((d) => grouped(d) && wateringAround(d) === "cord" && !hasReservoir(d)),
-    number("aroundPlay", t("Clearance of the joints"), {
-      length: unit,
-      step: 0.05,
-      ...only(grouped),
-    }),
-    rows.shownWhen(fitTestRow({ t, id: "fit-around", act, save: saveFitTest }), () =>
-      grouped(state.now),
+  rows.shownWhen(
+    section(
+      t("Pots that join"),
+      "around",
+      false,
+      number("around", t("Pots around it"), {
+        help: [
+          t(
+            "They slide together from above. Each is closed by itself, so nothing leaks between them, and together they can be larger than the print bed.",
+          ),
+          t("They are round, whatever shape the one in the middle has."),
+        ].join(" "),
+        blocked: () => {
+          // What is left from before can be taken back to none.
+          const why = state.now.around > 0 ? undefined : alone(state.now);
+          return why && ALONE[why];
+        },
+        used: () => (state.now.around > 0 && alone(state.now) ? "0" : undefined),
+      }),
+      number("aroundWide", t("Their size"), { times: 100, unit: "%", ...only(grouped) }),
+      number("aroundOut", t("How far out they stand"), { times: 100, unit: "%", ...only(grouped) }),
+      list("aroundWater", t("Watering of the others"), names.AROUND_WATER, only(grouped)),
+      // Where only they have a reservoir.
+      floatRow((d) => grouped(d) && wateringAround(d) === "cord" && !hasReservoir(d)),
+      number("aroundPlay", t("Clearance of the joints"), {
+        length: unit,
+        step: 0.05,
+        ...only(grouped),
+      }),
+      rows.shownWhen(fitTestRow({ t, id: "fit-around", act, save: saveFitTest }), () =>
+        grouped(state.now),
+      ),
     ),
+    noLight,
   ),
   section(
     t("Grooves for filament"),
@@ -1422,7 +1515,7 @@ settings.append(
     number("bands", t("Number"), {
       ...unless((d) => d.solid || d.wall >= GROOVED_WALL, t("The wall is too thin for grooves.")),
       used: () => {
-        const n = grooves(state.now).length;
+        const n = grooves(now()).length;
         return n < state.now.bands ? String(n) : undefined;
       },
     }),
@@ -1438,43 +1531,57 @@ settings.append(
     }),
   ),
   // Decides which parts there are, each with a filament.
-  section(
-    t("Wall"),
-    "wall",
-    false,
-    number("wall", t("Wall thickness"), {
-      length: unit,
-      step: 0.1,
-      ...unless((d) => !d.solid, noHollow),
-    }),
-    number("floor", t("Floor thickness"), {
-      length: unit,
-      step: 0.1,
-      ...unless((d) => !d.solid, noHollow),
-    }),
+  rows.shownWhen(
+    section(
+      t("Wall"),
+      "wall",
+      false,
+      number("wall", t("Wall thickness"), {
+        length: unit,
+        step: 0.1,
+        ...unless((d) => !d.solid, noHollow),
+      }),
+      number("floor", t("Floor thickness"), {
+        length: unit,
+        step: 0.1,
+        ...unless((d) => !d.solid, noHollow),
+      }),
+    ),
+    noLight,
   ),
   section(
     t("Filaments in the printer"),
     "filaments",
     true,
-    setting(
-      rows.material(
-        () => state.now.material,
-        (material) => {
-          state.change({ material });
-        },
-        {
-          more: t(
-            "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
-          ),
-        },
+    ...[true, false].map((light) =>
+      setting(
+        rows.material(
+          () => state.now.material,
+          (material) => {
+            state.change({ material });
+          },
+          {
+            when: () => state.now.light === light,
+            ...(!light && {
+              more: t(
+                "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+              ),
+            }),
+          },
+        ),
+        (d) => d.material,
       ),
-      (d) => d.material,
     ),
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
-      .map((part) => wornBy(part, names.PART[part])),
+      .flatMap((part) =>
+        part === "pot"
+          ? [true, false].map((light) =>
+              wornBy(part, names.partOf(part, light), () => state.now.light === light),
+            )
+          : [wornBy(part, names.PART[part])],
+      ),
   ),
   onPot,
   marks.picture,
@@ -1495,7 +1602,7 @@ const inset = new Inset({
   content: (row, first) =>
     figures.of(
       row.dataset.key as FigureKey,
-      row.dataset.key?.includes(".") ? walled() : state.now,
+      row.dataset.key?.includes(".") ? walled() : now(),
       first,
       built?.flat ?? {},
     ),
@@ -1516,8 +1623,9 @@ const settingsOf = (part: PartName): HTMLDetailsElement =>
 if (viewer) {
   viewer.aimAt = ({ part }) => {
     const name = built?.parts[part]?.name;
-    // The pot is nearly everything there is to see: it keeps its colour.
-    return name && { parts: name === "pot" ? [] : [part], title: names.PART[name] };
+    // The pot is nearly everything there is to see: it keeps its colour. So does what shines.
+    const parts = name === "pot" || viewer?.light ? [] : [part];
+    return name && { parts, title: names.partOf(name, state.now.light) };
   };
   viewer.choose = ({ part }) => {
     const name = built?.parts[part]?.name;
@@ -1577,6 +1685,49 @@ function acrossAll(parts: Shaped["parts"]): [number, number] {
   return [Math.round(high[0] - low[0]), Math.round(high[1] - low[1])];
 }
 
+/** So little of the light makes it hardly worth having. */
+const HARDLY = 0.03;
+/** What there is to know about a lamp: first the light, then what does not go well with it. */
+function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: boolean }[] {
+  const d = now();
+  const say = (hint: Hint): string => {
+    switch (hint.what) {
+      case "too wide":
+        return t(
+          "The light is {0} wide, but only {1} fit into the foot. Make the foot wider or choose a smaller light.",
+          long(hint.wide),
+          long(Math.max(0, Math.floor(hint.room))),
+        );
+      case "close":
+        return t("The light comes close to the wall. Leave about {0} of air around it.", long(AIR));
+      case "narrow top":
+        return t("The opening at the top is small. Warm air needs a way out.");
+      case "infill":
+        return t(
+          "Infill shows as a shadow in the light. Choose solid walls (100 % infill) in the slicer.",
+        );
+      case "vase":
+        return t("In the slicer, set the bottom layers to 0 as well: the foot has to be open.");
+    }
+  };
+  const filament = d.filaments[d.wears.pot];
+  const dark = filament && passes(filament, d.solid ? LINE : d.wall) < HARDLY;
+  return [
+    { text: t(...ledNote(materialOf(d.material))), wrong: false },
+    ...hintsOf(d, lamp).map((hint) => ({ text: say(hint), wrong: hint.what === "too wide" })),
+    ...(dark
+      ? [
+          {
+            text: t(
+              "Hardly any light gets through this filament. Choose a lighter or translucent one, or make the wall thinner.",
+            ),
+            wrong: false,
+          },
+        ]
+      : []),
+  ];
+}
+
 function describe(shaped: Shaped): void {
   const { parts, holds, water, steep, tips = Infinity, problems, taken } = shaped;
   const [pot] = parts;
@@ -1590,7 +1741,7 @@ function describe(shaped: Shaped): void {
     }),
   );
   const size = pot ? sizes(pot.size) : "";
-  const all = grouped(state.now) ? acrossAll(parts) : undefined;
+  const all = grouped(now()) ? acrossAll(parts) : undefined;
   const { material } = state.now;
   const takes = estimated(taken, layout.plates, materialOf(material));
   const load =
@@ -1599,7 +1750,7 @@ function describe(shaped: Shaped): void {
       : carries(shaped.strain, material, {
           holds,
           // What stands in a cup hangs there, too.
-          pot: takes.weight + (moated(state.now) ? water : 0),
+          pot: takes.weight + (moated(now()) ? water : 0),
         });
   const kg = (v: number) => (v < 10 ? v.toFixed(1) : v.toFixed(0));
   files.facts([
@@ -1638,7 +1789,7 @@ function describe(shaped: Shaped): void {
     ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
     ...(shaped.letters ? [{ text: t(...shaped.letters), wrong: true }] : []),
     // What was chosen above takes them away: that is not to happen unseen.
-    ...[state.now.around > 0 ? alone(state.now) : undefined].flatMap((why) =>
+    ...[now().around > 0 ? alone(state.now) : undefined].flatMap((why) =>
       why
         ? [{ text: `${ALONE[why]} ${t("Left out: {0}.", t("Pots that join"))}`, wrong: true }]
         : [],
@@ -1684,6 +1835,7 @@ function describe(shaped: Shaped): void {
     ...(steep > STEEP
       ? [{ text: t("Some places lean out far and may need supports."), wrong: false }]
       : []),
+    ...(shaped.lamp ? lampNotes(shaped.lamp) : []),
   ]);
 }
 
@@ -1694,9 +1846,29 @@ let shownFor = "";
 /** The print bed it was shown on. */
 let laidFor = "";
 let view: View = VIEWS.find((v) => v === kept("Potsblitz.view")) ?? VIEWS[0];
+/** Whether the light is on, where there is one and it can be seen. */
+let lit = false;
+/** How far what is shown was raised to stand on the ground. */
+let raised = 0;
+/** Turns the light in the view on or off, where it is now. */
+const shine = () => {
+  if (!viewer) return;
+  const inside = lit ? built?.lamp : undefined;
+  if (!inside) {
+    viewer.light = undefined;
+    return;
+  }
+  const [x, y, z] = inside.at;
+  viewer.light = {
+    from: [x, y, z + raised],
+    // As far as the wall is from it, so that a large lamp is no darker than a small one.
+    usual: 0.38 * state.now.diameter,
+    ...(inside.wall !== undefined && { wall: inside.wall }),
+  };
+};
 const look = () => {
   if (!built || !viewer) return;
-  const { solids, beds, first } = arranged(built.parts, view, bed.now(), state.now);
+  const { solids, beds, first, ...placed } = arranged(built.parts, view, bed.now(), state.now);
   viewer.show(
     solids,
     {
@@ -1709,7 +1881,9 @@ const look = () => {
     // The pot alone is looked at from where one saw it with its parts, to compare.
     view === "parts" ? "bed" : "pot",
   );
-  looks.sync();
+  ({ raised } = placed);
+  shine();
+  looks.offerLight(built.lamp !== undefined);
   showViews();
 };
 /** Whether the pot alone would be the same view as all together. */
@@ -1719,6 +1893,8 @@ const views = segments(
   VIEWS.map((value) => ({
     value,
     label: names.VIEW[value],
+    // A lamp is always alone.
+    ...(value === "pot" && { when: noLight }),
     why: () => (value === "pot" && nothingElse() ? t("There is only the pot.") : undefined),
   })),
   (chosen: View) => {
@@ -1743,6 +1919,21 @@ const looks = lookButtons(dress, {
     storedAs: "Potsblitz.plain",
     show: (plain) => {
       if (viewer) viewer.plain = plain;
+    },
+    why: () => (lit ? t("Turn the light off to see this.") : undefined),
+  },
+  light: {
+    storedAs: "Potsblitz.lit",
+    first: true,
+    show: (on) => {
+      lit = on;
+      shine();
+    },
+    why: () => {
+      if (!viewer) return "";
+      if (viewer.lightFault !== undefined) return t(viewer.lightFault);
+      if (view === "parts") return t("On the print bed the light is off.");
+      return viewer.cut ? t("Cut open it is shown without light.") : undefined;
     },
   },
   cut: {
@@ -1819,5 +2010,5 @@ complete = true;
 follow();
 show();
 designs.reveal();
-act(() => designs.load());
+designs.load();
 if (import.meta.env.PROD) page.keepOffline();

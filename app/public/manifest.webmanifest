@@ -1,6 +1,6 @@
 {
   "name": "Potsblitz",
-  "description": "Design plant pots and vases for your 3D printer",
+  "description": "Design plant pots, vases and lamp shades for your 3D printer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

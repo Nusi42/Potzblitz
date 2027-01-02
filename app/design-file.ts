@@ -2,6 +2,7 @@
 // are in kit/docs/working-rules.md.
 import { toDesign, type Design } from "../engine/design.ts";
 import { grouped } from "../engine/group.ts";
+import { lightNeeds, named } from "../engine/lamps.ts";
 import { PROGRAM } from "../engine/program.ts";
 import { leftOut, saved, type Step } from "../kit/work/saved.ts";
 
@@ -20,6 +21,15 @@ const asThen = (design: Raw): Raw =>
     ? { ...design, around: 0 }
     : design;
 
+/**
+ * A file from before there were lamps does not say what its pot needs to be one. A design of the
+ * catalogue knows; as long as no light is inside, that changes nothing.
+ */
+const lightable = (meant: Raw, taken: Design): Design => {
+  const own = "light" in meant ? undefined : named(taken.style, false);
+  return own ? { ...taken, ...lightNeeds(own) } : taken;
+};
+
 export function designFile(version: string) {
   const file = saved({
     program: PROGRAM,
@@ -30,7 +40,7 @@ export function designFile(version: string) {
         throw new Error("This file holds no design of this program.");
       const meant = asThen(design as Raw);
       const taken = toDesign(meant);
-      return { design: taken, lost: leftOut(meant, taken) };
+      return { design: lightable(meant, taken), lost: leftOut(meant, taken) };
     },
   });
   return {

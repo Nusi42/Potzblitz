@@ -1,20 +1,22 @@
 // Builds off the page's thread, so the page never stops.
 import wasmUrl from "manifold-3d/manifold.wasm?url";
 import { build, type Built, type PartName } from "../engine/build.ts";
-import { CATALOGUE } from "../engine/catalogue.ts";
-import { arched, onFeet, onStump, settled, type Design } from "../engine/design.ts";
+import { arched, notched, onFeet, onStump, settled, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
 import { flatOf, type Flat } from "../engine/marks.ts";
 import { filamentsIn, fileOf, inPlace, type Format } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
+import { lampAt } from "../engine/lamp.ts";
+import { lamps, pots } from "../engine/lamps.ts";
 import { shell } from "../engine/shell.ts";
-import { taken, type Taken } from "../engine/takes.ts";
-import { leaned } from "../engine/surface.ts";
-import { rimOf, thumb, THUMB } from "../engine/thumb.ts";
-import { worn } from "../engine/filaments.ts";
+import { LINE, taken, type Taken } from "../engine/takes.ts";
+import { aside, leaned } from "../engine/surface.ts";
+import { rimOf, thumb, THUMB, type Lit } from "../engine/thumb.ts";
+import { CREAM, plain, usualOn, worn, type Filament } from "../engine/filaments.ts";
 import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
 import { coloured } from "./wear.ts";
+import { passes } from "./shines.ts";
 import { lettersNote } from "../kit/print/text.ts";
 import { loadKernel, wasmOf } from "../kit/print/kernel.ts";
 import { pixelStore } from "../kit/ui/pictures.ts";
@@ -27,7 +29,7 @@ export type Request =
   | { do: "build"; design: Design }
   | { do: "save"; design: Design; name: string; format: Format; bed: BedOfDesign }
   | { do: "fit"; design: Design; name: string; format: Format; bed: BedOfDesign }
-  | { do: "thumbs"; from: number; to: number }
+  | { do: "thumbs"; light: boolean; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 /** What was built, its parts as the view needs them. */
 export type Shaped = Omit<Built, "parts"> & {
@@ -80,8 +82,23 @@ async function flats(d: Design): Promise<Shaped["flat"]> {
   return traced.flat;
 }
 
+/** The light in a lamp, for a small picture; each of what is drawn is in one of the filaments. */
+function litIn(d: Design, of: readonly (Filament | undefined)[]): Lit | undefined {
+  if (!d.light) return undefined;
+  const [usual = plain(CREAM)] = usualOn(true, true);
+  return {
+    ...{ at: lampAt(d), middle: (z) => aside(d, z), usual: 0.45 * d.diameter },
+    through: (which, mm) => passes(of[which] ?? usual, mm),
+    ...(d.solid && { wall: LINE }),
+  };
+}
+
 /** A small picture of the pot, or of its rim. */
-async function pictured(design: Design, tilt?: number, rim = false): Promise<Painted> {
+async function pictured(given: Design, tilt?: number, rim = false): Promise<Painted> {
+  const as = settled(given);
+  // A notch on the far side is not seen, and would have to be cut.
+  const design = { ...as, notch: as.notch && Math.abs(as.notchAround) < 100 };
+  const lit = design.light && { lit: true };
   const step = Math.max(design.diameter, design.height) / 70;
   // Openings are cut, which takes the kernel.
   if (
@@ -90,6 +107,7 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
     grouped(design) ||
     onFeet(design) ||
     onStump(design) ||
+    notched(design) ||
     (design.form !== "top" && !design.solid)
   ) {
     const parts = build(
@@ -111,27 +129,29 @@ async function pictured(design: Design, tilt?: number, rim = false): Promise<Pai
       .filter((p, i) => i === 0 || p.inPot || shown.includes(p.name))
       .map((p) => ({ ...p, positions: inPlace(p) }));
     const { all, of } = worn(pot, design);
-    const picture = thumb(pot, THUMB, tilt);
-    return new Set(of).size > 1
-      ? { ...picture, colours: of.map((i) => all[i]?.colour ?? "") }
-      : { light: picture.light };
+    const filaments = of.map((i) => all[i]);
+    const several = new Set(of).size > 1;
+    const light = litIn(design, several ? filaments : []);
+    const picture = thumb(pot, THUMB, tilt, undefined, light);
+    return several
+      ? { ...picture, ...lit, colours: filaments.map((f) => f?.colour ?? "") }
+      : { light: picture.light, ...lit };
   }
   const made = shell(design, step);
   const solid = { ...made, positions: leaned(design, made.positions) };
   if (coloured(design)) {
     const { parts, at } = painted(design);
-    const picture = rim ? thumb([solid], 2 * THUMB, tilt, at) : thumb([solid], THUMB, tilt, at);
     const { all, of } = worn(parts, design);
-    const colours = of.map((i) => all[i]?.colour ?? "");
+    const filaments = of.map((i) => all[i]);
+    const light = litIn(design, filaments);
+    const picture = thumb([solid], rim ? 2 * THUMB : THUMB, tilt, at, light);
+    const colours = filaments.map((f) => f?.colour ?? "");
     return rim
-      ? { light: rimOf(picture.light, THUMB), which: rimOf(picture.which, THUMB), colours }
-      : { ...picture, colours };
+      ? { light: rimOf(picture.light, THUMB), which: rimOf(picture.which, THUMB), ...lit, colours }
+      : { ...picture, ...lit, colours };
   }
-  return {
-    light: rim
-      ? rimOf(thumb([solid], 2 * THUMB, tilt).light, THUMB)
-      : thumb([solid], THUMB, tilt).light,
-  };
+  const { light } = thumb([solid], rim ? 2 * THUMB : THUMB, tilt, undefined, litIn(design, []));
+  return { light: rim ? rimOf(light, THUMB) : light, ...lit };
 }
 
 async function answer(q: Request): Promise<Answers[Request["do"]]> {
@@ -154,7 +174,9 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
     case "fit":
       return fileOf(q.format, q.name, fitTest(await kernel(), q.design), q.bed, q.design);
     case "thumbs":
-      return Promise.all(CATALOGUE.slice(q.from, q.to).map(({ design }) => pictured(design)));
+      return Promise.all(
+        (q.light ? lamps() : pots()).slice(q.from, q.to).map(({ design }) => pictured(design)),
+      );
     case "looks":
       return Promise.all(q.designs.map((design) => pictured(design, q.tilt, q.rim)));
   }

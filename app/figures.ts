@@ -79,7 +79,8 @@ function front(d: Design, below = 0) {
 function section(d: Design, below = 0) {
   const f = front(d, below);
   const wall = Math.max(4, d.wall * f.scale);
-  const floor = Math.max(4 / f.scale, d.floor);
+  // A lamp is open below.
+  const floor = d.light ? 0 : Math.max(4 / f.scale, d.floor);
   return { ...f, wall, floor, room: f.slice("room", floor, d.height, wall) };
 }
 
@@ -400,6 +401,30 @@ const wood =
     ];
   };
 
+/** Its wall, cut open. */
+const wallOf: Draw = (d) => {
+  const s = section(d);
+  const at = 0.6 * d.height;
+  return [
+    s.slice("lit", 0, d.height),
+    s.room,
+    ...(d.light ? [] : [s.slice("body", 0, s.floor)]),
+    path("guide", `M${s.x + s.half(at) - s.wall / 2} ${s.y(at)}H${s.beside}`),
+    word(s.beside + 4, s.y(at) + 5, exactly(d.wall), "start"),
+  ];
+};
+/** The notch in the foot of a lamp, from the front. */
+const notch: Draw = (d) => {
+  const { scale, x, y, body } = front(d);
+  const r = (d.notchWide / 2) * scale;
+  const foot = y(0);
+  return [
+    body,
+    path("opening", `M${x - r} ${foot}V${foot - r}A${r} ${r} 0 0 1 ${x + r} ${foot - r}V${foot}Z`),
+    ...across(x - r, x + r, foot - 2 * r - 10, long(d.notchWide)),
+  ];
+};
+
 const NUMBERS: Partial<Record<NumberKey, Draw>> = {
   ...{ windowLow: opening("low"), windowHigh: opening("high"), windowWide: opening("wide") },
   ...{ armGap: armsIn("gap"), armLow: armsIn("armLow"), armLow3: armsIn("armLow3") },
@@ -429,15 +454,27 @@ const NUMBERS: Partial<Record<NumberKey, Draw>> = {
       word(x, between(20, up + (up > HIGH / 2 ? -9 : 20), HIGH - 6), long(d.diameter)),
     ];
   },
-  wall: (d) => {
+  ...{ wall: wallOf, lightWall: wallOf },
+  lightWide: (d) => {
     const s = section(d);
-    const at = 0.6 * d.height;
+    const r = Math.min((d.lightWide / 2) * s.scale, 120);
+    const top = s.y(Math.min(30, d.height / 2));
     return [
-      s.slice("lit", 0, d.height),
+      s.body,
       s.room,
-      s.slice("body", 0, s.floor),
-      path("guide", `M${s.x + s.half(at) - s.wall / 2} ${s.y(at)}H${s.beside}`),
-      word(s.beside + 4, s.y(at) + 5, exactly(d.wall), "start"),
+      rect("lit", s.x - r, top, 2 * r, s.y(0) - top),
+      ...across(s.x - r, s.x + r, top - 12, long(d.lightWide)),
+    ];
+  },
+  notchWide: notch,
+  notchAround: (d) => {
+    const [x, y, r] = [84, HIGH / 2, 58];
+    const w = (TURN * d.notchAround) / 360;
+    return [
+      ring(d, 0, "base")("body", x, y, r / Math.max(0.3, outlineAt(d, 0))),
+      path("guide", `M${x} ${y}V${HIGH - 4}`),
+      round("opening", x + r * Math.sin(w), y + r * Math.cos(w), 8),
+      word(166, y + 5, `${Math.round(d.notchAround)}°`, "start"),
     ];
   },
   floor: (d) => {

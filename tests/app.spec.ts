@@ -3,7 +3,6 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { NO_TEXT } from "../engine/marks.ts";
 import { designFile } from "../app/design-file.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { pathToFileURL } from "node:url";
 import { drawsAll, loseGraphics, seenIn } from "../kit/testing/graphics.ts";
 import {
   asUsual,
@@ -23,29 +22,9 @@ import {
 } from "../kit/testing/page.ts";
 import { alike } from "../kit/testing/pictures.ts";
 import { LANGUAGES } from "../kit/ui/lang.ts";
+import { choice, exported, facts, FIRST, open, ready, visit } from "./page.ts";
 import { copyFaults, devFaults } from "../kit/testing/site.ts";
 
-async function open(page: Page): Promise<void> {
-  await asUsual(page, "Potsblitz");
-  await visit(page);
-}
-async function visit(page: Page): Promise<void> {
-  await page.goto(pathToFileURL("dist/index.html").href);
-  await ready(page);
-}
-/** Many browsers that start at once make the first pot wait for some seconds. */
-const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ timeout: 15_000 });
-/** What the page begins with. */
-const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 140\smm/;
-const facts = (page: Page) => page.locator("#facts");
-/** The file with the solids. Fine ones take seconds, and more beside other browsers. */
-const exported = (page: Page) =>
-  savedBy(page, () => page.getByRole("button", { name: "Export" }).click(), { timeout: 15_000 });
-/** One of a few choices that are all shown. */
-const choice = (page: Page, row: string, name: string) =>
-  page
-    .getByRole("radiogroup", { name: row, exact: true })
-    .getByRole("radio", { name, exact: true });
 const diameter = (page: Page) => page.getByRole("textbox", { name: "Diameter", exact: true });
 
 const DESIGNS = CATALOGUE.length;
@@ -774,7 +753,7 @@ test("on a phone the buttons stay in the view when it becomes lower", async ({ p
   await page.getByRole("button", { name: "Look from", exact: true }).click();
   const lefts = () =>
     page
-      .locator(".looks button")
+      .locator(".looks button:visible")
       .evaluateAll((all) => all.map((b) => Math.round(b.getBoundingClientRect().left)));
   expect(Math.max(...(await lefts()))).toBeLessThanOrEqual(320);
   // The text below the view grows until there is room for three of them.
@@ -851,7 +830,7 @@ test("a pattern is drawn with the brush, repeated diagonally, and taken back", a
   // A brush in the second filament makes a part of its own.
   await pattern.getByRole("radio", { name: "Filament 2" }).check({ force: true });
   await expect(facts(page)).toHaveText(/Filament changes/);
-  await choice(page, "Repeat", "Diagonally around the pot").check();
+  await choice(page, "Repeat", "Diagonally around").check();
   await expect(pattern.getByText("Garlands")).toBeVisible();
   await expect.poll(() => seenIn(page.locator("#view"))).not.toBe(once);
   const clear = pattern.getByRole("button", { name: "Clear" });
@@ -1388,9 +1367,9 @@ test("a new text begins in a filament of its own, unless the printer changes non
   await expect(facts(page)).toHaveText(/Filament changes/);
   await expect(filament("Filament 2")).toBeChecked();
   // What is chosen then stays, with another text too.
-  await filament("As the pot").check({ force: true });
+  await filament("As the rest").check({ force: true });
   await type("Moss");
-  await expect(filament("As the pot")).toBeChecked();
+  await expect(filament("As the rest")).toBeChecked();
   await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
   await type("");
   await page.getByRole("button", { name: "Menu" }).click();
@@ -1398,7 +1377,7 @@ test("a new text begins in a filament of its own, unless the printer changes non
   await expect(page.getByRole("switch", { name: "A print bed for each filament" })).toBeChecked();
   await page.keyboard.press("Escape");
   await type("Fern");
-  await expect(filament("As the pot")).toBeChecked();
+  await expect(filament("As the rest")).toBeChecked();
   await expect(facts(page)).not.toHaveText(/Filament changes/);
   // Asked for it comes, and says what it takes.
   await filament("Filament 2").check({ force: true });
@@ -1421,7 +1400,7 @@ test("one press puts a pot into one filament, and what was flush is still seen",
   await expect(page.locator("#toast")).toHaveText("Done. Undo brings your design back.");
   await expect(facts(page)).not.toHaveText(/Filament changes/);
   await expect(group.getByText("Engraved", { exact: true })).toBeVisible();
-  await expect(group.getByRole("radio", { name: "As the pot" })).toBeChecked();
+  await expect(group.getByRole("radio", { name: "As the rest" })).toBeChecked();
   await page.keyboard.press("Control+z");
   await expect(facts(page)).toHaveText(/Filament changes/);
   await expect(group.getByText("Flush", { exact: true })).toBeVisible();
@@ -1678,7 +1657,7 @@ test("a new text on a pattern in the other filament is as the pot until there is
   await input.fill("Fern");
   await input.press("Enter");
   const group = page.locator("details", { has: input });
-  await expect(group.getByRole("radio", { name: "As the pot" })).toBeChecked();
+  await expect(group.getByRole("radio", { name: "As the rest" })).toBeChecked();
   await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
   await input.fill("");
   await input.press("Enter");
@@ -1712,9 +1691,9 @@ test("the dice give one filament where the printer changes none, and leave a tex
       await expect(
         page
           .getByRole("radiogroup", { name: place, exact: true })
-          .getByRole("radio", { name: "As the pot" }),
+          .getByRole("radio", { name: "As the rest" }),
       ).toBeChecked();
-    await expect(text.getByRole("radio", { name: "As the pot" })).not.toBeChecked();
+    await expect(text.getByRole("radio", { name: "As the rest" })).not.toBeChecked();
   }
 });
 
@@ -1817,7 +1796,7 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   await page.setViewportSize({ width: 360, height: 640 });
   await page.locator(".looks button").first().click();
   const places = await page
-    .locator("#views label, .looks button")
+    .locator("#views label:visible, .looks button:visible")
     .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
   expect(places).toHaveLength(13);
   for (const [i, a] of places.entries())

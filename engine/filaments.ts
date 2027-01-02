@@ -21,8 +21,15 @@ export const TERRACOTTA = "#c4694a";
 export const CREAM = "#f4efe6";
 /** What a file has that names none, and a design of the catalogue that brings none. */
 export const FILAMENTS: readonly Filament[] = [plain(TERRACOTTA), plain(CREAM)];
-/** What one begins with: a pot that stands out from a dark or a light page, and its opposite. */
-export const usualOn = (dark: boolean): readonly Filament[] => usualFilaments(dark).map(plain);
+/**
+ * What one begins with: a pot that stands out from a dark or a light page, and its opposite. For a
+ * lamp it is one that lets the light through, and a dark one for what is seen against it.
+ */
+export const usualOn = (dark: boolean, light: boolean): readonly Filament[] => {
+  if (!light) return usualFilaments(dark).map(plain);
+  const [cream, slate] = usualFilaments(true);
+  return [{ ...plain(cream), finish: "translucent" }, plain(slate)];
+};
 export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 export const WEARS: Readonly<Wears> = {

@@ -20,6 +20,11 @@ export interface Lamp {
 const HIGH = 30;
 const SHINES = 25;
 
+export const lampAt = (d: Pick<Design, "height">): Lamp["at"] => [
+  ...([0, 0] as const),
+  Math.min(SHINES, d.height / 3),
+];
+
 /** What is free inside of the shade `made`, which is settled. */
 export function inLamp(d: Design, made: Shell): Lamp {
   // In vase mode there is a hollow only once it is sliced.
@@ -34,7 +39,7 @@ export function inLamp(d: Design, made: Shell): Lamp {
   return {
     room: 2 * room,
     top: 2 * Math.min(mouth, hollow.at(-1)?.r ?? 0),
-    at: [0, 0, Math.min(SHINES, d.height / 3)],
+    at: lampAt(d),
     ...(d.solid ? { wall: LINE } : {}),
   };
 }

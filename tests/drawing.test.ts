@@ -123,10 +123,10 @@ test("a design brings its colours, unless the user has filaments of their own", 
   assert.equal(back.wears.pattern, -1);
   // On a page they are those that stand out from it, which nobody has chosen either.
   for (const dark of [true, false]) {
-    const there = asOnPage(one, blue, styled("Moon Jar"), false, usualOn(dark));
-    assert.deepEqual(there.filaments, usualOn(dark));
+    const there = asOnPage(one, blue, styled("Moon Jar"), false, usualOn(dark, false));
+    assert.deepEqual(there.filaments, usualOn(dark, false));
     assert.deepEqual(
-      asOnPage(there, plainOne, blue, true, usualOn(dark)).filaments,
+      asOnPage(there, plainOne, blue, true, usualOn(dark, false)).filaments,
       blue.filaments,
     );
   }

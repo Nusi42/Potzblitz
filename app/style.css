@@ -28,6 +28,20 @@
 #inset {
   margin-top: 66px;
 }
+/* The switch above all groups, with a line on what it does. */
+#light-inside {
+  padding-bottom: 10px;
+}
+#light-inside .row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-weight: 600;
+}
+#light-inside .help {
+  font-weight: normal;
+}
+#light-inside .hint:empty {
+  margin: 0;
+}
 .kinds {
   display: flex;
   gap: 6px;

@@ -135,7 +135,7 @@ test("what a change of the filaments does to a design leaves nothing unseen", ()
   const faults = filamentFaults(
     wearing,
     [...saved, ...CATALOGUE.map((s) => s.design), ...all],
-    [...usualOn(true)],
+    [...usualOn(true, false)],
   );
   assert.deepEqual(faults, []);
 });

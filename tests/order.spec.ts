@@ -1,8 +1,8 @@
 // A control changes only what lies below it, in pots that show different settings.
 import { expect, test } from "@playwright/test";
-import { pathToFileURL } from "node:url";
 import { orderFaults } from "../kit/testing/order.ts";
-import { asUsual, drop } from "../kit/testing/page.ts";
+import { drop } from "../kit/testing/page.ts";
+import { open } from "./page.ts";
 
 // Small, as all is built anew more than 200 times.
 const SIZE = { diameter: 60, height: 50 };
@@ -28,16 +28,20 @@ const WAYS: Record<string, object> = {
   },
   "arches in a piece of wood": { open: "arches", legs: "stump", innerUp: 10, legHeight: 20 },
   "a drawing and stripes": { texture: "drawn", stripes: "rings", inlaid: true },
+  // What is for plants is there, but put away.
+  "a lamp": {
+    ...{ light: true, lightTurned: true, lightWide: 20, texture: "ribs", section: "star" },
+    ...{ morph: "top", legs: "straight", water: "cup", open: "rounds", around: 2 },
+  },
+  "a lamp in vase mode": { light: true, solid: true, texture: "happy", stripes: "rings", text },
 };
 
 for (const [name, design] of Object.entries(WAYS))
   test(`nothing above a control changes: ${name}`, async ({ page }) => {
     // Arms are several pots to make and to bend each time.
     test.setTimeout("form" in design && design.form === "arms" ? 900_000 : 400_000);
-    await asUsual(page, "Potsblitz");
-    await page.goto(pathToFileURL("dist/index.html").href);
+    await open(page);
     const ready = page.locator('body[data-ready="true"]');
-    await ready.waitFor({ timeout: 15_000 });
     const content = JSON.stringify({
       program: "Potsblitz",
       format: 1,
