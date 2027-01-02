@@ -319,13 +319,19 @@ export async function sizesFaults(page: Page, view: Locator): Promise<string[]> 
   return outside ? [] : ["no size came outside the view"];
 }
 
-/** What is saved by `act`, such as a click on a button: what the file is called, and what it holds. */
+/**
+ * What is saved by `act`, such as a click on a button: what the file is called, and what it holds.
+ * A file that takes longer to make than what a test usually waits for needs a `timeout` of its own,
+ * in ms.
+ */
 export async function savedBy(
   page: Page,
   act: () => Promise<unknown>,
+  { timeout }: { timeout?: number } = {},
 ): Promise<{ name: string; bytes: Buffer }> {
-  const [download] = await Promise.all([page.waitForEvent("download"), act()]);
-  return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
+  const download = page.waitForEvent("download", timeout === undefined ? {} : { timeout });
+  const [file] = await Promise.all([download, act()]);
+  return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };
 }
 
 /** Gives these files to what `act` opens to choose some. */

@@ -358,7 +358,7 @@ const tools = headTools(box("tools"), dress, {
       return true;
     },
   },
-  open: { tip: t("Open design file…"), run: open },
+  open: { tip: t("Open design file or picture…"), run: open },
   save: { tip: t("Keep the design as a file to open again"), run: save },
   language: { now: language, change: changeLanguage },
   theme: {

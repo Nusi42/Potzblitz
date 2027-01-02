@@ -16,10 +16,10 @@
   flex-wrap: wrap;
   gap: 6px;
   /* Beside the buttons to look from. */
-  max-width: calc(100% - 370px);
+  max-width: calc(100% - 400px);
 }
 /* Where the kit puts those below each other; they may take two columns. */
-@container model (max-width: 560px) {
+@container model (max-width: 820px) {
   #views {
     max-width: calc(100% - 116px);
   }

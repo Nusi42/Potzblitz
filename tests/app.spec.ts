@@ -38,6 +38,9 @@ const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ 
 /** What the page begins with. */
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 140\smm/;
 const facts = (page: Page) => page.locator("#facts");
+/** The file with the solids. Fine ones take seconds, and more beside other browsers. */
+const exported = (page: Page) =>
+  savedBy(page, () => page.getByRole("button", { name: "Export" }).click(), { timeout: 15_000 });
 /** One of a few choices that are all shown. */
 const choice = (page: Page, row: string, name: string) =>
   page
@@ -111,7 +114,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   const format = page.getByRole("combobox", { name: "File format" });
   await expect(format).toHaveValue("3mf");
   await format.selectOption("stl");
-  const solid = await savedBy(page, () => page.getByRole("button", { name: "Export" }).click());
+  const solid = await exported(page);
   expect(solid.name).toBe("pot.stl");
   const stl = solid.bytes;
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
@@ -303,9 +306,7 @@ test("parts that need several print beds say so, and are saved as a file for eac
   await ready(page);
   await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
   // Two fine solids: seconds, and more beside other browsers.
-  const saved = page.waitForEvent("download", { timeout: 15_000 });
-  await page.getByRole("button", { name: "Export" }).click();
-  expect((await saved).suggestedFilename()).toMatch(/\.zip$/);
+  expect((await exported(page)).name).toMatch(/\.zip$/);
 });
 
 test("weight and time are told, and the cost once the price is known", async ({ page }) => {
@@ -325,9 +326,7 @@ test("weight and time are told, and the cost once the price is known", async ({ 
 test("a design has a name, and its file too", async ({ page }) => {
   await open(page);
   await page.getByRole("textbox", { name: "File name" }).fill("Basil: 1/2");
-  const file = page.waitForEvent("download", { timeout: 15_000 });
-  await page.getByRole("button", { name: "Export" }).click();
-  expect((await file).suggestedFilename()).toBe("Basil 1 2.3mf");
+  expect((await exported(page)).name).toBe("Basil 1 2.3mf");
   await page.reload();
   await expect(page.getByRole("textbox", { name: "File name" })).toHaveValue("Basil: 1/2");
 });
@@ -357,12 +356,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
   await expect(jumper).toHaveAttribute("aria-pressed", "true");
   await expect(facts(page)).toHaveText(/× 130\smm .*reservoir \d+\sml.*Parts: [3-9]/);
   await ready(page);
-  const [file] = await Promise.all([
-    // Large parts take their time.
-    page.waitForEvent("download", { timeout: 15_000 }),
-    page.getByRole("button", { name: "Export" }).click(),
-  ]);
-  expect(file.suggestedFilename()).toBe("Grandma's Jumper.zip");
+  expect((await exported(page)).name).toBe("Grandma's Jumper.zip");
   // Every picture is drawn in the end.
   await expect
     .poll(
@@ -812,15 +806,12 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await diameter(page).press("Enter");
   // With several filaments in a file, a slicer has to import it.
   const importing = page.getByText(/^Filaments missing in the slicer/);
-  const exported = async () => {
+  const exportAll = async () => {
     await ready(page);
-    await Promise.all([
-      page.waitForEvent("download", { timeout: 15_000 }),
-      page.getByRole("button", { name: "Export" }).click(),
-    ]);
+    await exported(page);
     await expect(page.getByRole("button", { name: "Export" })).toBeEnabled();
   };
-  await exported();
+  await exportAll();
   await expect(importing).toHaveCount(0);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await page
@@ -831,14 +822,14 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await expect(facts(page)).toHaveText(/Parts: 2/);
   await expect(facts(page)).not.toHaveText(/print beds/);
   await expect(importing).toHaveCount(0);
-  await exported();
+  await exportAll();
   await expect(importing).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("switch", { name: "A print bed for each filament" }).check();
   await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
   await page.reload();
   await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
-  await exported();
+  await exportAll();
   await expect(importing).toHaveCount(0);
 });
 

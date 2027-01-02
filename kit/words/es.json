@@ -143,6 +143,7 @@
   "Clearance": "Holgura",
   "Tabs that click in": "Lengüetas a presión",
   "Open design file…": "Abrir archivo de diseño…",
+  "Open design file or picture…": "Abrir archivo de diseño o imagen…",
   "Keep the design as a file to open again": "Guardar el diseño en un archivo para volver a abrirlo",
   "Licence (MIT)": "Licencia (MIT)",
   "Manifold, the geometry library (Apache 2.0)": "Manifold, la biblioteca de geometría (Apache 2.0)",
@@ -174,5 +175,10 @@
   "Height": "Altura",
   "Text": "Texto",
   "Contrast": "Contraste",
-  "Shape": "Forma"
+  "Shape": "Forma",
+  "Light on": "Luz encendida",
+  "Shows it with the light on": "Lo muestra con la luz encendida",
+  "Rough preview. Infill, filament and your light change it.": "Vista aproximada. El relleno, el filamento y tu luz la cambian.",
+  "Only for an LED light that stays cool. Never use a candle or a bulb that gets hot: {0} gets soft from about {1} \u00b0C.": "Solo para una luz LED que se mantenga fría. No uses nunca una vela ni una bombilla que se caliente: {0} se ablanda a partir de unos {1} °C.",
+  "This browser cannot show the light.": "Este navegador no puede mostrar la luz."
 }

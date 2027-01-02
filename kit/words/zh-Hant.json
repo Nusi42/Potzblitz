@@ -143,6 +143,7 @@
   "Clearance": "間隙",
   "Tabs that click in": "卡扣",
   "Open design file…": "開啟設計檔…",
+  "Open design file or picture…": "開啟設計檔或圖片…",
   "Keep the design as a file to open again": "將設計存成檔案，方便日後再開啟",
   "Licence (MIT)": "授權條款 (MIT)",
   "Manifold, the geometry library (Apache 2.0)": "Manifold，幾何運算函式庫 (Apache 2.0)",
@@ -174,5 +175,10 @@
   "Height": "高度",
   "Text": "文字",
   "Contrast": "對比",
-  "Shape": "形狀"
+  "Shape": "形狀",
+  "Light on": "開燈",
+  "Shows it with the light on": "顯示開燈時的樣子",
+  "Rough preview. Infill, filament and your light change it.": "粗略預覽。填充、線材和您的燈都會影響效果。",
+  "Only for an LED light that stays cool. Never use a candle or a bulb that gets hot: {0} gets soft from about {1} \u00b0C.": "只適用於不發熱的 LED 燈。切勿使用蠟燭或會發燙的燈泡：{0} 約從 {1} °C 起變軟。",
+  "This browser cannot show the light.": "此瀏覽器無法顯示燈光。"
 }

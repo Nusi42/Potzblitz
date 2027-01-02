@@ -143,6 +143,7 @@
   "Clearance": "Boşluk payı",
   "Tabs that click in": "Yerine oturan tırnaklar",
   "Open design file…": "Tasarım dosyası aç…",
+  "Open design file or picture…": "Tasarım dosyası veya resim aç…",
   "Keep the design as a file to open again": "Tasarımı yeniden açmak üzere dosya olarak sakla",
   "Licence (MIT)": "Lisans (MIT)",
   "Manifold, the geometry library (Apache 2.0)": "Manifold, geometri kitaplığı (Apache 2.0)",
@@ -174,5 +175,10 @@
   "Height": "Yükseklik",
   "Text": "Metin",
   "Contrast": "Kontrast",
-  "Shape": "Şekil"
+  "Shape": "Şekil",
+  "Light on": "Işık açık",
+  "Shows it with the light on": "Işık açıkken gösterir",
+  "Rough preview. Infill, filament and your light change it.": "Kabaca önizleme. Dolgu, filament ve ışığınız bunu değiştirir.",
+  "Only for an LED light that stays cool. Never use a candle or a bulb that gets hot: {0} gets soft from about {1} \u00b0C.": "Yalnızca soğuk kalan bir LED ışık için. Asla mum veya ısınan bir ampul kullanmayın: {0} yaklaşık {1} °C'den itibaren yumuşar.",
+  "This browser cannot show the light.": "Bu tarayıcı ışığı gösteremiyor."
 }
