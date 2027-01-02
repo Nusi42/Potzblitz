@@ -75,6 +75,12 @@ test("an open pot without a reservoir says that its inner pot is missing", async
   assert.deepEqual(problems, ["An inner pot does not fit into this one."]);
 });
 
+test("a wall pot with openings says that its inner pot is missing", async () => {
+  const k = await freshKernel();
+  const { problems } = build(k, { ...DEFAULTS, use: "wall", open: "rounds", water: "none" }, 4);
+  assert.deepEqual(problems, ["An inner pot does not fit into this one."]);
+});
+
 test("a design from a file is always one that can be built", () => {
   assert.deepEqual(toDesign(undefined), DEFAULTS);
   assert.deepEqual(

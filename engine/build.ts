@@ -10,7 +10,6 @@ import {
   DEFAULTS,
   hasReservoir,
   hiddenTray,
-  lined,
   moated,
   notched,
   onFeet,
@@ -501,7 +500,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
   }
   // What stands in an open pot needs a wall of its own.
   if (
-    lined(d) &&
+    !d.light &&
     open &&
     (d.open !== "arches" || away) &&
     (inArches ? !reservoir : d.water === "none" || tray)
