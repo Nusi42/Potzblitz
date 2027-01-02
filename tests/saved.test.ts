@@ -63,6 +63,7 @@ const CHOICES: Record<string, readonly string[]> = {
   zoneEdge: EDGES,
   stripes: STRIPES,
   wrapEdge: design.WRAP_EDGES,
+  lightEven: design.EVENS,
   floatOf: design.FLOATS,
   look: LOOKS,
   convert: CONVERTS,
@@ -154,7 +155,9 @@ function* unusual(): Generator<Design> {
       ...{ armCount: 3, armGap: 40, armLow: 0.6, armLow3: 0.5, armLow4: 0.6 },
       ...{ armLow5: 0.7, armLow6: 0.8, arches: 3, archWide: 0.4, archDeep: 0.5, innerUp: 12 },
       ...{ stumpUp: 0.4, stumpRough: 0.3 },
-      ...{ lightWall: 1.6, lightWide: 45, lightTurned: true, lightEven: true },
+      ...{ lightWall: 1.6, lightWide: 45, lightTurned: true, lightEven: "yes" },
+      ...{ lightWallSet: true, lightWideSet: true },
+      lightBefore: { diameter: 133, height: 155, depth: 1.5 },
       ...{ notch: false, notchWide: 9, notchAround: -90 },
     },
     ...marks,
@@ -182,7 +185,7 @@ function* unusual(): Generator<Design> {
   });
   yield toDesign({
     ...{ ...common, name: "A lamp", light: true, lightWall: 1.8, lightWide: 50, notchWide: 12 },
-    ...{ notchAround: 45, lightTurned: true, lightEven: true, texture: "ribs", open: "cells" },
+    ...{ notchAround: 45, lightTurned: true, lightEven: "yes", texture: "ribs", open: "cells" },
   });
   yield toDesign({ ...common, name: "Vase", solid: true, texture: "seigaiha", twist: -90 });
   yield toDesign({ ...common, name: "Drawn", texture: "drawn", drawing: DRAWN, count: 5, rows: 2 });

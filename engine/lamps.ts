@@ -2,7 +2,8 @@
 // made for nothing else. Each is only data, as in the catalogue.
 import { CATALOGUE, CREAM, CRIMSON, designed, GOLD, NAVY, OUTLINES } from "./catalogue.ts";
 import type { Kind, Own, Style } from "./catalogue.ts";
-import { DEFAULTS, patterned, type Design } from "./design.ts";
+import { DEFAULTS, MEASURES, patterned, type Design, type Measures } from "./design.ts";
+import { same } from "../kit/work/saved.ts";
 
 /** What a design needs to go over a light, where it is not as usual. */
 interface Needs {
@@ -140,10 +141,6 @@ const NEEDS: Readonly<Record<string, Needs>> = {
 
 /** So high they become at most when they are made larger, in mm: most printers can do that. */
 const HIGHEST = 250;
-/** What is deeper than this, in mm, is dark between what is not. */
-const DEEP = 2.5;
-/** Whether the pattern needs the inside to follow it, or it is dark in the light. */
-const isDeep = (d: Pick<Design, "texture" | "depth">): boolean => patterned(d) && d.depth > DEEP;
 /** What is a picture on the wall, and so is seen best as a shadow: its depth is enough for that. */
 const SHADOWS: readonly Design["texture"][] = [
   ...(["stars", "moons", "hearts", "paws", "mushrooms", "spots", "terrazzo", "drawn"] as const),
@@ -171,7 +168,6 @@ export function lampOf({ name, design: d }: Pick<Style, "name" | "design">): Des
     light: true,
     lightWide: light,
     lightTurned: turned,
-    lightEven: isDeep({ ...d, depth }),
     lightWall: d.openSkin > 0 && d.open !== "none" ? SKINNED : DEFAULTS.lightWall,
   };
 }
@@ -200,7 +196,7 @@ const lamp = (
 export const LAMPS: readonly { name: string; design: Design }[] = [
   lamp("Paper Moon", SHADES.orb, 150, 140, { texture: "craters", count: 6, rows: 3, depth: 2 }),
   lamp("Jellyfish", SHADES.dome, 160, 125, {
-    ...{ texture: "drape", count: 14, depth: 6, lightEven: true, section: "flower" },
+    ...{ texture: "drape", count: 14, depth: 6, section: "flower" },
     ...{ sides: 7, sharp: 0.3 },
   }),
   lamp("Glowworm", SHADES.segments, 130, 190, { texture: "rings", rows: 32, depth: 1.2 }),
@@ -237,8 +233,8 @@ export const lamps = (): Choosable[] => [
 ];
 
 /** What a design says for when a light goes inside. As long as none does it changes nothing. */
-export const lightNeeds = ({ lightWide, lightTurned, lightEven, lightWall }: Design) => ({
-  ...{ lightWide, lightTurned, lightEven, lightWall },
+export const lightNeeds = ({ lightWide, lightTurned, lightWall }: Design) => ({
+  ...{ lightWide, lightTurned, lightWall },
 });
 /** A pot of the catalogue that knows what it needs to be a lamp. */
 const readyToLight = (s: Style): Design => ({ ...s.design, ...lightNeeds(lampOf(s)) });
@@ -254,20 +250,28 @@ export function named(name: string, light: boolean): Design | undefined {
   return light ? { ...lampOf(pot), light } : readyToLight(pot);
 }
 
+const measures = ({ diameter, height, depth }: Measures): Measures => ({ diameter, height, depth });
 /**
  * A design with a light inside, or without. What it has from the catalogue becomes what the same
- * design has there with or without one; what the user has set stays.
+ * design has there with or without one; what the user has set stays. Where that would not lead
+ * back, what it was is kept in the design.
  */
 export function withLight(d: Design, light: boolean): Design {
-  const next = { ...d, light };
-  if (d.light === light) return next;
-  const [before, after] = [named(d.style, d.light), named(d.style, light)];
-  if (before && after)
-    for (const key of ["diameter", "height", "depth"] as const)
-      if (d[key] === before[key]) next[key] = after[key];
-  // Another pattern or depth than that of the catalogue may be too deep for the light.
-  const evenBefore = before?.lightEven ?? DEFAULTS.lightEven;
-  const own = !after || next.depth !== after.depth || next.texture !== after.texture;
-  if (light && own && d.lightEven === evenBefore) next.lightEven = isDeep(next);
-  return next;
+  if (d.light === light) return d;
+  const here = named(d.style, d.light) ?? d;
+  const there = named(d.style, light) ?? d;
+  /** What these become by the catalogue. */
+  const by = (from: Measures, to: Measures, its: Measures) =>
+    Object.fromEntries(
+      MEASURES.map((key) => [key, its[key] === from[key] ? to[key] : its[key]]),
+    ) as unknown as Measures;
+  const next = by(here, there, d);
+  const before = d.lightBefore;
+  if (before) {
+    const became = by(there, here, before);
+    // What was changed since then is the user's own.
+    for (const key of MEASURES) if (d[key] === became[key]) next[key] = before[key];
+  }
+  const back = same(by(there, here, next), measures(d));
+  return { ...d, ...next, light, lightBefore: back ? null : measures(d) };
 }

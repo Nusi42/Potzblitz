@@ -182,6 +182,11 @@
       "waves",
       "zigzag"
     ],
+    "lightEven": [
+      "deep",
+      "yes",
+      "no"
+    ],
     "floatOf": [
       "air",
       "box"

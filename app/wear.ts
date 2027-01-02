@@ -82,9 +82,9 @@ export function dressed(
   else if (own(was) && now.legs === was.legs) out.legs = "none";
   // So does a thicker wall, which openings need to be deep.
   if (now.wall === DEFAULTS.wall || now.wall === was.wall) out.wall = next.wall;
-  // A design says how wide a light fits into it. Once that was changed it is the user's own light.
-  for (const key of ["lightWide", "lightWall"] as const)
-    if (now[key] !== was[key]) out[key] = now[key];
+  // A design says how wide a light fits into it, unless the user has one of their own.
+  if (now.lightWideSet) Object.assign(out, pick(now, ["lightWide", "lightWideSet"]));
+  if (now.lightWallSet) Object.assign(out, pick(now, ["lightWall", "lightWallSet"]));
   const watered = pick(now, WATERING);
   const asWas = same(watered, pick(was, WATERING));
   if (!brings(next) || !(asWas || same(watered, USUAL)))

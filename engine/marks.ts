@@ -8,6 +8,7 @@ import { FONTS, textArt } from "../kit/print/text.ts";
 import { choicesIn, numbersIn, oneOf, record, textIn, yes } from "../kit/work/read.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
+import { behindFace } from "./shell.ts";
 import { standsOut, surface } from "./surface.ts";
 import { placeAt, TURN } from "./turn.ts";
 
@@ -242,14 +243,18 @@ export function marked(
           (r) => r + top + far,
         ),
       );
-    const sunk = () =>
-      around(
+    const sunk = () => {
+      const behind = behindFace(kernel, d, far, step);
+      const cutter = around(
         bent(
           flat,
-          (r) => r - far,
+          // What is behind the face ends it below.
+          (r, v, a) => (behind ? s.outer(a, v) - d.wall : r - far),
           (r) => r + beyond,
         ),
       );
+      return behind ? cutter.subtract(behind) : cutter;
+    };
     switch (look) {
       case "raised":
         out = out.add(raised());

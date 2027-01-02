@@ -6,10 +6,12 @@ import { inkOf } from "../app/paint.ts";
 import { dressed } from "../app/wear.ts";
 import { passes } from "../kit/print/film.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import { DEFAULTS, settled, type Design } from "../engine/design.ts";
+import { chance } from "../engine/chance.ts";
+import { DEFAULTS, evenAs, evenly, settled, type Design } from "../engine/design.ts";
 import { usualOn } from "../engine/filaments.ts";
 import { inLamp, lampAt } from "../engine/lamp.ts";
 import { lamps, lightNeeds, named, pots, withLight } from "../engine/lamps.ts";
+import { skinned } from "../engine/openings.ts";
 import { shell } from "../engine/shell.ts";
 import { surprise } from "../engine/surprise.ts";
 import { thumb, THUMB } from "../engine/thumb.ts";
@@ -25,6 +27,7 @@ const lamp = (name: string): Design => {
   return its;
 };
 const USUAL = usualOn(false, true);
+const shades = new Set(lamps().map((l) => l.name));
 
 test("a surprise is a lamp while a light is inside, and has room for it", () => {
   let last = 11;
@@ -65,15 +68,66 @@ test("a pot becomes the lamp of the catalogue and is the same pot again", () => 
     );
 });
 
-test("what the user has set stays when a light goes in, and a deep pattern is not dark", () => {
+test("what the user has set stays when a light goes in and out, also over a file", () => {
+  const file = designFile("9.9.9");
+  const kept = (d: Design) =>
+    (file.read(JSON.parse(JSON.stringify(file.write(d)))) as { design: Design }).design;
+  const sizes = ({ diameter, height, depth }: Design) => [diameter, height, depth];
+  const otherwise = pots().filter(
+    ({ name, design }) => shades.has(name) && String(sizes(design)) !== String(sizes(lamp(name))),
+  );
+  assert.ok(otherwise.length > 30);
+  for (const { name, design } of otherwise) {
+    const its = lamp(name);
+    // As in the catalogue, as the lamp is, and something else: each alone and all at once.
+    for (const own of [
+      {},
+      { depth: its.depth },
+      { diameter: its.diameter, height: its.height },
+      { depth: its.depth, diameter: its.diameter, height: its.height },
+      { depth: 1.1, diameter: 111, height: 122 },
+    ]) {
+      const pot = { ...design, ...own };
+      const lit = kept(withLight(kept(pot), true));
+      const again = kept(withLight(lit, false));
+      assert.deepEqual(sizes(again), sizes(pot), name);
+      assert.deepEqual(sizes(withLight(again, true)), sizes(lit), name);
+      // What is changed while it is a lamp is meant.
+      const changed = withLight({ ...lit, height: 133 }, false);
+      assert.deepEqual(sizes(changed), [pot.diameter, 133, pot.depth], name);
+      // And a lamp comes back, too.
+      const shade = { ...its, ...own };
+      const back = kept(withLight(kept(withLight(shade, false)), true));
+      assert.deepEqual(sizes(back), sizes(shade), name);
+    }
+  }
+});
+
+test("a deep pattern is not dark, unless the user wants it so", () => {
   const cat = named("Cat", false) ?? assert.fail();
-  const larger = withLight({ ...cat, height: 201 }, true);
-  assert.deepEqual([larger.height, larger.depth, larger.lightEven], [201, 2, false]);
-  const deep = withLight({ ...cat, depth: 5 }, true);
-  assert.deepEqual([deep.depth, deep.lightEven], [5, true]);
-  const own = withLight({ ...DEFAULTS, texture: "stars", depth: 4 }, true);
-  assert.deepEqual([own.depth, own.lightEven], [4, true]);
-  assert.equal(withLight({ ...DEFAULTS, texture: "stars", depth: 2 }, true).lightEven, false);
+  const deep = { ...cat, depth: 5 };
+  assert.equal(evenly(withLight(deep, true)), true);
+  // Going back to less, it is a shadow again.
+  const less = { ...withLight(withLight(deep, true), false), depth: 1 };
+  assert.equal(evenly(withLight(less, true)), false);
+  const lit = withLight(deep, true);
+  assert.equal(evenAs(lit, true), "deep");
+  const dark = { ...lit, lightEven: evenAs(lit, false) };
+  assert.equal(evenly(dark), false);
+  assert.equal(evenly(withLight(withLight(dark, false), true)), false);
+  assert.equal(evenly({ ...lit, depth: 1, lightEven: evenAs({ ...lit, depth: 1 }, true) }), true);
+});
+
+test("a skin behind the openings of a surprise has the wall it needs", () => {
+  let n = 0;
+  let skins = 0;
+  for (let i = 0; i < 1500; i++) {
+    const d = surprise(() => chance(n++, 7, 1), true);
+    if (d.open === "none" || d.openSkin === 0) continue;
+    skins++;
+    assert.ok(skinned(settled(d)), JSON.stringify(d));
+  }
+  assert.ok(skins > 0);
 });
 
 test("a small picture of a lamp shows its shape whatever its filament", () => {
@@ -88,9 +142,14 @@ test("another lamp keeps the mode, and a light of the user's own", () => {
   const plain = dressed(one, one, other, USUAL, true).design;
   assert.equal(plain.light, true);
   assert.equal(plain.lightWide, other.lightWide);
-  const mine = { ...one, lightWide: one.lightWide + 7, notch: true };
+  const mine = { ...one, lightWide: one.lightWide + 7, lightWideSet: true, notch: true };
   const kept = dressed(mine, one, other, USUAL, true).design;
   assert.equal(kept.lightWide, one.lightWide + 7);
+  assert.equal(kept.lightWideSet, true);
+  // A surprise has no name to look up what it brought.
+  const rolled = { ...one, style: "", lightWide: 31, lightWall: 1.6 };
+  const after = dressed(rolled, DEFAULTS, other, USUAL, true).design;
+  assert.deepEqual([after.lightWide, after.lightWall], [other.lightWide, other.lightWall]);
   assert.equal(kept.notch, true);
 });
 
@@ -123,14 +182,14 @@ test("a file from before there were lamps gets what its design needs to be one",
   const file = designFile("9.9.9");
   const tulip = named("Tulip", false);
   assert.ok(tulip);
-  const { light, lightWide, lightWall, lightTurned, lightEven, ...old } = tulip;
+  const { light, lightWide, lightWall, lightTurned, ...old } = tulip;
   assert.equal(light, false);
   const read = file.read(JSON.parse(JSON.stringify(file.write(old as Design)))) as {
     design: Design;
   };
   assert.deepEqual(
-    [read.design.lightWide, read.design.lightWall, read.design.lightTurned, read.design.lightEven],
-    [lightWide, lightWall, lightTurned, lightEven],
+    [read.design.lightWide, read.design.lightWall, read.design.lightTurned],
+    [lightWide, lightWall, lightTurned],
   );
   // A file that says it is believed.
   const own = { ...tulip, light: true, lightWide: DEFAULTS.lightWide + 3 };

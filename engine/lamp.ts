@@ -1,6 +1,6 @@
 // A shade to put over a light: what of it is not as in a pot, and what does not go well with it.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import { patterned, settled, type Design } from "./design.ts";
+import { evenly, patterned, settled, type Design } from "./design.ts";
 import { shell, type Shell } from "./shell.ts";
 import { aside, standsOut } from "./surface.ts";
 import { LINE } from "./takes.ts";
@@ -30,7 +30,7 @@ export const lampAt = (d: Pick<Design, "height">): Lamp["at"] => [
 export function inLamp(d: Design, made: Shell): Lamp {
   // In vase mode there is a hollow only once it is sliced.
   const { hollow, mouth } = d.solid
-    ? shell({ ...d, solid: false, lightEven: true, wall: LINE }, 3)
+    ? shell({ ...d, solid: false, lightEven: "yes", wall: LINE }, 3)
     : made;
   let room = Infinity;
   for (const { z, r } of hollow) {
@@ -83,7 +83,7 @@ const FULL = 1.9;
 export function hintsOf(given: Design, { room, top }: Lamp, said = true): Hint[] {
   const d = settled(given);
   const wide = d.lightWide;
-  const thick = d.wall + (d.lightEven ? 0 : standsOut(d));
+  const thick = d.wall + (evenly(d) ? 0 : standsOut(d));
   const close = wide + 2 * AIR > room;
   const most = Math.floor(room - 2 * AIR);
   const fits: Hint[] =

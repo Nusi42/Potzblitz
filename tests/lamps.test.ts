@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
-import { DEFAULTS, lined, settled, toDesign, type Design } from "../engine/design.ts";
+import { DEFAULTS, evenly, lined, settled, toDesign, type Design } from "../engine/design.ts";
 import { AIR, hintsOf } from "../engine/lamp.ts";
 import { canLight, LAMPS, lampOf, lamps } from "../engine/lamps.ts";
 import { laidFor } from "../engine/takes.ts";
@@ -47,7 +47,7 @@ for (let share = 0; share < SHARES; share++)
       for (const v of [0.3, 0.6]) {
         const cut = stands
           .slice(v * design.height)
-          .offset((design.lightEven ? -0.2 : -0.33) * design.lightWall, "Round", 2, 24);
+          .offset((evenly(design) ? -0.2 : -0.33) * design.lightWall, "Round", 2, 24);
         assert.equal(cut.numContour(), 2, `${name}: the wall is thin at ${v}`);
       }
     }
@@ -106,8 +106,10 @@ test("its wall is as thick as asked for, and even where the inside follows the p
     for (const lightWall of [0.6, 1.2, 3])
       assert.ok(Math.abs(thick({ diameter, lightWall }, 3) - lightWall) < 0.03);
   const ribs = { texture: "ribs", count: 12, depth: 8 } as const;
-  assert.ok(Math.abs(thick({ ...ribs, lightEven: true }, 1) - 1.2) < 0.15);
-  assert.ok(thick(ribs, 1) > 3);
+  assert.ok(Math.abs(thick({ ...ribs, lightEven: "yes" }, 1) - 1.2) < 0.15);
+  assert.ok(thick({ ...ribs, lightEven: "no" }, 1) > 3);
+  // By itself it does where the pattern is deep.
+  assert.ok(Math.abs(thick(ribs, 1) - 1.2) < 0.15);
 });
 
 test("a notch lets the cable out at the back, or where one wants", async () => {
@@ -180,7 +182,7 @@ test("hints say what does not go well with a light", () => {
   assert.deepEqual(hints({ solid: true, texture: "cat" }), ["even", "vase"]);
   assert.deepEqual(hints({ solid: true, texture: "facets" }), ["vase"]);
   assert.deepEqual(hints({ texture: "ribs", depth: 1 }), ["infill"]);
-  assert.deepEqual(hints({ texture: "ribs", depth: 9, lightEven: true }), []);
+  assert.deepEqual(hints({ texture: "ribs", depth: 9, lightEven: "yes" }), []);
   assert.deepEqual(hints({ lightWall: 2 }), ["infill"]);
 });
 
@@ -203,5 +205,5 @@ test("nearly every design can be a lamp, and lamps have names of their own", () 
   for (const s of CATALOGUE) assert.equal(s.design.light, false);
   const cat = CATALOGUE.find((s) => s.name === "Cat");
   assert.ok(cat);
-  assert.deepEqual([lampOf(cat).lightEven, lampOf(cat).depth], [false, 2]);
+  assert.deepEqual([evenly(lampOf(cat)), lampOf(cat).depth], [false, 2]);
 });

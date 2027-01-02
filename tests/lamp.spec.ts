@@ -185,6 +185,41 @@ test("a lamp is saved, opened and exported", async ({ page }) => {
   await expect(light(page)).not.toBeChecked();
 });
 
+test("what a surprise brought goes with it, and what one has set stays", async ({ page }) => {
+  await open(page);
+  // As a surprise is after a reload: it has no name, and nobody has set its light.
+  await given(page, { light: true, style: "", lightWide: 31, lightWall: 1.6 });
+  await page.reload();
+  await ready(page);
+  const choose = (name: string) => page.getByRole("button", { name, exact: true });
+  await choose("Jellyfish").click();
+  await expect.poll(async () => (await asSaved(page)).lightWide).toBe(70);
+  expect((await asSaved(page)).lightWall).toBe(1.2);
+  await group(page, "Light").evaluate((e: HTMLDetailsElement) => (e.open = true));
+  const wide = page.getByRole("textbox", { name: "Width of your light" });
+  await wide.fill("45");
+  await wide.press("Enter");
+  await choose("Lighthouse").click();
+  await expect.poll(async () => (await asSaved(page)).style).toBe("Lighthouse");
+  expect((await asSaved(page)).lightWide).toBe(45);
+});
+
+test("whether the inside follows the pattern goes by its depth, until one says", async ({
+  page,
+}) => {
+  await open(page);
+  await given(page, { light: true, texture: "ribs", depth: 5 });
+  await group(page, "Pattern").evaluate((e: HTMLDetailsElement) => (e.open = true));
+  const follows = page.getByRole("switch", { name: "The inside follows the pattern" });
+  await expect(follows).toBeChecked();
+  await given(page, { light: true, texture: "ribs", depth: 1 });
+  await expect(follows).not.toBeChecked();
+  await follows.check({ force: true });
+  expect((await asSaved(page)).lightEven).toBe("yes");
+  await follows.uncheck({ force: true });
+  expect((await asSaved(page)).lightEven).toBe("deep");
+});
+
 test("a lamp says what does not go well with its light", async ({ page }) => {
   await open(page);
   const notes = page.locator("#notes");

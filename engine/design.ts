@@ -167,14 +167,27 @@ export const bordered = (d: Of<"texture" | "plain" | "plainTilt" | "patternWide"
 export const AROUND_WATERS = ["same", "none", "saucer", "cord"] as const;
 export const USES = ["stand", "hang", "wall"] as const;
 
-/** Whether the inside of a lamp follows the pattern, so that its wall is equally thick everywhere. */
-export const evenly = (d: Of<"light" | "lightEven">): boolean => d.light && d.lightEven;
+/** Whether the inside of a lamp follows the pattern: where that is deep, or as the user says. */
+export const EVENS = ["deep", "yes", "no"] as const;
+/** A pattern deeper than this, in mm, is dark between what is not. */
+const DEEP = 2.5;
+const isDeep = (d: Of<"texture" | "depth">): boolean => patterned(d) && d.depth > DEEP;
+/** Whether the inside follows the pattern, so that the wall is equally thick everywhere. */
+export const evenly = (d: Of<"light" | "lightEven" | "texture" | "depth">): boolean =>
+  d.light && (d.lightEven === "deep" ? isDeep(d) : d.lightEven === "yes");
+/** What the user's choice is kept as: nothing of their own where it is what it would be anyway. */
+export const evenAs = (d: Of<"texture" | "depth">, even: boolean): Design["lightEven"] =>
+  even === isDeep(d) ? "deep" : even ? "yes" : "no";
 /** Whether a lamp has an opening at its foot for a cable. */
 export const notched = (d: Of<"light" | "notch" | "solid">): boolean =>
   d.light && d.notch && !d.solid;
 
 /** How many heights the outline is given at, evenly spaced from the foot to the rim. */
 export const KNOTS = 9;
+
+/** What a design of the catalogue may have otherwise as a lamp, to be seen better in the light. */
+export const MEASURES = ["diameter", "height", "depth"] as const;
+export type Measures = Pick<Design, (typeof MEASURES)[number]>;
 
 export interface Design {
   /** The one of the catalogue it began as. */
@@ -341,10 +354,15 @@ export interface Design {
   lightWall: number;
   /** How wide the light is that goes inside, in mm. It changes nothing but the hints. */
   lightWide: number;
+  /** Whether the user has set these two, or they are as the design needs them. */
+  lightWallSet: boolean;
+  lightWideSet: boolean;
+  /** What these were before the light went in or out, where the catalogue does not tell. */
+  lightBefore: Measures | null;
   /** The outline the other way up, for what is wide at its top. */
   lightTurned: boolean;
   /** The inside follows the pattern, which would be dark where it is deep. */
-  lightEven: boolean;
+  lightEven: (typeof EVENS)[number];
   /** An opening at the foot for the cable: how wide, and where, in degrees to the right of the front. */
   notch: boolean;
   notchWide: number;
@@ -462,7 +480,8 @@ export const DEFAULTS: Design = {
   // Before there was a choice they were closed.
   aroundWater: "none",
   solid: false,
-  ...{ light: false, lightWall: 1.2, lightWide: 70, lightTurned: false, lightEven: false },
+  ...{ light: false, lightWall: 1.2, lightWide: 70, lightTurned: false, lightEven: "deep" },
+  ...{ lightWallSet: false, lightWideSet: false, lightBefore: null },
   ...{ notch: true, notchWide: 6, notchAround: 180 },
   picture: NO_PICTURE,
   text: NO_TEXT,
@@ -607,7 +626,17 @@ const CHOICES = {
   wrapEdge: WRAP_EDGES,
   rest: RESTS,
   floatOf: FLOATS,
+  lightEven: EVENS,
 } as const satisfies Partial<Record<keyof Design, readonly string[]>>;
+
+/** All of them, or none. */
+function toMeasures(from: unknown): Measures | null {
+  const raw = record(from);
+  const some = MEASURES.filter((key) => typeof raw[key] === "number");
+  if (some.length < MEASURES.length) return null;
+  const { diameter, height, depth } = numbersIn(raw, LIMITS, DEFAULTS, WHOLE);
+  return { diameter, height, depth };
+}
 
 /** A design from anywhere, such as a file: what is missing or cannot be is as usual. */
 export function toDesign(from: unknown): Design {
@@ -622,6 +651,7 @@ export function toDesign(from: unknown): Design {
     ...switchesIn(raw, DEFAULTS),
     style: textIn(raw.style, 60, ""),
     name: textIn(raw.name, 60, ""),
+    lightBefore: toMeasures(raw.lightBefore),
     drawing: toDrawing(raw.drawing),
     picture: toMark(raw.picture, NO_PICTURE, true),
     text: toMark(raw.text, NO_TEXT, false),

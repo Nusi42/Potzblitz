@@ -148,7 +148,14 @@
     "lightWall": 1.6,
     "lightWide": 45,
     "lightTurned": true,
-    "lightEven": true,
+    "lightEven": "yes",
+    "lightWallSet": true,
+    "lightWideSet": true,
+    "lightBefore": {
+      "diameter": 133,
+      "height": 155,
+      "depth": 1.5
+    },
     "notch": false,
     "notchWide": 9,
     "notchAround": -90,

@@ -4,10 +4,12 @@ import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { alone, grouped, watering as wateringAround, type Alone } from "../engine/group.ts";
 import { AIR, hintsOf, type Hint } from "../engine/lamp.ts";
-import { lightNeeds, named as designNamed, withLight } from "../engine/lamps.ts";
+import { named as designNamed, withLight } from "../engine/lamps.ts";
 import {
   arched,
   DEFAULTS,
+  evenAs,
+  evenly,
   FACES,
   LIMITS,
   notched,
@@ -231,21 +233,16 @@ page.acceptFiles((file) => {
 
 /** The pot as the last design left it. */
 let lastWorn = "";
-/** The light that the last design by chance was made for: it has no name to look that up by. */
-let rolled: Partial<Design> = {};
-/** What the design of now brought with it. */
-const broughtBy = () => ({ ...asChosen(), ...(state.now.style === "" && rolled) });
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
-  const was = broughtBy();
+  const was = asChosen();
   const put = (next: Design) => dressed(state.now, was, next, usual(), state.untouched);
   const { design: next, untouched } = put(design);
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
   const asBefore = now === lastWorn || now === JSON.stringify({ ...put(was).design, name: "" });
   act(async () => {
     await state.open(then(next), "", untouched);
-    if (design.style === "") rolled = lightNeeds(design);
     lastWorn = JSON.stringify({ ...state.now, name: "" });
     if (!asBefore) toast(t("Done. Undo brings your design back."));
   });
@@ -451,7 +448,11 @@ const number = (key: NumberKey, label: string, o: Partial<NumberRow> = {}) =>
         label,
         () => state.now[key],
         (v) => {
-          state.change({ [key]: v });
+          state.change({
+            [key]: v,
+            ...(key === "lightWide" && { lightWideSet: true }),
+            ...(key === "lightWall" && { lightWallSet: true }),
+          });
         },
         {
           min: LIMITS[key][0],
@@ -532,7 +533,7 @@ const onOff = (
     | ("smooth" | "overflow" | "solid" | "stripesInTurn")
     | ("inlaid" | "patternBelow" | "leftwards")
     | ("openWithin" | "trayPattern" | "cover" | "hangStrong")
-    | ("lightEven" | "lightTurned" | "notch"),
+    | ("lightTurned" | "notch"),
   label: string,
   o: RowOptions = {},
 ) =>
@@ -1166,15 +1167,6 @@ const onPot = section(
     ...only((d) => striped(d) && ["upright", "checks"].includes(d.stripes)),
   }),
 );
-/** Why a light makes no even wall where there is nothing to follow. */
-const noRelief = () =>
-  state.now.solid
-    ? noHollow
-    : !patterned(state.now)
-      ? t("There is no pattern.")
-      : flush(now()) && standsOut(now()) === 0
-        ? t("The pattern lies flush in the wall.")
-        : undefined;
 const lamp = rows.shownWhen(
   section(
     t("Light"),
@@ -1184,12 +1176,6 @@ const lamp = rows.shownWhen(
       ...{ length: unit, step: 0.1 },
       blocked: () =>
         state.now.solid ? t("In vase mode the slicer makes one thin wall.") : undefined,
-    }),
-    onOff("lightEven", t("The inside follows the pattern"), {
-      help: t(
-        "The wall is equally thick everywhere, so a deep pattern is not dark in the light. Faces and stars show less then.",
-      ),
-      blocked: noRelief,
     }),
     onOff("lightTurned", t("Turned over"), {
       help: t("What was the rim stands on the table. A lamp needs room for the light at its foot."),
@@ -1368,6 +1354,29 @@ settings.append(
           ? t("The pattern lies flush in the wall.")
           : undefined,
     }),
+    setting(
+      rows.onOff(
+        t("The inside follows the pattern"),
+        () => evenly(state.now),
+        (even) => {
+          state.change({ lightEven: evenAs(state.now, even) });
+        },
+        {
+          help: t(
+            "The wall is equally thick everywhere, so a deep pattern is not dark in the light. Faces and stars show less then.",
+          ),
+          ...only((d) => d.light && patterned(d)),
+          // Its depth decides, so this is below it.
+          blocked: () =>
+            state.now.solid
+              ? noHollow
+              : flush(now()) && standsOut(now()) === 0
+                ? t("The pattern lies flush in the wall.")
+                : undefined,
+        },
+      ),
+      (d) => d.lightEven,
+    ),
     number("plain", t("Plain foot"), {
       times: 100,
       unit: "%",
@@ -1706,7 +1715,7 @@ function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: bo
   const dark = filament && darkNote(filament, d.solid ? LINE : d.wall);
   return [
     { text: t(...ledNote(materialOf(d.material))), wrong: false },
-    ...hintsOf(d, lamp, state.now.lightWide !== broughtBy().lightWide).map((hint) => ({
+    ...hintsOf(d, lamp, d.lightWideSet).map((hint) => ({
       text: say(hint),
       wrong: hint.what === "too wide",
     })),

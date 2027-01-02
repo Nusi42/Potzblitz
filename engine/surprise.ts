@@ -60,7 +60,8 @@ function mixed(designs: readonly Design[], chance: () => number): Design {
     ...{ plainTilt, patternBelow, patternWide, patternAround, rest, restCount, restRows },
     // Two strong shapes over each other are a mess.
     depth: section === "round" && !body.light ? skin.depth : Math.min(skin.depth, SHALLOW),
-    lightEven: false,
+    // A skin behind the openings needs a thicker wall than most lamps have.
+    lightWall: open.openSkin > 0 ? Math.max(body.lightWall, open.lightWall) : body.lightWall,
     seed: 1 + Math.floor(chance() * LIMITS.seed[1]),
     twist: face(skin) ? 0 : from().twist,
     ...{ open: open.open, openCount: open.openCount, openRows: open.openRows, bar: open.bar },

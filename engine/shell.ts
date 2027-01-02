@@ -1,4 +1,6 @@
 // A closed solid from a surface: outside, rim, inside and floor in one piece.
+import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { evenly, type Design } from "./design.ts";
 import { aside, surface } from "./surface.ts";
@@ -28,13 +30,15 @@ export interface Shell extends Triangles {
    * less the other is the shell. Undefined where there is none.
    */
   apart?: { filled: Triangles; hollow: Triangles };
+  /** Of a lamp, where asked for: all that is farther in than `deep`, closed above and below. */
+  behind?: Triangles;
 }
 
 /**
  * `step` is the size of the triangles in mm, and `high` how high they are if not the same;
- * `full` has it made without its hollow.
+ * `full` has it made without its hollow. `deep` asks for what is `behind` the face of a lamp.
  */
-export function shell(d: Design, step: number, high = step, full = d.solid): Shell {
+export function shell(d: Design, step: number, high = step, full = d.solid, deep?: number): Shell {
   const s = surface(d);
   // Columns lie on the corners of the section or the pattern, so edges stay sharp.
   const cut = faceted(d);
@@ -113,6 +117,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
   let top = Infinity;
   let mouth = Infinity;
   let apart: Shell["apart"];
+  let behind: Shell["behind"];
   if (full) {
     // A rim that goes up and down is closed at its lowest place's height in the middle.
     for (let i = 0; i < around; i++) top = Math.min(top, s.z(i / around, 1));
@@ -126,7 +131,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
      * The hollow at one height: as far in as the wall is thick from every place of the
      * outside, not only from the one straight ahead, so corners and folds keep it too.
      */
-    const inner = (v: number): number[] => {
+    const inner = (v: number, wall = d.wall): number[] => {
       const h = 0.004;
       const [v0, v1] = [Math.max(0, v - h), Math.min(1, v + h)];
       const ring = Array.from({ length: around }, (_, i) => seen(i / around, v));
@@ -150,10 +155,10 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
               (by) => Math.hypot(1, by - (leans * along) / r, leans - turns) / Math.hypot(1, by),
             );
           });
-          return d.wall * Math.min(2 * LEAN, Math.max(...most));
+          return wall * Math.min(2 * LEAN, Math.max(...most));
         }
         const lean = (rise - turns) / Math.hypot(1, swing);
-        return d.wall * Math.min(LEAN, Math.hypot(1, lean));
+        return wall * Math.min(LEAN, Math.hypot(1, lean));
       });
       if (d.light) {
         // On a box they are not evenly spaced.
@@ -163,14 +168,11 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
           // A pattern may have steps, which no slope tells: keep away from what is above and below.
           const near = ring.map((r, i) =>
             STEPS.reduce((least, t) => {
-              const beside = seen(
-                i / around,
-                Math.min(1, Math.max(0, v + (t * d.wall) / d.height)),
-              );
-              return Math.min(least, beside + d.wall * (1 - Math.sqrt(1 - t * t)));
+              const beside = seen(i / around, Math.min(1, Math.max(0, v + (t * wall) / d.height)));
+              return Math.min(least, beside + wall * (1 - Math.sqrt(1 - t * t)));
             }, r),
           );
-          const full = ring.map(() => d.wall);
+          const full = ring.map(() => wall);
           apartFrom(near, full, at).forEach((r, i) => (free[i] = Math.min(free[i] ?? r, r)));
         }
         return free.map((r) => Math.max(NARROW, r));
@@ -181,7 +183,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
         let free = r;
         for (let n = -around / 4; n <= around / 4; n++) {
           const k = (i + Math.round(n) + around) % around;
-          const [p, w] = [ring[k] ?? r, thick[k] ?? d.wall];
+          const [p, w] = [ring[k] ?? r, thick[k] ?? wall];
           const angle = (TURN * n) / around;
           const beside = p * Math.sin(angle);
           if (Math.abs(beside) < w)
@@ -194,11 +196,14 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     /** Where the corners inside begin, after those outside and the middle of the foot. */
     const inside = positions.length / 3;
     let toRim = 0;
+    /** The same corners, where they are behind the face. */
+    const farther: number[] = [];
     for (let j = upInside; j >= 0; j--) {
       const v = from + ((1 - from) * j) / upInside;
       const start = positions.length / 3;
       let area = 0;
       const radius = inner(v);
+      const less = deep === undefined ? undefined : inner(v, deep);
       for (let i = 0; i < around; i++) {
         const a = i / around;
         const r = radius[i] ?? NARROW;
@@ -207,6 +212,12 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
         area += (Math.PI * r * r) / around;
         if (j === upInside) top = Math.min(top, z);
         put(a, v, r, z);
+        if (less && deep !== undefined) {
+          // Always some of the wall is between the two.
+          const far = Math.max(less[i] ?? r, r + (d.wall - deep) / 2) / r;
+          const [x = 0, y = 0] = positions.slice(-3);
+          farther.push(x * far, y * far, z);
+        }
       }
       hollow.unshift({ z: v * d.height, r: Infinity });
       areas.unshift(area);
@@ -215,8 +226,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
       below = start;
       if (j === upInside) toRim = triangles.length;
     }
-    if (tube) join(below, 0);
-    else fan(below, d.floor, false);
+    if (!tube) fan(below, d.floor, false);
     // A rim that rises takes the wall below it along, so each column is looked at by itself.
     for (const column of columns) {
       for (let n = 0; n < column.length; n += 2)
@@ -231,7 +241,21 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     }
     // The rim's inner edge, closed below for the one and above for the other.
     const edge = Array.from({ length: around }, (_, i) => [i, (i + 1) % around] as const);
-    if (!tube)
+    /** What these corners enclose, closed above the rim: the wall's inside from its other side. */
+    const enclosed = (at: readonly number[], faces: readonly number[]): Triangles => ({
+      positions: new Float32Array([...at, ...[0, 0, d.height + d.rimHeight + 20]]),
+      triangles: new Uint32Array([
+        ...faces.map((n) => n - inside).reverse(),
+        ...edge.flatMap(([p, q]) => [at.length / 3, p, q]),
+      ]),
+    });
+    if (tube) {
+      if (deep !== undefined) {
+        const foot = edge.flatMap(([p, q]) => [positions.length / 3, below + p, below + q]);
+        behind = enclosed([...farther, 0, 0, -5], [...triangles.slice(toRim), ...foot]);
+      }
+      join(below, 0);
+    } else
       apart = {
         filled: {
           positions: new Float32Array([
@@ -245,20 +269,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
             ...edge.flatMap(([p, q]) => [inside + around, inside + p, inside + q]),
           ]),
         },
-        hollow: {
-          positions: new Float32Array([
-            ...positions.slice(3 * inside),
-            ...[0, 0, d.height + d.rimHeight + 20],
-          ]),
-          // Seen from its other side.
-          triangles: new Uint32Array([
-            ...triangles
-              .slice(toRim)
-              .map((n) => n - inside)
-              .reverse(),
-            ...edge.flatMap(([p, q]) => [positions.length / 3 - inside, p, q]),
-          ]),
-        },
+        hollow: enclosed(positions.slice(3 * inside), triangles.slice(toRim)),
       };
   }
   const holds = (z: number): number => {
@@ -279,7 +290,23 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     top,
     steep: steep / (up * around),
     ...(apart ? { apart } : {}),
+    ...(behind ? { behind } : {}),
   };
+}
+
+/**
+ * Where a lamp's inside follows the pattern: all that is farther in than `deep` from its real
+ * face. What is cut into the wall has to leave it, or it would go through where the face lies
+ * deep. Undefined where the wall is as in a pot.
+ */
+export function behindFace(
+  kernel: Kernel,
+  d: Design,
+  deep: number,
+  step: number,
+): Manifold | undefined {
+  const { behind } = evenly(d) && !d.solid ? shell(d, step, step, false, deep) : {};
+  return behind && solidOf(kernel, behind);
 }
 
 /**

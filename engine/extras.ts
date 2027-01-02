@@ -3,7 +3,7 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { solidOf } from "../kit/print/kernel.ts";
 import { wraps, type Design } from "./design.ts";
-import type { Shell } from "./shell.ts";
+import { behindFace, type Shell } from "./shell.ts";
 import { cordsAt, HOOK } from "./holes.ts";
 import { stacked } from "./mesh.ts";
 import { FLAT_BACK, standsOut, surface } from "./surface.ts";
@@ -369,6 +369,7 @@ export function grooved(kernel: Kernel, d: Design, step: number): Manifold {
   const deep = d.solid ? 1.5 : Math.min(1.5, d.wall - 0.8);
   const r = 0.93;
   const beyond = standsOut(d) + 2;
+  const behind = behindFace(kernel, d, deep, step);
   // Going around: away from the middle and up.
   const profile: [number, number][] = [
     [beyond, 1.2],
@@ -390,7 +391,10 @@ export function grooved(kernel: Kernel, d: Design, step: number): Manifold {
       const a = i / around;
       const turned = s.turned(a, v);
       profile.forEach(([out, up], j) => {
-        at.set(placeAt(turned, s.base(a, v) + out, s.z(a, v) + up), 3 * (i * k + j));
+        at.set(
+          placeAt(turned, (behind ? s.outer(a, v) : s.base(a, v)) + out, s.z(a, v) + up),
+          3 * (i * k + j),
+        );
         const [p, q] = [i * k + j, i * k + ((j + 1) % k)];
         const [pn, qn] = [((i + 1) % around) * k + j, ((i + 1) % around) * k + ((j + 1) % k)];
         triangles.push(p, qn, q, p, pn, qn);
@@ -398,7 +402,8 @@ export function grooved(kernel: Kernel, d: Design, step: number): Manifold {
     }
     return solidOf(kernel, { positions: at, triangles: new Uint32Array(triangles) });
   });
-  return kernel.Manifold.union(all);
+  const cut = kernel.Manifold.union(all);
+  return behind ? cut.subtract(behind) : cut;
 }
 
 /** Holes for glass tubes from the rim to the floor, one in the middle or all in a ring. */

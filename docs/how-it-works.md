@@ -74,13 +74,15 @@ pots, a roof or arms) and gives it a wall of its own, `lightWall`, so a pot is w
 It keeps its distance from the lines between the corners outside, not only from the corners, as a wall of 1.2 mm would else be thin in folds.
 
 Where the pattern stands out, the wall is thicker, and so darker in the light. Where it is deep that would be nearly black:
-then the inside can **follow the pattern** (`lightEven`), and the wall is equally thick everywhere. What is wide only at its
+then the inside **follows the pattern**, and the wall is equally thick everywhere: by itself where the pattern is deeper than 2.5 mm,
+or as the user says (`lightEven`). What is engraved into such a wall, and grooves for filament, are measured
+from its real face and never reach what is behind it (`behindFace` in `engine/shell.ts`). What is wide only at its
 rim has its outline **turned over** (`lightTurned`); faces, texts and drawings stay upright. A **notch** at the foot lets
 the cable out. It goes through what has a colour of its own, too, and openings begin above it. In vase mode there is none.
 
 `engine/lamps.ts` holds ten designs that are only lamps, and what each pot of the catalogue needs to be one: whether it is turned
 over, how wide a light fits with 10 mm of air around it, and whether it has to be larger. All but those with arms, with a roof and the joined ones can.
-Patterns that are a picture, such as stars or a face, become 2 mm deep at most, to be seen as a shadow. Others that are deeper than 2.5 mm get an even wall.
+Patterns that are a picture, such as stars or a face, become 2 mm deep at most, to be seen as a shadow.
 
 `Built.lamp` says how much room there is for the light in the lowest 30 mm, how wide the opening at the top is, and where the light is;
 `hintsOf` in `engine/lamp.ts` what does not go well with it. **No lamp was printed yet**: the wall, the air around the
@@ -90,7 +92,9 @@ so a pattern casts no shadow, and the page says so.
 
 On the page the switch **Light inside** is above all groups. What is put away keeps its settings. Size and depth become those
 that the design has as a lamp in the catalogue, if they still are what it has as a pot; what the user has set stays (`withLight` in
-`engine/lamps.ts`). The same happens the other way around, so the pot comes back as it was. Every part of the page asks for the `settled` design, so pictures, drawings and
+`engine/lamps.ts`). The same happens the other way around. Where the catalogue alone would not lead back, the design keeps what
+it was (`lightBefore`), so the pot comes back as it was, also from a file. It also says whether the user has set the width of the light and the wall
+(`lightWideSet`, `lightWallSet`): those stay when another design is chosen, all others go with the one that brought them. Every part of the page asks for the `settled` design, so pictures, drawings and
 the wall laid flat show what is made; the outline is shown as the lamp stands and written back the other way. A file from
 before there were lamps gets what its design of the catalogue needs to be one (`app/design-file.ts`). The catalogue then
 holds the lamps: those that are only lamps, then the pots as lamps by their kinds.
