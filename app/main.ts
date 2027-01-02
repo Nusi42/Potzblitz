@@ -277,7 +277,7 @@ const designs = gallery({
     const one = inOne(wearing, next);
     wear({ ...one, wears: { ...one.wears, picture, text } }, plainPot);
   }),
-  thumbs: (light, from, to) => painter.ask({ do: "thumbs", light, from, to }),
+  thumbs: (light, which) => painter.ask({ do: "thumbs", light, which }),
 });
 
 /** The filament that an empty drawing was given, and how the pattern before it lay. */

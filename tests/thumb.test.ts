@@ -1,9 +1,11 @@
 // Small pictures get their colours without cutting the pot up. They have to show the same.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { pictured } from "../app/pictured.ts";
 import { coloured } from "../app/wear.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
+import { lamps, pots } from "../engine/lamps.ts";
 import { worn } from "../engine/filaments.ts";
 import { shell } from "../engine/shell.ts";
 import { leaned } from "../engine/surface.ts";
@@ -41,4 +43,21 @@ test("a small picture has the colours that are cut out of the pot", async () => 
     });
     assert.ok(same / all > 0.93, `${name}: ${(same / all).toFixed(3)}`);
   }
+});
+
+test("every small picture knows the colour of all that it shows", async () => {
+  for (const light of [false, true])
+    for (const { name, design } of light ? lamps() : pots()) {
+      if (!coloured(design)) continue;
+      const { which, colours = [] } = await pictured(freshKernel, design);
+      assert.ok(which, name);
+      const seen = [...new Set(which)];
+      assert.ok(Math.max(...seen) < colours.length, `${name}: ${seen.join()} of ${colours.length}`);
+      const wanted = new Set(design.filaments.map((f) => f.colour));
+      assert.ok(
+        seen.every((i) => wanted.has(colours[i] ?? "")),
+        name,
+      );
+      assert.ok(new Set(seen.map((i) => colours[i])).size > 1, `${name} shows one filament only`);
+    }
 });

@@ -10,8 +10,11 @@ import { paint, type Painted } from "./paint.ts";
 
 interface Asked {
   choose: (style: Choosable) => void;
-  thumbs: (light: boolean, from: number, to: number) => Promise<Painted[]>;
+  thumbs: (light: boolean, which: number[]) => Promise<Painted[]>;
 }
+
+/** So many pictures are drawn before it is looked again which are wanted most. */
+const SOME = 6;
 
 /** The kinds to choose from, and the designs of the chosen one. */
 function shelf(light: boolean, o: Asked) {
@@ -32,7 +35,7 @@ function shelf(light: boolean, o: Asked) {
         ]
       : entries(KINDS)),
   );
-  const drawn: Painted[] = [];
+  const drawn: (Painted | undefined)[] = [];
   const cards = styles.map((style) => {
     const canvas = h("canvas", { width: THUMB, height: THUMB });
     // A name of its own, the same in every language.
@@ -49,7 +52,9 @@ function shelf(light: boolean, o: Asked) {
   });
   const show = (i: number) => {
     const canvas = cards[i]?.canvas;
-    if (canvas) paint(canvas, drawn[i]);
+    if (!canvas || !drawn[i]) return;
+    canvas.classList.add("drawn");
+    paint(canvas, drawn[i]);
   };
   kinds.addEventListener("change", () => {
     const kind = kinds.value;
@@ -62,23 +67,42 @@ function shelf(light: boolean, o: Asked) {
     ...cards.map((c) => c.card),
   );
   oneStop(strip, "button");
-  let loading: Promise<void> | undefined;
-  const load = async () => {
-    for (let from = 0; from < styles.length; from += 6) {
-      const some = await o.thumbs(light, from, from + 6);
-      some.forEach((picture, i) => {
-        drawn[from + i] = picture;
-        show(from + i);
-      });
-    }
+  /** Those to draw next: what is in sight, then others of the chosen kind, then the rest. */
+  const wanted = (): number[] => {
+    const seen = strip.getBoundingClientRect();
+    const rank = ({ card }: (typeof cards)[number]) => {
+      if (card.hidden) return 2;
+      const own = card.getBoundingClientRect();
+      const inSight =
+        own.bottom > seen.top &&
+        own.top < seen.bottom &&
+        own.right > seen.left &&
+        own.left < seen.right;
+      return inSight ? 0 : 1;
+    };
+    return cards
+      .flatMap((card, i) => (drawn[i] ? [] : [{ i, rank: rank(card) }]))
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)
+      .slice(0, SOME)
+      .map(({ i }) => i);
+  };
+  /** Draws some of those that have no picture yet; false if all have one. */
+  const some = async (): Promise<boolean> => {
+    const which = wanted();
+    if (which.length === 0) return false;
+    const made = await o.thumbs(light, which);
+    which.forEach((i, k) => {
+      drawn[i] = made[k];
+      show(i);
+    });
+    return made.length > 0;
   };
   return {
     light,
     kinds,
     strip,
     cards,
-    /** Draws them all, once. */
-    load: () => (loading ??= load()),
+    some,
     repaint: () => {
       cards.forEach((_, i) => {
         show(i);
@@ -103,6 +127,17 @@ export function gallery(
   const made = new Map<boolean, ReturnType<typeof shelf>>();
   let shelved: ReturnType<typeof shelf> | undefined;
   let begun = false;
+  let drawing = false;
+  /** Draws what is missing on the shelf that is shown, and goes on with another once that is. */
+  const draw = async () => {
+    if (!begun || drawing) return;
+    drawing = true;
+    try {
+      while (await shelved?.some());
+    } finally {
+      drawing = false;
+    }
+  };
   const now = () => {
     const light = o.light();
     if (shelved?.light === light) return shelved;
@@ -111,7 +146,7 @@ export function gallery(
     shelved = next;
     top.replaceChildren(next.kinds, o.beside);
     element.replaceChildren(top, next.strip);
-    if (begun) o.act(next.load);
+    o.act(draw);
     return next;
   };
   /** Brings the chosen one into sight, and moves nothing but the cards. */
@@ -131,7 +166,8 @@ export function gallery(
     /** Begins to draw the pictures. */
     load: () => {
       begun = true;
-      o.act(now().load);
+      now();
+      o.act(draw);
     },
     repaint: () => {
       for (const one of made.values()) one.repaint();
