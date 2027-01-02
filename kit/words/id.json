@@ -151,5 +151,5 @@
   "Choose a picture…": "Pilih gambar…",
   "Remove": "Hapus",
   "Picture": "Gambar",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: gunakan “Impor”, bukan “Muat proyek”, agar filamennya tidak hilang."
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "Filamen hilang di slicer? Buka berkas dengan “Impor”, bukan sebagai proyek."
 }

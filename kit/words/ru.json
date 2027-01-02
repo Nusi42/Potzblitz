@@ -151,5 +151,5 @@
   "Choose a picture…": "Выбрать картинку…",
   "Remove": "Убрать",
   "Picture": "Картинка",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: выбирайте «Импорт», а не «Загрузить проект», иначе филаменты потеряются."
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "В слайсере не хватает филаментов? Откройте файл через «Импорт», а не как проект."
 }

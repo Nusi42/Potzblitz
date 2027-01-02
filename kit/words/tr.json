@@ -151,5 +151,5 @@
   "Choose a picture…": "Resim seç…",
   "Remove": "Kaldır",
   "Picture": "Resim",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: “Projeyi yükle” değil, “İçe Aktar” kullanın; yoksa filamentler kaybolur."
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "Dilimleyicide filament mi eksik? Dosyayı proje olarak değil, “İçe Aktar” ile açın."
 }

@@ -151,5 +151,5 @@
   "Choose a picture…": "Afbeelding kiezen…",
   "Remove": "Verwijderen",
   "Picture": "Afbeelding",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: gebruik ‘Importeren’, niet ‘Project laden’, anders gaan de filamenten verloren."
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "Ontbreken er filamenten in de slicer? Open het bestand met ‘Importeren’, niet als project."
 }

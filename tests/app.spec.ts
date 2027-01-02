@@ -801,8 +801,8 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await open(page);
   await diameter(page).fill("70");
   await diameter(page).press("Enter");
-  // With several filaments in a file, Bambu Studio has to import it.
-  const importing = page.getByText(/^Bambu Studio: use Import/);
+  // With several filaments in a file, a slicer has to import it.
+  const importing = page.getByText(/^Filaments missing in the slicer/);
   const exported = async () => {
     await ready(page);
     await Promise.all([

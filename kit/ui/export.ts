@@ -72,10 +72,11 @@ export function exportArea<F extends string>(footer: HTMLElement, o: Exporting<F
         try {
           const format = chosen(list.value) ?? usual.value;
           const { filaments } = await o.run(format);
-          // It takes such a file for a project of its own, and forgets which part is of which.
+          // Bambu Studio and OrcaSlicer add its filaments only on import. It is a question, as
+          // PrusaSlicer has changes of filament by height only when it is opened as a project.
           if (filaments > 1 && format.toLowerCase() === "3mf")
             o.say(
-              t("Bambu Studio: use Import, not “Load project”, or the filaments are lost."),
+              t("Filaments missing in the slicer? Open the file with Import, not as a project."),
               "lasting",
             );
         } finally {

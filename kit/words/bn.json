@@ -151,5 +151,5 @@
   "Choose a picture…": "ছবি বাছুন…",
   "Remove": "সরান",
   "Picture": "ছবি",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: “Load project” নয়, “Import” ব্যবহার করুন, নইলে ফিলামেন্টগুলো হারিয়ে যাবে।"
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "স্লাইসারে ফিলামেন্ট নেই? ফাইলটি প্রজেক্ট হিসেবে নয়, “Import” দিয়ে খুলুন।"
 }

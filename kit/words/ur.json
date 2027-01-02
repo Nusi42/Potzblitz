@@ -151,5 +151,5 @@
   "Choose a picture…": "تصویر چنیں…",
   "Remove": "ہٹائیں",
   "Picture": "تصویر",
-  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: “Load project” نہیں، “Import” استعمال کریں، ورنہ فلامنٹ ضائع ہو جائیں گے۔"
+  "Filaments missing in the slicer? Open the file with Import, not as a project.": "سلائسر میں فلامنٹ کم ہیں؟ فائل کو پروجیکٹ کے طور پر نہیں، “Import” سے کھولیں۔"
 }
