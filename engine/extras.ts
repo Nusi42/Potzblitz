@@ -1,6 +1,7 @@
 // What a pot can have besides its watering: a tray that is its own foot, a tray that wraps
 // around it, legs, grooves for filament, and holes for glass tubes.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 import { wraps, type Design } from "./design.ts";
 import type { Shell } from "./shell.ts";
 import { cordsAt, HOOK } from "./holes.ts";
@@ -362,7 +363,7 @@ export function grooves(d: Design): number[] {
 /** The wall it takes to hold filament, in mm. */
 export const GROOVED_WALL = 1.8;
 /** Grooves to press filament of 1.75 mm into, a little narrower where it goes in. */
-export function grooved({ Manifold, Mesh }: Kernel, d: Design, step: number): Manifold {
+export function grooved(kernel: Kernel, d: Design, step: number): Manifold {
   if (!d.solid && d.wall < GROOVED_WALL) throw new Error("The wall is too thin for grooves.");
   const s = surface(d);
   const deep = d.solid ? 1.5 : Math.min(1.5, d.wall - 0.8);
@@ -395,11 +396,9 @@ export function grooved({ Manifold, Mesh }: Kernel, d: Design, step: number): Ma
         triangles.push(p, qn, q, p, pn, qn);
       });
     }
-    return new Manifold(
-      new Mesh({ numProp: 3, vertProperties: at, triVerts: new Uint32Array(triangles) }),
-    );
+    return solidOf(kernel, { positions: at, triangles: new Uint32Array(triangles) });
   });
-  return Manifold.union(all);
+  return kernel.Manifold.union(all);
 }
 
 /** Holes for glass tubes from the rim to the floor, one in the middle or all in a ring. */

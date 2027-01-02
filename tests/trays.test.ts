@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { OUTLINES } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
 import { cordsAt, cordsBelow } from "../engine/holes.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 import { spots } from "../engine/trays.ts";
 
 const usual = { outline: OUTLINES.tub, height: 110, diameter: 120 };

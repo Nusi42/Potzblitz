@@ -3,6 +3,7 @@
 import type { Design } from "../engine/design.ts";
 import { MARK_LIMITS, placed, type Flat, type Mark } from "../engine/marks.ts";
 import { surface } from "../engine/surface.ts";
+import { halfTurn } from "../kit/print/outline.ts";
 import { handles } from "../kit/ui/chosen.ts";
 import { follow, h, svg } from "../kit/ui/dom.ts";
 import { t } from "./lang.ts";
@@ -146,7 +147,7 @@ export function flatWall(
         const to = Math.abs(turned - quarter) < NEAR ? quarter : Math.round(turned);
         const up = Math.round(100 * (from.up - y / height)) / 100;
         return {
-          around: ((((to + 180) % 360) + 360) % 360) - 180,
+          around: halfTurn(to),
           up: clamp(up, MARK_LIMITS.up),
         };
       },

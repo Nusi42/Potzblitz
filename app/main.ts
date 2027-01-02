@@ -47,23 +47,24 @@ import {
   onBeds as partsOnBeds,
   type Format,
 } from "../engine/files.ts";
-import { carries, MATERIAL } from "../engine/strength.ts";
+import { carries } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { TIPSY } from "../engine/tipping.ts";
 import { flush, standsOut, straight } from "../engine/surface.ts";
 import { CHANCE, faceted, ROUND, UPRIGHT } from "../engine/textures.ts";
 import { armOf, armsOf, LOWER } from "../engine/arms.ts";
+import { PROGRAM } from "../engine/program.ts";
 import { moatFits, moatHigh } from "../engine/moat.ts";
 import { GROOVED_WALL, grooves, trayWater, wrapFlare, wrapHigh } from "../engine/extras.ts";
 import { segments } from "../kit/ui/controls.ts";
-import { aboutBox, linkOut } from "../kit/ui/about.ts";
-import { CREATOR } from "../kit/ui/creator.ts";
+import { aboutBox } from "../kit/ui/about.ts";
 import { brand } from "../kit/ui/brand.ts";
 import { exportArea, tooLarge } from "../kit/ui/export.ts";
 import { fitTestRow } from "../kit/ui/fittest.ts";
 import { byId, byTag, h } from "../kit/ui/dom.ts";
 import {
   fileName as asFile,
+  openable,
   openFile,
   openJson,
   saveFile,
@@ -85,7 +86,8 @@ import {
 } from "../engine/marks.ts";
 import { FONT_LICENSES } from "../kit/print/font-licenses.ts";
 import { FONTS } from "../kit/print/text.ts";
-import { isPicture, keptPicture } from "../kit/ui/pictures.ts";
+import { keptPicture } from "../kit/ui/pictures.ts";
+import { reveal } from "../kit/ui/reveal.ts";
 import { group, Rows, type NumberRow, type RowOptions } from "../kit/ui/rows.ts";
 import { changesFact, ownPrice, sizeText, takenText } from "../kit/ui/filament.ts";
 import { filamentActions, filamentList } from "../kit/ui/filaments.ts";
@@ -96,7 +98,8 @@ import { printerRows } from "../kit/ui/printer.ts";
 import { followed, inOne, newIn, touched } from "../kit/work/filaments.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
 import { estimated, LAYER } from "../engine/takes.ts";
-import { filamentChanges } from "../kit/print/estimate.ts";
+import { filamentChanges, materialOf } from "../kit/print/estimate.ts";
+import { roughVolume } from "../kit/print/lengths.ts";
 import { plainPot, wearing } from "../engine/uses.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
@@ -203,18 +206,24 @@ const openDesign = async (from: File) => {
   await state.open(design);
   tellLost(lost, t, toast);
 };
+/** What can be opened, for the button and for what is dropped or pasted. */
+const kinds = openable(
+  { design: { endings: [".json"] }, picture: { endings: "pictures" } },
+  new Error("Only designs and pictures can be opened here."),
+);
+const openAny = async (file: File) => {
+  if (kinds.kindOf(file) === "design") await openDesign(file);
+  else putOn("picture", await keptPicture(file, SIDE));
+};
 const open = () => {
   act(async () => {
-    const file = await openFile(".json");
-    if (file) await openDesign(file);
+    const file = await openFile(kinds.accept());
+    if (file) await openAny(file);
   });
 };
 document.body.dataset.drop = t("Drop a design or a picture");
 page.acceptFiles((file) => {
-  act(async () => {
-    if (!isPicture(file)) return openDesign(file);
-    putOn("picture", await keptPicture(file, SIDE));
-  });
+  act(() => openAny(file));
 });
 
 /** The pot as the last design left it. */
@@ -294,25 +303,17 @@ const drawTiles = () => {
 
 const about = byId("about", HTMLDialogElement);
 aboutBox(about, {
-  name: "Potsblitz",
+  ...{ t, name: PROGRAM, version: VERSION },
   picture: { src: aboutPicture, alt: t("Plant pots of several kinds, made with this program") },
-  lines: [t("Version {0}", VERSION), t("Made by {0}", CREATOR)],
-  text: [
-    [
-      t(
-        "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
-      ),
-      " ",
-      linkOut("https://github.com/Nusi42/Potsblitz", t("Source code and help")),
-      ".",
-    ],
-  ],
-  licences: [
-    { name: t("Licence (MIT)"), text: ownLicense },
-    { name: t("Manifold, the geometry library (Apache 2.0)"), text: manifoldLicense },
-    ...FONT_LICENSES.map(({ name, text }) => ({ name: t("{0}, a font for labels", name), text })),
-  ],
-  close: t("Close"),
+  what: t(
+    "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
+  ),
+  source: "https://github.com/Nusi42/Potsblitz",
+  more: [],
+  licence: ownLicense,
+  kernel: manifoldLicense,
+  fonts: FONT_LICENSES,
+  others: [],
 });
 /** What 1 kg of filament costs belongs to the user, as the printer does. */
 const price = ownPrice("Potsblitz.price", {
@@ -348,7 +349,11 @@ const tools = headTools(box("tools"), dress, {
     run: () => {
       // The settings go back, the filaments and the material among them; the menu stays.
       const fresh = toDesign({ ...first, filaments: usualOn(isDark()) });
-      if (state.untouched && JSON.stringify(fresh) === JSON.stringify(state.now)) return false;
+      if (state.untouched && JSON.stringify(fresh) === JSON.stringify(state.now)) {
+        // A field may still show what was only begun.
+        show();
+        return false;
+      }
       act(() => state.open(fresh, "", true));
       return true;
     },
@@ -455,7 +460,7 @@ const walled = () => (now().form === "arms" ? armOf(now()) : state.now);
 /** Why something is not there. */
 const openAbove = (d: Design) => d.solid || d.form === "top";
 const NOT_OPEN = t("Only for a pot that is open at the top.");
-type Choice = "material" | "aroundWater" | "rest" | "water";
+type Choice = "aroundWater" | "rest" | "water";
 const list = <K extends Choice>(
   key: K,
   label: string,
@@ -1453,11 +1458,20 @@ settings.append(
     t("Filaments in the printer"),
     "filaments",
     true,
-    list("material", t("Material"), names.MATERIALS, {
-      help: t(
-        "It decides how much the print weighs. For a cautious estimate of how much it carries, from data sheets and never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+    setting(
+      rows.material(
+        () => state.now.material,
+        (material) => {
+          state.change({ material });
+        },
+        {
+          more: t(
+            "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+          ),
+        },
       ),
-    }),
+      (d) => d.material,
+    ),
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
@@ -1504,9 +1518,7 @@ if (viewer) {
     const name = built?.parts[part]?.name;
     const its = name && settingsOf(name);
     if (!its) return;
-    folding.open();
-    its.open = true;
-    its.scrollIntoView({ block: "start", behavior: "smooth" });
+    reveal(its, { folding });
   };
 }
 
@@ -1552,9 +1564,8 @@ async function saveFitTest(): Promise<void> {
   await written({ do: "fit", design, name: "Potsblitz fit test", format, bed: bed.now() });
 }
 
-/** Litres from one on, else ml. */
-const amount = (ml: number) =>
-  ml >= 1000 ? `${Number((ml / 1000).toFixed(1))}\u00a0l` : `${Math.round(ml / 5) * 5}\u00a0ml`;
+/** In the unit beside the lengths, and on one line with it. */
+const amount = (ml: number) => roughVolume(1000 * ml, unit()).replaceAll(" ", "\u00a0");
 /** How much room pots that join take, put together. */
 function acrossAll(parts: Shaped["parts"]): [number, number] {
   const { low, high } = ends(parts.map((part) => ({ positions: inPlace(part) })));
@@ -1576,7 +1587,7 @@ function describe(shaped: Shaped): void {
   const size = pot ? sizes(pot.size) : "";
   const all = grouped(state.now) ? acrossAll(parts) : undefined;
   const { material } = state.now;
-  const takes = estimated(taken, layout.plates, MATERIAL[material].name);
+  const takes = estimated(taken, layout.plates, materialOf(material));
   const load =
     shaped.strain === undefined
       ? undefined
@@ -1611,7 +1622,7 @@ function describe(shaped: Shaped): void {
       ? t(
           "Full of wet soil about {0} kg. In {1} likely safe up to {2} kg, may break from about {3} kg.",
           kg(load.full),
-          MATERIAL[material].name,
+          materialOf(material),
           kg(load.safe),
           kg(load.breaks),
         )
@@ -1620,18 +1631,7 @@ function describe(shaped: Shaped): void {
   files.notes([
     ...(layout.tooLarge.length > 0 ? [tooLarge(t, tools.toPrinter)] : []),
     ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
-    ...(shaped.lacks.length > 0
-      ? [
-          {
-            text: t(
-              "The text “{0}” has letters that this font lacks: {1}",
-              state.now.text.what.trim(),
-              shaped.lacks.join(" "),
-            ),
-            wrong: true,
-          },
-        ]
-      : []),
+    ...(shaped.letters ? [{ text: t(...shaped.letters), wrong: true }] : []),
     // What was chosen above takes them away: that is not to happen unseen.
     ...[state.now.around > 0 ? alone(state.now) : undefined].flatMap((why) =>
       why
@@ -1730,6 +1730,10 @@ const looks = lookButtons(dress, {
   canvas: box("view"),
   keys: "digits",
   look: (from) => viewer?.look(from),
+  zoom: viewer && {
+    closer: (times) => viewer?.closer(times),
+    whole: () => viewer?.whole(),
+  },
   plain: {
     storedAs: "Potsblitz.plain",
     show: (plain) => {

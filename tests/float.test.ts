@@ -1,9 +1,10 @@
 // The float in the reservoir: it swims, moves freely, and its stem shows how much water is left.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { toDesign } from "../engine/design.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 const PETG = 0.00127;
 const made = async (more: object) => {

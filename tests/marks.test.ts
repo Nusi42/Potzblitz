@@ -1,12 +1,13 @@
 // Pictures and texts go around every kind of wall.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
 import { LOOKS } from "../engine/marks.ts";
 import { surface } from "../engine/surface.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 
 /** A red disc with a blue square in it, on white. */
@@ -70,13 +71,35 @@ test("a text goes around several times and never into itself", async () => {
 });
 
 test("a picture is never an address to load from, and nothing drawn is said", async () => {
-  assert.equal(toDesign({ picture: { what: "https://example.org/a.png" } }).picture.what, "");
+  const read = (what: string) => toDesign({ picture: { what } }).picture.what;
+  assert.equal(read(what), what);
+  for (const other of [
+    "https://example.org/a.png",
+    "data:image/svg+xml;base64,AAAA",
+    'data:image/png;base64,AAAA" onerror="',
+    "data:image/png;base64,",
+  ])
+    assert.equal(read(other), "", other);
   const white = {
     ...pixels,
     data: pixels.data.length ? new Uint8Array(side * side * 4).fill(255) : [],
   };
   const { problems } = build(await freshKernel(), toDesign({ picture: { what } }), 3, white);
   assert.deepEqual(problems, ["There is nothing to print in this picture or text."]);
+});
+
+test("a picture that cannot be read is left out and said, whatever the form", async () => {
+  for (const form of ["top", "arms"] as const) {
+    const k = await freshKernel();
+    const text = { what: "Basil", look: "raisedPart" };
+    const made = build(k, toDesign({ form, text, picture: { what } }), 3);
+    assert.deepEqual(made.problems, ["The picture is damaged."]);
+    const { parts } = build(k, toDesign({ form, text }), 3);
+    assert.deepEqual(
+      made.parts.map((p) => [p.name, p.positions]),
+      parts.map((p) => [p.name, p.positions]),
+    );
+  }
 });
 
 test("a raised text stands out of a flush pattern by its own depth", async () => {

@@ -2,8 +2,8 @@
 // shape, and raised, engraved, or parts of their own for other colours.
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { flatsOf } from "../kit/print/flats.ts";
-import type { Art } from "../kit/print/outline.ts";
-import { trace, usualPicture, type Pixels } from "../kit/print/picture.ts";
+import { pathOf, type Art } from "../kit/print/outline.ts";
+import { isKeptPicture, tracedOnce, usualPicture, type Pixels } from "../kit/print/picture.ts";
 import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
@@ -76,8 +76,7 @@ export function toMark(from: unknown, usual: Mark, picture: boolean): Mark {
   if (typeof raw.what === "string") {
     if (!picture) out.what = raw.what.slice(0, LONGEST_TEXT);
     // Never an address that something would be loaded from.
-    else if (/^data:image\/(png|webp);base64,/.test(raw.what) && raw.what.length < LARGEST_PICTURE)
-      out.what = raw.what;
+    else if (isKeptPicture(raw.what, LARGEST_PICTURE)) out.what = raw.what;
   }
   for (const [name, [min, max]] of Object.entries(MARK_LIMITS)) {
     const key = name as MarkNumber;
@@ -117,21 +116,11 @@ export const steady = (d: Pick<Design, "filaments">): Design["filaments"] => {
   return some.length > 0 ? some : d.filaments;
 };
 
-/** What a picture was turned into last. */
-const traced = new WeakMap<Pixels, { of: string; art: Art | undefined }>();
-
 function artOf(d: Design, m: Mark, pixels: Pixels | undefined): Art | undefined {
   if (!pixels) return textArt(m.what.trim(), m.font);
   const from = steady(d).map((f) => f.colour);
   const { convert, colourFrom, colours, invert } = m;
-  const options = usualPicture({ convert, colourFrom, colours, invert });
-  // Tracing takes a while, and most changes of a design leave the picture as it is.
-  const of = JSON.stringify([options, from]);
-  const last = traced.get(pixels);
-  if (last?.of === of) return last.art;
-  const art = trace(pixels, options, from);
-  traced.set(pixels, { of, art });
-  return art;
+  return tracedOnce(pixels, usualPicture({ convert, colourFrom, colours, invert }), from);
 }
 
 /** A mark as it lies flat, for a drawing of the wall: as an SVG path, down from its top. */
@@ -149,14 +138,7 @@ export function flatOf(d: Design, m: Mark, pixels: Pixels | undefined): Flat | u
   return {
     size: [(art.x1 - art.x0) * scale, (art.y1 - art.y0) * scale],
     shapes: art.layers.map(({ polygons, colour }) => ({
-      path: polygons
-        .map((p) => {
-          const at = p.map(
-            ([x, y]) => `${Math.round((x - art.x0) * scale)} ${Math.round((art.y1 - y) * scale)}`,
-          );
-          return `M${at.join("L")}Z`;
-        })
-        .join(""),
+      path: pathOf(polygons, 0, (x, y) => [(x - art.x0) * scale, (art.y1 - y) * scale]),
       ...(colour === undefined ? {} : { colour }),
     })),
   };

@@ -2,7 +2,7 @@
 import type { Part, PartName } from "../engine/build.ts";
 import type { Design } from "../engine/design.ts";
 import { plain, TERRACOTTA, worn } from "../engine/filaments.ts";
-import { laidOut, onBeds, type PrintBed } from "../engine/files.ts";
+import { laidOut, onBeds } from "../engine/files.ts";
 import { LAYER, laidFor, SHELL } from "../engine/takes.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
 import { PURGED } from "../kit/print/estimate.ts";
@@ -10,6 +10,7 @@ import { byLayer, layerColours, type Laid } from "../kit/print/spool.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
 import type { Shown } from "../kit/view/solids.ts";
+import type { BedOfDesign } from "../kit/work/bed.ts";
 
 export const VIEWS = ["together", "pot", "parts"] as const;
 export type View = (typeof VIEWS)[number];
@@ -75,7 +76,7 @@ const grounded = (solids: readonly Shown[]): Shown[] => {
 export function arranged(
   parts: readonly Seen[],
   view: View,
-  bed: PrintBed,
+  bed: BedOfDesign,
   design: Pick<Design, "filaments" | "wears">,
 ): { solids: Shown[]; beds: ReturnType<typeof bedsOf>; first: number } {
   const { all, of } = worn(parts, design);

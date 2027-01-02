@@ -2,6 +2,7 @@
 // and cut away. Every pot is closed by itself, so the group may be larger than any print bed and
 // still no seam has to hold water. Dovetails on the middle one slide into the others from above.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 import type { Design } from "./design.ts";
 import { grooved } from "./extras.ts";
 import type { Triangles } from "../kit/print/stl.ts";
@@ -215,10 +216,7 @@ export function group(kernel: Kernel, d: Design, step: number, ground = 0): Grou
   const each = d.around === 2 ? 0.25 : 0;
   const turnOf = (i: number) => i / d.around + (d.around === 1 ? 0.25 : each);
   const wedge = d.around > 2 ? Math.PI / d.around : Math.PI;
-  const mesh = (m: Triangles) =>
-    new Manifold(
-      new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
-    );
+  const mesh = (m: Triangles) => solidOf(kernel, m);
   let whole = mesh(shell({ ...own, solid: true }, step));
   if (own.bands > 0) whole = whole.subtract(grooved(kernel, own, step));
 

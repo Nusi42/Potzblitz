@@ -2,11 +2,12 @@
 // runs files side by side.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import { coloured } from "../app/wear.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 export const SHARES = 14;
 export function closed(share: number): void {

@@ -2,6 +2,7 @@
 // of the catalogue takes along.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { dressed } from "../app/wear.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
@@ -9,7 +10,7 @@ import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
 import { inkAt, MOST_PLACES, REPEATS, toDrawing } from "../engine/drawing.ts";
 import { FILAMENTS, plain, usualOn } from "../engine/filaments.ts";
 import { aside, surface } from "../engine/surface.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 
 const line = { tool: "brush", size: 80, ink: 0, at: [0, 500, 1000, 500] };
 const drawn = (own: Record<string, unknown>) =>

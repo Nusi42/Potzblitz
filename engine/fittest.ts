@@ -2,6 +2,7 @@
 // middle has it, and its slot five times, each with its own clearance written on it.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { FIT_TAG, fitValues, valueTag } from "../kit/print/fittest.ts";
+import { trianglesOf } from "../kit/print/kernel.ts";
 import type { Part } from "./build.ts";
 import { LIMITS, type Design } from "./design.ts";
 import { dovetail, GAP, PRESSED, TAIL, WALLED } from "./group.ts";
@@ -18,11 +19,11 @@ export function fitTest(kernel: Kernel, d: Pick<Design, "aroundPlay">): Part[] {
   const part = (called: string, solid: Manifold): Part => {
     const { min, max } = solid.boundingBox();
     const by = [-(min[0] + max[0]) / 2, -(min[1] + max[1]) / 2, -min[2]] as const;
-    const mesh = solid.translate([...by]).getMesh();
+    const mesh = trianglesOf(solid.translate([...by]));
     return {
       ...{ name: "pot", called, inPot: false, fits: [-by[0], -by[1], -by[2]] },
       size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]],
-      ...{ positions: mesh.vertProperties, triangles: mesh.triVerts },
+      ...mesh,
     };
   };
   const tongue = Manifold.cube([wide, thick, high])

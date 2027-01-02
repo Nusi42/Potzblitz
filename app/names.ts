@@ -3,7 +3,6 @@ import type { PartName } from "../engine/build.ts";
 import type { Kind } from "../engine/catalogue.ts";
 import type { Design } from "../engine/design.ts";
 import type { Stroke } from "../engine/drawing.ts";
-import { MATERIAL } from "../engine/strength.ts";
 import type { Mix } from "../engine/zones.ts";
 import type { View } from "./arranged.ts";
 import { t } from "./lang.ts";
@@ -181,13 +180,6 @@ export const USE: Names<Design["use"]> = {
   hang: t("Hanging"),
   wall: t("On the wall"),
 };
-const softens = ({ name, soft }: (typeof MATERIAL)["pla"]) =>
-  t("{0}, soft from about {1} °C", name, soft);
-export const MATERIALS: Names<Design["material"]> = {
-  pla: softens(MATERIAL.pla),
-  petg: softens(MATERIAL.petg),
-  asa: softens(MATERIAL.asa),
-};
 export const VIEW: Names<View> = {
   together: t("Assembled"),
   pot: t("Pot alone"),
@@ -304,6 +296,7 @@ const LACKS: Readonly<Record<string, readonly [what: string, helps: string]>> = 
     t("Skin behind the openings"),
     t("Make the wall thicker."),
   ],
+  "The picture is damaged.": [PART.picture, t("Choose it again.")],
   "The pots around it are too small to join.": [t("Pots that join"), t("Make the pot larger.")],
 };
 /** The reason, what is left out for it, and what helps. */

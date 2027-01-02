@@ -2,7 +2,6 @@
 // shape and from data sheets. Nothing of it was tested; the reasons for each number are in
 // docs/how-it-works.md, "What it carries".
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import type { Material as Name } from "../kit/print/estimate.ts";
 import { LEG, PEG } from "./extras.ts";
 import { cordsAt, cordsBelow, HOOK } from "./holes.ts";
 import type { Design } from "./design.ts";
@@ -10,15 +9,13 @@ import type { Design } from "./design.ts";
 export const MATERIALS = ["pla", "petg", "asa"] as const;
 export type Material = (typeof MATERIALS)[number];
 /**
- * `layers` is what it takes to pull printed layers apart, in MPa, `lasting` the part of it that is
- * left under a load that never goes, and `soft` where it begins to give way, in °C.
+ * `layers` is what it takes to pull printed layers apart, in MPa, and `lasting` the part of it
+ * that is left under a load that never goes.
  */
-export const MATERIAL: Readonly<
-  Record<Material, { name: Name; layers: number; lasting: number; soft: number }>
-> = {
-  pla: { name: "PLA", layers: 31, lasting: 0.4, soft: 55 },
-  petg: { name: "PETG", layers: 23, lasting: 0.5, soft: 65 },
-  asa: { name: "ASA", layers: 31, lasting: 0.5, soft: 95 },
+export const MATERIAL: Readonly<Record<Material, { layers: number; lasting: number }>> = {
+  pla: { layers: 31, lasting: 0.4 },
+  petg: { layers: 23, lasting: 0.5 },
+  asa: { layers: 31, lasting: 0.5 },
 };
 /** What a usual print reaches of a data sheet, whose samples are dried and printed with care. */
 const PRINTED = 0.5;

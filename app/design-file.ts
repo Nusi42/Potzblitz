@@ -2,9 +2,9 @@
 // are in kit/docs/working-rules.md.
 import { toDesign, type Design } from "../engine/design.ts";
 import { grouped } from "../engine/group.ts";
+import { PROGRAM } from "../engine/program.ts";
 import { leftOut, saved, type Step } from "../kit/work/saved.ts";
 
-export const PROGRAM = "Potsblitz";
 /** What files up to 1.3.1 say, when the program was still written like the German word. */
 const BEFORE = "Potzblitz";
 type Raw = Readonly<Record<string, unknown>>;

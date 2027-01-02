@@ -112,7 +112,8 @@ go around further than once. Raised ones stand out above the pattern and reach 0
 wall. Engraved and flush ones leave at least 0.8 mm of it.
 
 What has a colour of its own is cut out of the pot and becomes a part with the same zero point.
-A picture is kept in the design, at most 600 pixels wide or high.
+A picture is kept in the design, at most 600 pixels wide or high. One that is damaged is left out with a note, and the rest
+is built.
 
 `app/flat.ts` draws the wall laid flat, with both on it, to drag them to their place and pull them to their size. The worker gives
 their outlines with each build (`flatOf`), and `placed` says where they lie, the same as for the pot. While one is pulled only the
@@ -277,7 +278,8 @@ slicers have not been tried yet.**
 
 The printer and its bed (`UserBed` of the kit) belong to the user, not to a design: they are kept apart
 from it, and lie in the menu. The page warns when a part does not fit on the bed. The menu also has the unit: lengths are shown and
-typed in millimetres or inches, while a design and its files always hold millimetres.
+typed in millimetres or inches, what a pot holds is told in millilitres or fluid ounces, and a design and its files always
+hold millimetres.
 
 Weight, time and cost are rough: `engine/takes.ts` counts what is just below
 every surface as full and the rest as 15 % infill, and in vase mode one line around and a thin floor.
@@ -289,7 +291,8 @@ within 3 % and the time within 35 %, mostly less.
 the same places as in the 3MF (`laidOut`). The worker gives the corners of each part their light (`forView`), which
 splits them at the edges: files are built anew. The view draws layers of 0.2 mm, upright as they are
 printed, and lying in the stem of the float, which is printed flat. **Cut open** takes the front half away;
-not on the print bed, and not in vase mode, whose solid has no hollow until the slicer makes one.
+not on the print bed, and not in vase mode, whose solid has no hollow until the slicer makes one. A click on a part leads to
+its settings (`reveal` of the kit).
 
 The pictures of patterns, sections, rims and openings (`app/tiles.ts`) are the pot of now, each with
 one of the values. They are drawn without a graphics card in a worker of their own, only while

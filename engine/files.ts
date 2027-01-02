@@ -1,35 +1,22 @@
 // The files the parts are saved as.
 import { usualColour } from "../kit/print/colour.ts";
-import { layOut, sortOf, type Footprint, type Layout } from "../kit/print/plates.ts";
-import type { Bed } from "../kit/print/printers.ts";
+import { layOut, sortOf, withInlays, type Footprint, type Layout } from "../kit/print/plates.ts";
 import { writeObj } from "../kit/print/obj.ts";
 import { writeStl } from "../kit/print/stl.ts";
 import { write3mf, type Thing } from "../kit/print/threemf.ts";
-import { zip, type ZipEntry } from "../kit/print/zip.ts";
+import { oneOrZip, type ZipEntry } from "../kit/print/zip.ts";
+import type { BedOfDesign } from "../kit/work/bed.ts";
 import type { Part } from "./build.ts";
 import type { Design as Whole } from "./design.ts";
 import { worn } from "./filaments.ts";
+import { PROGRAM } from "./program.ts";
 
 type Design = Pick<Whole, "filaments" | "wears">;
 
 export const FORMATS = ["3mf", "stl", "obj"] as const;
 export type Format = (typeof FORMATS)[number];
 
-/** The user's print bed; with `oneFilament` each filament has one of its own. */
-export type PrintBed = Bed & { oneFilament?: boolean };
-
 type Flat = Pick<Part, "inPot" | "positions" | "name" | "colour" | "turn" | "zone">;
-/** Each part that is printed by itself, with those that lie in it. */
-function together<P extends Flat>(parts: readonly P[]): P[][] {
-  const out: P[][] = [];
-  for (const p of parts) {
-    const host = out.at(-1);
-    if (p.inPot && host) host.push(p);
-    else out.push([p]);
-  }
-  return out;
-}
-
 /** Where its corners are when all is put together. */
 export const inPlace = ({ positions, fits }: Pick<Part, "positions" | "fits">): Float32Array =>
   "positions" in fits ? fits.positions : positions.map((v, i) => v + (fits[i % 3] ?? 0));
@@ -51,10 +38,10 @@ export function ends(group: readonly Pick<Flat, "positions">[]): Footprint {
 /** The print beds the parts lie on, those of a pot and what lies in it as one thing. */
 export function laidOut<P extends Flat>(
   parts: readonly P[],
-  bed: PrintBed,
+  bed: BedOfDesign,
   d: Design,
 ): { groups: P[][]; layout: Layout } {
-  const groups = together(parts);
+  const groups = withInlays(parts, (p) => p.inPot);
   const { of } = worn(parts, d);
   const things = groups.map((group) => ({
     ...ends(group),
@@ -76,7 +63,7 @@ export const onBeds = <P extends Flat>(
   );
 
 /** How many filaments the file of a print bed has, of several the one with the most. */
-export function filamentsIn(parts: readonly Flat[], bed: PrintBed, d: Design): number {
+export function filamentsIn(parts: readonly Flat[], bed: BedOfDesign, d: Design): number {
   const { of } = worn(parts, d);
   const beds = onBeds(parts, laidOut(parts, bed, d));
   return Math.max(...beds.map((on) => new Set(on.map((i) => of[i])).size));
@@ -99,7 +86,7 @@ function titles(parts: readonly Part[]): string[] {
 async function as3mf(
   name: string,
   parts: readonly Part[],
-  bed: PrintBed,
+  bed: BedOfDesign,
   d: Design,
 ): Promise<ZipEntry> {
   const { all, of } = worn(parts, d);
@@ -126,12 +113,11 @@ async function as3mf(
     Array.from({ length: layout.plates }, async (_, plate) => {
       const title = layout.plates > 1 ? `${name}-plate-${plate + 1}` : name;
       const items = layout.items.filter((item) => item.plate === plate);
-      const file = { program: "Potsblitz", title, filaments, things, items, changes: [] };
+      const file = { program: PROGRAM, title, filaments, things, items, changes: [] };
       return { name: `${title}.3mf`, bytes: await write3mf(file) };
     }),
   );
-  const [only] = files;
-  return files.length === 1 && only ? only : { name: `${name}.zip`, bytes: await zip(files) };
+  return oneOrZip(files, name);
 }
 
 /** An STL for each part, several in a ZIP. */
@@ -144,20 +130,21 @@ async function asStl(name: string, parts: readonly Part[]): Promise<ZipEntry> {
     if (!p.inPot) host = own;
     return {
       name: `${name} ${p.inPot ? `${host} ${i} ` : ""}${own}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
-      bytes: writeStl("Potsblitz", [p]),
+      bytes: writeStl(PROGRAM, [p]),
     };
   });
-  const [first] = files;
-  return files.length === 1 && first
-    ? { name: `${name}.stl`, bytes: first.bytes }
-    : { name: `${name}.zip`, bytes: await zip(files) };
+  // One by itself needs no name of its part.
+  return oneOrZip(
+    files.length === 1 ? files.map((f) => ({ ...f, name: `${name}.stl` })) : files,
+    name,
+  );
 }
 
 export const fileOf = (
   format: Format,
   name: string,
   parts: readonly Part[],
-  bed: PrintBed,
+  bed: BedOfDesign,
   d: Design,
 ): Promise<ZipEntry> => {
   switch (format) {
@@ -168,7 +155,7 @@ export const fileOf = (
     case "obj": {
       const called = titles(parts);
       const bodies = parts.map((p, i) => ({ ...p, name: called[i] ?? p.name }));
-      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potsblitz", bodies) });
+      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj(PROGRAM, bodies) });
     }
   }
 };

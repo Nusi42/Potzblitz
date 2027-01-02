@@ -1,13 +1,14 @@
 // Shades to put over a light: every one is a wall around it and nothing else.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, lined, settled, toDesign, type Design } from "../engine/design.ts";
 import { AIR, hintsOf } from "../engine/lamp.ts";
 import { canLight, LAMPS, lampOf, lamps } from "../engine/lamps.ts";
 import { laidFor } from "../engine/takes.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 import { TIPSY } from "../engine/tipping.ts";
 import { plainPot } from "../engine/uses.ts";
 

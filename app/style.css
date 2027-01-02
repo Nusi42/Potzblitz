@@ -16,7 +16,7 @@
   flex-wrap: wrap;
   gap: 6px;
   /* Beside the buttons to look from. */
-  max-width: calc(100% - 256px);
+  max-width: calc(100% - 370px);
 }
 /* Where the kit puts those below each other; they may take two columns. */
 @container model (max-width: 560px) {
@@ -24,9 +24,9 @@
     max-width: calc(100% - 116px);
   }
 }
-/* The other corners have buttons. */
+/* Below the switch that lies there, which may take two lines. */
 #inset {
-  align-self: end;
+  margin-top: 66px;
 }
 .kinds {
   display: flex;

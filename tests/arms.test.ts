@@ -1,9 +1,10 @@
 // Pots with more than two arms, which reach into each other in the middle.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { SECTIONS, toDesign } from "../engine/design.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 for (const armCount of [3, 4, 5, 6])
   test(`${armCount} arms of any section have no hole but their ends`, async () => {

@@ -1,6 +1,7 @@
 // A pot with two to six arms that are one pot, each with an opening at its end. Each arm is made
 // upright, with all that is on it, and then bent over the ground towards the middle.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import type { Design } from "./design.ts";
@@ -87,7 +88,7 @@ export interface Arms {
 }
 
 export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): Arms {
-  const { Manifold, Mesh } = kernel;
+  const { Manifold } = kernel;
   const { bend, flat, ground, high } = armsOf(d);
   const many = high.length > 2;
   const problems: string[] = [];
@@ -98,8 +99,7 @@ export function arms(kernel: Kernel, d: Design, step: number, pixels?: Pixels): 
       problems.push(e instanceof Error ? e.message : String(e));
     }
   };
-  const solid = (m: Triangles) =>
-    new Manifold(new Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }));
+  const solid = (m: Triangles) => solidOf(kernel, m);
   /** Bends an arm; the ceiling of what is hollow is made steeper where it lies. */
   const bent = (m: Manifold, which: number, hollow = false): Manifold => {
     const out = m.refineToLength(FINE).warp((p) => {

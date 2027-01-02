@@ -3,20 +3,26 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { NO_TEXT } from "../engine/marks.ts";
 import { designFile } from "../app/design-file.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { drawsAll, loseGraphics, seenIn } from "../kit/testing/graphics.ts";
 import {
   asUsual,
+  chosenBy,
   covered,
+  dragBy,
   drop,
   firstVisitFaults,
+  foldFaults,
   inLanguage,
   keepsNothing,
+  roomFaults,
+  savedBy,
+  sizesFaults,
   tooWide,
   untranslated,
 } from "../kit/testing/page.ts";
 import { alike } from "../kit/testing/pictures.ts";
+import { LANGUAGES } from "../kit/ui/lang.ts";
 import { copyFaults, devFaults } from "../kit/testing/site.ts";
 
 async function open(page: Page): Promise<void> {
@@ -32,7 +38,7 @@ const ready = (page: Page) => page.locator('body[data-ready="true"]').waitFor({ 
 /** What the page begins with. */
 const FIRST = /^13\d(\.\d)? × 13\d(\.\d)? × 140\smm/;
 const facts = (page: Page) => page.locator("#facts");
-/** One of a few choices that are shown as pictures. */
+/** One of a few choices that are all shown. */
 const choice = (page: Page, row: string, name: string) =>
   page
     .getByRole("radiogroup", { name: row, exact: true })
@@ -82,12 +88,9 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   await expect(page.locator("#toast")).toHaveText("This file holds no design of this program.");
   // In a field, too, and never the browser's own dialog.
   await diameter(page).fill("70");
-  const [file] = await Promise.all([
-    page.waitForEvent("download"),
-    page.keyboard.press("Control+s"),
-  ]);
-  expect(file.suggestedFilename()).toBe("Potsblitz pot.json");
-  const text = readFileSync(await file.path(), "utf8");
+  const file = await savedBy(page, () => page.keyboard.press("Control+s"));
+  expect(file.name).toBe("Potsblitz pot.json");
+  const text = file.bytes.toString();
   expect(JSON.parse(text)).toMatchObject({
     program: "Potsblitz",
     format: 1,
@@ -108,16 +111,36 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   const format = page.getByRole("combobox", { name: "File format" });
   await expect(format).toHaveValue("3mf");
   await format.selectOption("stl");
-  const [solid] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Export" }).click(),
-  ]);
-  expect(solid.suggestedFilename()).toBe("Potsblitz pot.stl");
-  const stl = readFileSync(await solid.path());
+  const solid = await savedBy(page, () => page.getByRole("button", { name: "Export" }).click());
+  expect(solid.name).toBe("Potsblitz pot.stl");
+  const stl = solid.bytes;
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
   // The next visit begins with the format of the last one.
   await page.reload();
   await expect(format).toHaveValue("stl");
+});
+
+test("a file says what can be opened when it is of another kind", async ({ page }) => {
+  await open(page);
+  await drop(page, { name: "a.gcode", content: "G28" });
+  const toast = page.locator("#toast");
+  await expect(toast).toHaveText("Only designs and pictures can be opened here.");
+  // The button takes a picture as well.
+  const press = () => page.getByRole("button", { name: "Open", exact: true }).click();
+  await chosenBy(page, press, PICTURE);
+  const group = page.locator("details", { has: page.getByText("Choose a picture…") });
+  await page.locator("summary", { hasText: /^Picture/ }).click();
+  await expect(group.getByRole("radio", { name: "Raised" })).toBeChecked();
+});
+
+test("a damaged picture leaves a note, and the rest is built", async ({ page }) => {
+  await open(page);
+  const picture = { what: "data:image/png;base64,AAAA" };
+  await drop(page, asFile(saved({ diameter: 60, height: 50, picture, text: { what: "Fern" } })));
+  await expect(facts(page)).toHaveText(/^6\d(\.\d)? × 6\d(\.\d)? × 50\smm/);
+  await expect(page.locator("#notes")).toContainText(
+    "The picture is damaged. Left out: Picture. Choose it again.",
+  );
 });
 
 test("a file is pasted, but text for a field stays text", async ({ page }) => {
@@ -194,9 +217,13 @@ test("a group stays folded in another language", async ({ page }) => {
 
 test("a reset is undone", async ({ page }) => {
   await open(page);
+  const reset = page.getByRole("button", { name: "Reset to standard settings" });
+  // With nothing to set back it says so.
+  await reset.click();
+  await expect(page.locator("#toast")).toHaveText("All settings are the standard ones already.");
   await page.getByRole("button", { name: "Terracotta" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm/);
-  await page.getByRole("button", { name: "Reset to standard settings" }).click();
+  await reset.click();
   await expect(facts(page)).toHaveText(FIRST);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm/);
@@ -207,16 +234,13 @@ for (const theme of ["light", "dark"] as const)
     await page.emulateMedia({ colorScheme: theme });
     await open(page);
     const kept = async () => {
-      const [file] = await Promise.all([
-        page.waitForEvent("download"),
-        page.getByRole("button", { name: "Save", exact: true }).click(),
-      ]);
-      const text = readFileSync(await file.path(), "utf8");
-      const { filaments, material } = designFile("").read(JSON.parse(text)).design;
+      const save = page.getByRole("button", { name: "Save", exact: true });
+      const { bytes } = await savedBy(page, () => save.click());
+      const { filaments, material } = designFile("").read(JSON.parse(bytes.toString())).design;
       return [material, ...filaments.map((f) => f.colour)].join(" ");
     };
     const usual = theme === "dark" ? "petg #f4efe6 #43484e" : "petg #43484e #f4efe6";
-    await page.getByRole("combobox", { name: "Material" }).selectOption("asa");
+    await choice(page, "Material", "ASA").check({ force: true });
     await page.getByRole("button", { name: "Terracotta" }).click();
     await page
       .getByRole("group", { name: "Filaments in the printer" })
@@ -462,39 +486,26 @@ test("a part leads to its settings, and the sizes are beside it", async ({ page 
   await expect(view).toHaveAttribute("title", "Saucer");
   await view.click();
   await expect(watering).toHaveAttribute("open");
+  await expect(watering).toHaveClass(/shown/);
+});
+
+test("buttons go farther away, come closer and show all again", async ({ page }) => {
+  await open(page);
+  const seen = () => seenIn(page.locator("#view"));
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const first = await seen();
+  await button("Zoom in").click();
+  expect(alike(await seen(), first)).toBe(false);
+  await button("Zoom out").click();
+  await button("Zoom out").click();
+  expect(alike(await seen(), first)).toBe(false);
+  await button("Show all").click();
+  await expect.poll(async () => alike(await seen(), first)).toBe(true);
 });
 
 test("sizes that turn out of the view do not make the page larger", async ({ page }) => {
   await open(page);
-  const view = await page.locator("#view").boundingBox();
-  if (!view) throw new Error("no view");
-  const [x, y] = [view.x + view.width / 2, view.y + view.height / 2];
-  let outside = 0;
-  for (let i = 0; i < 12; i++) {
-    await page.mouse.move(x, y);
-    if (i < 4) await page.mouse.wheel(0, -300);
-    await page.mouse.down();
-    await page.mouse.move(x + 90, y + (i % 2 ? 60 : -60), { steps: 3 });
-    await page.mouse.up();
-    const seen = await page.evaluate(async () => {
-      await new Promise((done) => {
-        requestAnimationFrame(() => requestAnimationFrame(done));
-      });
-      const page = document.documentElement;
-      const sizes = [...document.querySelectorAll<HTMLElement>(".size:not([hidden])")];
-      return {
-        outside: sizes.some((s) => {
-          const { right, bottom } = s.getBoundingClientRect();
-          return right > innerWidth || bottom > innerHeight;
-        }),
-        larger: page.scrollWidth > innerWidth || page.scrollHeight > innerHeight,
-      };
-    });
-    if (seen.outside) outside++;
-    expect(seen.larger).toBe(false);
-  }
-  // Otherwise this would have shown nothing.
-  expect(outside).toBeGreaterThan(0);
+  expect(await sizesFaults(page, page.locator("#view"))).toEqual([]);
 });
 
 test("a pattern is chosen from pictures of the pot as it is", async ({ page }) => {
@@ -705,12 +716,7 @@ test("the outline is changed with a handle, and undone", async ({ page }) => {
   await page.locator("summary", { hasText: "Shape" }).click();
   const handle = page.getByRole("slider", { name: "Outline 9" });
   await expect(handle).toHaveAttribute("aria-valuenow", "84");
-  const at = await handle.boundingBox();
-  if (!at) throw new Error("the handle is not there");
-  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(at.x + 30, at.y + 4, { steps: 4 });
-  await page.mouse.up();
+  await dragBy(page, handle, [24, 0]);
   await expect(handle).not.toHaveAttribute("aria-valuenow", "84");
   await page.keyboard.press("Control+z");
   await expect(handle).toHaveAttribute("aria-valuenow", "84");
@@ -844,15 +850,7 @@ test("a pattern is drawn with the brush, repeated diagonally, and taken back", a
   const canvas = pattern.locator("canvas.drawing");
   await canvas.scrollIntoViewIfNeeded();
   const plain = await seenIn(page.locator("#view"));
-  const draw = async () => {
-    const box = await canvas.boundingBox();
-    if (!box) throw new Error("no canvas");
-    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.6, { steps: 8 });
-    await page.mouse.up();
-  };
-  await draw();
+  await dragBy(page, canvas, [80, 30], 8);
   await expect.poll(() => seenIn(page.locator("#view"))).not.toBe(plain);
   await ready(page);
   const once = await seenIn(page.locator("#view"));
@@ -1042,8 +1040,7 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await others.selectOption("none");
   await expect(facts(page)).toHaveText(/ Parts: 7 /);
   const fit = group.getByRole("button", { name: "Save fit test" });
-  const [test] = await Promise.all([page.waitForEvent("download"), fit.click()]);
-  expect(test.suggestedFilename()).toBe("Potsblitz fit test.3mf");
+  expect((await savedBy(page, () => fit.click())).name).toBe("Potsblitz fit test.3mf");
   await expect(fit).toBeEnabled();
   await around.fill("0");
   await around.press("Enter");
@@ -1053,8 +1050,8 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
 test("a hanging pot says what it carries, and warns when that is too much", async ({ page }) => {
   await open(page);
   await expect(facts(page)).not.toContainText("wet soil");
-  const material = page.getByRole("combobox", { name: "Material" });
-  await expect(material).toHaveValue("petg");
+  const material = (name: string) => choice(page, "Material", name);
+  await expect(material("PETG")).toBeChecked();
   await expect(facts(page)).toContainText("g PETG");
   await choice(page, "Place", "Hanging").check();
   // How many cords, and how strong their holes are, is chosen right below.
@@ -1064,9 +1061,9 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
   await expect(page.getByRole("switch", { name: "Strengthen the holes" })).toBeVisible();
   await expect(facts(page)).toContainText(/wet soil about [\d.]+ kg\. In PETG likely safe up to/);
   await expect(page.locator("#notes")).not.toContainText("PLA");
-  await material.selectOption("pla");
+  await material("PLA").check({ force: true });
   await expect(page.locator("#notes")).toContainText("PLA gets soft in the sun");
-  await material.selectOption("asa");
+  await material("ASA").check({ force: true });
   await expect(facts(page)).toContainText("In ASA likely safe up to");
   await expect(page.locator("#notes")).not.toContainText("PLA");
   await diameter(page).fill("400");
@@ -1075,9 +1072,9 @@ test("a hanging pot says what it carries, and warns when that is too much", asyn
     page.locator("#notes .failed", { hasText: "Full of wet soil it may break" }),
   ).toBeVisible();
   await page.reload();
-  await expect(material).toHaveValue("asa");
+  await expect(material("ASA")).toBeChecked();
   await page.locator("#reset").click();
-  await expect(material).toHaveValue("petg");
+  await expect(material("PETG")).toBeChecked();
 });
 
 test("nothing is wider than a phone", async ({ page }) => {
@@ -1094,6 +1091,11 @@ test("nothing is wider than a phone", async ({ page }) => {
 const BALLOON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" width="100" height="140">
   <rect width="100" height="140" fill="#fff"/><path d="M50 95L46 135" stroke="#222" stroke-width="5"/>
   <ellipse cx="50" cy="50" rx="38" ry="46" fill="#d22"/><circle cx="36" cy="34" r="10" fill="#fc4"/></svg>`;
+const PICTURE = {
+  name: "balloon.svg",
+  mimeType: "image/svg+xml",
+  buffer: Buffer.from(BALLOON),
+};
 
 test("a picture and a text go on the pot, and into parts of their own", async ({ page }) => {
   await open(page);
@@ -1101,15 +1103,11 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     await page.locator("summary", { hasText: new RegExp(`^${name}$`) }).click();
   const picture = page.locator("details", { has: page.getByText("Choose a picture…") });
   await expect(picture.getByRole("radio", { name: "Raised" })).toBeHidden();
-  const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    page.getByRole("button", { name: "Choose a picture…" }).click(),
-  ]);
-  await chooser.setFiles({
-    name: "balloon.svg",
-    mimeType: "image/svg+xml",
-    buffer: Buffer.from(BALLOON),
-  });
+  await chosenBy(
+    page,
+    () => page.getByRole("button", { name: "Choose a picture…" }).click(),
+    PICTURE,
+  );
   await expect(picture.getByRole("radio", { name: "Raised" })).toBeChecked();
   await picture.getByRole("combobox", { name: "Turn it into" }).selectOption("colours");
   await expect(facts(page)).toHaveText(/Filament changes/);
@@ -1164,29 +1162,21 @@ test("a text is dragged to its place on the wall, and pulled to its size", async
   const number = (name: string) => group.getByRole("textbox", { name, exact: true });
   await expect(number("Position around")).toHaveValue("0");
   const grip = group.locator(".grip:visible");
-  const drag = async (what: typeof grip, x: number, y: number) => {
-    const at = await what.boundingBox();
-    if (!at) throw new Error("nothing to take");
-    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(at.x + at.width / 2 + x, at.y + at.height / 2 + y, { steps: 5 });
-    await page.mouse.up();
-  };
   await wall.scrollIntoViewIfNeeded();
   const { width, height } = (await wall.boundingBox()) ?? { width: 0, height: 0 };
-  await drag(grip, width / 8, 0.3 * height);
+  await dragBy(page, grip, [width / 8, 0.3 * height]);
   await expect(number("Position around")).toHaveValue("45");
   await expect(number("Position in height")).toHaveValue("50");
   // Near the side it goes there, and around the back it is seen at both ends.
-  await drag(grip, width / 8 + 2, 0);
+  await dragBy(page, grip, [width / 8 + 2, 0]);
   await expect(number("Position around")).toHaveValue("90");
-  await drag(grip, width / 4 + 1, 0);
+  await dragBy(page, grip, [width / 4 + 1, 0]);
   await expect(number("Position around")).toHaveValue("-180");
   await expect(grip).toHaveCount(2);
   await page.keyboard.press("Control+z");
   await expect(number("Position around")).toHaveValue("90");
   const size = Number(await number("Height").inputValue());
-  await drag(group.locator(".handle:visible").first(), -14, -14);
+  await dragBy(page, group.locator(".handle:visible").first(), [-14, -14]);
   await expect.poll(async () => Number(await number("Height").inputValue())).toBeGreaterThan(size);
   await expect(number("Position around")).toHaveValue("90");
 });
@@ -1219,9 +1209,9 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   const around = group.getByRole("textbox", { name: "Position around" });
   await expect.poll(async () => Number(await around.inputValue())).toBeGreaterThan(60);
   // More than there is room for is told.
-  const height = group.getByRole("textbox", { name: "Height", exact: true });
-  await height.fill("200");
-  await height.press("Enter");
+  const high = group.getByRole("textbox", { name: "Height", exact: true });
+  await high.fill("200");
+  await high.press("Enter");
   await expect(group.locator('[data-key="text.size"] output')).toHaveText(/^\d+\smm$/);
   // Now there is something of one's own.
   await page.getByRole("textbox", { name: "Diameter", exact: true }).fill("150");
@@ -1242,12 +1232,8 @@ test("quick strokes and pulls are taken back one by one", async ({ page }) => {
   await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
   if (!box) throw new Error("no canvas");
-  for (const y of [0.4, 0.6]) {
-    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * y, { steps: 3 });
-    await page.mouse.up();
-  }
+  for (const y of [0.4, 0.6])
+    await dragBy(page, { x: box.x + box.width * 0.4, y: box.y + box.height * y }, [40, 0], 3);
   await clear.click();
   await expect(clear).toBeDisabled();
   // Back come both strokes, then only the first, then none.
@@ -1265,12 +1251,7 @@ test("quick strokes and pulls are taken back one by one", async ({ page }) => {
     await dot.scrollIntoViewIfNeeded();
     // It is drawn anew when a pot is ready, and has no place in that moment.
     await expect.poll(() => dot.boundingBox()).not.toBeNull();
-    const at = await dot.boundingBox();
-    if (!at) throw new Error("no dot");
-    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(at.x - 12, at.y + at.height / 2, { steps: 2 });
-    await page.mouse.up();
+    await dragBy(page, dot, [-16, 0], 2);
   }
   await expect.poll(() => value(7)).not.toBe(before[1]);
   await undo.click();
@@ -1287,7 +1268,7 @@ test("a text behind a low pot stays on the drawing when the pot grows and shrink
   await drop(page, asFile(saved({ diameter: 190, height: 48, text })));
   const grip = page.locator(".flat .grip:visible");
   const tall = page
-    .locator("details", { has: page.locator(".to-printer") })
+    .locator("details", { has: page.locator('[data-key="diameter"]') })
     .getByRole("textbox", { name: "Height", exact: true });
   for (const height of ["400", "48"]) {
     await expect(grip.first()).toBeVisible();
@@ -1844,7 +1825,7 @@ test("on a phone the header is one line, and a finger on the cards moves the set
   const places = await page
     .locator("#views label, .looks button")
     .evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON() as DOMRect));
-  expect(places).toHaveLength(10);
+  expect(places).toHaveLength(13);
   for (const [i, a] of places.entries())
     for (const b of places.slice(i + 1))
       expect(
@@ -1870,12 +1851,11 @@ test("lengths are in inches for those who want them, in files never", async ({ p
   await diameter(page).fill("4 1/2");
   await diameter(page).press("Enter");
   await expect(diameter(page)).toHaveValue("4.5");
-  const [saved] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Save", exact: true }).click(),
-  ]);
-  const kept = JSON.parse(readFileSync(await saved.path(), "utf8")) as object;
-  expect(JSON.stringify(kept)).toContain('"diameter":114.3');
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const { bytes } = await savedBy(page, () => save.click());
+  expect(JSON.stringify(JSON.parse(bytes.toString()))).toContain('"diameter":114.3');
+  // What it holds goes with the lengths.
+  await expect(facts(page)).toHaveText(/holds [\d.]+\sfl\soz/);
   await page.reload();
   await expect(facts(page)).toHaveText(/\sin/);
 });
@@ -1892,21 +1872,35 @@ test("the designs are one stop for Tab, and the arrow keys go through them", asy
   expect(await focused()).toBeUndefined();
 });
 
-test("on a phone the settings fold away and come back", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 780 });
+test("on a phone the settings fold away and come back", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 780 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
   await open(page);
-  const height = async () => (await page.locator("#view").boundingBox())?.height ?? 0;
-  const before = await height();
-  await page.locator("#fold").click();
-  await expect(diameter(page)).toBeHidden();
-  await expect.poll(height).toBeGreaterThan(before + 150);
-  await page.locator("#fold").click();
-  await expect(diameter(page)).toBeVisible();
+  expect(await foldFaults(page)).toEqual([]);
+  await context.close();
+});
+
+test("every text has room, in every language on every screen", async ({ page }) => {
+  test.setTimeout(240_000);
+  await open(page);
+  const faults = await roomFaults(page, {
+    languages: LANGUAGES.map(([code]) => code),
+    show: async (code) => {
+      await inLanguage(page, "Potsblitz", code);
+      await visit(page);
+    },
+    texts: "#views label",
+  });
+  expect(faults).toEqual([]);
 });
 
 test("a closed group says how much was changed", async ({ page }) => {
   await open(page);
-  const size = page.locator("#settings details", { has: page.locator(".to-printer") });
+  const size = page.locator("#settings details", { has: page.locator('[data-key="diameter"]') });
   await expect(page.locator("#settings summary .count:not(:empty)")).toHaveCount(0);
   await diameter(page).fill("155");
   await diameter(page).press("Enter");

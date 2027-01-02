@@ -1,6 +1,7 @@
 // A cup around the foot of a pot, in one piece with it: what drains out of the pot stands in it
 // and is drawn up again, and the cup is where to pour water in from below.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { DEFAULTS, KNOTS, NARROWEST, onFeet, onLegs, type Design } from "./design.ts";
 import { legs, littleFeet } from "./extras.ts";
@@ -135,10 +136,7 @@ const INTO = 0.3;
 /** `full` is the pot without its hollow. */
 export function moat(kernel: Kernel, d: Design, full: Manifold, step: number): Moat | undefined {
   const { Manifold } = kernel;
-  const solid = (m: Triangles) =>
-    new Manifold(
-      new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
-    );
+  const solid = (m: Triangles) => solidOf(kernel, m);
   if (!moatFits(d)) throw new Error("The pot is too low for this much water.");
   const down = onLegs(d) ? -PLATE : 0;
   const cup = cupOf(d, d.floor - down);

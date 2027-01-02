@@ -1,13 +1,14 @@
 // Pots that join: they fit, they hold on to each other, and each holds its own water.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { dressed } from "../app/wear.ts";
 import { build, type Part } from "../engine/build.ts";
 import { CATALOGUE, OUTLINES } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign, type Design } from "../engine/design.ts";
 import { FILAMENTS } from "../engine/filaments.ts";
 import { alone, group, grouped } from "../engine/group.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 
 const CASES: [keyof typeof OUTLINES, Partial<Design>][] = [
   ["cylinder", { around: 2, texture: "ribs" }],

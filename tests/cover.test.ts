@@ -1,9 +1,10 @@
 // The tray that wraps around a pot, for its looks as well: with a reservoir, and in its shapes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { toDesign, WRAP_EDGES } from "../engine/design.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 const made = async (more: object) => {
   const k = await freshKernel();

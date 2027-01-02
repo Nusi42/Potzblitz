@@ -1,12 +1,13 @@
 // Designs by chance are as good as those of the catalogue.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { coloured } from "../app/wear.ts";
 import { build } from "../engine/build.ts";
 import { chance } from "../engine/chance.ts";
 import { toDesign } from "../engine/design.ts";
 import { surprise } from "../engine/surprise.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 
 test("a hundred surprises are valid, closed, and none like another", async () => {
   const k = await freshKernel();

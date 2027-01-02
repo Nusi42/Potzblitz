@@ -1,12 +1,13 @@
 // The small print for the clearance of the joints: what fits there fits on the pots.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { unzip } from "../kit/print/zip.ts";
 import type { Part } from "../engine/build.ts";
 import { DEFAULTS, toDesign } from "../engine/design.ts";
 import { fileOf } from "../engine/files.ts";
 import { fitTest } from "../engine/fittest.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 const k = await freshKernel();
 const placed = (p: Part) => solidOf(k, fitted(p));

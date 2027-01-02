@@ -1,12 +1,13 @@
 // The parts that go together: the hidden tray, the tray around, legs, tubes, inner pots.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build, type PartName } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { SHUT, grooves } from "../engine/extras.ts";
 import { surface } from "../engine/surface.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 const styled = (name: string): Design =>
   CATALOGUE.find((s) => s.name === name)?.design ?? assert.fail(name);

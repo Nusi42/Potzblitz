@@ -5,7 +5,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { arched, onFeet, onStump, settled, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
 import { flatOf, type Flat } from "../engine/marks.ts";
-import { filamentsIn, fileOf, inPlace, type Format, type PrintBed } from "../engine/files.ts";
+import { filamentsIn, fileOf, inPlace, type Format } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
@@ -15,17 +15,18 @@ import { worn } from "../engine/filaments.ts";
 import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
 import { coloured } from "./wear.ts";
-import { missingLetters } from "../kit/print/text.ts";
+import { lettersNote } from "../kit/print/text.ts";
 import { loadKernel, wasmOf } from "../kit/print/kernel.ts";
-import { pixelsOf } from "../kit/ui/pictures.ts";
+import { pixelStore } from "../kit/ui/pictures.ts";
+import type { BedOfDesign } from "../kit/work/bed.ts";
 import { serve } from "../kit/work/serve.ts";
 import type { ZipEntry } from "../kit/print/zip.ts";
 import { forView, type Seen } from "./arranged.ts";
 
 export type Request =
   | { do: "build"; design: Design }
-  | { do: "save"; design: Design; name: string; format: Format; bed: PrintBed }
-  | { do: "fit"; design: Design; name: string; format: Format; bed: PrintBed }
+  | { do: "save"; design: Design; name: string; format: Format; bed: BedOfDesign }
+  | { do: "fit"; design: Design; name: string; format: Format; bed: BedOfDesign }
   | { do: "thumbs"; from: number; to: number }
   | { do: "looks"; designs: Design[]; tilt: number; rim: boolean };
 /** What was built, its parts as the view needs them. */
@@ -34,8 +35,8 @@ export type Shaped = Omit<Built, "parts"> & {
   taken: Taken;
   /** The picture and the text as they lie flat, if there are any. */
   flat: Partial<Record<"picture" | "text", Flat>>;
-  /** Letters of the text that its font lacks. */
-  lacks: string[];
+  /** Says which letters of the text its font lacks, if any. */
+  letters: ReturnType<typeof lettersNote>;
 };
 export interface Answers {
   build: Shaped;
@@ -55,13 +56,10 @@ const coarse = (d: Design) =>
   Math.max(1, Math.max(d.diameter, d.height) / 120) *
   (settled(d).form === "arms" ? 1.7 * Math.sqrt(d.armCount / 2) : 1);
 
-/** The picture as it was read last: what it was turned into is kept with it. */
-let read: { what: string; pixels: ReturnType<typeof pixelsOf> } | undefined;
-const pixels = async ({ picture: { what } }: Design) => {
-  if (!what) return undefined;
-  if (read?.what !== what) read = { what, pixels: pixelsOf(what) };
-  return read.pixels;
-};
+const pictures = pixelStore();
+/** Of the design's picture; undefined without one, or where it is damaged. */
+const pixels = async ({ picture: { what } }: Design) =>
+  what ? (await pictures([what])).get(what) : undefined;
 const make = async (d: Design, step: number) => build(await kernel(), d, step, await pixels(d));
 
 /** Tracing a picture takes a while, so it is not done again for each move of it. */
@@ -74,7 +72,8 @@ async function flats(d: Design): Promise<Shaped["flat"]> {
     d.filaments.map((f) => [f.colour, f.cycle]),
   ]);
   if (traced?.of !== of) {
-    const picture = flatOf(d, d.picture, await pixels(d));
+    const seen = await pixels(d);
+    const picture = seen && flatOf(d, d.picture, seen);
     const text = flatOf(d, d.text, undefined);
     traced = { of, flat: { ...(picture && { picture }), ...(text && { text }) } };
   }
@@ -144,7 +143,7 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
         parts: built.parts.map((part) => forView(part, q.design)),
         taken: taken(built.parts, q.design),
         flat: await flats(q.design),
-        lacks: missingLetters(q.design.text.what, q.design.text.font),
+        letters: lettersNote(q.design.text.what, q.design.text.font),
       };
     }
     case "save": {

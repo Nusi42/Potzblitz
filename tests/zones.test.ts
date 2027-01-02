@@ -2,12 +2,13 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { designFile } from "../app/design-file.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
 import { plain, usualOn, worn } from "../engine/filaments.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 import { inks } from "../engine/textures.ts";
 import { plainly, wearing } from "../engine/uses.ts";
 import { mixed, MIXES, ZONES, zoned, type Mix } from "../engine/zones.ts";

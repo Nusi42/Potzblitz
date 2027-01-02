@@ -2,11 +2,12 @@
 // piece of wood that a pot stands in.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { armOf, armsOf } from "../engine/arms.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { SECTIONS, toDesign } from "../engine/design.ts";
-import { fitted, freshKernel, solidOf } from "../engine/testing.ts";
+import { fitted, freshKernel } from "../engine/testing.ts";
 
 let k = await freshKernel();
 // Its memory is only given back with all of it.

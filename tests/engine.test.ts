@@ -2,11 +2,12 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE, KINDS } from "../engine/catalogue.ts";
 import { DEFAULTS, toDesign } from "../engine/design.ts";
 import { shell } from "../engine/shell.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 import { SHARES } from "./closed.ts";
 
 test("the catalogue has a hundred designs, all different", () => {

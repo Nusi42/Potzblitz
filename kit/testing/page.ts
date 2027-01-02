@@ -1,6 +1,7 @@
 // What the page tests of every program do in the same way. What returns faults gives a line for
 // each, to be compared with an empty list.
-import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { FileChooser, Locator, Page } from "@playwright/test";
 import { drawsAll, plainly } from "./graphics.ts";
 
 /**
@@ -129,6 +130,127 @@ export const covered = (page: Page, which: string): Promise<string[]> =>
     });
   }, which);
 
+/** Drags with the left button from the middle of something, or from a place on the page. */
+export async function dragBy(
+  page: Page,
+  from: Locator | { x: number; y: number },
+  [dx, dy]: readonly [dx: number, dy: number],
+  steps = 5,
+): Promise<void> {
+  let at: { x: number; y: number };
+  if ("x" in from) at = from;
+  else {
+    const box = await from.boundingBox();
+    if (!box) throw new Error("what is to be dragged is not shown");
+    at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + dx, at.y + dy, { steps });
+  await page.mouse.up();
+}
+
+/**
+ * Whether the settings fold away on a phone, come back, and follow the finger. The page is open,
+ * with touch and as narrow as a phone held upright.
+ */
+export async function foldFaults(page: Page): Promise<string[]> {
+  const faults: string[] = [];
+  const fold = page.locator("#fold");
+  const settings = page.locator("#settings");
+  const high = async () => (await page.locator("#stage").boundingBox())?.height ?? 0;
+  const before = await high();
+  await fold.tap();
+  if (await settings.isVisible()) faults.push("a tap does not fold the settings away");
+  if ((await fold.getAttribute("aria-expanded")) !== "false")
+    faults.push("the button does not say so");
+  if ((await high()) <= before * 1.2) faults.push("the view gets no larger");
+  await fold.tap();
+  if (!(await settings.isVisible())) faults.push("a second tap does not bring them back");
+  await dragBy(page, fold, [0, 60]);
+  const dragged = (await high()) - before;
+  if (Math.abs(dragged - 60) > 4)
+    faults.push(`a drag by 60 px makes the view ${dragged} px higher`);
+  await dragBy(page, fold, [0, 600]);
+  if (await settings.isVisible()) faults.push("dragged all the way down the settings stay");
+  await fold.tap();
+  if (!(await settings.isVisible())) faults.push("after that a tap does not bring them back");
+  return faults;
+}
+
+/** Phones held either way, a tablet and a small window. */
+export const SCREENS = [
+  [360, 740],
+  [390, 844],
+  [740, 360],
+  [844, 390],
+  [1024, 768],
+  [1280, 800],
+] as const;
+
+/**
+ * Which texts have no room: in each language, on each screen, in each part of the program. Cut
+ * off texts of buttons, settings wider than their place, buttons beyond the window, a header
+ * that is too high and a view that is too low are told. `show` loads the page in that language.
+ */
+export async function roomFaults(
+  page: Page,
+  o: {
+    languages: readonly string[];
+    show: (language: string) => Promise<void>;
+    screens?: readonly (readonly [width: number, height: number])[];
+    /** Goes to each part of the program; one that has none leaves it out. */
+    parts?: readonly { name: string; open: () => Promise<void> }[];
+    /** What else has a text that must not be cut off, as a selector. */
+    texts?: string;
+    /** How high the header may be, upright on a phone and otherwise, and the view at least. */
+    header?: readonly [upright: number, otherwise: number];
+    view?: number;
+  },
+): Promise<string[]> {
+  const wrong: string[] = [];
+  const texts = ["#settings button:not(.info)", ".word", ...(o.texts ? [o.texts] : [])].join(", ");
+  const [upright, otherwise] = o.header ?? [110, 64];
+  for (const language of o.languages) {
+    await o.show(language);
+    for (const [width, height] of o.screens ?? SCREENS) {
+      await page.setViewportSize({ width, height });
+      for (const part of o.parts ?? [{ name: "", open: () => Promise.resolve() }]) {
+        await part.open();
+        const found = await page.evaluate(
+          ({ texts, head, view }) => {
+            const out: string[] = [];
+            const high = (which: string) =>
+              document.querySelector(which)?.getBoundingClientRect().height;
+            const header = high("header") ?? 0;
+            if (header > head) out.push(`the header is ${header} px high`);
+            const stage = high("#stage") ?? Infinity;
+            if (stage < view) out.push(`the view is ${stage} px high`);
+            const settings = document.querySelector("#settings");
+            if (settings && settings.scrollWidth > settings.clientWidth + 1)
+              out.push(`settings: ${settings.scrollWidth} of ${settings.clientWidth}`);
+            for (const e of document.querySelectorAll(texts))
+              if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 2)
+                out.push(`${e.textContent}: ${e.scrollWidth} of ${e.clientWidth}`);
+            for (const e of document.querySelectorAll(
+              "header button, footer :is(button, select)",
+            )) {
+              const { left, right } = e.getBoundingClientRect();
+              if (e.checkVisibility() && (left < -0.5 || right > innerWidth + 0.5))
+                out.push(`${e.id || e.textContent} is beyond the window`);
+            }
+            return out;
+          },
+          { texts, head: width < 600 ? upright : otherwise, view: o.view ?? 150 },
+        );
+        const where = [language, `${width}x${height}`, part.name].filter(Boolean).join(" ");
+        wrong.push(...found.map((f) => `${where}: ${f}`));
+      }
+    }
+  }
+  return wrong;
+}
+
 /** By how many px the page is wider than the window. */
 export const tooWide = (page: Page): Promise<number> =>
   page.evaluate(() =>
@@ -161,4 +283,57 @@ export async function firstVisitFaults(page: Page, open: () => Promise<void>): P
   await open();
   if (await hint.isVisible()) faults.push("a second visit has the hint, too");
   return faults;
+}
+
+/**
+ * Turns the view until a size in it lies outside, and tells when that makes the page larger; also
+ * when none ever came outside, as then nothing was tried.
+ */
+export async function sizesFaults(page: Page, view: Locator): Promise<string[]> {
+  const box = await view.boundingBox();
+  if (!box) return ["the view is not seen"];
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  let outside = false;
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.move(x, y);
+    if (i < 4) await page.mouse.wheel(0, -300);
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y + (i % 2 ? 60 : -60), { steps: 3 });
+    await page.mouse.up();
+    const seen = await page.evaluate(async () => {
+      await new Promise((done) => {
+        requestAnimationFrame(() => requestAnimationFrame(done));
+      });
+      const all = document.documentElement;
+      return {
+        outside: [...document.querySelectorAll(".size:not([hidden])")].some((s) => {
+          const { right, bottom } = s.getBoundingClientRect();
+          return right > innerWidth || bottom > innerHeight;
+        }),
+        larger: all.scrollWidth > innerWidth || all.scrollHeight > innerHeight,
+      };
+    });
+    outside ||= seen.outside;
+    if (seen.larger) return ["a size makes the page larger"];
+  }
+  return outside ? [] : ["no size came outside the view"];
+}
+
+/** What is saved by `act`, such as a click on a button: what the file is called, and what it holds. */
+export async function savedBy(
+  page: Page,
+  act: () => Promise<unknown>,
+): Promise<{ name: string; bytes: Buffer }> {
+  const [download] = await Promise.all([page.waitForEvent("download"), act()]);
+  return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
+}
+
+/** Gives these files to what `act` opens to choose some. */
+export async function chosenBy(
+  page: Page,
+  act: () => Promise<unknown>,
+  files: Parameters<FileChooser["setFiles"]>[0],
+): Promise<void> {
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), act()]);
+  await chooser.setFiles(files);
 }

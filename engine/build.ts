@@ -1,5 +1,6 @@
 // Turns a design into the parts to print: the pot, and what its watering needs.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf, trianglesOf } from "../kit/print/kernel.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 import type { Triangles } from "../kit/print/stl.ts";
 import { archClosed, arches, archLow } from "./arches.ts";
@@ -103,20 +104,13 @@ const AISLE = { wide: 8, deep: 2.4 };
 const CUP = { least: 5, most: 14, wall: 1.4, brim: 3 };
 const LEAST_INSERT = CUP.least + 2 * TUBE.out + 7;
 
-const trianglesOf = (solid: Manifold): Triangles => {
-  const mesh = solid.getMesh();
-  return { positions: mesh.vertProperties, triangles: mesh.triVerts };
-};
-
-/** `pixels` are those of the design's picture, if it has one. */
+/** `pixels` are those of the design's picture, if it has one that can be read. */
 export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixels): Built {
-  const d = settled(given);
+  const unread = given.picture.what !== "" && !pixels;
+  const d = settled(unread ? { ...given, picture: { ...given.picture, what: "" } } : given);
   const { Manifold } = kernel;
   const tube = extras.tubes(kernel);
-  const solid = (m: Triangles) =>
-    new Manifold(
-      new kernel.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.triangles }),
-    );
+  const solid = (m: Triangles) => solidOf(kernel, m);
   const made = shell(d, step);
   /** Closed by a roof, and opened at its side at the end. */
   const roofed = d.form === "side";
@@ -133,7 +127,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
         h.r -= THICKER.thick;
   const parts: Part[] = [];
   let place: readonly [number, number, number] = [0, 0, 0];
-  const [solidOf, bentWall] = [solid, d.form === "arms"];
+  const bentWall = d.form === "arms";
   /** `fits` is how high it stands in the pot as it is put together, or all of it there. */
   const add = (
     name: PartName,
@@ -150,12 +144,13 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     if (!inPot) place = [-(min[0] + max[0]) / 2, -(min[1] + max[1]) / 2, -min[2]];
     const placed = solid.translate([...place]);
     // Rounded to what a file holds, a bent wall can leave crumbs without a volume.
-    const at = (bentWall ? extras.whole(solidOf(trianglesOf(placed))) : placed).getMesh();
+    const mesh = trianglesOf(
+      bentWall ? extras.whole(solidOf(kernel, trianglesOf(placed))) : placed,
+    );
     parts.push({
       name,
       size,
-      positions: at.vertProperties,
-      triangles: at.triVerts,
+      ...mesh,
       inPot,
       fits: typeof fits === "number" ? [-place[0], -place[1], fits - place[2]] : trianglesOf(fits),
       ...(colour === undefined ? {} : { colour }),
@@ -188,6 +183,10 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       return false;
     }
   };
+  if (unread)
+    attempt(() => {
+      throw new Error("The picture is damaged.");
+    });
   if (d.form === "arms") return withArms();
   // Not as in vase mode: a flush pattern does not stand out.
   const filled = () => solid(shell(d, step, step, true));
@@ -560,7 +559,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
 
   /** Arms have nothing but what is on their wall. */
   function withArms(): Built {
-    const { pot, zones, marks, room, holds, problems } = arms(kernel, d, step, pixels);
+    const { pot, zones, marks, room, holds, problems: more } = arms(kernel, d, step, pixels);
     // Something has to be there that the others lie in.
     const host = pot.volume() < 1 ? zones.pop() : undefined;
     const main = host?.solid ?? pot;
@@ -570,6 +569,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     for (const { name, solid, colour } of marks)
       add(name, solid, 0, true, colour === undefined ? {} : { colour });
     const tips = tipsAt(kernel, [body, ...marks.map((m) => m.solid)], room);
+    problems.push(...more);
     return { parts, holds, water: 0, steep: 0, tips, skinless: false, problems };
   }
   function attemptGroup() {

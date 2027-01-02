@@ -1,5 +1,6 @@
 // Bodies from rings of corners that lie one above the other.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { solidOf } from "../kit/print/kernel.ts";
 
 type Corner = readonly [x: number, y: number, z: number];
 type Rings = readonly (readonly Corner[])[];
@@ -15,14 +16,8 @@ function walls(n: number, rings: number): number[] {
     }
   return triangles;
 }
-const bodyOf = ({ Manifold, Mesh }: Kernel, at: number[], triangles: number[]): Manifold =>
-  new Manifold(
-    new Mesh({
-      numProp: 3,
-      vertProperties: new Float32Array(at),
-      triVerts: new Uint32Array(triangles),
-    }),
-  );
+const bodyOf = (kernel: Kernel, at: number[], triangles: number[]): Manifold =>
+  solidOf(kernel, { positions: new Float32Array(at), triangles: new Uint32Array(triangles) });
 
 /** Rings around the middle, closed at both ends towards it. */
 export const stacked = (kernel: Kernel, rings: Rings): Manifold =>

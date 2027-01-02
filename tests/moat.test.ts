@@ -1,12 +1,13 @@
 // Openings that narrow, the skin behind them, and the cup that is one piece with its pot.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { solidOf } from "../kit/print/kernel.ts";
 import { build } from "../engine/build.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { toDesign } from "../engine/design.ts";
 import { HOOK } from "../engine/holes.ts";
 import { moatHigh } from "../engine/moat.ts";
-import { freshKernel, solidOf } from "../engine/testing.ts";
+import { freshKernel } from "../engine/testing.ts";
 
 const k = await freshKernel();
 const made = (more: object) => {
