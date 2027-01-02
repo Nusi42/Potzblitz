@@ -195,7 +195,7 @@ const follow = () => {
 };
 let built: Shaped | undefined;
 /** What files are called. */
-const ownName = () => `Potsblitz ${state.now.style || "pot"}`;
+const ownName = () => state.now.style || "pot";
 const fileName = () => asFile(state.now.name, ownName());
 
 const save = () => {
@@ -810,7 +810,7 @@ function markGroup(which: "picture" | "text"): HTMLDetailsElement {
       return row ? [setting(row, value)] : [];
     }),
     rows.follows(flat.element, flat.show),
-    number("size", t("Height"), {
+    number("size", t("Size"), {
       length: unit,
       far: 150,
       used: () => {
@@ -1205,7 +1205,6 @@ settings.append(
         },
       }),
     ),
-    rows.row(t("Printer"), rows.follows(toPrinter.element, toPrinter.sync)),
   ),
   place,
   watering,
@@ -1480,6 +1479,12 @@ settings.append(
   onPot,
   marks.picture,
   marks.text,
+  section(
+    t("Printing"),
+    "printing",
+    false,
+    rows.row(t("Printer"), rows.follows(toPrinter.element, toPrinter.sync)),
+  ),
 );
 
 const figures = new Figures();
@@ -1561,7 +1566,7 @@ async function written<K extends "save" | "fit">(
 /** A small print for the clearance of the joints, in the format that is chosen for the pot. */
 async function saveFitTest(): Promise<void> {
   const [design, format] = [state.now, files.format()];
-  await written({ do: "fit", design, name: "Potsblitz fit test", format, bed: bed.now() });
+  await written({ do: "fit", design, name: "fit test", format, bed: bed.now() });
 }
 
 /** In the unit beside the lengths, and on one line with it. */

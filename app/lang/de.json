@@ -111,7 +111,7 @@
   "The pot is too low for this much water.": "Der Topf ist für so viel Wasser zu niedrig.",
   "The opening is too narrow for an insert.": "Die Öffnung ist für einen Einsatz zu eng.",
   "The foot is too narrow for a reservoir.": "Der Fuß ist für einen Wasservorrat zu schmal.",
-  "Font": "Schrift",
+  "Font": "Schriftart",
   "Times around": "Wie oft rundherum",
   "There is nothing to print in this picture or text.": "In diesem Bild oder Text ist nichts zu drucken.",
   "Number of tubes": "Anzahl Röhrchen",
@@ -333,6 +333,7 @@
   "It tips over easily. Make it lower or its foot wider, or let it lean less.": "Das kippt leicht um. Mach es niedriger oder den Fuß breiter, oder lass es weniger schief stehen.",
   "Only designs and pictures can be opened here.": "Hier lassen sich nur Entwürfe und Bilder öffnen.",
   "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.": "Wie viel der Topf trägt, ist eine vorsichtige Schätzung aus Datenblättern und nie getestet. Drucke unterscheiden sich stark, und eine Dauerlast schwächt Kunststoff über die Monate. Häng ihn nie über Menschen auf.",
+  "Printing": "Druck",
   "The picture is damaged.": "Das Bild ist beschädigt.",
   "Choose it again.": "Wähle es noch einmal."
 }

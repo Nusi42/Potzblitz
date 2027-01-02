@@ -89,7 +89,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   // In a field, too, and never the browser's own dialog.
   await diameter(page).fill("70");
   const file = await savedBy(page, () => page.keyboard.press("Control+s"));
-  expect(file.name).toBe("Potsblitz pot.json");
+  expect(file.name).toBe("pot.json");
   const text = file.bytes.toString();
   expect(JSON.parse(text)).toMatchObject({
     program: "Potsblitz",
@@ -112,7 +112,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   await expect(format).toHaveValue("3mf");
   await format.selectOption("stl");
   const solid = await savedBy(page, () => page.getByRole("button", { name: "Export" }).click());
-  expect(solid.name).toBe("Potsblitz pot.stl");
+  expect(solid.name).toBe("pot.stl");
   const stl = solid.bytes;
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
   // The next visit begins with the format of the last one.
@@ -285,7 +285,10 @@ test("a part too large for the chosen printer is told", async ({ page }) => {
   await diameter(page).press("Enter");
   await ready(page);
   await expect(page.locator("#notes")).not.toContainText("larger than your print bed");
-  await page.getByRole("button", { name: "Printer" }).click();
+  // The last group of the settings says which printer it is for.
+  const last = page.locator("#settings > details").last();
+  await last.locator("summary", { hasText: /^Printing$/ }).click();
+  await last.getByRole("button", { name: "Printer" }).click();
   await page.getByRole("combobox", { name: "Printer" }).selectOption("Bambu Lab A1 mini");
   await expect(page.locator("#notes")).toContainText("larger than your print bed");
   await page.reload();
@@ -334,7 +337,7 @@ test("every text of the page goes through the translation", async ({ page }) => 
   await open(page);
   // Names of files, printers and designs are the same everywhere.
   expect(
-    await untranslated(page, { same: [/^Potsblitz /], except: "#printer optgroup, .cards" }),
+    await untranslated(page, { same: [/^Pinstripe$/], except: "#printer optgroup, .cards" }),
   ).toEqual([]);
 });
 
@@ -359,7 +362,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potsblitz Grandma's Jumper.zip");
+  expect(file.suggestedFilename()).toBe("Grandma's Jumper.zip");
   // Every picture is drawn in the end.
   await expect
     .poll(
@@ -1040,7 +1043,7 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await others.selectOption("none");
   await expect(facts(page)).toHaveText(/ Parts: 7 /);
   const fit = group.getByRole("button", { name: "Save fit test" });
-  expect((await savedBy(page, () => fit.click())).name).toBe("Potsblitz fit test.3mf");
+  expect((await savedBy(page, () => fit.click())).name).toBe("fit test.3mf");
   await expect(fit).toBeEnabled();
   await around.fill("0");
   await around.press("Enter");
@@ -1123,7 +1126,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potsblitz Pinstripe.3mf");
+  expect(file.suggestedFilename()).toBe("Pinstripe.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
@@ -1175,9 +1178,9 @@ test("a text is dragged to its place on the wall, and pulled to its size", async
   await expect(grip).toHaveCount(2);
   await page.keyboard.press("Control+z");
   await expect(number("Position around")).toHaveValue("90");
-  const size = Number(await number("Height").inputValue());
+  const size = Number(await number("Size").inputValue());
   await dragBy(page, group.locator(".handle:visible").first(), [-14, -14]);
-  await expect.poll(async () => Number(await number("Height").inputValue())).toBeGreaterThan(size);
+  await expect.poll(async () => Number(await number("Size").inputValue())).toBeGreaterThan(size);
   await expect(number("Position around")).toHaveValue("90");
 });
 
@@ -1209,7 +1212,7 @@ test("a text on a low pot is seen, and dragged around it", async ({ page }) => {
   const around = group.getByRole("textbox", { name: "Position around" });
   await expect.poll(async () => Number(await around.inputValue())).toBeGreaterThan(60);
   // More than there is room for is told.
-  const high = group.getByRole("textbox", { name: "Height", exact: true });
+  const high = group.getByRole("textbox", { name: "Size", exact: true });
   await high.fill("200");
   await high.press("Enter");
   await expect(group.locator('[data-key="text.size"] output')).toHaveText(/^\d+\smm$/);

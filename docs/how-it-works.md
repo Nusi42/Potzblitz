@@ -261,7 +261,8 @@ A picture is split into these filaments, or into colours of its own, which come 
 The parts lie on as few beds of the chosen printer as they need (`kit/print/plates.ts`); a switch in the
 menu gives each filament a bed of its own, for printers that do not change it by themselves. Each
 bed is a 3MF of its own, several in a ZIP. As STL, several parts come as a ZIP, and those of a picture are loaded together with the pot as one
-object. An OBJ holds all parts by their names, without colours.
+object. An OBJ holds all parts by their names, without colours. A file is called as the user says, or else after the chosen
+design.
 
 `app/design-file.ts` writes and reads the design file, which the browser keeps, too: the program, the number
 of the format, the version, and every setting. Files of others and of a newer format are refused, and what
@@ -279,7 +280,7 @@ slicers have not been tried yet.**
 The printer and its bed (`UserBed` of the kit) belong to the user, not to a design: they are kept apart
 from it, and lie in the menu. The page warns when a part does not fit on the bed. The menu also has the unit: lengths are shown and
 typed in millimetres or inches, what a pot holds is told in millilitres or fluid ounces, and a design and its files always
-hold millimetres.
+hold millimetres. The last group of the settings, **Printing**, says which printer it is for and leads to it.
 
 Weight, time and cost are rough: `engine/takes.ts` counts what is just below
 every surface as full and the rest as 15 % infill, and in vase mode one line around and a thin floor.
