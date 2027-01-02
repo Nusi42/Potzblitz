@@ -57,7 +57,7 @@ const NEEDS: Readonly<Record<string, Needs>> = {
   Duvet: { light: 55 },
   "Barrel Cactus": { light: 50 },
   "Pine Cone": { light: 35 },
-  Artichoke: { turned: true, light: 50 },
+  Artichoke: { turned: true, light: 45 },
   "Dragon Egg": { light: 35 },
   Mermaid: { turned: true, light: 35, larger: 1.15 },
   Bamboo: { light: 65 },

@@ -9,6 +9,8 @@ import { TURN } from "./turn.ts";
 const NARROW = 1.5;
 /** How much more than its thickness a leaning wall may take sideways. */
 const LEAN = 2.5;
+/** So many times the thickness above and below a place the wall is looked at, too. */
+const STEPS = [-0.95, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 0.95];
 
 export interface Shell extends Triangles {
   /** The least radius of the hollow at each height, going up. */
@@ -134,13 +136,44 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
         const next = ring[(i + 1) % around] ?? r;
         const swing = ((next - (ring[(i + around - 1) % around] ?? r)) * around) / (2 * TURN * r);
         // A twist leans the wall as well.
-        const lean = (rise - (swing * r * TURN * d.twist) / 360 / d.height) / Math.hypot(1, swing);
+        const turns = (swing * r * TURN * d.twist) / 360 / d.height;
+        if (d.light && d.rim !== "flat") {
+          // Where the rim goes up and down, so does all below it: at one height the wall runs
+          // another way than along this line, and on each side of a fold another one.
+          const up = (s.z(a, v1) - s.z(a, v0)) / (v1 - v0);
+          const leans = (rise * d.height) / up;
+          const most = [1, -1].flatMap((side) => {
+            const to = side * around;
+            const along = ((s.z(a + 1 / to, v) - s.z(a, v)) * to) / TURN;
+            const own = (((ring[(i + side + around) % around] ?? r) - r) * to) / (TURN * r);
+            return [swing, own].map(
+              (by) => Math.hypot(1, by - (leans * along) / r, leans - turns) / Math.hypot(1, by),
+            );
+          });
+          return d.wall * Math.min(2 * LEAN, Math.max(...most));
+        }
+        const lean = (rise - turns) / Math.hypot(1, swing);
         return d.wall * Math.min(LEAN, Math.hypot(1, lean));
       });
       if (d.light) {
         // On a box they are not evenly spaced.
         const at = ring.map((_, i) => TURN * s.turned(i / around, v));
-        return apartFrom(ring, thick, at).map((r) => Math.max(NARROW, r));
+        const free = apartFrom(ring, thick, at);
+        if (even) {
+          // A pattern may have steps, which no slope tells: keep away from what is above and below.
+          const near = ring.map((r, i) =>
+            STEPS.reduce((least, t) => {
+              const beside = seen(
+                i / around,
+                Math.min(1, Math.max(0, v + (t * d.wall) / d.height)),
+              );
+              return Math.min(least, beside + d.wall * (1 - Math.sqrt(1 - t * t)));
+            }, r),
+          );
+          const full = ring.map(() => d.wall);
+          apartFrom(near, full, at).forEach((r, i) => (free[i] = Math.min(free[i] ?? r, r)));
+        }
+        return free.map((r) => Math.max(NARROW, r));
       }
       return ring.map((r, i) => {
         // These may be halves and quarters of a column, which makes the wall a little thinner than

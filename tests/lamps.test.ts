@@ -53,6 +53,24 @@ for (let share = 0; share < SHARES; share++)
     }
   });
 
+test("the wall is no thinner below a rim that goes up and down", async () => {
+  for (const name of ["Scallop Shell", "Tulip", "Drama Queen", "Night Owl", "Chess Tower"]) {
+    const k = await freshKernel();
+    const design = lamps().find((l) => l.name === name)?.design;
+    assert.ok(design, name);
+    const [part] = build(k, plainPot(design), 1.5).parts;
+    assert.ok(part && !("positions" in part.fits), name);
+    const stands = solidOf(k, part).translate([...part.fits]);
+    for (const v of [0.94, 0.97, 1, 1.02, 1.04]) {
+      const cut = stands.slice(v * design.height);
+      const pieces = cut.decompose().filter((p) => p.area() > 3).length;
+      const thinner = cut.offset(-0.35 * design.lightWall, "Round", 2, 24);
+      const left = thinner.decompose().filter((p) => p.area() > 0.3).length;
+      assert.ok(left <= pieces && left > 0, `${name} falls apart at ${v}: ${pieces}, ${left}`);
+    }
+  }
+});
+
 test("a lamp in several filaments is cut like one in a single one", async () => {
   for (const name of ["Lighthouse", "Bedtime Story", "Layer Cake", "Cow"]) {
     const k = await freshKernel();
