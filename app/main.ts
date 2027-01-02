@@ -4,7 +4,7 @@ import appIcon from "./public/icon.svg?inline";
 import aboutPicture from "../docs/media/about.png?inline";
 import { alone, grouped, watering as wateringAround, type Alone } from "../engine/group.ts";
 import { AIR, hintsOf, type Hint } from "../engine/lamp.ts";
-import { named as designNamed } from "../engine/lamps.ts";
+import { lightNeeds, named as designNamed, withLight } from "../engine/lamps.ts";
 import {
   arched,
   DEFAULTS,
@@ -35,7 +35,6 @@ import {
   AS_POT,
   plain,
   MOST_FILAMENTS,
-  sameFilaments,
   TERRACOTTA,
   usualOn,
   WEARS,
@@ -113,6 +112,7 @@ import { OpenWork } from "../kit/work/open.ts";
 import { keep, kept } from "../kit/work/store.ts";
 import { messageOf } from "../kit/work/message.ts";
 import { UserBed } from "../kit/work/bed.ts";
+import { same } from "../kit/work/saved.ts";
 import { arranged, isPotAlone, VIEWS, type View } from "./arranged.ts";
 import { designFile } from "./design-file.ts";
 import { drawingEditor } from "./drawn.ts";
@@ -189,7 +189,7 @@ const state = await OpenWork.start<Design>({
   // Until 1.0 it was not kept whether somebody has touched them.
   wasUntouched: ({ filaments, wears }) =>
     wears.pot === 0 &&
-    [usualOn(true, false), usualOn(false, false)].some((one) => sameFilaments(one, filaments)),
+    [usualOn(true, false), usualOn(false, false)].some((one) => same(one, filaments)),
 });
 /** The filaments that a pot begins with on this page, or a lamp. */
 const usual = (light = state.now.light) => usualOn(isDark(), light);
@@ -205,12 +205,14 @@ const follow = () => {
 };
 /** Puts a light inside, or takes it out. All that it rules out is kept for when it is out again. */
 const lightUp = (light: boolean) => {
-  const next = { ...state.now, light };
+  const next = withLight(state.now, light);
   state.change(withUsual(next) ?? next, "", state.untouched);
+  // Said once: a line below the switch would move all the rest when "Turned over" is used.
+  if (next.light && next.lightTurned) toast(t("It stands on what was the rim."));
 };
 let built: Shaped | undefined;
 /** What files are called. */
-const ownName = () => state.now.style || (state.now.light ? "lamp" : "pot");
+const ownName = () => state.now.style || (state.now.light ? t("Lamp") : t("Pot"));
 const fileName = () => asFile(state.now.name, ownName());
 
 const save = () => {
@@ -243,16 +245,21 @@ page.acceptFiles((file) => {
 
 /** The pot as the last design left it. */
 let lastWorn = "";
+/** The light that the last design by chance was made for: it has no name to look that up by. */
+let rolled: Partial<Design> = {};
+/** What the design of now brought with it. */
+const broughtBy = () => ({ ...asChosen(), ...(state.now.style === "" && rolled) });
 /** Another look: what the pot is for and how it is printed stays as it was chosen. */
 const wear = (design: Design, then = (d: Design) => d) => {
   const now = JSON.stringify({ ...state.now, name: "" });
-  const was = asChosen();
+  const was = broughtBy();
   const put = (next: Design) => dressed(state.now, was, next, usual(), state.untouched);
   const { design: next, untouched } = put(design);
   // One of the designs as it is can be chosen again; only work of one's own is worth a word.
   const asBefore = now === lastWorn || now === JSON.stringify({ ...put(was).design, name: "" });
   act(async () => {
     await state.open(then(next), "", untouched);
+    if (design.style === "") rolled = lightNeeds(design);
     lastWorn = JSON.stringify({ ...state.now, name: "" });
     if (!asBefore) toast(t("Done. Undo brings your design back."));
   });
@@ -590,13 +597,13 @@ const ALONE: Record<Alone, string> = {
 const filamentRow = (
   part: PartName,
   label: string,
-  o: RowOptions & { asPot?: boolean } = {},
+  o: RowOptions & { asPot?: boolean; id?: string } = {},
 ): HTMLElement => {
-  const { asPot, ...options } = o;
+  const { asPot, id = `wears-${part}`, ...options } = o;
   return setting(
     rows.filament(label, {
       ...options,
-      id: `wears-${part}`,
+      id,
       all: () => state.now.filaments,
       none: asPot ? likePot : undefined,
       get: () => state.now.wears[part],
@@ -608,8 +615,9 @@ const filamentRow = (
   );
 };
 /** Which filament a part is printed in, while there is such a part and a choice. */
-const wornBy = (part: PartName, label: string, there = () => true) =>
+const wornBy = (part: PartName, label: string, there = () => true, id = `wears-${part}`) =>
   filamentRow(part, label, {
+    id,
     when: () =>
       there() &&
       state.now.filaments.length > 1 &&
@@ -1190,7 +1198,9 @@ const lamp = rows.shownWhen(
         state.now.solid ? t("In vase mode the slicer makes one thin wall.") : undefined,
     }),
     onOff("lightEven", t("The inside follows the pattern"), {
-      help: t("The wall is equally thick everywhere, so a deep pattern is not dark in the light."),
+      help: t(
+        "The wall is equally thick everywhere, so a deep pattern is not dark in the light. Faces and stars show less then.",
+      ),
       blocked: noRelief,
     }),
     onOff("lightTurned", t("Turned over"), {
@@ -1216,16 +1226,18 @@ const lightSwitch = rows.onOff(t("Light inside"), () => state.now.light, lightUp
   help: t("Makes a lamp shade of it, to put over a small LED light."),
 });
 lightSwitch.querySelector(".name")?.prepend(icons.icon("bulb"));
+const inList = (all: readonly string[]) => all.reduce((a, b) => t("{0}, {1}", a, b));
 const lightSays = h("p", { class: "hint", role: "status" });
 const lightBox = h(
   "div",
   { id: "light-inside" },
   lightSwitch,
   rows.follows(lightSays, () => {
-    lightSays.textContent = state.now.light
-      ? t(
-          "Open below, with a thin wall. Place, watering and joined pots are put away, and come back when you turn this off.",
-        )
+    const { light, form } = state.now;
+    const away = [t("Place"), t("Watering"), t("Pots that join"), t("Wall")];
+    if (form !== "top") away.push(t("Opening"));
+    lightSays.textContent = light
+      ? t("Open below, with a thin wall. Put away until you turn this off: {0}.", inList(away))
       : "";
   }),
 );
@@ -1578,7 +1590,12 @@ settings.append(
       .flatMap((part) =>
         part === "pot"
           ? [true, false].map((light) =>
-              wornBy(part, names.partOf(part, light), () => state.now.light === light),
+              wornBy(
+                part,
+                names.partOf(part, light),
+                () => state.now.light === light,
+                light ? "wears-shade" : undefined,
+              ),
             )
           : [wornBy(part, names.PART[part])],
       ),
@@ -1674,7 +1691,7 @@ async function written<K extends "save" | "fit">(
 /** A small print for the clearance of the joints, in the format that is chosen for the pot. */
 async function saveFitTest(): Promise<void> {
   const [design, format] = [state.now, files.format()];
-  await written({ do: "fit", design, name: "fit test", format, bed: bed.now() });
+  await written({ do: "fit", design, name: t("Fit test"), format, bed: bed.now() });
 }
 
 /** In the unit beside the lengths, and on one line with it. */
@@ -1698,6 +1715,11 @@ function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: bo
           long(hint.wide),
           long(Math.max(0, Math.floor(hint.room))),
         );
+      case "up to":
+        return t(
+          "A light up to {0} wide fits in here, with air around it. For a larger one make the foot wider.",
+          long(hint.wide),
+        );
       case "close":
         return t("The light comes close to the wall. Leave about {0} of air around it.", long(AIR));
       case "narrow top":
@@ -1705,6 +1727,10 @@ function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: bo
       case "infill":
         return t(
           "Infill shows as a shadow in the light. Choose solid walls (100 % infill) in the slicer.",
+        );
+      case "even":
+        return t(
+          "In vase mode the wall is equally thick everywhere, so the pattern hardly shows in the light. Turn vase mode off to see it as a shadow.",
         );
       case "vase":
         return t("In the slicer, set the bottom layers to 0 as well: the foot has to be open.");
@@ -1714,7 +1740,10 @@ function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: bo
   const dark = filament && passes(filament, d.solid ? LINE : d.wall) < HARDLY;
   return [
     { text: t(...ledNote(materialOf(d.material))), wrong: false },
-    ...hintsOf(d, lamp).map((hint) => ({ text: say(hint), wrong: hint.what === "too wide" })),
+    ...hintsOf(d, lamp, state.now.lightWide !== broughtBy().lightWide).map((hint) => ({
+      text: say(hint),
+      wrong: hint.what === "too wide",
+    })),
     ...(dark
       ? [
           {
@@ -1868,7 +1897,9 @@ const shine = () => {
 };
 const look = () => {
   if (!built || !viewer) return;
-  const { solids, beds, first, ...placed } = arranged(built.parts, view, bed.now(), state.now);
+  // A lamp has no view of the pot alone, which is not where its light is.
+  const seen = built.lamp && view === "pot" ? "together" : view;
+  const { solids, beds, first, ...placed } = arranged(built.parts, seen, bed.now(), state.now);
   viewer.show(
     solids,
     {
@@ -1948,6 +1979,8 @@ const looks = lookButtons(dress, {
           : undefined,
   },
 });
+// Until something is built, there is a light only if the design has one.
+looks.offerLight(state.now.light);
 /** How large the squares are that the pot stands on, in mm. */
 const SQUARE = 10;
 const scale = page.scaleLine(t, () => SQUARE, long);

@@ -71,7 +71,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   // In a field, too, and never the browser's own dialog.
   await diameter(page).fill("70");
   const file = await savedBy(page, () => page.keyboard.press("Control+s"));
-  expect(file.name).toBe("pot.json");
+  expect(file.name).toBe("Pot.json");
   const text = file.bytes.toString();
   expect(JSON.parse(text)).toMatchObject({
     program: "Potsblitz",
@@ -94,7 +94,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
   await expect(format).toHaveValue("3mf");
   await format.selectOption("stl");
   const solid = await exported(page);
-  expect(solid.name).toBe("pot.stl");
+  expect(solid.name).toBe("Pot.stl");
   const stl = solid.bytes;
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
   // The next visit begins with the format of the last one.
@@ -1013,7 +1013,7 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await others.selectOption("none");
   await expect(facts(page)).toHaveText(/ Parts: 7 /);
   const fit = group.getByRole("button", { name: "Save fit test" });
-  expect((await savedBy(page, () => fit.click())).name).toBe("fit test.3mf");
+  expect((await savedBy(page, () => fit.click())).name).toBe("Fit test.3mf");
   await expect(fit).toBeEnabled();
   await around.fill("0");
   await around.press("Enter");

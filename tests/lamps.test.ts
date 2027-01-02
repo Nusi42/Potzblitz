@@ -176,9 +176,23 @@ test("hints say what does not go well with a light", () => {
   assert.deepEqual(hints({ lightWide: 101 }), ["too wide"]);
   assert.deepEqual(hints({ lightWide: 85 }), ["close"]);
   assert.deepEqual(hints({}, { top: 20 }), ["narrow top"]);
+  // In vase mode there are no shadows; facets are seen by their edges.
+  assert.deepEqual(hints({ solid: true, texture: "cat" }), ["even", "vase"]);
+  assert.deepEqual(hints({ solid: true, texture: "facets" }), ["vase"]);
   assert.deepEqual(hints({ texture: "ribs", depth: 1 }), ["infill"]);
   assert.deepEqual(hints({ texture: "ribs", depth: 9, lightEven: true }), []);
   assert.deepEqual(hints({ lightWall: 2 }), ["infill"]);
+});
+
+test("as long as nobody said how wide the light is, it is told what fits", () => {
+  const at = [0, 0, 25] as const;
+  const hints = (room: number, said: boolean) => hintsOf(LIGHT, { room, top: 60, at }, said);
+  assert.deepEqual(hints(69.5, false), [{ what: "up to", wide: 49 }]);
+  assert.deepEqual(hints(80, false), [{ what: "up to", wide: 60 }]);
+  assert.deepEqual(hints(90, false), []);
+  assert.deepEqual(hints(69.5, true), [{ what: "too wide", wide: 70, room: 69.5 }]);
+  // So little room is of no use to anybody.
+  assert.equal(hints(30, false)[0]?.what, "too wide");
 });
 
 test("nearly every design can be a lamp, and lamps have names of their own", () => {

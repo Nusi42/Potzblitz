@@ -1,9 +1,10 @@
 // A shade to put over a light: what of it is not as in a pot, and what does not go well with it.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
-import { settled, type Design } from "./design.ts";
+import { patterned, settled, type Design } from "./design.ts";
 import { shell, type Shell } from "./shell.ts";
 import { aside, standsOut } from "./surface.ts";
 import { LINE } from "./takes.ts";
+import { faceted } from "./textures.ts";
 
 export interface Lamp {
   /** How wide a round light can be that goes in from below and stands in the middle, in mm. */
@@ -59,31 +60,45 @@ export function notchOf({ CrossSection }: Kernel, d: Design): Manifold {
 export type Hint =
   /** The light does not go in: how wide it is, and the room. */
   | { what: "too wide"; wide: number; room: number }
+  /** Nobody said how wide the light is: as wide as this it can be, with air around it. */
+  | { what: "up to"; wide: number }
   /** It comes closer to the wall than `AIR`. */
   | { what: "close" }
   /** Warm air does not get out well. */
   | { what: "narrow top" }
   /** So thick a wall gets infill, which shows in the light. */
   | { what: "infill" }
+  /** In vase mode the wall is equally thick everywhere, so there are no shadows. */
+  | { what: "even" }
   /** The slicer has to leave out the bottom. */
   | { what: "vase" };
 /** In mm: the air beside a light, the least opening at the top, and a wall that is always full. */
 export const AIR = 10;
 const LEAST_TOP = 30;
+/** A narrower light is hardly to be had. */
+const LEAST_LIGHT = 20;
 const FULL = 1.9;
 
-export function hintsOf(given: Design, { room, top }: Lamp): Hint[] {
+/** `said` is whether the user has said how wide the light is. */
+export function hintsOf(given: Design, { room, top }: Lamp, said = true): Hint[] {
   const d = settled(given);
   const wide = d.lightWide;
   const thick = d.wall + (d.lightEven ? 0 : standsOut(d));
+  const close = wide + 2 * AIR > room;
+  const most = Math.floor(room - 2 * AIR);
+  const fits: Hint[] =
+    !said && close && most >= LEAST_LIGHT
+      ? [{ what: "up to", wide: most }]
+      : wide > room
+        ? [{ what: "too wide", wide, room }]
+        : close
+          ? [{ what: "close" }]
+          : [];
   return [
-    ...(wide > room
-      ? [{ what: "too wide", wide, room } as const]
-      : wide + 2 * AIR > room
-        ? [{ what: "close" } as const]
-        : []),
+    ...fits,
     ...(top < LEAST_TOP ? [{ what: "narrow top" } as const] : []),
     ...(!d.solid && thick > FULL ? [{ what: "infill" } as const] : []),
+    ...(d.solid && patterned(d) && !faceted(d) ? [{ what: "even" } as const] : []),
     ...(d.solid ? [{ what: "vase" } as const] : []),
   ];
 }

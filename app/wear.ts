@@ -2,13 +2,7 @@
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, type Design } from "../engine/design.ts";
 import { LAMPS } from "../engine/lamps.ts";
-import {
-  AS_POT,
-  FILAMENTS,
-  sameFilaments,
-  type Filament,
-  type Wears,
-} from "../engine/filaments.ts";
+import { AS_POT, FILAMENTS, type Filament, type Wears } from "../engine/filaments.ts";
 import { ZONES } from "../engine/zones.ts";
 import { same } from "../kit/work/saved.ts";
 
@@ -60,11 +54,11 @@ export const coloured = (d: Design): boolean =>
   d.stripes !== "none" || ZONES.some((zone) => zone !== "stripes" && d.wears[zone] > AS_POT);
 
 /** Whether a design of the catalogue brings none, and so takes the usual ones. */
-const bringsNone = ({ filaments }: Design) => sameFilaments(filaments, FILAMENTS);
+const bringsNone = ({ filaments }: Design) => same(filaments, FILAMENTS);
 /** Whether these are filaments that a design brought, not those the user has set. */
 const brought = (filaments: readonly Filament[]): boolean =>
   [...LAMPS, ...CATALOGUE].some(
-    ({ design }) => !bringsNone(design) && sameFilaments(filaments, design.filaments),
+    ({ design }) => !bringsNone(design) && same(filaments, design.filaments),
   );
 
 /**
@@ -118,5 +112,5 @@ export function dressed(
   for (const part of Object.keys(wears) as (keyof Wears)[])
     wears[part] = Math.min(wears[part], out.filaments.length - 1);
   out.wears = wears;
-  return { design: out, untouched: free && sameFilaments(out.filaments, usual) };
+  return { design: out, untouched: free && same(out.filaments, usual) };
 }

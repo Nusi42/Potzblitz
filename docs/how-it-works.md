@@ -84,10 +84,13 @@ Patterns that are a picture, such as stars or a face, become 2 mm deep at most, 
 
 `Built.lamp` says how much room there is for the light in the lowest 30 mm, how wide the opening at the top is, and where the light is;
 `hintsOf` in `engine/lamp.ts` what does not go well with it. **No lamp was printed yet**: the wall, the air around the
-light and the least opening at the top, 30 mm, are guesses.
+light and the least opening at the top, 30 mm, are guesses. As long as nobody has said how wide the light is, the page tells how
+wide it can be; only for a width of the user's own it says that it does not fit. In vase mode the wall is equally thick everywhere,
+so a pattern casts no shadow, and the page says so.
 
-On the page the switch **Light inside** is above all groups. It changes only `light`: what is put away keeps its settings,
-and the pot comes back exactly as it was. Every part of the page asks for the `settled` design, so pictures, drawings and
+On the page the switch **Light inside** is above all groups. What is put away keeps its settings. Size and depth become those
+that the design has as a lamp in the catalogue, if they still are what it has as a pot; what the user has set stays (`withLight` in
+`engine/lamps.ts`). The same happens the other way around, so the pot comes back as it was. Every part of the page asks for the `settled` design, so pictures, drawings and
 the wall laid flat show what is made; the outline is shown as the lamp stands and written back the other way. A file from
 before there were lamps gets what its design of the catalogue needs to be one (`app/design-file.ts`). The catalogue then
 holds the lamps: those that are only lamps, then the pots as lamps by their kinds.
@@ -95,7 +98,7 @@ holds the lamps: those that are only lamps, then the pots as lamps by their kind
 **Light on** draws the light from `Built.lamp` through the wall, as thick as it is at each place, in the colour of its
 filament (`kit/view`); `app/shines.ts` says how much gets through. How bright that looks is a guess, too: it shows where a
 lamp is lighter and darker, not how it lights a room. The small pictures of lamps are lit in the same way without a graphics
-card, by how far it is through the solid. Not on the print beds and not cut open.
+card, by how far it is through the solid. They are for choosing a shape, so a dark filament is drawn lighter there than it is. Not on the print beds and not cut open.
 
 Where the rim goes up and down, the lines of the wall below it do so, too. A lamp keeps its thickness there (`shell`
 looks at how each side of a fold runs and, if the inside follows the pattern, above and below each place); a pot keeps the

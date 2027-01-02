@@ -30,8 +30,6 @@ export const usualOn = (dark: boolean, light: boolean): readonly Filament[] => {
   const [cream, slate] = usualFilaments(true);
   return [{ ...plain(cream), finish: "translucent" }, plain(slate)];
 };
-export const sameFilaments = (a: readonly Filament[], b: readonly Filament[]): boolean =>
-  JSON.stringify(a) === JSON.stringify(b);
 export const WEARS: Readonly<Wears> = {
   ...{ pot: 0, side: 0, tray: 0, saucer: 0, legs: 0, inner: 0 },
   ...{ insert: 0, stand: 0, cup: 0, float: 0, dipstick: 0 },

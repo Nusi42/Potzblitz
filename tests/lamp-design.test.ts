@@ -2,13 +2,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { designFile } from "../app/design-file.ts";
+import { inkOf } from "../app/paint.ts";
 import { dressed } from "../app/wear.ts";
 import { passes } from "../app/shines.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, settled, type Design } from "../engine/design.ts";
 import { usualOn } from "../engine/filaments.ts";
 import { inLamp, lampAt } from "../engine/lamp.ts";
-import { lamps, lightNeeds, named, pots } from "../engine/lamps.ts";
+import { lamps, lightNeeds, named, pots, withLight } from "../engine/lamps.ts";
 import { shell } from "../engine/shell.ts";
 import { surprise } from "../engine/surprise.ts";
 import { thumb, THUMB } from "../engine/thumb.ts";
@@ -48,6 +49,38 @@ test("a pot of the catalogue knows what it needs to be a lamp, and is the same p
     assert.deepEqual(solid(design), solid(before), name);
   }
   assert.ok(lamps().every((l) => l.design.light));
+});
+
+const plainly = ({ light: _, ...d }: Design) => d;
+test("a pot becomes the lamp of the catalogue and is the same pot again", () => {
+  for (const { name, design } of pots()) {
+    const lit = withLight(design, true);
+    assert.deepEqual(lit, lamp(name), name);
+    assert.deepEqual(withLight(lit, false), design, name);
+  }
+  for (const { design } of lamps().slice(0, 12))
+    assert.deepEqual(
+      plainly(withLight(design, false)),
+      plainly(named(design.style, false) ?? design),
+    );
+});
+
+test("what the user has set stays when a light goes in, and a deep pattern is not dark", () => {
+  const cat = named("Cat", false) ?? assert.fail();
+  const larger = withLight({ ...cat, height: 201 }, true);
+  assert.deepEqual([larger.height, larger.depth, larger.lightEven], [201, 2, false]);
+  const deep = withLight({ ...cat, depth: 5 }, true);
+  assert.deepEqual([deep.depth, deep.lightEven], [5, true]);
+  const own = withLight({ ...DEFAULTS, texture: "stars", depth: 4 }, true);
+  assert.deepEqual([own.depth, own.lightEven], [4, true]);
+  assert.equal(withLight({ ...DEFAULTS, texture: "stars", depth: 2 }, true).lightEven, false);
+});
+
+test("a small picture of a lamp shows its shape whatever its filament", () => {
+  for (const dark of ["#000000", "#1b1b1d", "#24406b"])
+    assert.ok(Math.max(...inkOf(dark, { lit: true })) >= 105, dark);
+  const red = inkOf("#e0102a", { lit: true });
+  assert.ok((red[0] ?? 0) > 200 && (red[1] ?? 0) < 30);
 });
 
 test("another lamp keeps the mode, and a light of the user's own", () => {

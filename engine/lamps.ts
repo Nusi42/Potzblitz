@@ -1,8 +1,8 @@
 // The designs as shades for a light: what each of the catalogue needs for it, and some that are
 // made for nothing else. Each is only data, as in the catalogue.
-import { CATALOGUE, OUTLINES, type Kind, type Style } from "./catalogue.ts";
-import { DEFAULTS, patterned, toDesign, type Design } from "./design.ts";
-import { plain, WEARS, type Wears } from "./filaments.ts";
+import { CATALOGUE, CREAM, CRIMSON, designed, GOLD, NAVY, OUTLINES } from "./catalogue.ts";
+import type { Kind, Own, Style } from "./catalogue.ts";
+import { DEFAULTS, patterned, type Design } from "./design.ts";
 
 /** What a design needs to go over a light, where it is not as usual. */
 interface Needs {
@@ -142,6 +142,8 @@ const NEEDS: Readonly<Record<string, Needs>> = {
 const HIGHEST = 250;
 /** What is deeper than this, in mm, is dark between what is not. */
 const DEEP = 2.5;
+/** Whether the pattern needs the inside to follow it, or it is dark in the light. */
+const isDeep = (d: Pick<Design, "texture" | "depth">): boolean => patterned(d) && d.depth > DEEP;
 /** What is a picture on the wall, and so is seen best as a shadow: its depth is enough for that. */
 const SHADOWS: readonly Design["texture"][] = [
   ...(["stars", "moons", "hearts", "paws", "mushrooms", "spots", "terrazzo", "drawn"] as const),
@@ -169,7 +171,7 @@ export function lampOf({ name, design: d }: Pick<Style, "name" | "design">): Des
     light: true,
     lightWide: light,
     lightTurned: turned,
-    lightEven: patterned(d) && depth > DEEP,
+    lightEven: isDeep({ ...d, depth }),
     lightWall: d.openSkin > 0 && d.open !== "none" ? SKINNED : DEFAULTS.lightWall,
   };
 }
@@ -183,25 +185,15 @@ const SHADES = {
   segments: [1, 0.88, 0.97, 0.82, 0.9, 0.74, 0.8, 0.6, 0.56],
 } satisfies Record<string, number[]>;
 
-const [CREAM, NAVY, CRIMSON, GOLD] = ["#f4efe6", "#24406b", "#b3283a", "#d3a13f"];
-type Own = Partial<Omit<Design, "outline" | "style" | "filaments" | "wears">> & {
-  colours?: string[];
-  wears?: Partial<Wears>;
-};
 const lamp = (
   name: string,
   outline: readonly number[],
   diameter: number,
   height: number,
-  { colours, wears, ...own }: Own,
+  own: Own,
 ): { name: string; design: Design } => ({
   name,
-  design: toDesign({
-    ...{ ...DEFAULTS, aroundWater: "same", hangStrong: true, light: true, ...own },
-    ...{ style: name, diameter, height, outline },
-    ...(colours ? { filaments: colours.map(plain) } : {}),
-    wears: { ...WEARS, ...wears },
-  }),
+  design: designed(name, outline, diameter, height, { light: true, ...own }),
 });
 
 /** The size is the widest diameter by the height, in mm. */
@@ -249,8 +241,7 @@ export const lightNeeds = ({ lightWide, lightTurned, lightEven, lightWall }: Des
   ...{ lightWide, lightTurned, lightEven, lightWall },
 });
 /** A pot of the catalogue that knows what it needs to be a lamp. */
-const readyToLight = (s: Style): Design =>
-  canLight(s) ? { ...s.design, ...lightNeeds(lampOf(s)) } : s.design;
+const readyToLight = (s: Style): Design => ({ ...s.design, ...lightNeeds(lampOf(s)) });
 /** Every pot there is, each ready to become a lamp. */
 export const pots = (): Choosable[] => CATALOGUE.map((s) => ({ ...s, design: readyToLight(s) }));
 
@@ -261,4 +252,22 @@ export function named(name: string, light: boolean): Design | undefined {
   const pot = CATALOGUE.find((s) => s.name === name);
   if (!pot) return undefined;
   return light ? { ...lampOf(pot), light } : readyToLight(pot);
+}
+
+/**
+ * A design with a light inside, or without. What it has from the catalogue becomes what the same
+ * design has there with or without one; what the user has set stays.
+ */
+export function withLight(d: Design, light: boolean): Design {
+  const next = { ...d, light };
+  if (d.light === light) return next;
+  const [before, after] = [named(d.style, d.light), named(d.style, light)];
+  if (before && after)
+    for (const key of ["diameter", "height", "depth"] as const)
+      if (d[key] === before[key]) next[key] = after[key];
+  // Another pattern or depth than that of the catalogue may be too deep for the light.
+  const evenBefore = before?.lightEven ?? DEFAULTS.lightEven;
+  const own = !after || next.depth !== after.depth || next.texture !== after.texture;
+  if (light && own && d.lightEven === evenBefore) next.lightEven = isDeep(next);
+  return next;
 }

@@ -46,7 +46,9 @@ test("a light makes a lamp of any pot, and without it the pot is as before", asy
   const pot = await asSaved(page);
   await light(page).check({ force: true });
   await expect(facts(page)).not.toHaveText(/Parts: 2/);
-  await expect(page.locator("#light-inside [role=status]")).toContainText("Open below");
+  await expect(page.locator("#light-inside [role=status]")).toContainText(
+    "Put away until you turn this off: Place, Watering, Pots that join, Wall.",
+  );
   // What is for plants is away, and the light is there.
   for (const name of ["Place", "Watering", "Pots that join", "Wall"])
     await expect(group(page, name)).toBeHidden();
@@ -90,6 +92,52 @@ test("the catalogue has lamps while a light is inside", async ({ page }) => {
   for (let i = 0; i < 3; i++) await page.keyboard.press("Control+z");
   await expect(light(page)).not.toBeChecked();
   await expect(facts(page)).toHaveText(FIRST);
+});
+
+test("a pot with a light is the lamp that its card shows, and the other way around", async ({
+  page,
+}) => {
+  await open(page);
+  const card = page.locator('.card[data-name="DNA"]');
+  await card.click();
+  await ready(page);
+  const pot = await asSaved(page);
+  await light(page).check({ force: true });
+  await ready(page);
+  const { height, diameter, depth } = named("DNA", true) ?? pot;
+  expect(await asSaved(page)).toMatchObject({ height, diameter, depth });
+  await expect(page.locator("#settings").getByText(/^\d+ changed$/)).toHaveCount(0);
+  await light(page).uncheck({ force: true });
+  await ready(page);
+  expect(await asSaved(page)).toEqual(pot);
+});
+
+test("a pot that is turned over for its light says so", async ({ page }) => {
+  await open(page);
+  await page.locator('.card[data-name="Tulip"]').click();
+  await light(page).check({ force: true });
+  await expect(page.locator("#toast")).toHaveText("It stands on what was the rim.");
+});
+
+test("the pictures in sight are drawn first", async ({ page }) => {
+  await open(page);
+  await page.getByRole("combobox", { name: "Kind of design" }).selectOption("faces");
+  const first = page.locator(".card:visible canvas").first();
+  await expect(first).toHaveClass(/drawn/, { timeout: 15_000 });
+  expect(await page.locator("canvas.drawn").count()).toBeLessThan(60);
+  // All others come, too.
+  await light(page).check({ force: true });
+  await expect(page.locator(".card:visible canvas").first()).toHaveClass(/drawn/, {
+    timeout: 15_000,
+  });
+});
+
+test("in vase mode a lamp says that its pattern hardly shows", async ({ page }) => {
+  await open(page);
+  await given(page, { ...named("Cat", true), solid: true });
+  await expect(page.locator("#notes")).toContainText("Turn vase mode off to see it as a shadow.");
+  await page.getByRole("switch", { name: "Vase mode" }).uncheck({ force: true });
+  await expect(page.locator("#notes")).not.toContainText("Turn vase mode off");
 });
 
 test("a surprise stays a lamp", async ({ page }) => {
@@ -185,6 +233,30 @@ test("who has a lamp for the first time sees it lit", async ({ page }) => {
   await expect(lightOn(page)).toHaveAttribute("aria-pressed", "true");
 });
 
+test("a pot is never shown in the dark, not even before it is built", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      if (document.querySelector("[data-lit]")) document.documentElement.dataset.wasLit = "true";
+    });
+    seen.observe(document, { subtree: true, childList: true, attributes: true });
+  });
+  await visit(page);
+  await expect(page.locator("html")).not.toHaveAttribute("data-was-lit", "true");
+});
+
+test("the filament of a shade is marked, as that of a pot is", async ({ page }) => {
+  await open(page);
+  const marked = (name: string) =>
+    page.getByRole("radiogroup", { name, exact: true }).locator("input:checked");
+  await expect(marked("Pot")).toHaveCount(1);
+  await light(page).check({ force: true });
+  await ready(page);
+  await expect(marked("Shade")).toHaveCount(1);
+  await expect(page.locator("#wears-pot-0")).toHaveCount(1);
+  await light(page).uncheck({ force: true });
+  await expect(marked("Pot")).toHaveCount(1);
+});
+
 test("where a lamp is turned over, the outline is shown and changed as it stands", async ({
   page,
 }) => {
@@ -218,9 +290,7 @@ test("every text of a lamp goes through the translation", async ({ page }) => {
   await open(page);
   for (const design of [{ light: true }, { light: true, solid: true, lightWide: 150 }]) {
     await given(page, design);
-    expect(
-      await untranslated(page, { same: [/^lamp$/], except: "#printer optgroup, .cards" }),
-    ).toEqual([]);
+    expect(await untranslated(page, { except: "#printer optgroup, .cards" })).toEqual([]);
   }
 });
 
