@@ -1,6 +1,12 @@
 # Potzblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.3.1 — 2027-01-02
+
+- **Improved: A hint after Export if filaments could go missing.** Some slicers, Bambu Studio among them, can lose filaments when a 3MF is opened as a project. After you export a 3MF with several filaments, the page now tells you to open it with **Import** if any are missing.
+
+🎬 "Ohana means family. Family means nobody gets left behind or forgotten." — Lilo & Stitch (2002)
+
 ## v1.3.0 — 2027-01-01
 
 - **New: Pots with up to six arms.** Under **Opening**, choose **At the ends of arms**, set the **Number of arms**, and give each its own height.
