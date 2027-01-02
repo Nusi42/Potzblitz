@@ -6,7 +6,7 @@ import type { Shell } from "./shell.ts";
 import { cordsAt, HOOK } from "./holes.ts";
 import { stacked } from "./mesh.ts";
 import { FLAT_BACK, standsOut, surface } from "./surface.ts";
-import { TURN } from "./turn.ts";
+import { placeAt, TURN } from "./turn.ts";
 
 /** Room between parts that go into each other, on every side. */
 export const PLAY = 0.4;
@@ -179,8 +179,7 @@ function raised(
     Array.from({ length: rows + 1 }, (_, j) => {
       const z = (high * j) / rows;
       return Array.from({ length: n }, (_, i) => {
-        const [w, r] = [TURN * (i / n), radius(i / n, z)];
-        return [r * Math.sin(w), -r * Math.cos(w), z] as const;
+        return placeAt(i / n, radius(i / n, z), z);
       });
     }),
   );
@@ -388,10 +387,9 @@ export function grooved({ Manifold, Mesh }: Kernel, d: Design, step: number): Ma
     const triangles: number[] = [];
     for (let i = 0; i < around; i++) {
       const a = i / around;
-      const w = TURN * s.turned(a, v);
+      const turned = s.turned(a, v);
       profile.forEach(([out, up], j) => {
-        const r = s.base(a, v) + out;
-        at.set([r * Math.sin(w), -r * Math.cos(w), s.z(a, v) + up], 3 * (i * k + j));
+        at.set(placeAt(turned, s.base(a, v) + out, s.z(a, v) + up), 3 * (i * k + j));
         const [p, q] = [i * k + j, i * k + ((j + 1) % k)];
         const [pn, qn] = [((i + 1) % around) * k + j, ((i + 1) % around) * k + ((j + 1) % k)];
         triangles.push(p, qn, q, p, pn, qn);

@@ -4,7 +4,7 @@
 import { chance } from "./chance.ts";
 import { bordered, covered, KNOTS, patterned, type Design } from "./design.ts";
 import { faceted as isFaceted, inked, PATTERNS } from "./textures.ts";
-import { fract, TURN } from "./turn.ts";
+import { fract, placeAt, TURN } from "./turn.ts";
 
 export interface Surface {
   /** The angle in the world of a place, in turns; 0 is in front. */
@@ -221,9 +221,7 @@ function faces(d: Design, base: Surface["base"], turned: Surface["turned"]) {
     const a = (i + (((j % 2) + 2) % 2) / 2 + move(1)) / count;
     const v = Math.min(1, Math.max(0, (j + (inside ? move(2) : 0)) / rows));
     const out = loose ? depth * chance(n, j, seed) : j % 2 ? depth : 0;
-    const w = TURN * turned(a, v);
-    const r = base(a, v) + out;
-    return [r * Math.sin(w), -r * Math.cos(w), v * height];
+    return placeAt(turned(a, v), base(a, v) + out, v * height);
   };
   const kept = new Map<number, [number, number, number]>();
   const at = (i: number, j: number) => {

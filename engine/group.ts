@@ -8,7 +8,7 @@ import type { Triangles } from "../kit/print/stl.ts";
 import { stacked } from "./mesh.ts";
 import { shell } from "./shell.ts";
 import { straight, surface } from "./surface.ts";
-import { TURN } from "./turn.ts";
+import { placeAt, TURN } from "./turn.ts";
 
 /** Between two pots, in mm: more than their first layers are pressed wide. */
 export const GAP = 0.4;
@@ -273,8 +273,7 @@ export function group(kernel: Kernel, d: Design, step: number, ground = 0): Grou
               const j = Math.min(STEPS, Math.max(0, n));
               const z = n < 0 ? -1 : n > STEPS ? top : j * rise;
               return shape.edge(j, more(j)).map((r, i) => {
-                const w = TURN * (i / WAYS - turn);
-                return [r * Math.sin(w), -r * Math.cos(w), z] as const;
+                return placeAt(i / WAYS - turn, r, z);
               });
             }),
           )

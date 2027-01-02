@@ -4,7 +4,7 @@ import type { Design } from "./design.ts";
 import { chance } from "./chance.ts";
 import { allStacked } from "./mesh.ts";
 import { standsOut, surface } from "./surface.ts";
-import { TURN } from "./turn.ts";
+import { placeAt, TURN } from "./turn.ts";
 
 type Point = [number, number];
 /** A place that stays closed: its middle and half its size, in turns and in mm. */
@@ -217,8 +217,7 @@ export function openings(
     flatly.refineToLength(4).warp((p) => {
       const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
       const r = radius(p[2], s.base(a, v), a, v);
-      const w = TURN * s.turned(a, v);
-      [p[0], p[1], p[2]] = [r * Math.sin(w), -r * Math.cos(w), s.z(a, v)];
+      [p[0], p[1], p[2]] = placeAt(s.turned(a, v), r, s.z(a, v));
     });
   if (d.openNarrow === 0 && !skinned(d)) {
     const placed = all.map((h) => h.points.map(([x, y]): Point => [h.x + x, h.z + y]));

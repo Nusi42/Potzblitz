@@ -8,7 +8,7 @@ import { FONTS, textArt } from "../kit/print/text.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
 import { standsOut, surface } from "./surface.ts";
-import { TURN } from "./turn.ts";
+import { placeAt, TURN } from "./turn.ts";
 
 export const LOOKS = ["raised", "engraved", "inlay", "raisedPart"] as const;
 /** What the four looks are made of: it stands out or is cut in, in a filament of its own or not. */
@@ -223,8 +223,7 @@ export function marked(
         const a = s.back(world, v);
         const base = s.base(a, v);
         const r = p[2] < 0.5 ? from(base, v, a) : to(base, v, a);
-        const w = TURN * world;
-        [p[0], p[1], p[2]] = [r * Math.sin(w), -r * Math.cos(w), s.z(a, v)];
+        [p[0], p[1], p[2]] = placeAt(world, r, s.z(a, v));
       });
   const around = (one: Manifold) =>
     m.times === 1

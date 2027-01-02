@@ -2,7 +2,7 @@
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { hasReservoir, type Design } from "./design.ts";
 import { standsOut, surface } from "./surface.ts";
-import { TURN } from "./turn.ts";
+import { placeAt, TURN } from "./turn.ts";
 
 /** Lower is no arch, in mm. */
 const LEAST = 15;
@@ -43,8 +43,7 @@ export function arches(kernel: Kernel, d: Design, closed: number): Manifold | un
       const [a, v] = [p[0] / flat, Math.min(1, Math.max(0, p[1] / d.height))];
       const base = s.base(a, v);
       const r = p[2] < 0.5 ? 0.45 * base : base + beyond;
-      const w = TURN * s.turned(a, v);
       const z = s.z(a, v) + Math.max(0, p[1] - d.height);
-      [p[0], p[1], p[2]] = [r * Math.sin(w), -r * Math.cos(w), z];
+      [p[0], p[1], p[2]] = placeAt(s.turned(a, v), r, z);
     });
 }
