@@ -536,6 +536,22 @@
       -180,
       180
     ],
+    "lightWall": [
+      0.6,
+      4
+    ],
+    "lightWide": [
+      10,
+      200
+    ],
+    "notchWide": [
+      3,
+      30
+    ],
+    "notchAround": [
+      -180,
+      180
+    ],
     "mark.colours": [
       2,
       8

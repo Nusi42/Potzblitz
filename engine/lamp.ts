@@ -1,0 +1,84 @@
+// A shade to put over a light: what of it is not as in a pot, and what does not go well with it.
+import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { settled, type Design } from "./design.ts";
+import { shell, type Shell } from "./shell.ts";
+import { aside, standsOut } from "./surface.ts";
+import { LINE } from "./takes.ts";
+
+export interface Lamp {
+  /** How wide a round light can be that goes in from below and stands in the middle, in mm. */
+  room: number;
+  /** How wide the opening at the top is at its narrowest, in mm. */
+  top: number;
+  /** Where the light is, in the shade as it stands. */
+  at: readonly [x: number, y: number, z: number];
+  /** How thick the wall is that the slicer makes, in vase mode: the solid has none. */
+  wall?: number;
+}
+
+/** So high a light may be that stands on the table, and about there it shines, in mm. */
+const HIGH = 30;
+const SHINES = 25;
+
+/** What is free inside of the shade `made`, which is settled. */
+export function inLamp(d: Design, made: Shell): Lamp {
+  // In vase mode there is a hollow only once it is sliced.
+  const { hollow, mouth } = d.solid
+    ? shell({ ...d, solid: false, lightEven: true, wall: LINE }, 3)
+    : made;
+  let room = Infinity;
+  for (const { z, r } of hollow) {
+    room = Math.min(room, r - Math.hypot(...aside(d, z)));
+    if (z >= HIGH) break;
+  }
+  return {
+    room: 2 * room,
+    top: 2 * Math.min(mouth, hollow.at(-1)?.r ?? 0),
+    at: [0, 0, Math.min(SHINES, d.height / 3)],
+    ...(d.solid ? { wall: LINE } : {}),
+  };
+}
+
+/** What to cut away at the foot for the cable: as high as it is wide, and round above. */
+export function notchOf({ CrossSection }: Kernel, d: Design): Manifold {
+  const r = d.notchWide / 2;
+  const far = d.diameter / 2 + standsOut(d) + 20;
+  return CrossSection.circle(r, 32)
+    .translate([0, r])
+    .add(CrossSection.square([2 * r, r + 1]).translate([-r, -1]))
+    .extrude(far)
+    .rotate([90, 0, d.notchAround]);
+}
+
+/** What keeps a lamp from being a good one, for the page to say. The numbers are not tested. */
+export type Hint =
+  /** The light does not go in: how wide it is, and the room. */
+  | { what: "too wide"; wide: number; room: number }
+  /** It comes closer to the wall than `AIR`. */
+  | { what: "close" }
+  /** Warm air does not get out well. */
+  | { what: "narrow top" }
+  /** So thick a wall gets infill, which shows in the light. */
+  | { what: "infill" }
+  /** The slicer has to leave out the bottom. */
+  | { what: "vase" };
+/** In mm: the air beside a light, the least opening at the top, and a wall that is always full. */
+export const AIR = 10;
+const LEAST_TOP = 30;
+const FULL = 1.9;
+
+export function hintsOf(given: Design, { room, top }: Lamp): Hint[] {
+  const d = settled(given);
+  const wide = d.lightWide;
+  const thick = d.wall + (d.lightEven ? 0 : standsOut(d));
+  return [
+    ...(wide > room
+      ? [{ what: "too wide", wide, room } as const]
+      : wide + 2 * AIR > room
+        ? [{ what: "close" } as const]
+        : []),
+    ...(top < LEAST_TOP ? [{ what: "narrow top" } as const] : []),
+    ...(!d.solid && thick > FULL ? [{ what: "infill" } as const] : []),
+    ...(d.solid ? [{ what: "vase" } as const] : []),
+  ];
+}

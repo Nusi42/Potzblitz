@@ -66,6 +66,26 @@ the middle: the hollow and the colours of each end where the next begins, and th
 **Arches** (`engine/arches.ts`) are openings from the rim down. The pot that stands inside is seen through them, and may
 rise above the rim; it is closed, or has holes where the pot around it has some.
 
+## Lamps
+
+With `light` a design is a shade to put over an LED light. `settled` leaves out what is for plants (watering, legs, other
+pots, a roof or arms) and gives it a wall of its own, `lightWall`, so a pot is what it was once the light is off.
+`shell` lays the inside down to the foot and joins it to the outside there: a wall without a floor, as high as the pot.
+It keeps its distance from the lines between the corners outside, not only from the corners, as a wall of 1.2 mm would else be thin in folds.
+
+Where the pattern stands out, the wall is thicker, and so darker in the light. Where it is deep that would be nearly black:
+then the inside can **follow the pattern** (`lightEven`), and the wall is equally thick everywhere. What is wide only at its
+rim has its outline **turned over** (`lightTurned`); faces, texts and drawings stay upright. A **notch** at the foot lets
+the cable out. It goes through what has a colour of its own, too, and openings begin above it. In vase mode there is none.
+
+`engine/lamps.ts` holds ten designs that are only lamps, and what each pot of the catalogue needs to be one: whether it is turned
+over, how wide a light fits with 10 mm of air around it, and whether it has to be larger. All but those with arms, with a roof and the joined ones can.
+Patterns that are a picture, such as stars or a face, become 2 mm deep at most, to be seen as a shadow. Others that are deeper than 2.5 mm get an even wall.
+
+`Built.lamp` says how much room there is for the light in the lowest 30 mm, how wide the opening at the top is, and where the light is;
+`hintsOf` in `engine/lamp.ts` what does not go well with it. **No lamp was printed yet**: the wall, the air around the
+light and the least opening at the top, 30 mm, are guesses.
+
 ## Openings and grooves
 
 `engine/openings.ts` draws one opening for each place in the rows, as wide as the wall is

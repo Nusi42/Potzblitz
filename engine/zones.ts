@@ -4,7 +4,7 @@ import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
 import { addedColour } from "../kit/print/colour.ts";
 import { newIn } from "../kit/work/filaments.ts";
 import { chance } from "./chance.ts";
-import type { Design } from "./design.ts";
+import { evenly, type Design } from "./design.ts";
 import { plain } from "./filaments.ts";
 import { aside, flush, surface, type Surface } from "./surface.ts";
 import { prism, stacked } from "./mesh.ts";
@@ -272,6 +272,7 @@ export function painted(d: Design): {
       }
     }
   };
+  const even = evenly(d);
   const at = (x: number, y: number, z: number) => {
     const [ax, ay] = aside(d, z);
     const [r, w] = [Math.hypot(x - ax, y - ay), Math.atan2(x - ax, ay - y) / TURN];
@@ -284,7 +285,7 @@ export function painted(d: Design): {
         a = fract(s.back(w, v));
       }
     const base = s.base(a, v);
-    const inside = r < Math.min(base, s.outer(a, v)) - d.wall / 2;
+    const inside = r < (even ? s.outer(a, v) : Math.min(base, s.outer(a, v))) - d.wall / 2;
     if (has.has("pattern") && !inside && r > base - into) {
       if (all.length === 1 && !into) {
         if (r > base + PEAK * d.depth) return index("pattern", all[0]);
@@ -368,9 +369,10 @@ export function cutUp(
     },
     inside: () => {
       // Flat faces of a pattern can lie behind the wall without it.
-      const wall = (a: number, v: number) => Math.min(s.base(a, v), s.outer(a, v));
+      const wall = (a: number, v: number) =>
+        evenly(d) ? s.outer(a, v) : Math.min(s.base(a, v), s.outer(a, v));
       const half = (a: number, v: number) => wall(a, v) - d.wall / 2;
-      const all = within(kernel, d, s, half, d.floor / 2, step);
+      const all = within(kernel, d, s, half, d.light ? -1 : d.floor / 2, step);
       // A roof is closed by the filament of the pot.
       const roof = d.height - roofThick(d) / 2;
       return [{ cutter: d.form === "side" ? all.trimByPlane([0, 0, -1], -roof) : all }];

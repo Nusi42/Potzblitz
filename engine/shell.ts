@@ -1,6 +1,6 @@
 // A closed solid from a surface: outside, rim, inside and floor in one piece.
 import type { Triangles } from "../kit/print/stl.ts";
-import type { Design } from "./design.ts";
+import { evenly, type Design } from "./design.ts";
 import { aside, surface } from "./surface.ts";
 import { faceted } from "./textures.ts";
 import { TURN } from "./turn.ts";
@@ -45,7 +45,8 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
   const rows = d.texture === "none" ? 1 : d.rows;
   const up = rows * Math.ceil(Math.max(24, d.height / high) / rows);
   const from = Math.min(0.5, d.floor / d.height);
-  const upInside = Math.max(12, Math.ceil(up / 2));
+  const even = evenly(d);
+  const upInside = even ? up : Math.max(12, Math.ceil(up / 2));
 
   const positions: number[] = [];
   const triangles: number[] = [];
@@ -99,7 +100,9 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
       triangles.push(middle, ring + (down ? n : i), ring + (down ? i : n));
     }
   };
-  fan(0, 0, true);
+  // A lamp is open below, unless the slicer makes its wall.
+  const tube = d.light && !full;
+  if (!tube) fan(0, 0, true);
 
   const hollow: Shell["hollow"] = [];
   /** The inside of each column from the floor up: heights and radii by turns. */
@@ -114,7 +117,9 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     fan(up * around, top, false);
   } else {
     const seen = (a: number, v: number) =>
-      Math.min(s.base(a, v), cut || d.use === "wall" ? s.outer(a, v) : Infinity);
+      even
+        ? s.outer(a, v)
+        : Math.min(s.base(a, v), cut || d.use === "wall" ? s.outer(a, v) : Infinity);
     /**
      * The hollow at one height: as far in as the wall is thick from every place of the
      * outside, not only from the one straight ahead, so corners and folds keep it too.
@@ -132,7 +137,14 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
         const lean = (rise - (swing * r * TURN * d.twist) / 360 / d.height) / Math.hypot(1, swing);
         return d.wall * Math.min(LEAN, Math.hypot(1, lean));
       });
+      if (d.light) {
+        // On a box they are not evenly spaced.
+        const at = ring.map((_, i) => TURN * s.turned(i / around, v));
+        return apartFrom(ring, thick, at).map((r) => Math.max(NARROW, r));
+      }
       return ring.map((r, i) => {
+        // These may be halves and quarters of a column, which makes the wall a little thinner than
+        // asked for. It stays like this, as saved pots give the same solid.
         let free = r;
         for (let n = -around / 4; n <= around / 4; n++) {
           const k = (i + Math.round(n) + around) % around;
@@ -147,7 +159,7 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     };
     let below = up * around;
     /** Where the corners inside begin, after those outside and the middle of the foot. */
-    const inside = below + around + 1;
+    const inside = positions.length / 3;
     let toRim = 0;
     for (let j = upInside; j >= 0; j--) {
       const v = from + ((1 - from) * j) / upInside;
@@ -170,7 +182,8 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
       below = start;
       if (j === upInside) toRim = triangles.length;
     }
-    fan(below, d.floor, false);
+    if (tube) join(below, 0);
+    else fan(below, d.floor, false);
     // A rim that rises takes the wall below it along, so each column is looked at by itself.
     for (const column of columns) {
       for (let n = 0; n < column.length; n += 2)
@@ -185,29 +198,35 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     }
     // The rim's inner edge, closed below for the one and above for the other.
     const edge = Array.from({ length: around }, (_, i) => [i, (i + 1) % around] as const);
-    apart = {
-      filled: {
-        positions: new Float32Array([...positions.slice(0, 3 * (inside + around)), 0, 0, top - 5]),
-        triangles: new Uint32Array([
-          ...triangles.slice(0, toRim),
-          ...edge.flatMap(([p, q]) => [inside + around, inside + p, inside + q]),
-        ]),
-      },
-      hollow: {
-        positions: new Float32Array([
-          ...positions.slice(3 * inside),
-          ...[0, 0, d.height + d.rimHeight + 20],
-        ]),
-        // Seen from its other side.
-        triangles: new Uint32Array([
-          ...triangles
-            .slice(toRim)
-            .map((n) => n - inside)
-            .reverse(),
-          ...edge.flatMap(([p, q]) => [positions.length / 3 - inside, p, q]),
-        ]),
-      },
-    };
+    if (!tube)
+      apart = {
+        filled: {
+          positions: new Float32Array([
+            ...positions.slice(0, 3 * (inside + around)),
+            0,
+            0,
+            top - 5,
+          ]),
+          triangles: new Uint32Array([
+            ...triangles.slice(0, toRim),
+            ...edge.flatMap(([p, q]) => [inside + around, inside + p, inside + q]),
+          ]),
+        },
+        hollow: {
+          positions: new Float32Array([
+            ...positions.slice(3 * inside),
+            ...[0, 0, d.height + d.rimHeight + 20],
+          ]),
+          // Seen from its other side.
+          triangles: new Uint32Array([
+            ...triangles
+              .slice(toRim)
+              .map((n) => n - inside)
+              .reverse(),
+            ...edge.flatMap(([p, q]) => [positions.length / 3 - inside, p, q]),
+          ]),
+        },
+      };
   }
   const holds = (z: number): number => {
     let sum = 0;
@@ -228,4 +247,41 @@ export function shell(d: Design, step: number, high = step, full = d.solid): She
     steep: steep / (up * around),
     ...(apart ? { apart } : {}),
   };
+}
+
+/**
+ * The inside of a thin wall: for each corner of a ring how far from the middle it can be, to be as
+ * far from the lines between the corners outside as the wall is thick there. `at` is the angle of each.
+ */
+function apartFrom(
+  ring: readonly number[],
+  thick: readonly number[],
+  at: readonly number[],
+): number[] {
+  const around = ring.length;
+  const most = Math.max(...thick);
+  // Farther aside is nothing that is close enough.
+  const aside = Math.asin(Math.min(1, most / Math.min(...ring)));
+  const angle = (i: number) =>
+    (at[((i % around) + around) % around] ?? 0) + TURN * Math.floor(i / around);
+  const least = Math.min(...ring.map((_, i) => angle(i + 1) - angle(i)));
+  const reach = Math.min(Math.floor(around / 4), Math.ceil(aside / least) + 1);
+  return ring.map((r, i) => {
+    let free = r;
+    for (let n = -reach; n < reach; n++) {
+      const [k, next] = [(i + n + around) % around, (i + n + 1 + around) % around];
+      const [p, q, w] = [ring[k] ?? r, ring[next] ?? r, thick[k] ?? most];
+      const [from, to] = [angle(i + n) - angle(i), angle(i + n + 1) - angle(i)];
+      // In a fold the corners are far from each other.
+      const steps = Math.ceil((3 * Math.hypot(p - q, p * (to - from))) / w);
+      for (let j = 0; j <= steps; j++) {
+        const t = j / steps;
+        const beside = p * Math.sin(from) * (1 - t) + q * Math.sin(to) * t;
+        if (Math.abs(beside) >= w) continue;
+        const along = p * Math.cos(from) * (1 - t) + q * Math.cos(to) * t;
+        free = Math.min(free, along - Math.sqrt(w * w - beside * beside));
+      }
+    }
+    return free;
+  });
 }

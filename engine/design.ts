@@ -150,7 +150,8 @@ export const opened = (d: Of<"open" | "water" | "solid">): boolean =>
 export const arched = (d: Of<"open" | "water" | "solid" | "use">): boolean =>
   opened(d) && d.open === "arches" && d.use === "stand";
 /** Whether a pot or an insert stands in this one and can rise above its rim. */
-export const lined = (d: Of<"open" | "water" | "solid" | "use">): boolean =>
+export const lined = (d: Of<"open" | "water" | "solid" | "use" | "light">): boolean =>
+  !d.light &&
   (arched(d) || (opened(d) && d.open !== "arches" && d.use !== "wall")) &&
   (arched(d) || d.water === "none" || hiddenTray(d) || hasReservoir(d));
 export const patterned = (d: Of<"texture">): boolean => d.texture !== "none";
@@ -160,6 +161,12 @@ export const bordered = (d: Of<"texture" | "plain" | "plainTilt" | "patternWide"
 /** How the pots around another are watered. */
 export const AROUND_WATERS = ["same", "none", "saucer", "cord"] as const;
 export const USES = ["stand", "hang", "wall"] as const;
+
+/** Whether the inside of a lamp follows the pattern, so that its wall is equally thick everywhere. */
+export const evenly = (d: Of<"light" | "lightEven">): boolean => d.light && d.lightEven;
+/** Whether a lamp has an opening at its foot for a cable. */
+export const notched = (d: Of<"light" | "notch" | "solid">): boolean =>
+  d.light && d.notch && !d.solid;
 
 /** How many heights the outline is given at, evenly spaced from the foot to the rim. */
 export const KNOTS = 9;
@@ -324,6 +331,19 @@ export interface Design {
   aroundWater: (typeof AROUND_WATERS)[number];
   /** Without the hollow, for a slicer's vase mode. */
   solid: boolean;
+  /** A shade to put over a light: open below, with a wall of its own, and nothing for plants. */
+  light: boolean;
+  lightWall: number;
+  /** How wide the light is that goes inside, in mm. It changes nothing but the hints. */
+  lightWide: number;
+  /** The outline the other way up, for what is wide at its top. */
+  lightTurned: boolean;
+  /** The inside follows the pattern, which would be dark where it is deep. */
+  lightEven: boolean;
+  /** An opening at the foot for the cable: how wide, and where, in degrees to the right of the front. */
+  notch: boolean;
+  notchWide: number;
+  notchAround: number;
   picture: Mark;
   text: Mark;
   /** How much of its height is the rim or the foot, where they have a filament of their own. */
@@ -437,6 +457,8 @@ export const DEFAULTS: Design = {
   // Before there was a choice they were closed.
   aroundWater: "none",
   solid: false,
+  ...{ light: false, lightWall: 1.2, lightWide: 70, lightTurned: false, lightEven: false },
+  ...{ notch: true, notchWide: 6, notchAround: 180 },
   picture: NO_PICTURE,
   text: NO_TEXT,
   rimZone: 0.15,
@@ -535,6 +557,10 @@ export const LIMITS = {
   stripeWide: [0.05, 1],
   stripeTurns: [-3, 3],
   stripeAround: [-180, 180],
+  lightWall: [0.6, 4],
+  lightWide: [10, 200],
+  notchWide: [3, 30],
+  notchAround: [-180, 180],
 } as const satisfies Partial<Record<keyof Design, readonly [min: number, max: number]>>;
 export type NumberKey = keyof typeof LIMITS;
 const WHOLE: readonly NumberKey[] = [
@@ -602,6 +628,10 @@ export function toDesign(from: unknown): Design {
   out.overflow = yes(raw.overflow, DEFAULTS.overflow);
   out.hangStrong = yes(raw.hangStrong, DEFAULTS.hangStrong);
   out.solid = yes(raw.solid, DEFAULTS.solid);
+  out.light = yes(raw.light, DEFAULTS.light);
+  out.lightTurned = yes(raw.lightTurned, DEFAULTS.lightTurned);
+  out.lightEven = yes(raw.lightEven, DEFAULTS.lightEven);
+  out.notch = yes(raw.notch, DEFAULTS.notch);
   out.picture = toMark(raw.picture, NO_PICTURE, true);
   out.text = toMark(raw.text, NO_TEXT, false);
   out.filaments = toFilaments(raw.filaments);
@@ -617,8 +647,25 @@ export function toDesign(from: unknown): Design {
 
 /** What a closed roof leaves to choose: nothing goes in from above, and nothing holds it up there. */
 const ROOFED: readonly Design["water"][] = ["none", "saucer", "wrap", "tray", "moat"];
-/** Without what its form rules out; that is kept in the design for when it is open at the top. */
+const TURNED = { all: "all", top: "bottom", bottom: "top", middle: "middle" } as const;
+/** A lamp as it is built. Settled once more it stays the same. */
+function lamp(d: Design): Design {
+  const turned = d.lightTurned && {
+    ...{ outline: d.outline.toReversed(), morph: TURNED[d.morph] },
+    lightTurned: false,
+  };
+  return {
+    ...{ ...d, form: "top", use: "stand", legs: "none", water: "none", cover: false, around: 0 },
+    ...{ wall: d.lightWall, floor: 0 },
+    ...turned,
+  };
+}
+/**
+ * Without what its form or a light inside rules out; that is kept in the design for when it is
+ * open at the top again, or a pot.
+ */
 export function settled(d: Design): Design {
+  if (d.light) return lamp(d);
   if (d.solid) return d.form === "top" ? d : { ...d, form: "top" };
   const alone = { use: "stand", open: "none", around: 0 } as const;
   switch (d.form) {

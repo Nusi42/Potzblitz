@@ -9,7 +9,9 @@ import {
   DEFAULTS,
   hasReservoir,
   hiddenTray,
+  lined,
   moated,
+  notched,
   onFeet,
   onLegs,
   onStump,
@@ -21,6 +23,7 @@ import {
 } from "./design.ts";
 import * as extras from "./extras.ts";
 import { group, grouped, middleTray, watering, type Side } from "./group.ts";
+import { inLamp, notchOf, type Lamp } from "./lamp.ts";
 import { covers, marked } from "./marks.ts";
 import { moat, type Moat } from "./moat.ts";
 import { openings, skinned } from "./openings.ts";
@@ -28,7 +31,7 @@ import { shell, type Shell } from "./shell.ts";
 import { aside, boxAround, surface } from "./surface.ts";
 import { cordsAt, cordsBelow, HOOK, RING as THICKER, rings } from "./holes.ts";
 import { legStrain, strain } from "./strength.ts";
-import { float, notched, type Float } from "./float.ts";
+import { float, notched as gapped, type Float } from "./float.ts";
 import { stump } from "./stump.ts";
 import { tipsAt } from "./tipping.ts";
 import { innerPot, onTray, trayHigh, type Inner, type OnTray } from "./trays.ts";
@@ -73,6 +76,8 @@ export interface Built {
   tips?: number;
   /** The highest stress for each kg, in MPa, of a pot that hangs or is on legs. */
   strain?: number;
+  /** Of a shade to put over a light. */
+  lamp?: Lamp;
   /** What could not be made, and why. */
   problems: string[];
 }
@@ -211,7 +216,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
   let open = opened(d);
   let skinless = false;
   /** What stays closed below an opening. */
-  const shut = seam?.top ?? fused?.top ?? d.floor;
+  const shut = seam?.top ?? fused?.top ?? (notched(d) ? d.notchWide : d.floor);
   /** What goes from the front of the pot, with all that is on it there. */
   let away: Manifold | undefined;
   let cork: Built["cork"];
@@ -322,6 +327,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     fused.cup = marks.reduce((all, m) => all.subtract(m.solid), fused.cup);
   }
   if (kept) pot = pot.add(marks.reduce((all, m) => all.subtract(m.solid), kept));
+  if (notched(d)) away = Manifold.union([...(away ? [away] : []), notchOf(kernel, d)]);
   if (away) {
     const gone = away;
     pot = extras.whole(pot.subtract(gone));
@@ -410,7 +416,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
             ...{ at: below.fill, room: below.room, water: d.reservoir },
             ...{ tube: below.high - d.floor, top: top - d.floor, of: d.floatOf },
           });
-          below.stand = notched(below.stand, swims);
+          below.stand = gapped(below.stand, swims);
         });
       return { body, on, inner, swims, cut, host };
     };
@@ -494,19 +500,24 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
     water = 0;
   }
   // What stands in an open pot needs a wall of its own.
-  if (open && (d.open !== "arches" || away) && (inArches ? !reservoir : d.water === "none" || tray))
+  if (
+    lined(d) &&
+    open &&
+    (d.open !== "arches" || away) &&
+    (inArches ? !reservoir : d.water === "none" || tray)
+  )
     attempt(() => {
       const low = seam ? seam.h + 1.5 * d.floor : d.floor;
       // Above the hidden tray the floor rises to the outside, as the seam below it does.
       const { plug, h } = seam ?? { plug: Infinity, h: 0 };
-      let lined: ReturnType<typeof liner>;
+      let within: ReturnType<typeof liner>;
       try {
-        lined = liner(low, (z) => plug + z - h - 1.42 * d.floor - PLAY);
+        within = liner(low, (z) => plug + z - h - 1.42 * d.floor - PLAY);
       } catch (e) {
         if (!(e instanceof Error && NO_INSERT.includes(e.message))) throw e;
         throw new Error("An inner pot does not fit into this one.", { cause: e });
       }
-      const { body, bottom } = lined;
+      const { body, bottom } = within;
       const closed = d.water === "none";
       add("inner", closed ? body : extras.drained(kernel, body, bottom - 4, -1, 9), low);
     });
@@ -528,7 +539,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
   return {
     parts,
     holds:
-      d.solid || onTubes(d)
+      d.solid || d.light || onTubes(d)
         ? 0
         : inner !== undefined
           ? inner
@@ -540,6 +551,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
       ? { tips: tipsAt(kernel, together(), inside().trimByPlane([0, 0, -1], -made.top)) }
       : {}),
     skinless,
+    ...(d.light ? { lamp: inLamp(d, made) } : {}),
     ...(really ? { window: really } : {}),
     ...(cork ? { cork } : {}),
     ...(stress === undefined ? {} : { strain: stress }),
@@ -690,7 +702,7 @@ export function build(kernel: Kernel, given: Design, step: number, pixels?: Pixe
         of: d.floatOf,
       });
     });
-    if (swims) stand = notched(stand, swims);
+    if (swims) stand = gapped(stand, swims);
     add("stand", stand, d.floor);
 
     if (d.water === "cup") {
