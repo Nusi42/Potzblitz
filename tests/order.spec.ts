@@ -34,12 +34,12 @@ for (const [name, design] of Object.entries(WAYS))
   test(`nothing above a control changes: ${name}`, async ({ page }) => {
     // Arms are several pots to make and to bend each time.
     test.setTimeout("form" in design && design.form === "arms" ? 900_000 : 400_000);
-    await asUsual(page, "Potzblitz");
+    await asUsual(page, "Potsblitz");
     await page.goto(pathToFileURL("dist/index.html").href);
     const ready = page.locator('body[data-ready="true"]');
     await ready.waitFor({ timeout: 15_000 });
     const content = JSON.stringify({
-      program: "Potzblitz",
+      program: "Potsblitz",
       format: 1,
       version: "1.0.0",
       design: { ...SIZE, ...design },

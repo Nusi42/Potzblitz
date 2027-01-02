@@ -1,4 +1,4 @@
-# Potzblitz: working rules
+# Potsblitz: working rules
 
 Plant pots and vases to 3D print, in one HTML file. `engine/` turns a design into solids
 and knows nothing of the page; `app/` is the page. What is computed and how is described

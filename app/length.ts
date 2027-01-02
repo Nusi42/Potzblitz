@@ -5,12 +5,12 @@ import { ownLengths } from "../kit/work/unit.ts";
 
 /** Who has used this before the unit followed the country has seen millimetres. */
 const before =
-  visited("Potzblitz.") || (await browserStore("Potzblitz").kept("design")) !== undefined;
+  visited("Potsblitz.") || (await browserStore("Potsblitz").kept("design")) !== undefined;
 export const {
   unit: ownUnit,
   onUnit,
   rough: long,
   exact: exactly,
   sizes,
-} = ownLengths("Potzblitz.unit", { before: before ? "mm" : undefined });
+} = ownLengths("Potsblitz.unit", { before: before ? "mm" : undefined });
 export const unit = ownUnit.get;

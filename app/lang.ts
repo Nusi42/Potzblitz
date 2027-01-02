@@ -4,6 +4,6 @@ import { pageLanguage, type Words } from "../kit/ui/words.ts";
 
 export const { language, t, changeLanguage } = pageLanguage(
   // What the choice is stored under in the browser.
-  "Potzblitz.language",
+  "Potsblitz.language",
   import.meta.glob<Words>("./lang/*.json", { eager: true, import: "default" }),
 );

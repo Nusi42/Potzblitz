@@ -20,7 +20,7 @@ import { alike } from "../kit/testing/pictures.ts";
 import { copyFaults, devFaults } from "../kit/testing/site.ts";
 
 async function open(page: Page): Promise<void> {
-  await asUsual(page, "Potzblitz");
+  await asUsual(page, "Potsblitz");
   await visit(page);
 }
 async function visit(page: Page): Promise<void> {
@@ -68,7 +68,7 @@ test("under a dialog no key and no file changes anything", async ({ page }) => {
 });
 
 const saved = (design: object, format = 1) =>
-  JSON.stringify({ program: "Potzblitz", format, version: "0.5.0", design });
+  JSON.stringify({ program: "Potsblitz", format, version: "0.5.0", design });
 const SMALL = saved({ diameter: 60, height: 50 });
 /** A file with this in it. */
 const asFile = (content: string) => ({ name: "a.json", content });
@@ -86,10 +86,10 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     page.waitForEvent("download"),
     page.keyboard.press("Control+s"),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz pot.json");
+  expect(file.suggestedFilename()).toBe("Potsblitz pot.json");
   const text = readFileSync(await file.path(), "utf8");
   expect(JSON.parse(text)).toMatchObject({
-    program: "Potzblitz",
+    program: "Potsblitz",
     format: 1,
     design: { diameter: 70 },
   });
@@ -112,7 +112,7 @@ test("a design is dropped, saved and exported", async ({ page }) => {
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(solid.suggestedFilename()).toBe("Potzblitz pot.stl");
+  expect(solid.suggestedFilename()).toBe("Potsblitz pot.stl");
   const stl = readFileSync(await solid.path());
   expect(stl.length).toBe(84 + 50 * stl.readUInt32LE(80));
   // The next visit begins with the format of the last one.
@@ -306,11 +306,11 @@ test("a design has a name, and its file too", async ({ page }) => {
 });
 
 test("every text of the page goes through the translation", async ({ page }) => {
-  await inLanguage(page, "Potzblitz", "test");
+  await inLanguage(page, "Potsblitz", "test");
   await open(page);
   // Names of files, printers and designs are the same everywhere.
   expect(
-    await untranslated(page, { same: [/^Potzblitz /], except: "#printer optgroup, .cards" }),
+    await untranslated(page, { same: [/^Potsblitz /], except: "#printer optgroup, .cards" }),
   ).toEqual([]);
 });
 
@@ -335,7 +335,7 @@ test("a design is chosen from its picture, and keeps the watering", async ({ pag
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Grandma's Jumper.zip");
+  expect(file.suggestedFilename()).toBe("Potsblitz Grandma's Jumper.zip");
   // Every picture is drawn in the end.
   await expect
     .poll(
@@ -1043,7 +1043,7 @@ test("pots join into a group that may be larger than the bed", async ({ page }) 
   await expect(facts(page)).toHaveText(/ Parts: 7 /);
   const fit = group.getByRole("button", { name: "Save fit test" });
   const [test] = await Promise.all([page.waitForEvent("download"), fit.click()]);
-  expect(test.suggestedFilename()).toBe("Potzblitz fit test.3mf");
+  expect(test.suggestedFilename()).toBe("Potsblitz fit test.3mf");
   await expect(fit).toBeEnabled();
   await around.fill("0");
   await around.press("Enter");
@@ -1125,7 +1125,7 @@ test("a picture and a text go on the pot, and into parts of their own", async ({
     page.waitForEvent("download", { timeout: 15_000 }),
     page.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(file.suggestedFilename()).toBe("Potzblitz Pinstripe.3mf");
+  expect(file.suggestedFilename()).toBe("Potsblitz Pinstripe.3mf");
   // Another design keeps them, a new visit too.
   await page.getByRole("button", { name: "Terracotta" }).click();
   await expect(facts(page)).toHaveText(/× 120\smm .*Filament changes/);
@@ -1566,7 +1566,7 @@ for (const [whose, usual] of [
     await page.evaluate(
       () =>
         new Promise<void>((done) => {
-          const ask = indexedDB.open("Potzblitz", 1);
+          const ask = indexedDB.open("Potsblitz", 1);
           ask.onsuccess = () => {
             const t = ask.result.transaction("work", "readwrite");
             const all = t.objectStore("work").getAllKeys();
@@ -1922,13 +1922,13 @@ test("the website opens from its copy, and a new version comes one visit later",
 }) => {
   test.setTimeout(120_000);
   const context = await browser.newContext();
-  const before = (page: Page) => asUsual(page, "Potzblitz");
+  const before = (page: Page) => asUsual(page, "Potsblitz");
   expect(await copyFaults(context, { folder: "dist", before, ready })).toEqual([]);
   await context.close();
 });
 
 test("the page also starts as it is while somebody works on it", async ({ page }) => {
   test.setTimeout(60_000);
-  const before = (page: Page) => asUsual(page, "Potzblitz");
+  const before = (page: Page) => asUsual(page, "Potsblitz");
   expect(await devFaults(page, { before, ready })).toEqual([]);
 });

@@ -1,5 +1,5 @@
 name: Feature request
-description: An idea that would make Potzblitz more useful.
+description: An idea that would make Potsblitz more useful.
 labels: [enhancement]
 body:
   - type: textarea
@@ -12,7 +12,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: How could Potzblitz help?
+      label: How could Potsblitz help?
   - type: textarea
     id: alternatives
     attributes:

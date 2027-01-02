@@ -8,8 +8,8 @@
       `docs: …`; at most 72 characters): it becomes the commit message when
       the pull request is merged.
 - [ ] A test covers the change, and `npm run check` passes.
-- [ ] The docs say what Potzblitz does now (`docs/how-it-works.md`, `README.md`).
+- [ ] The docs say what Potsblitz does now (`docs/how-it-works.md`, `README.md`).
 - [ ] Everything in it is my own work, or free to use here and named as such.
 - [ ] My contribution is under the MIT License, as
-      [`CONTRIBUTING.md`](https://github.com/Nusi42/Potzblitz/blob/main/CONTRIBUTING.md)
+      [`CONTRIBUTING.md`](https://github.com/Nusi42/Potsblitz/blob/main/CONTRIBUTING.md)
       describes.

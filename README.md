@@ -2,7 +2,7 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
 <p align="center">
-  <img src="docs/media/banner.svg" alt="Potzblitz: lightning strikes an empty terracotta pot, and a plant shoots up out of it. Plant pots and vases, quick as a flash." width="100%">
+  <img src="docs/media/banner.svg" alt="Potsblitz: lightning strikes an empty terracotta pot, and a plant shoots up out of it. Plant pots and vases, quick as a flash." width="100%">
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://nusi42.github.io/Potzblitz/"><b>Open it in your browser</b></a>
+  <a href="https://nusi42.github.io/Potsblitz/"><b>Open it in your browser</b></a>
 </p>
 
 <p align="center">
@@ -26,10 +26,10 @@
 
 <img src="docs/media/hero.gif" alt="A plain pot becomes a flower seen from above, is twisted, gets a wavy rim, spiral stripes in a second filament and a saucer, is turned around, and lies on the print bed." width="100%">
 
-## Why “Potzblitz”?
+## Why “Potsblitz”?
 
-_Potzblitz!_ is what Germans in old comics shout when something surprises them. The _Pott_ in
-it is a coincidence, the _Blitz_ is a promise: every change is a new pot a moment later.
+It comes from the German _Potzblitz!_, which people in old comics shout when something surprises them.
+With an _s_ it has the pots in it, and the _Blitz_, the lightning, is a promise: every change is a new pot a moment later.
 
 ## A tour
 
@@ -140,17 +140,17 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 
 Joined pots, trays, the reservoir, its float, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,
-[tell us](https://github.com/Nusi42/Potzblitz/issues).
+[tell us](https://github.com/Nusi42/Potsblitz/issues).
 
 ## Getting started
 
-Open [**the website**](https://nusi42.github.io/Potzblitz/).
+Open [**the website**](https://nusi42.github.io/Potsblitz/).
 Once it was open, it also works there without a network.
 
 Or keep it as a file:
 
 1. Download
-   [**Potzblitz.html**](https://github.com/Nusi42/Potzblitz/releases/latest/download/Potzblitz.html)
+   [**Potsblitz.html**](https://github.com/Nusi42/Potsblitz/releases/latest/download/Potsblitz.html)
    from the latest release.
 2. Open it in a browser.
 
@@ -162,7 +162,7 @@ sent anywhere, and the file needs no network. What changed in each version is in
 
 ```mermaid
 flowchart LR
-  subgraph file [Potzblitz.html]
+  subgraph file [Potsblitz.html]
     page["The page<br/>settings, designs"]
     viewer["3D view<br/>(WebGL 2)"]
     subgraph worker [Worker]

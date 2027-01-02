@@ -152,10 +152,10 @@ const SIDE = 600;
 const file = designFile(VERSION);
 /** What a first visit begins with. */
 const first = CATALOGUE.find((s) => s.name === "Pinstripe")?.design ?? toDesign({});
-const THEME = "Potzblitz.theme";
+const THEME = "Potsblitz.theme";
 const isDark = () => page.isDark(THEME);
 const state = await OpenWork.start<Design>({
-  store: browserStore("Potzblitz"),
+  store: browserStore("Potsblitz"),
   key: "design",
   earlier: undefined,
   first: () => ({ ...first, filaments: usualOn(isDark()) }),
@@ -192,7 +192,7 @@ const follow = () => {
 };
 let built: Shaped | undefined;
 /** What files are called. */
-const ownName = () => `Potzblitz ${state.now.style || "pot"}`;
+const ownName = () => `Potsblitz ${state.now.style || "pot"}`;
 const fileName = () => asFile(state.now.name, ownName());
 
 const save = () => {
@@ -294,7 +294,7 @@ const drawTiles = () => {
 
 const about = byId("about", HTMLDialogElement);
 aboutBox(about, {
-  name: "Potzblitz",
+  name: "Potsblitz",
   picture: { src: aboutPicture, alt: t("Plant pots of several kinds, made with this program") },
   lines: [t("Version {0}", VERSION), t("Made by {0}", CREATOR)],
   text: [
@@ -303,7 +303,7 @@ aboutBox(about, {
         "Designs plant pots and vases for 3D printers. Everything is computed on this device; nothing is sent anywhere.",
       ),
       " ",
-      linkOut("https://github.com/Nusi42/Potzblitz", t("Source code and help")),
+      linkOut("https://github.com/Nusi42/Potsblitz", t("Source code and help")),
       ".",
     ],
   ],
@@ -315,7 +315,7 @@ aboutBox(about, {
   close: t("Close"),
 });
 /** What 1 kg of filament costs belongs to the user, as the printer does. */
-const price = ownPrice("Potzblitz.price", {
+const price = ownPrice("Potsblitz.price", {
   before: undefined,
   changed: () => {
     if (built) describe(built);
@@ -323,8 +323,8 @@ const price = ownPrice("Potzblitz.price", {
 });
 /** The rows of the printer and its bed, in the menu. */
 const bed = new UserBed({
-  storedAs: "Potzblitz.bed",
-  changer: "Potzblitz.changer",
+  storedAs: "Potsblitz.bed",
+  changer: "Potsblitz.changer",
   earlier: undefined,
   changed: () => {
     show();
@@ -367,7 +367,7 @@ const tools = headTools(box("tools"), dress, {
     },
   },
   welcome: {
-    storedAs: "Potzblitz.welcome",
+    storedAs: "Potsblitz.welcome",
     needed: !bed.answered,
   },
   settings: [printing.element],
@@ -393,7 +393,7 @@ const setting = (row: HTMLElement, value: (d: Design) => unknown): HTMLElement =
   );
 /** A group of settings; `name` is what its being open is kept under. */
 const section = (title: string, name: string, open: boolean, ...own: HTMLElement[]) =>
-  group({ title, storedAs: `Potzblitz.open.${name}`, open, changed: { rows, t } }, ...own);
+  group({ title, storedAs: `Potsblitz.open.${name}`, open, changed: { rows, t } }, ...own);
 
 /** The first choice for what need not have a filament of its own. */
 const likePot = {
@@ -1517,7 +1517,7 @@ const folding = foldable(byTag("main"), { t, part: "pot", share: () => 0.48 });
 const files = exportArea(byTag("footer"), {
   t,
   formats: FORMATS.map((value) => ({ value, label: value.toUpperCase() })),
-  storedAs: "Potzblitz.format",
+  storedAs: "Potsblitz.format",
   name: {
     get: () => state.now.name,
     put: (name) => {
@@ -1549,7 +1549,7 @@ async function written<K extends "save" | "fit">(
 /** A small print for the clearance of the joints, in the format that is chosen for the pot. */
 async function saveFitTest(): Promise<void> {
   const [design, format] = [state.now, files.format()];
-  await written({ do: "fit", design, name: "Potzblitz fit test", format, bed: bed.now() });
+  await written({ do: "fit", design, name: "Potsblitz fit test", format, bed: bed.now() });
 }
 
 /** Litres from one on, else ml. */
@@ -1688,7 +1688,7 @@ let asked = 0;
 let shownFor = "";
 /** The print bed it was shown on. */
 let laidFor = "";
-let view: View = VIEWS.find((v) => v === kept("Potzblitz.view")) ?? VIEWS[0];
+let view: View = VIEWS.find((v) => v === kept("Potsblitz.view")) ?? VIEWS[0];
 const look = () => {
   if (!built || !viewer) return;
   const { solids, beds, first } = arranged(built.parts, view, bed.now(), state.now);
@@ -1718,7 +1718,7 @@ const views = segments(
   })),
   (chosen: View) => {
     view = chosen;
-    keep("Potzblitz.view", view);
+    keep("Potsblitz.view", view);
     look();
   },
 );
@@ -1731,7 +1731,7 @@ const looks = lookButtons(dress, {
   keys: "digits",
   look: (from) => viewer?.look(from),
   plain: {
-    storedAs: "Potzblitz.plain",
+    storedAs: "Potsblitz.plain",
     show: (plain) => {
       if (viewer) viewer.plain = plain;
     },

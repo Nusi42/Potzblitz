@@ -1,4 +1,4 @@
-# Contributing to Potzblitz
+# Contributing to Potsblitz
 
 Thank you for helping.
 
@@ -30,11 +30,11 @@ which ones are missing.
 
 ## License of your contribution
 
-Potzblitz is licensed under the MIT License ([`LICENSE`](LICENSE)). By
+Potsblitz is licensed under the MIT License ([`LICENSE`](LICENSE)). By
 submitting a contribution (a pull request, a patch or any other material sent
 for inclusion), you agree that:
 
-1. It is licensed under the MIT License, the same as Potzblitz, so anyone may
+1. It is licensed under the MIT License, the same as Potsblitz, so anyone may
    use it on the terms of [`LICENSE`](LICENSE). You keep your copyright.
 2. It is your own work, or you have the right to submit it under the MIT
    License (for example, your employer has agreed, or it is code under a

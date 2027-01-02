@@ -126,7 +126,7 @@ async function as3mf(
     Array.from({ length: layout.plates }, async (_, plate) => {
       const title = layout.plates > 1 ? `${name}-plate-${plate + 1}` : name;
       const items = layout.items.filter((item) => item.plate === plate);
-      const file = { program: "Potzblitz", title, filaments, things, items, changes: [] };
+      const file = { program: "Potsblitz", title, filaments, things, items, changes: [] };
       return { name: `${title}.3mf`, bytes: await write3mf(file) };
     }),
   );
@@ -144,7 +144,7 @@ async function asStl(name: string, parts: readonly Part[]): Promise<ZipEntry> {
     if (!p.inPot) host = own;
     return {
       name: `${name} ${p.inPot ? `${host} ${i} ` : ""}${own}${p.colour ? ` ${p.colour.slice(1)}` : ""}.stl`,
-      bytes: writeStl("Potzblitz", [p]),
+      bytes: writeStl("Potsblitz", [p]),
     };
   });
   const [first] = files;
@@ -168,7 +168,7 @@ export const fileOf = (
     case "obj": {
       const called = titles(parts);
       const bodies = parts.map((p, i) => ({ ...p, name: called[i] ?? p.name }));
-      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potzblitz", bodies) });
+      return Promise.resolve({ name: `${name}.obj`, bytes: writeObj("Potsblitz", bodies) });
     }
   }
 };

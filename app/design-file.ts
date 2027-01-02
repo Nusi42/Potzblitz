@@ -4,7 +4,9 @@ import { toDesign, type Design } from "../engine/design.ts";
 import { grouped } from "../engine/group.ts";
 import { leftOut, saved, type Step } from "../kit/work/saved.ts";
 
-export const PROGRAM = "Potzblitz";
+export const PROGRAM = "Potsblitz";
+/** What files up to 1.3.1 say, when the program was still written like the German word. */
+const BEFORE = "Potzblitz";
 type Raw = Readonly<Record<string, unknown>>;
 /** From format 1 to 2, from 2 to 3 and so on; never changed once released. */
 const STEPS: readonly Step<Raw>[] = [];
@@ -34,6 +36,9 @@ export function designFile(version: string) {
   return {
     write: (design: Design) => ({ ...file.header(), design }),
     /** The design of what is in a file, and the names of what it does not take over. */
-    read: (raw: unknown) => file.open(raw, raw as Raw),
+    read: (raw: unknown) => {
+      const its = raw as Raw | null;
+      return file.open(its?.program === BEFORE ? { ...its, program: PROGRAM } : raw, raw as Raw);
+    },
   };
 }

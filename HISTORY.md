@@ -1,4 +1,4 @@
-# Potzblitz Release History
+# Potsblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
 ## v1.3.1 — 2027-01-02

@@ -6,13 +6,13 @@ body:
     attributes:
       value: |
         Thanks for taking the time. Please check that the problem is still there in the
-        [latest release](https://github.com/Nusi42/Potzblitz/releases/latest).
+        [latest release](https://github.com/Nusi42/Potsblitz/releases/latest).
 
         **Everything here is public.** Please attach only files you may share.
   - type: input
     id: version
     attributes:
-      label: Potzblitz version
+      label: Potsblitz version
       description: "Shown when you press **About**."
       placeholder: "1.0.0"
     validations:

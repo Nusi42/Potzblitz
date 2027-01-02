@@ -21,14 +21,14 @@ async function open(page: Page, design?: object): Promise<Recorder> {
   const ready = () => page.waitForFunction(() => document.body.dataset.ready === "true");
   // Without the hint of a first visit.
   await page.addInitScript(() => {
-    localStorage.setItem("Potzblitz.welcome", "seen");
+    localStorage.setItem("Potsblitz.welcome", "seen");
   });
   await page.goto(FILE);
   await ready();
   if (design) {
     // It comes as a file; loaded anew, the page has nothing to undo.
     const file = {
-      ...{ program: "Potzblitz", format: 1, version: "0.5.0" },
+      ...{ program: "Potsblitz", format: 1, version: "0.5.0" },
       design: { height: 125, diameter: 135, filaments: USUAL, ...design },
     };
     await page.evaluate((text) => {
