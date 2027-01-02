@@ -2,7 +2,7 @@
 // or stalled connection never holds up a page that is here already.
 // oneFile() in one-file.ts fills in the two names. The cache is only this program's:
 // others share the address, so no other cache is touched.
-const CACHE = "Potzblitz";
+const CACHE = "Potsblitz";
 /** Files below this folder never change: a new one has a new name. Empty for none. */
 const LASTING = "";
 
