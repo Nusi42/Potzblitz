@@ -2,6 +2,7 @@
 import { test, type Page } from "@playwright/test";
 import { pathToFileURL } from "node:url";
 import { Recorder } from "../../kit/readme/recorder.ts";
+import { drop, visitedBefore } from "../../kit/testing/page.ts";
 
 const FILE = pathToFileURL("dist/index.html").href;
 const filament = (name: string, colour: string) => ({ name, colour });
@@ -19,10 +20,7 @@ const USUAL = [filament("", "#43484e"), filament("", "#f4efe6")];
 /** Opens the page with a design; what is not said is as usual. */
 async function open(page: Page, design?: object): Promise<Recorder> {
   const ready = () => page.waitForFunction(() => document.body.dataset.ready === "true");
-  // Without the hint of a first visit.
-  await page.addInitScript(() => {
-    localStorage.setItem("Potsblitz.welcome", "seen");
-  });
+  await visitedBefore(page, "Potsblitz");
   await page.goto(FILE);
   await ready();
   if (design) {
@@ -31,11 +29,7 @@ async function open(page: Page, design?: object): Promise<Recorder> {
       ...{ program: "Potsblitz", format: 1, version: "0.5.0" },
       design: { height: 125, diameter: 135, filaments: USUAL, ...design },
     };
-    await page.evaluate((text) => {
-      const dataTransfer = new DataTransfer();
-      dataTransfer.items.add(new File([text], "a.json"));
-      document.body.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true }));
-    }, JSON.stringify(file));
+    await drop(page, { name: "a.json", content: JSON.stringify(file) });
     await page.waitForFunction(() => document.body.dataset.ready === "false");
     await ready();
     await page.reload();
