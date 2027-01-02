@@ -1,6 +1,23 @@
 # Potsblitz Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v1.4.0 — 2027-01-02
+
+- **New: Lamp shades.** Turn on **Light inside** and your pot becomes a shade to put over a small LED light: open below, with a thin wall. Turn it off and you have your pot back. No lamp was printed yet, so wall thickness and how it shines are guesses: begin with a small one. Use LED lights only, as bulbs that get hot soften the plastic.
+- **New: Lamps to choose from.** With the light inside, the catalogue and **Surprise me** offer lamps. More than two hundred designs can be one, and ten new ones are made only for it.
+- **New: See it shine.** Press **Light on** for a rough preview of how the light comes through the wall and your filament.
+- **New: Fit the shade to your light.** Set the **Width of your light** and add a **Notch for the cable**. The page warns you, for example, when the light does not fit or warm air cannot get out.
+- **New: The program is now called Potsblitz,** and the website has a new address, https://nusi42.github.io/Potsblitz/. Files saved by earlier versions open as before. A design, printer and settings that your browser kept under the old name do not come along. If you still have an older version as a file, **Save** your design there and **Open** it here.
+- **New: Zoom buttons** at the top right of the view, beside the other view buttons, **Zoom in**, **Zoom out** and **Show all**.
+- **Improved: Open also takes pictures,** not only design files. If you choose another kind of file, the page says what can be opened.
+- **Improved: Shorter file names.** Saved and exported files are named after the design, without the program's name.
+- **Improved: Easier to find your way.** **Printer** now has its own group, **Printing**, at the end of the settings. The **Height** of a picture or text is now called **Size**. A view button that cannot be used tells you why when you press it.
+- **Improved: With inches, the page tells what a pot holds in fluid ounces.**
+- **Fixed: Some special spaces in a text were printed as small frames.** They are now plain spaces.
+- **Fixed: A damaged picture in a design could stop the pot from being built.** The page now says the picture is damaged, asks you to choose it again, and still builds the rest.
+
+🎬 "I love lamp." — Anchorman: The Legend of Ron Burgundy (2004)
+
 ## v1.3.1 — 2027-01-02
 
 - **Improved: A hint after Export if filaments could go missing.** Some slicers, Bambu Studio among them, can lose filaments when a 3MF is opened as a project. After you export a 3MF with several filaments, the page now tells you to open it with **Import** if any are missing.
