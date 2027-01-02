@@ -1785,7 +1785,7 @@ function describe(shaped: Shaped): void {
     ...problems.map((p) => ({ text: names.lacking(p), wrong: true })),
     ...(shaped.letters ? [{ text: t(...shaped.letters), wrong: true }] : []),
     // What was chosen above takes them away: that is not to happen unseen.
-    ...[now().around > 0 ? alone(state.now) : undefined].flatMap((why) =>
+    ...[state.now.around > 0 && !state.now.light ? alone(state.now) : undefined].flatMap((why) =>
       why
         ? [{ text: `${ALONE[why]} ${t("Left out: {0}.", t("Pots that join"))}`, wrong: true }]
         : [],

@@ -818,6 +818,10 @@ test("pots stay around one that gets another shape, and it is said what takes th
   await ready(page);
   await expect(facts(page)).toContainText("Parts: 5");
   await expect(page.locator("#notes")).not.toContainText("Left out");
+  await choice(page, "Opening", "In the wall, under a roof").check({ force: true });
+  await expect(page.locator("#notes")).toContainText("Left out: Pots that join.");
+  await choice(page, "Opening", "At the top").check({ force: true });
+  await expect(page.locator("#notes")).not.toContainText("Left out");
   await choice(page, "Place", "Hanging").check({ force: true });
   await expect(page.locator("#notes")).toContainText("Left out: Pots that join.");
   // What is left out can be taken back, and is then ruled out.
