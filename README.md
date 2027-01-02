@@ -2,11 +2,11 @@
 <!-- markdownlint-disable MD033 MD041 -->
 
 <p align="center">
-  <img src="docs/media/banner.svg" alt="Potsblitz: lightning strikes an empty terracotta pot, and a plant shoots up out of it. Plant pots and vases, quick as a flash." width="100%">
+  <img src="docs/media/banner.svg" alt="Potsblitz: lightning strikes an empty terracotta pot, and a plant shoots up out of it. Pots, vases and lamp shades, quick as a flash." width="100%">
 </p>
 
 <p align="center">
-  <b>Design plant pots and vases, see them in 3D as they come off the printer, and print them in the filaments you have.</b><br>
+  <b>Design plant pots, vases and lamp shades, see them in 3D as they come off the printer, and print them in the filaments you have.</b><br>
   one HTML file · nothing to install · works offline and on a phone · 3MF, STL, OBJ
 </p>
 
@@ -111,6 +111,14 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 
 <img src="docs/media/place.gif" alt="A pot with scales gets long splayed legs, then hangs, then has a flat back for the wall." width="100%">
 
+### Or put a light inside
+
+One switch makes a lamp shade of it: open below, with a thin wall, to put over a small LED light. More than two hundred designs
+can be one, and ten of them are made for it. Turn the light on to see how the pattern and the filament shine, and
+turn it off again to have your pot back as it was.
+
+<img src="docs/media/lamps.gif" alt="A pot gets a light inside and shines; then lamps are picked from the catalogue: a tulip standing on its rim, a lighthouse and a cat, and the wall of one gets thicker and darker." width="100%">
+
 ## What it makes
 
 - **Shape**: pull the outline, choose one of thirteen sections, twist it, cut the rim in seven ways; open at the top, in the
@@ -127,6 +135,9 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 - **Watering**: eight ways, among them a cup around the foot that is one piece with the pot, and a reservoir with wicks, float
   and overflow; a tray can wrap around the foot with an edge, height and filament of its own
 - **Place**: standing, on legs, in a piece of wood, hanging, or flat against a wall
+- **Lamp shades** from nearly every design, with a notch for the cable, and a hint when your light does not fit or warm air
+  cannot get out. Use LED lights only: they stay cool, bulbs that get hot soften the plastic. It makes the shade and no
+  electrical parts
 - **Vase mode** for prints with a single wall
 - **Preview** as it comes off the printer, with its layers: put together, cut open, or on the print beds
 - **Before you slice**: size, volume, weight, print time, cost, filament changes, and warnings when a part is
@@ -138,7 +149,7 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
   "Import": "Load project" loses them
 - **23 languages**, millimetres or inches, light and dark, undo for everything
 
-Joined pots, trays, the reservoir, its float, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and
+Joined pots, trays, the reservoir, its float, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. No lamp shade was printed yet: how thick the wall should be and how it shines are guesses. Begin with a small one, and
 fill it with water before you trust it with your furniture. If something leaks or jams,
 [tell us](https://github.com/Nusi42/Potsblitz/issues).
 

@@ -1,6 +1,6 @@
 # Potsblitz: working rules
 
-Plant pots and vases to 3D print, in one HTML file. `engine/` turns a design into solids
+Plant pots, vases and lamp shades to 3D print, in one HTML file. `engine/` turns a design into solids
 and knows nothing of the page; `app/` is the page. What is computed and how is described
 in `docs/how-it-works.md`, what a user sees in `README.md`.
 

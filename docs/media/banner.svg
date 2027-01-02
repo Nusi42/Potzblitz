@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t d">
   <title id="t">Potsblitz</title>
-  <desc id="d">Lightning strikes an empty terracotta pot, and a plant shoots up out of it, next to the word Potsblitz: plant pots and vases, quick as a flash.</desc>
+  <desc id="d">Lightning strikes an empty terracotta pot, and a plant shoots up out of it, next to the word Potsblitz: pots, vases and lamp shades, quick as a flash.</desc>
   <style>
     text { font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
     .bolt { animation: bolt 7s linear infinite; }
@@ -32,7 +32,7 @@
     <rect class="flash" width="960" height="300" fill="#fff6d0" opacity="0"/>
 
     <text x="56" y="146" font-size="78" font-weight="800" fill="#f5f2ec" textLength="392" lengthAdjust="spacingAndGlyphs">Pots<tspan fill="#f4d35e" font-weight="300">blitz</tspan></text>
-    <text x="59" y="196" font-size="20" fill="#a0a7b1">Plant pots and vases, quick as a flash.</text>
+    <text x="59" y="196" font-size="20" fill="#a0a7b1">Pots, vases and lamp shades, quick as a flash.</text>
 
     <path class="grow" d="M735 184C733 150 736 110 735 66" fill="none" stroke="#5c8f50" stroke-width="6" stroke-linecap="round"/>
     <path class="grow l2" d="M735 170C690 168 652 142 644 98 694 96 730 124 735 170Z" fill="url(#leaf)"/>

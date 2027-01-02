@@ -86,6 +86,22 @@ Patterns that are a picture, such as stars or a face, become 2 mm deep at most, 
 `hintsOf` in `engine/lamp.ts` what does not go well with it. **No lamp was printed yet**: the wall, the air around the
 light and the least opening at the top, 30 mm, are guesses.
 
+On the page the switch **Light inside** is above all groups. It changes only `light`: what is put away keeps its settings,
+and the pot comes back exactly as it was. Every part of the page asks for the `settled` design, so pictures, drawings and
+the wall laid flat show what is made; the outline is shown as the lamp stands and written back the other way. A file from
+before there were lamps gets what its design of the catalogue needs to be one (`app/design-file.ts`). The catalogue then
+holds the lamps: those that are only lamps, then the pots as lamps by their kinds.
+
+**Light on** draws the light from `Built.lamp` through the wall, as thick as it is at each place, in the colour of its
+filament (`kit/view`); `app/shines.ts` says how much gets through. How bright that looks is a guess, too: it shows where a
+lamp is lighter and darker, not how it lights a room. The small pictures of lamps are lit in the same way without a graphics
+card, by how far it is through the solid. Not on the print beds and not cut open.
+
+Where the rim goes up and down, the lines of the wall below it do so, too. A lamp keeps its thickness there (`shell`
+looks at how each side of a fold runs and, if the inside follows the pattern, above and below each place); a pot keeps the
+slightly thinner wall it always had, as saved ones give the same solid. In the sharpest folds of a few
+designs, such as Lotus and Artichoke, a wall of 1.2 mm is still only about 0.5 mm thick.
+
 ## Openings and grooves
 
 `engine/openings.ts` draws one opening for each place in the rows, as wide as the wall is
@@ -250,7 +266,8 @@ same. What keeps others away (another place, legs, openings, a cup at the foot, 
 ## Surprise
 
 `engine/surprise.ts` takes body, section, rim, pattern and openings from different designs of the
-catalogue. Of up to twelve such mixes it takes the first that hardly leans out, or else the best.
+catalogue. Of up to twelve such mixes it takes the first that hardly leans out, or else the best. With a light inside it mixes
+the lamps, with patterns of 2 mm at most and without arches, and prefers one that has room for its light.
 
 ## Export
 

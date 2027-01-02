@@ -124,11 +124,36 @@ test("drawn", async ({ page }) => {
   );
   await line("brush", 3, [0.36, 0.7], [0.4, 0.76]);
   await line("spray", 2, [0.66, 0.3], [0.7, 0.34]);
-  await r.click(choice(page, "Repeat", "Diagonally around the pot"), 1300);
+  await r.click(choice(page, "Repeat", "Diagonally around"), 1300);
   await r.click(choice(page, "Repeat", "In one row around"), 1100);
   await r.click(choice(page, "Repeat", "Everywhere"), 900);
   await r.turn(150, 0, 10, 1200);
   r.save("drawn");
+});
+
+test("lamps", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("Potsblitz.lit", "true");
+  });
+  const r = await open(page);
+  // The small pictures of the cards come after the pot.
+  await page.waitForTimeout(4000);
+  await r.start();
+  await r.click(page.getByRole("switch", { name: "Light inside" }), 2000);
+  await page.waitForTimeout(6000);
+  const kinds = page.getByRole("combobox", { name: "Kind of design" });
+  const show = async (kind: string, name: string) => {
+    await r.choose(kinds, kind, 300);
+    await card(page, name).scrollIntoViewIfNeeded();
+    await r.click(card(page, name), 1600);
+  };
+  await show("Lamps (10)", "Lighthouse");
+  await show("Faces", "Cat");
+  await show("Nature", "Tulip");
+  await r.slide(slider(page, "lightWall"), 3, 1200);
+  await r.click(page.getByRole("button", { name: "Light on" }), 1000);
+  await r.click(page.getByRole("button", { name: "Light on" }), 1300);
+  r.save("lamps");
 });
 
 test("joined", async ({ page }) => {
