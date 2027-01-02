@@ -1,8 +1,10 @@
 // What is designed. The engine knows nothing of the page.
-
+import { MATERIAL_NAMES } from "../kit/print/estimate.ts";
+import { clamp } from "../kit/print/numbers.ts";
+import { choicesIn, numbersIn, record, switchesIn, textIn } from "../kit/work/read.ts";
 import { FILAMENTS, toFilaments, toWears, WEARS, type Filament, type Wears } from "./filaments.ts";
 import { REPEATS, toDrawing, type Stroke } from "./drawing.ts";
-import { MATERIALS, type Material } from "./strength.ts";
+import type { Material } from "./strength.ts";
 import { EDGES, STRIPES } from "./zones.ts";
 import { NO_PICTURE, NO_TEXT, toMark, type Mark } from "./marks.ts";
 
@@ -585,67 +587,51 @@ const WHOLE: readonly NumberKey[] = [
 /** Of the widest radius: less leaves no room for a hollow. */
 export const NARROWEST = 0.12;
 
+/** What can be chosen for each setting that is one of several. */
+const CHOICES = {
+  form: FORMS,
+  section: SECTIONS,
+  morph: MORPHS,
+  leaning: LEANINGS,
+  repeat: REPEATS,
+  rim: RIMS,
+  texture: TEXTURES,
+  water: WATERS,
+  open: OPENS,
+  legs: LEGS,
+  aroundWater: AROUND_WATERS,
+  material: MATERIAL_NAMES,
+  use: USES,
+  zoneEdge: EDGES,
+  stripes: STRIPES,
+  wrapEdge: WRAP_EDGES,
+  rest: RESTS,
+  floatOf: FLOATS,
+} as const satisfies Partial<Record<keyof Design, readonly string[]>>;
+
 /** A design from anywhere, such as a file: what is missing or cannot be is as usual. */
 export function toDesign(from: unknown): Design {
-  const raw = (typeof from === "object" && from !== null ? from : {}) as Record<string, unknown>;
-  const out: Design = { ...DEFAULTS };
-  for (const [name, [min, max]] of Object.entries(LIMITS)) {
-    const key = name as NumberKey;
-    const v = raw[key];
-    if (typeof v !== "number" || !Number.isFinite(v)) continue;
-    const inside = Math.min(max, Math.max(min, v));
-    out[key] = WHOLE.includes(key) ? Math.round(inside) : inside;
-  }
-  const one = <T extends string>(all: readonly T[], v: unknown, usual: T): T =>
-    all.find((a) => a === v) ?? usual;
-  const yes = (v: unknown, usual: boolean) => (typeof v === "boolean" ? v : usual);
-  out.style = typeof raw.style === "string" ? raw.style.slice(0, 60) : "";
-  out.name = typeof raw.name === "string" ? raw.name.slice(0, 60) : "";
-  out.form = one(FORMS, raw.form, DEFAULTS.form);
-  out.section = one(SECTIONS, raw.section, DEFAULTS.section);
-  out.morph = one(MORPHS, raw.morph, DEFAULTS.morph);
-  out.leaning = one(LEANINGS, raw.leaning, DEFAULTS.leaning);
-  out.repeat = one(REPEATS, raw.repeat, DEFAULTS.repeat);
-  out.drawing = toDrawing(raw.drawing);
-  out.rim = one(RIMS, raw.rim, DEFAULTS.rim);
-  out.texture = one(TEXTURES, raw.texture, DEFAULTS.texture);
-  out.water = one(WATERS, raw.water, DEFAULTS.water);
-  out.open = one(OPENS, raw.open, DEFAULTS.open);
-  out.legs = one(LEGS, raw.legs, DEFAULTS.legs);
-  out.aroundWater = one(AROUND_WATERS, raw.aroundWater, DEFAULTS.aroundWater);
-  out.material = one(MATERIALS, raw.material, DEFAULTS.material);
-  out.use = one(USES, raw.use, DEFAULTS.use);
-  out.zoneEdge = one(EDGES, raw.zoneEdge, DEFAULTS.zoneEdge);
-  out.stripes = one(STRIPES, raw.stripes, DEFAULTS.stripes);
-  out.stripesInTurn = yes(raw.stripesInTurn, DEFAULTS.stripesInTurn);
-  out.patternBelow = yes(raw.patternBelow, DEFAULTS.patternBelow);
-  out.openWithin = yes(raw.openWithin, DEFAULTS.openWithin);
-  out.cover = yes(raw.cover, DEFAULTS.cover);
-  out.wrapEdge = one(WRAP_EDGES, raw.wrapEdge, DEFAULTS.wrapEdge);
-  out.trayPattern = yes(raw.trayPattern, DEFAULTS.trayPattern);
-  out.rest = one(RESTS, raw.rest, DEFAULTS.rest);
-  out.inlaid = yes(raw.inlaid, DEFAULTS.inlaid);
-  out.leftwards = yes(raw.leftwards, DEFAULTS.leftwards);
-  out.smooth = yes(raw.smooth, DEFAULTS.smooth);
-  out.floatOf = one(FLOATS, raw.floatOf, DEFAULTS.floatOf);
-  out.overflow = yes(raw.overflow, DEFAULTS.overflow);
-  out.hangStrong = yes(raw.hangStrong, DEFAULTS.hangStrong);
-  out.solid = yes(raw.solid, DEFAULTS.solid);
-  out.light = yes(raw.light, DEFAULTS.light);
-  out.lightTurned = yes(raw.lightTurned, DEFAULTS.lightTurned);
-  out.lightEven = yes(raw.lightEven, DEFAULTS.lightEven);
-  out.notch = yes(raw.notch, DEFAULTS.notch);
-  out.picture = toMark(raw.picture, NO_PICTURE, true);
-  out.text = toMark(raw.text, NO_TEXT, false);
-  out.filaments = toFilaments(raw.filaments);
-  out.wears = toWears(raw.wears, out.filaments.length);
+  const raw = record(from);
+  const filaments = toFilaments(raw.filaments);
   const { outline } = raw;
   const fits = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-  out.outline =
-    Array.isArray(outline) && outline.length === KNOTS && outline.every(fits)
-      ? outline.map((v) => Math.min(1, Math.max(NARROWEST, v)))
-      : [...DEFAULTS.outline];
-  return out;
+  return {
+    ...DEFAULTS,
+    ...numbersIn(raw, LIMITS, DEFAULTS, WHOLE),
+    ...choicesIn(raw, CHOICES, DEFAULTS),
+    ...switchesIn(raw, DEFAULTS),
+    style: textIn(raw.style, 60, ""),
+    name: textIn(raw.name, 60, ""),
+    drawing: toDrawing(raw.drawing),
+    picture: toMark(raw.picture, NO_PICTURE, true),
+    text: toMark(raw.text, NO_TEXT, false),
+    filaments,
+    wears: toWears(raw.wears, filaments.length),
+    outline:
+      Array.isArray(outline) && outline.length === KNOTS && outline.every(fits)
+        ? outline.map((v) => clamp(v, NARROWEST))
+        : [...DEFAULTS.outline],
+  };
 }
 
 /** What a closed roof leaves to choose: nothing goes in from above, and nothing holds it up there. */

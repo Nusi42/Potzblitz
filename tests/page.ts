@@ -6,11 +6,6 @@ import { asUsual, savedBy } from "../kit/testing/page.ts";
 /** As somebody finds the page who was here before, with solids shown plainly and no light on. */
 export async function open(page: Page): Promise<void> {
   await asUsual(page, "Potsblitz");
-  // Without a graphics card a lit lamp takes seconds to draw.
-  await page.addInitScript(() => {
-    if (localStorage.getItem("Potsblitz.lit") === null)
-      localStorage.setItem("Potsblitz.lit", "false");
-  });
   await visit(page);
 }
 export async function visit(page: Page): Promise<void> {

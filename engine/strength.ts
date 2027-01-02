@@ -2,12 +2,12 @@
 // shape and from data sheets. Nothing of it was tested; the reasons for each number are in
 // docs/how-it-works.md, "What it carries".
 import type { CrossSection, Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import type { MATERIAL_NAMES } from "../kit/print/estimate.ts";
 import { LEG, PEG } from "./extras.ts";
 import { cordsAt, cordsBelow, HOOK } from "./holes.ts";
 import type { Design } from "./design.ts";
 
-export const MATERIALS = ["pla", "petg", "asa"] as const;
-export type Material = (typeof MATERIALS)[number];
+export type Material = (typeof MATERIAL_NAMES)[number];
 /**
  * `layers` is what it takes to pull printed layers apart, in MPa, and `lasting` the part of it
  * that is left under a load that never goes.

@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { OUTLINES } from "../engine/catalogue.ts";
 import { toDesign, type Design } from "../engine/design.ts";
-import { carries, legStrain, MATERIAL, MATERIALS } from "../engine/strength.ts";
+import { carries, legStrain, MATERIAL } from "../engine/strength.ts";
+import { MATERIAL_NAMES } from "../kit/print/estimate.ts";
 import { freshKernel } from "../engine/testing.ts";
 
 const k = await freshKernel();
@@ -43,7 +44,7 @@ test("a wall hook has the same wall around it as the pot", () => {
 test("a load is safe, unsure or may break it, and never more than 20 kg are safe", () => {
   const zone = (holds: number) => carries(1.25, "petg", { holds, pot: 100 }).zone;
   assert.deepEqual([500, 2000, 6000].map(zone), ["safe", "unsure", "breaks"]);
-  for (const material of MATERIALS) {
+  for (const material of MATERIAL_NAMES) {
     const { safe, breaks } = carries(1, material, { holds: 1000, pot: 0 });
     // Far below what the data sheet would say.
     assert.ok(safe <= MATERIAL[material].layers / 12 && breaks <= MATERIAL[material].layers / 4);

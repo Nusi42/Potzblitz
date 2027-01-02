@@ -3,25 +3,29 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { NO_TEXT } from "../engine/marks.ts";
 import { designFile } from "../app/design-file.ts";
 import { expect, test, type Page } from "@playwright/test";
-import { drawsAll, loseGraphics, seenIn } from "../kit/testing/graphics.ts";
+import { drawsAll, seenIn } from "../kit/testing/graphics.ts";
 import {
   asUsual,
   chosenBy,
   covered,
   dragBy,
   drop,
+  everyLanguage,
   firstVisitFaults,
   foldFaults,
   inLanguage,
   keepsNothing,
+  onPhone,
+  paste,
   roomFaults,
   savedBy,
   sizesFaults,
+  themeFaults,
   tooWide,
   untranslated,
+  viewFaults,
 } from "../kit/testing/page.ts";
 import { alike } from "../kit/testing/pictures.ts";
-import { LANGUAGES } from "../kit/ui/lang.ts";
 import { choice, exported, facts, FIRST, open, ready, visit } from "./page.ts";
 import { copyFaults, devFaults } from "../kit/testing/site.ts";
 
@@ -127,66 +131,20 @@ test("a damaged picture leaves a note, and the rest is built", async ({ page }) 
 
 test("a file is pasted, but text for a field stays text", async ({ page }) => {
   await open(page);
-  const paste = (into: string, text: string) =>
-    page.evaluate(
-      ([into = "", text = "", small = ""]) => {
-        const clipboardData = new DataTransfer();
-        clipboardData.items.add(new File([small], "a.json"));
-        if (text) clipboardData.setData("text/plain", text);
-        const event = new ClipboardEvent("paste", {
-          clipboardData,
-          bubbles: true,
-          cancelable: true,
-        });
-        document.querySelector(into)?.dispatchEvent(event);
-        return event.defaultPrevented;
-      },
-      [into, text, SMALL],
-    );
-  expect(await paste("#settings input:not([type=range])", "words")).toBe(false);
+  const both = { file: { name: "a.json", content: SMALL }, text: "words" };
+  expect(await paste(page, "#settings input:not([type=range])", both)).toBe(false);
   await expect(facts(page)).toHaveText(FIRST);
-  expect(await paste("body", "words")).toBe(true);
+  expect(await paste(page, "body", both)).toBe(true);
   await expect(facts(page)).toHaveText(/^60 × 60 × 50\smm/);
 });
 
 test("the view follows the pointer, the wheel and the keys, and comes back", async ({ page }) => {
   await open(page);
-  const view = page.locator("#view");
-  const seen = () => seenIn(view);
-  const first = await seen();
-  await view.hover();
-  await page.mouse.down();
-  await page.mouse.move(700, 300, { steps: 3 });
-  await page.mouse.up();
-  const turned = await seen();
-  expect(alike(turned, first)).toBe(false);
-  await page.mouse.wheel(0, -300);
-  const closer = await seen();
-  expect(alike(closer, turned)).toBe(false);
-  await view.press("ArrowLeft");
-  expect(alike(await seen(), closer)).toBe(false);
-  await view.dblclick();
-  // Without the frame of what the keys go to.
-  await view.blur();
-  expect(alike(await seen(), first)).toBe(true);
-  // The graphics card is taken away and given back.
-  await loseGraphics(page.locator("#view"));
-  expect(alike(await seen(), first)).toBe(true);
+  expect(await viewFaults(page, page.locator("#view"))).toEqual([]);
 });
 
 test("colours and language are chosen and kept", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await open(page);
-  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
-  expect(await theme()).toBe("light");
-  await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(theme).toBe("dark");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Colours: like the system" }).click();
-  expect(await theme()).toBe("light");
-  await page.getByRole("combobox", { name: "Language" }).selectOption("ar");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect.poll(theme).toBe("light");
+  expect(await themeFaults(page, () => open(page))).toEqual([]);
 });
 
 test("a group stays folded in another language", async ({ page }) => {
@@ -703,17 +661,12 @@ test("the outline is changed with a handle, and undone", async ({ page }) => {
 test("a finger pulls the outline, from beside a handle too, and still scrolls", async ({
   browser,
 }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 780 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const page = await context.newPage();
+  const page = await onPhone(browser);
   await open(page);
   await page.locator("summary", { hasText: "Shape" }).tap();
   const handle = page.getByRole("slider", { name: "Outline 9" });
   await handle.scrollIntoViewIfNeeded();
-  const touch = await context.newCDPSession(page);
+  const touch = await page.context().newCDPSession(page);
   const drag = async (aside: number, x: number, y: number) => {
     const at = await handle.boundingBox();
     if (!at) throw new Error("the handle is not there");
@@ -743,7 +696,7 @@ test("a finger pulls the outline, from beside a handle too, and still scrolls", 
   await drag(0, 0, -90);
   await expect.poll(place).toBeLessThan(before - 30);
   expect(await value()).toBe(now);
-  await context.close();
+  await page.context().close();
 });
 
 test("on a phone the buttons stay in the view when it becomes lower", async ({ page }) => {
@@ -1291,12 +1244,7 @@ test("a pot that is built meanwhile takes nothing out of the hand", async ({ pag
 });
 
 test("the wall stands still once two fingers have left it", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 780 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const page = await context.newPage();
+  const page = await onPhone(browser);
   await open(page);
   await page.locator("summary", { hasText: /^Text$/ }).tap();
   const text = { ...NO_TEXT, what: "Fern", times: 8, size: 10 };
@@ -1312,7 +1260,7 @@ test("the wall stands still once two fingers have left it", async ({ browser }) 
   expect(two).toBeGreaterThan(one);
   const grip = await grips.nth(1).boundingBox();
   const y = (grip?.y ?? 0) + (grip?.height ?? 0) / 2;
-  const touch = await context.newCDPSession(page);
+  const touch = await page.context().newCDPSession(page);
   const send = (type: "touchStart" | "touchMove" | "touchEnd", points: [number, number][]) =>
     touch.send("Input.dispatchTouchEvent", {
       type,
@@ -1337,7 +1285,7 @@ test("the wall stands still once two fingers have left it", async ({ browser }) 
   const still = await lefts();
   await page.waitForTimeout(300);
   expect(await lefts()).toBe(still);
-  await context.close();
+  await page.context().close();
 });
 
 test("settings say what is really used, and why they do nothing", async ({ page }) => {
@@ -1713,12 +1661,7 @@ for (const [locale, unit] of [
   });
 
 test("a finger moves a text on the wall, and scrolls beside it", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 780 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const page = await context.newPage();
+  const page = await onPhone(browser);
   await open(page);
   await page.locator("summary", { hasText: /^Text$/ }).tap();
   const input = page.getByRole("textbox", { name: "Text" });
@@ -1726,7 +1669,7 @@ test("a finger moves a text on the wall, and scrolls beside it", async ({ browse
   await input.press("Enter");
   const wall = page.locator(".flat:visible .strip");
   await wall.scrollIntoViewIfNeeded();
-  const touch = await context.newCDPSession(page);
+  const touch = await page.context().newCDPSession(page);
   const drag = async (part: number, x: number, y: number) => {
     const at = await wall.boundingBox();
     const grip = await page.locator(".flat .grip:visible").boundingBox();
@@ -1750,7 +1693,7 @@ test("a finger moves a text on the wall, and scrolls beside it", async ({ browse
   await drag(0.08, 0, -80);
   await expect.poll(async () => (await wall.boundingBox())?.y ?? 0).toBeLessThan(before - 30);
   await expect(up).toHaveValue(now);
-  await context.close();
+  await page.context().close();
 });
 
 test("trays, legs, openings and grooves become parts, and say when they do nothing", async ({
@@ -1782,13 +1725,10 @@ test("trays, legs, openings and grooves become parts, and say when they do nothi
 test("on a phone the header is one line, and a finger on the cards moves the settings", async ({
   browser,
 }) => {
-  const context = await browser.newContext({
+  const page = await onPhone(browser, {
     viewport: { width: 360, height: 740 },
-    hasTouch: true,
-    isMobile: true,
     locale: "de-DE",
   });
-  const page = await context.newPage();
   await open(page);
   expect((await page.locator("header").boundingBox())?.height).toBeLessThan(64);
   await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
@@ -1812,7 +1752,7 @@ test("on a phone the header is one line, and a finger on the cards moves the set
     .evaluate((e) => [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]);
   expect(cards[0]).toBeLessThanOrEqual(0);
   expect(cards[1]).toBeGreaterThan(1000);
-  await context.close();
+  await page.context().close();
 });
 
 test("lengths are in inches for those who want them, in files never", async ({ page }) => {
@@ -1846,26 +1786,17 @@ test("the designs are one stop for Tab, and the arrow keys go through them", asy
 });
 
 test("on a phone the settings fold away and come back", async ({ browser }) => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 780 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const page = await context.newPage();
+  const page = await onPhone(browser);
   await open(page);
   expect(await foldFaults(page)).toEqual([]);
-  await context.close();
+  await page.context().close();
 });
 
 test("every text has room, in every language on every screen", async ({ page }) => {
   test.setTimeout(240_000);
   await open(page);
   const faults = await roomFaults(page, {
-    languages: LANGUAGES.map(([code]) => code),
-    show: async (code) => {
-      await inLanguage(page, "Potsblitz", code);
-      await visit(page);
-    },
+    ...everyLanguage(page, "Potsblitz", () => visit(page)),
     texts: "#views label",
   });
   expect(faults).toEqual([]);

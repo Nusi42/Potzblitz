@@ -1,4 +1,5 @@
 // Chance that comes out the same every time: a design is the same solid everywhere.
+import { eased } from "../kit/print/numbers.ts";
 
 /** 0 to 1 for a place in a grid. */
 export function chance(x: number, y: number, seed: number): number {
@@ -8,12 +9,11 @@ export function chance(x: number, y: number, seed: number): number {
 }
 
 const wrap = (v: number, n: number) => ((v % n) + n) % n;
-const ease = (t: number) => t * t * (3 - 2 * t);
 
 /** Smooth noise, 0 to 1, that repeats after `around` in x. */
 export function noise(x: number, y: number, around: number, seed: number): number {
   const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [s, t] = [ease(x - i), ease(y - j)];
+  const [s, t] = [eased(x - i), eased(y - j)];
   const at = (a: number, b: number) => chance(wrap(i + a, around), j + b, seed);
   return (at(0, 0) * (1 - s) + at(1, 0) * s) * (1 - t) + (at(0, 1) * (1 - s) + at(1, 1) * s) * t;
 }

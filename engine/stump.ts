@@ -1,6 +1,7 @@
 // A piece of wood that a pot stands in: feet below, a ledge that carries the pot, and staves of
 // uneven height around it. It follows whatever it carries, with its saucer.
 import type { Manifold, ManifoldToplevel as Kernel } from "manifold-3d";
+import { eased } from "../kit/print/numbers.ts";
 import { chance } from "./chance.ts";
 import type { Design } from "./design.ts";
 import { PLAY } from "./extras.ts";
@@ -63,8 +64,7 @@ function reaches(bodies: readonly Manifold[], low: number, high: number): number
 /** Uneven, from 0 to 1, without a seam after `n` places around. */
 function uneven(x: number, z: number, n: number, seed: number): number {
   const [i, j] = [Math.floor(x), Math.floor(z)];
-  const ease = (t: number) => t * t * (3 - 2 * t);
-  const [u, v] = [ease(x - i), ease(z - j)];
+  const [u, v] = [eased(x - i), eased(z - j)];
   const at = (p: number, q: number) => chance(((p % n) + n) % n, q, seed);
   const row = (q: number) => at(i, q) + (at(i + 1, q) - at(i, q)) * u;
   return row(j) + (row(j + 1) - row(j)) * v;

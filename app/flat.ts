@@ -3,6 +3,7 @@
 import type { Design } from "../engine/design.ts";
 import { MARK_LIMITS, placed, type Flat, type Mark } from "../engine/marks.ts";
 import { surface } from "../engine/surface.ts";
+import { clamp } from "../kit/print/numbers.ts";
 import { halfTurn } from "../kit/print/outline.ts";
 import { handles } from "../kit/ui/chosen.ts";
 import { follow, h, svg } from "../kit/ui/dom.ts";
@@ -27,8 +28,6 @@ const NEAR = 4;
 const wrapped = (a: number) => a - Math.floor(a + 0.5);
 /** What takes a finger is at least so wide and high, in pixels. */
 const FINGER = 40;
-
-const clamp = (v: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, v));
 
 export function flatWall(
   which: Which,
@@ -148,7 +147,7 @@ export function flatWall(
         const up = Math.round(100 * (from.up - y / height)) / 100;
         return {
           around: halfTurn(to),
-          up: clamp(up, MARK_LIMITS.up),
+          up: clamp(up, ...MARK_LIMITS.up),
         };
       },
       from,
@@ -172,7 +171,7 @@ export function flatWall(
       handle,
       (m) => {
         const out = ((m.clientX - at[0]) * x + (m.clientY - at[1]) * y) / far;
-        const size = Math.round(clamp(from.size * out, MARK_LIMITS.size));
+        const size = Math.round(clamp(from.size * out, ...MARK_LIMITS.size));
         const most = 2 * (really({ ...from, size })?.half ?? size);
         return { size: Math.max(MARK_LIMITS.size[0], Math.min(size, Math.floor(most))) };
       },

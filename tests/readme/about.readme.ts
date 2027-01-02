@@ -9,6 +9,7 @@ import { freshKernel } from "../../engine/testing.ts";
 import { mixed, type Mix } from "../../engine/zones.ts";
 import { recordAbout, type Posed } from "../../kit/readme/about.ts";
 import { moved, type Ready } from "../../kit/view/ready.ts";
+import { shift } from "../../kit/view/space.ts";
 
 const CREAM = "#f4efe6";
 const POTS: [x: number, y: number, colours: [string, string], mix: Mix | "", design: object][] = [
@@ -32,7 +33,7 @@ test("about", async ({ page }) => {
     const parts = build(await freshKernel(), d, 1).parts.map((part) => forView(part, d));
     const bed = { bedWidth: 256, bedDepth: 256 };
     for (const solid of arranged(parts, "pot", bed, d).solids) {
-      const there = moved<Ready>(solid, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1]);
+      const there = moved<Ready>(solid, shift(x, y, 0));
       const { colour } = solid;
       if (typeof colour !== "string") throw new Error("the pots here have one colour each part");
       solids.push({ ...there, colour, edges: new Float32Array() });

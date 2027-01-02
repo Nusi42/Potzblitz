@@ -1,9 +1,17 @@
 // The files the parts are saved as.
 import { usualColour } from "../kit/print/colour.ts";
-import { layOut, sortOf, withInlays, type Footprint, type Layout } from "../kit/print/plates.ts";
+import {
+  footprintOf,
+  layOut,
+  mostFilaments,
+  onPlates,
+  sortOf,
+  withInlays,
+  type Layout,
+} from "../kit/print/plates.ts";
 import { writeObj } from "../kit/print/obj.ts";
 import { writeStl } from "../kit/print/stl.ts";
-import { write3mf, type Thing } from "../kit/print/threemf.ts";
+import { plateFiles, type Thing } from "../kit/print/threemf.ts";
 import { oneOrZip, type ZipEntry } from "../kit/print/zip.ts";
 import type { BedOfDesign } from "../kit/work/bed.ts";
 import type { Part } from "./build.ts";
@@ -21,20 +29,6 @@ type Flat = Pick<Part, "inPot" | "positions" | "name" | "colour" | "turn" | "zon
 export const inPlace = ({ positions, fits }: Pick<Part, "positions" | "fits">): Float32Array =>
   "positions" in fits ? fits.positions : positions.map((v, i) => v + (fits[i % 3] ?? 0));
 
-/** What it covers, seen from above. */
-export function ends(group: readonly Pick<Flat, "positions">[]): Footprint {
-  let [left, right, front, back] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const { positions: p } of group)
-    for (let i = 0; i < p.length; i += 3) {
-      const [x = 0, y = 0] = [p[i], p[i + 1]];
-      left = Math.min(left, x);
-      right = Math.max(right, x);
-      front = Math.min(front, y);
-      back = Math.max(back, y);
-    }
-  return { low: [left, front], high: [right, back] };
-}
-
 /** The print beds the parts lie on, those of a pot and what lies in it as one thing. */
 export function laidOut<P extends Flat>(
   parts: readonly P[],
@@ -44,7 +38,7 @@ export function laidOut<P extends Flat>(
   const groups = withInlays(parts, (p) => p.inPot);
   const { of } = worn(parts, d);
   const things = groups.map((group) => ({
-    ...ends(group),
+    ...footprintOf(group),
     ...(bed.oneFilament && { sort: sortOf(group.map((p) => of[parts.indexOf(p)] ?? 0)) }),
   }));
   const layout = layOut(things, bed);
@@ -56,17 +50,15 @@ export const onBeds = <P extends Flat>(
   parts: readonly P[],
   { groups, layout }: ReturnType<typeof laidOut<P>>,
 ): number[][] =>
-  Array.from({ length: layout.plates }, (_, plate) =>
-    layout.items
-      .filter((item) => item.plate === plate)
-      .flatMap((item) => (groups[item.thing] ?? []).map((part) => parts.indexOf(part))),
+  onPlates(layout.items, (item) => item.plate).map((on) =>
+    on.flatMap((item) => (groups[item.thing] ?? []).map((part) => parts.indexOf(part))),
   );
 
 /** How many filaments the file of a print bed has, of several the one with the most. */
 export function filamentsIn(parts: readonly Flat[], bed: BedOfDesign, d: Design): number {
   const { of } = worn(parts, d);
   const beds = onBeds(parts, laidOut(parts, bed, d));
-  return Math.max(...beds.map((on) => new Set(on.map((i) => of[i])).size));
+  return mostFilaments(beds.map((on) => on.map((i) => of[i] ?? 0)));
 }
 
 /** What each part is called in a file; those by themselves with a number where several are alike. */
@@ -109,14 +101,10 @@ async function as3mf(
       ? [{ number: i + 1, name: f.name || `Filament ${i + 1}`, colour: usualColour(f) }]
       : [],
   );
-  const files = await Promise.all(
-    Array.from({ length: layout.plates }, async (_, plate) => {
-      const title = layout.plates > 1 ? `${name}-plate-${plate + 1}` : name;
-      const items = layout.items.filter((item) => item.plate === plate);
-      const file = { program: PROGRAM, title, filaments, things, items, changes: [] };
-      return { name: `${title}.3mf`, bytes: await write3mf(file) };
-    }),
-  );
+  const files = await plateFiles(PROGRAM, name, layout.plates, (plate) => ({
+    ...{ filaments, things, changes: [] },
+    items: layout.items.filter((item) => item.plate === plate),
+  }));
   return oneOrZip(files, name);
 }
 

@@ -96,7 +96,7 @@ before there were lamps gets what its design of the catalogue needs to be one (`
 holds the lamps: those that are only lamps, then the pots as lamps by their kinds.
 
 **Light on** draws the light from `Built.lamp` through the wall, as thick as it is at each place, in the colour of its
-filament (`kit/view`); `app/shines.ts` says how much gets through. How bright that looks is a guess, too: it shows where a
+filament (`kit/view`); `kit/print/film.ts` says how much gets through. How bright that looks is a guess, too: it shows where a
 lamp is lighter and darker, not how it lights a room. The small pictures of lamps are lit in the same way without a graphics
 card, by how far it is through the solid. They are for choosing a shape, so a dark filament is drawn lighter there than it is. Not on the print beds and not cut open.
 

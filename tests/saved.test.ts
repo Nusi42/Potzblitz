@@ -11,7 +11,7 @@ import { plain } from "../engine/filaments.ts";
 import { COLOURS_FROM, CONVERTS, LOOKS, MARK_LIMITS } from "../engine/marks.ts";
 import { freshKernel } from "../engine/testing.ts";
 import { REPEATS, STROKE_LIMITS, TOOLS } from "../engine/drawing.ts";
-import { MATERIALS } from "../engine/strength.ts";
+import { MATERIAL_NAMES } from "../kit/print/estimate.ts";
 import { EDGES, STRIPES } from "../engine/zones.ts";
 import { FINISHES } from "../kit/print/colour.ts";
 import { FONTS } from "../kit/print/text.ts";
@@ -59,7 +59,7 @@ const CHOICES: Record<string, readonly string[]> = {
   legs: design.LEGS,
   use: design.USES,
   aroundWater: design.AROUND_WATERS,
-  material: MATERIALS,
+  material: MATERIAL_NAMES,
   zoneEdge: EDGES,
   stripes: STRIPES,
   wrapEdge: design.WRAP_EDGES,

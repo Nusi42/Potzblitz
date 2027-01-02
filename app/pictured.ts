@@ -10,9 +10,9 @@ import { shell } from "../engine/shell.ts";
 import { aside, leaned } from "../engine/surface.ts";
 import { LINE } from "../engine/takes.ts";
 import { rimOf, thumb, THUMB, type Lit } from "../engine/thumb.ts";
+import { passes } from "../kit/print/film.ts";
 import { painted } from "../engine/zones.ts";
 import type { Painted } from "./paint.ts";
-import { passes } from "./shines.ts";
 import { coloured } from "./wear.ts";
 
 /**

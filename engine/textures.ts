@@ -1,5 +1,6 @@
 // The patterns: how far the wall stands out at a place, 0 to 1. `a` goes around once
 // from 0 to 1, beginning in front, `v` from the foot to the rim.
+import { clamp, smoothstep } from "../kit/print/numbers.ts";
 import { cells, chance, noise } from "./chance.ts";
 import { inkAt, inksOf } from "./drawing.ts";
 import type { Design } from "./design.ts";
@@ -7,12 +8,6 @@ import { fract } from "./turn.ts";
 
 type Pattern = (a: number, v: number, d: Design) => number;
 
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-/** From 0 to 1 while x goes from `from` to `to`, which may be the smaller. */
-const step = (from: number, to: number, x: number) => {
-  const t = clamp((x - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
 /** Up and down once for every 1 of x, in straight lines. */
 const tent = (x: number) => 1 - Math.abs(2 * fract(x) - 1);
 const wave = (x: number) => 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
@@ -42,10 +37,10 @@ function comb(a: number, v: number, { count, rows }: Design): [number, number, n
 
 /** What a face is made of: a flat bump, in units of about a third of the height. */
 const oval = (x: number, y: number, w: number, h: number) =>
-  step(1, 0.75, Math.hypot(x / w, y / h));
+  smoothstep(1, 0.75, Math.hypot(x / w, y / h));
 /** A bent line: a part of a ring around 0, 0 that is `up` or down. */
 const arc = (x: number, y: number, r: number, thick: number, up: 1 | -1) =>
-  y * up < -0.2 * r ? step(thick, thick * 0.5, Math.abs(Math.hypot(x, y) - r)) : 0;
+  y * up < -0.2 * r ? smoothstep(thick, thick * 0.5, Math.abs(Math.hypot(x, y) - r)) : 0;
 
 function face(parts: (x: number, y: number) => number): Pattern {
   return (a, v, d) => {
@@ -107,7 +102,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   },
   lattice: (a, v, d) => {
     const [x, y] = [a * d.count, (v * d.rows) / 2];
-    return Math.max(step(0.6, 0.85, tent(x + y)), step(0.6, 0.85, tent(x - y)));
+    return Math.max(smoothstep(0.6, 0.85, tent(x + y)), smoothstep(0.6, 0.85, tent(x - y)));
   },
   quilt: (a, v, d) => {
     const [x, y] = [a * d.count, (v * d.rows) / 2];
@@ -140,7 +135,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   },
   bricks: (a, v, d) => {
     const [x, y] = staggered(a, v, d);
-    return step(0.5, 0.45, Math.abs(x)) * step(0.5, 0.4, Math.abs(y));
+    return smoothstep(0.5, 0.45, Math.abs(x)) * smoothstep(0.5, 0.4, Math.abs(y));
   },
   weave: (a, v, d) => {
     // Strands that go over one post and behind the next.
@@ -155,10 +150,10 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     const y = fract(v * d.rows - 1.1 * Math.abs(x)) - 0.5;
     return ball((Math.abs(x) - 0.25) * 0.9, y * 0.5, 0.27);
   },
-  honeycomb: (a, v, d) => step(0.72, 0.88, comb(a, v, d)[2]),
+  honeycomb: (a, v, d) => smoothstep(0.72, 0.88, comb(a, v, d)[2]),
   cracks: (a, v, d) => {
     const [first, second] = cells(a * d.count, v * d.rows, d.count, d.seed);
-    return step(0.22, 0.1, second - first);
+    return smoothstep(0.22, 0.1, second - first);
   },
   pebbles: (a, v, d) => {
     const [first, second] = cells(a * d.count, v * d.rows, d.count, d.seed);
@@ -186,7 +181,10 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       const up = (y - row) / 2;
       const wide = 0.52 * Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * up)) ** 0.8;
       if (x < wide)
-        most = Math.max(most, 0.35 + 0.5 * up - 0.3 * (x / wide) ** 2 + step(0.05, 0, x) * 0.15);
+        most = Math.max(
+          most,
+          0.35 + 0.5 * up - 0.3 * (x / wide) ** 2 + smoothstep(0.05, 0, x) * 0.15,
+        );
     }
     return clamp(most);
   },
@@ -198,7 +196,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   },
   bamboo: (a, v, d) => {
     const y = fract(v * d.rows);
-    const node = Math.max(step(0.08, 0, y), step(0.92, 1, y));
+    const node = Math.max(smoothstep(0.08, 0, y), smoothstep(0.92, 1, y));
     return Math.max(0.55 * Math.sqrt(wave(a * d.count)), node);
   },
   seigaiha: (a, v, d) => {
@@ -221,13 +219,13 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       Math.abs(Math.hypot(s, t) - 0.5),
       Math.abs(Math.hypot(1 - s, 1 - t) - 0.5),
     );
-    return step(0.22, 0.12, near);
+    return smoothstep(0.22, 0.12, near);
   },
   stars: (a, v, d) => {
     const [x, y] = staggered(a, v, d);
     const angle = Math.atan2(x, y) / (2 * Math.PI);
     const r = Math.hypot(x, y) * 2;
-    return step(0, 0.18, 0.78 - 0.42 * (1 - tent(angle * 5 + 0.5)) - r);
+    return smoothstep(0, 0.18, 0.78 - 0.42 * (1 - tent(angle * 5 + 0.5)) - r);
   },
   happy: face(
     (x, y) =>
@@ -241,13 +239,13 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   ),
   grumpy: face((x, y) => {
     const s = Math.abs(x);
-    const brow = s > 0.3 && s < 1.05 ? step(0.12, 0.06, Math.abs(y - 0.55 - 0.35 * s)) : 0;
+    const brow = s > 0.3 && s < 1.05 ? smoothstep(0.12, 0.06, Math.abs(y - 0.55 - 0.35 * s)) : 0;
     return oval(s - 0.65, y - 0.35, 0.18, 0.2) + brow + arc(x, y + 0.95, 0.5, 0.11, -1);
   }),
   cat: face((x, y) => {
     const s = Math.abs(x);
     const hairs = [-0.18, 0, 0.18].map((slope) =>
-      s > 0.75 && s < 1.7 ? step(0.07, 0.03, Math.abs(y + 0.12 - slope * (s - 0.4))) : 0,
+      s > 0.75 && s < 1.7 ? smoothstep(0.07, 0.03, Math.abs(y + 0.12 - slope * (s - 0.4))) : 0,
     );
     return (
       oval(s - 0.65, y - 0.4, 0.2, 0.26) +
@@ -264,11 +262,11 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     const f = fract(a * d.count + (row % 2) / 2 - t / 2);
     const three = f < 1 - t ? [1 - t - f, f, t] : [1 - f, f + t - 1, 1 - t];
     const [least = 0, next = 0] = three.sort((p, q) => p - q);
-    return step(0.11, 0.06, Math.min(1.7 * least, 0.9 * (next - least)));
+    return smoothstep(0.11, 0.06, Math.min(1.7 * least, 0.9 * (next - least)));
   },
   spots: (a, v, d) => {
     const at = (k: number) => noise(a * d.count * k, v * d.rows * k, d.count * k, d.seed + k);
-    return step(0.53, 0.59, 0.75 * at(1) + 0.25 * at(3));
+    return smoothstep(0.53, 0.59, 0.75 * at(1) + 0.25 * at(3));
   },
   terrazzo: (a, v, d) => chip(a, v, d)[0],
   veins: (a, v, d) => {
@@ -292,7 +290,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     const long = d.height / d.rows;
     const from = a * wide - 0.55 * z - 0.12 * long * Math.sin((2 * Math.PI * z) / (2 * long));
     const x = (fract(from / each + 0.5) - 0.5) * each;
-    let most = step(0.09 * long, 0.05 * long, Math.abs(x) * 0.88);
+    let most = smoothstep(0.09 * long, 0.05 * long, Math.abs(x) * 0.88);
     const row = Math.floor(z / long);
     for (let k = row - 2; k <= row + 1; k++) {
       const side = k % 2 ? 1 : -1;
@@ -302,8 +300,8 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       const t = along / (1.35 * long);
       if (t <= 0 || t >= 1) continue;
       const half = 0.36 * long * Math.sin(Math.PI * t ** 0.8);
-      const rib = 1 - 0.45 * step(0.05 * long, 0.02 * long, Math.abs(across));
-      most = Math.max(most, step(half, half - 0.06 * long, Math.abs(across)) * rib);
+      const rib = 1 - 0.45 * smoothstep(0.05 * long, 0.02 * long, Math.abs(across));
+      most = Math.max(most, smoothstep(half, half - 0.06 * long, Math.abs(across)) * rib);
     }
     return most;
   },
@@ -383,7 +381,7 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
       const dy = Math.max(Math.min(y0, y1) - y, 0, y - Math.max(y0, y1));
       least = Math.min(least, Math.max(dx, dy));
     }
-    return step(0.56, 0.4, least);
+    return smoothstep(0.56, 0.4, least);
   },
   calm: face((x, y) => head(x, y)),
   unseen: face((x, y) =>
@@ -404,13 +402,13 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
     const s = Math.abs(x);
     const heart = heartAt(x / 0.62, (y + 0.78) / 0.62);
     const arm = limb(s, y, [1.5, -0.3], [1.15, -0.95], [0.5, -0.92], 0.19);
-    return Math.max(small(x, y - 0.3), 0.5 * step(0, 0.3, heart) + 0.3 * heart, arm);
+    return Math.max(small(x, y - 0.3), 0.5 * smoothstep(0, 0.3, heart) + 0.3 * heart, arm);
   }),
   cheer: face((x, y) => {
     const arm = limb(Math.abs(x), y, [1.3, -0.75], [1.65, -0.25], [1.6, 0.5], 0.19);
     return Math.max(small(x, y - 0.1), arm);
   }),
-  hearts: motif((x, y) => step(0, 0.35, heartAt(x / 0.42, y / 0.42))),
+  hearts: motif((x, y) => smoothstep(0, 0.35, heartAt(x / 0.42, y / 0.42))),
   paws: motif((x, y) => {
     const s = Math.abs(x);
     return Math.max(
@@ -432,8 +430,11 @@ export const PATTERNS: Record<Design["texture"], Pattern> = {
   moons: motif((x, y, row) => {
     // A row of moons, a row of stars with four points.
     if (row % 2)
-      return step(0, 0.12, 0.5 - Math.sqrt(Math.abs(x)) * 0.8 - Math.sqrt(Math.abs(y)) * 0.8);
-    return step(0.4, 0.34, Math.hypot(x, y)) * step(0.3, 0.36, Math.hypot(x - 0.15, y - 0.08));
+      return smoothstep(0, 0.12, 0.5 - Math.sqrt(Math.abs(x)) * 0.8 - Math.sqrt(Math.abs(y)) * 0.8);
+    return (
+      smoothstep(0.4, 0.34, Math.hypot(x, y)) *
+      smoothstep(0.3, 0.36, Math.hypot(x - 0.15, y - 0.08))
+    );
   }),
   twigs: (a, v, d) => {
     // Layers of thin sticks at angles of their own, each now above, now below the others.
@@ -464,7 +465,7 @@ function head(x: number, y: number): number {
   if (round === 0) return 0;
   const long = clamp((0.62 - y) / 0.85);
   const ridge = y < 0.75 && y > -0.35 ? Math.exp(-((x / (0.09 + 0.09 * long)) ** 2)) : 0;
-  const nose = ridge * step(0.75, 0.3, y) * step(-0.32, -0.2, y) * (0.1 + 0.2 * long);
+  const nose = ridge * smoothstep(0.75, 0.3, y) * smoothstep(-0.32, -0.2, y) * (0.1 + 0.2 * long);
   const brow = 0.1 * hill(s - 0.48, y - 0.56 + 0.35 * (s - 0.48) ** 2, 0.4, 0.13);
   const socket = 0.12 * hill(s - 0.46, y - 0.3, 0.3, 0.17);
   const lid =
@@ -482,7 +483,7 @@ function head(x: number, y: number): number {
 }
 /** A thin line of half this length, soft at its ends. */
 const line2 = (x: number, y: number, half: number, thick: number) =>
-  Math.exp(-((y / thick) ** 2)) * step(half, half * 0.75, Math.abs(x));
+  Math.exp(-((y / thick) ** 2)) * smoothstep(half, half * 0.75, Math.abs(x));
 /** A hand from its wrist to the tips of its fingers, which lie side by side. */
 function hand(x: number, y: number, from: readonly number[], to: readonly number[]): number {
   const [x0 = 0, y0 = 0] = from;
@@ -507,7 +508,7 @@ function line(at: (a: number, v: number) => number, a: number, v: number, d: Des
   const h = 0.3;
   const here = at(a, v);
   const slope = Math.hypot(at(a + h / wide, v) - here, at(a, v + h / d.height) - here) / h;
-  return step(2, 0.9, Math.abs(here) / Math.max(slope, 0.004));
+  return smoothstep(2, 0.9, Math.abs(here) / Math.max(slope, 0.004));
 }
 
 /** Broken stone: how much of a chip is there, and which it is, 0 to 1. */
@@ -529,7 +530,7 @@ function chip(a: number, v: number, d: Design): [much: number, which: number] {
   // Some places stay free, and no two chips touch.
   if (which < 0.3) return [0, 0];
   const least = 0.18 + 0.3 * fract(which * 37);
-  return [step(least, least + 0.07, second - first), (which - 0.3) / 0.7];
+  return [smoothstep(least, least + 0.07, second - first), (which - 0.3) / 0.7];
 }
 
 /** Which numbers a pattern does not use: it is the same all around, or from the foot to the rim. */

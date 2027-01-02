@@ -6,8 +6,16 @@ import { DEFAULTS, type Design } from "../engine/design.ts";
 import { lamps, named } from "../engine/lamps.ts";
 import { decodePng } from "../kit/readme/png.ts";
 import { seenIn } from "../kit/testing/graphics.ts";
-import { drop, inLanguage, roomFaults, savedBy, untranslated } from "../kit/testing/page.ts";
-import { LANGUAGES } from "../kit/ui/lang.ts";
+import {
+  drop,
+  errorsOf,
+  everyLanguage,
+  inLanguage,
+  roomFaults,
+  savedBy,
+  untranslated,
+} from "../kit/testing/page.ts";
+
 import { exported, facts, FIRST, open, ready, visit } from "./page.ts";
 
 const light = (page: Page) => page.getByRole("switch", { name: "Light inside" });
@@ -40,6 +48,7 @@ const brightness = async (view: Locator) => {
 };
 
 test("a light makes a lamp of any pot, and without it the pot is as before", async ({ page }) => {
+  const errors = errorsOf(page);
   await open(page);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await expect(facts(page)).toHaveText(/Parts: 2/);
@@ -68,6 +77,7 @@ test("a light makes a lamp of any pot, and without it the pot is as before", asy
   expect(await asSaved(page)).toEqual(pot);
   await expect(group(page, "Light")).toBeHidden();
   await expect(group(page, "Watering")).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test("the catalogue has lamps while a light is inside", async ({ page }) => {
@@ -220,6 +230,10 @@ test("the light is shown, but not on the print bed nor cut open", async ({ page 
   await page.getByRole("radio", { name: "Print bed" }).check();
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute("title", "On the print bed the light is off.");
+  // It says so to a finger, too.
+  await button.click({ force: true });
+  await expect(page.locator("#toast")).toHaveText("On the print bed the light is off.");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("radio", { name: "Assembled" }).check();
   await expect(button).toBeEnabled();
   await page.getByRole("button", { name: "Cut open" }).click();
@@ -299,11 +313,7 @@ test("the texts of a lamp have room in every language", async ({ page }) => {
   await open(page);
   await given(page, { light: true, notch: true });
   const faults = await roomFaults(page, {
-    languages: LANGUAGES.map(([code]) => code),
-    show: async (code) => {
-      await inLanguage(page, "Potsblitz", code);
-      await visit(page);
-    },
+    ...everyLanguage(page, "Potsblitz", () => visit(page)),
     texts: "#views label, #light-inside .name",
   });
   expect(faults).toEqual([]);

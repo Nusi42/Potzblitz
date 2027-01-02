@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { designFile } from "../app/design-file.ts";
 import { inkOf } from "../app/paint.ts";
 import { dressed } from "../app/wear.ts";
-import { passes } from "../app/shines.ts";
+import { passes } from "../kit/print/film.ts";
 import { CATALOGUE } from "../engine/catalogue.ts";
 import { DEFAULTS, settled, type Design } from "../engine/design.ts";
 import { usualOn } from "../engine/filaments.ts";

@@ -31,24 +31,9 @@ import {
   type Design,
   type NumberKey,
 } from "../engine/design.ts";
-import {
-  AS_POT,
-  plain,
-  MOST_FILAMENTS,
-  TERRACOTTA,
-  usualOn,
-  WEARS,
-  worn,
-} from "../engine/filaments.ts";
+import { AS_POT, plain, TERRACOTTA, usualOn, WEARS, worn } from "../engine/filaments.ts";
 import { cordsBelow } from "../engine/holes.ts";
-import {
-  ends,
-  FORMATS,
-  inPlace,
-  laidOut,
-  onBeds as partsOnBeds,
-  type Format,
-} from "../engine/files.ts";
+import { FORMATS, inPlace, laidOut, onBeds as partsOnBeds, type Format } from "../engine/files.ts";
 import { carries } from "../engine/strength.ts";
 import { STEEP, surprise } from "../engine/surprise.ts";
 import { TIPSY } from "../engine/tipping.ts";
@@ -101,8 +86,10 @@ import { followed, inOne, newIn, touched } from "../kit/work/filaments.ts";
 import { headTools, lookButtons } from "../kit/ui/tools.ts";
 import { estimated, LAYER, LINE } from "../engine/takes.ts";
 import { filamentChanges, materialOf } from "../kit/print/estimate.ts";
-import { ledNote } from "../kit/print/film.ts";
+import { darkNote, ledNote } from "../kit/print/film.ts";
 import { roughVolume } from "../kit/print/lengths.ts";
+import { coloursOf, SPOOL_LIMITS } from "../kit/print/colour.ts";
+import { endsOf } from "../kit/print/stl.ts";
 import { plainPot, wearing } from "../engine/uses.ts";
 import { mixed, zoned, ZONES, type Mix, type Zone } from "../engine/zones.ts";
 import { SolidsView } from "../kit/view/solids.ts";
@@ -122,7 +109,6 @@ import { icons } from "./icons.ts";
 import { changeLanguage, language, t } from "./lang.ts";
 import { exactly, long, onUnit, ownUnit, sizes, unit } from "./length.ts";
 import * as names from "./names.ts";
-import { passes } from "./shines.ts";
 import { Tiles } from "./tiles.ts";
 import { flatWall } from "./flat.ts";
 import { outlineEditor } from "./outline.ts";
@@ -431,7 +417,7 @@ const likePot = {
   icon: () => icons.icon("link"),
   colours: () => {
     const f = state.now.filaments[state.now.wears.pot];
-    return f ? (f.cycle.length > 1 ? f.cycle : [f.colour]) : [];
+    return f ? coloursOf(f) : [];
   },
 };
 
@@ -596,14 +582,14 @@ const ALONE: Record<Alone, string> = {
 /** A row that chooses a filament by its colour. */
 const filamentRow = (
   part: PartName,
-  label: string,
-  o: RowOptions & { asPot?: boolean; id?: string } = {},
+  label: string | (() => string),
+  o: RowOptions & { asPot?: boolean } = {},
 ): HTMLElement => {
-  const { asPot, id = `wears-${part}`, ...options } = o;
+  const { asPot, ...options } = o;
   return setting(
     rows.filament(label, {
       ...options,
-      id,
+      id: `wears-${part}`,
       all: () => state.now.filaments,
       none: asPot ? likePot : undefined,
       get: () => state.now.wears[part],
@@ -614,12 +600,14 @@ const filamentRow = (
     (d) => d.wears[part],
   );
 };
+/** What the material decides of a pot, beside what it does everywhere. */
+const carrying = t(
+  "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
+);
 /** Which filament a part is printed in, while there is such a part and a choice. */
-const wornBy = (part: PartName, label: string, there = () => true, id = `wears-${part}`) =>
+const wornBy = (part: PartName, label: string | (() => string)) =>
   filamentRow(part, label, {
-    id,
     when: () =>
-      there() &&
       state.now.filaments.length > 1 &&
       built?.parts.some((p) => p.name === part && p.colour === undefined) === true,
   });
@@ -640,7 +628,7 @@ const filaments = filamentList({
   t,
   ...filamentsDo,
   say: toast,
-  most: MOST_FILAMENTS,
+  most: SPOOL_LIMITS.most,
   more: undefined,
   form: () => "",
 });
@@ -1565,40 +1553,20 @@ settings.append(
     t("Filaments in the printer"),
     "filaments",
     true,
-    ...[true, false].map((light) =>
-      setting(
-        rows.material(
-          () => state.now.material,
-          (material) => {
-            state.change({ material });
-          },
-          {
-            when: () => state.now.light === light,
-            ...(!light && {
-              more: t(
-                "How much the pot carries is a cautious estimate from data sheets, never tested. Prints differ a lot, and a load that stays weakens plastic over the months. Never hang it above people.",
-              ),
-            }),
-          },
-        ),
-        (d) => d.material,
+    setting(
+      rows.material(
+        () => state.now.material,
+        (material) => {
+          state.change({ material });
+        },
+        { more: () => (state.now.light ? "" : carrying) },
       ),
+      (d) => d.material,
     ),
     rows.follows(filaments.element, filaments.sync),
     ...(Object.keys(names.PART) as PartName[])
       .filter((part) => !(part in marks) && !ZONES.some((zone) => zone === part))
-      .flatMap((part) =>
-        part === "pot"
-          ? [true, false].map((light) =>
-              wornBy(
-                part,
-                names.partOf(part, light),
-                () => state.now.light === light,
-                light ? "wears-shade" : undefined,
-              ),
-            )
-          : [wornBy(part, names.PART[part])],
-      ),
+      .map((part) => wornBy(part, () => names.partOf(part, state.now.light))),
   ),
   onPot,
   marks.picture,
@@ -1698,12 +1666,10 @@ async function saveFitTest(): Promise<void> {
 const amount = (ml: number) => roughVolume(1000 * ml, unit()).replaceAll(" ", "\u00a0");
 /** How much room pots that join take, put together. */
 function acrossAll(parts: Shaped["parts"]): [number, number] {
-  const { low, high } = ends(parts.map((part) => ({ positions: inPlace(part) })));
+  const { low, high } = endsOf(parts.map((part) => ({ positions: inPlace(part) })));
   return [Math.round(high[0] - low[0]), Math.round(high[1] - low[1])];
 }
 
-/** So little of the light makes it hardly worth having. */
-const HARDLY = 0.03;
 /** What there is to know about a lamp: first the light, then what does not go well with it. */
 function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: boolean }[] {
   const d = now();
@@ -1737,23 +1703,14 @@ function lampNotes(lamp: NonNullable<Shaped["lamp"]>): { text: string; wrong: bo
     }
   };
   const filament = d.filaments[d.wears.pot];
-  const dark = filament && passes(filament, d.solid ? LINE : d.wall) < HARDLY;
+  const dark = filament && darkNote(filament, d.solid ? LINE : d.wall);
   return [
     { text: t(...ledNote(materialOf(d.material))), wrong: false },
     ...hintsOf(d, lamp, state.now.lightWide !== broughtBy().lightWide).map((hint) => ({
       text: say(hint),
       wrong: hint.what === "too wide",
     })),
-    ...(dark
-      ? [
-          {
-            text: t(
-              "Hardly any light gets through this filament. Choose a lighter or translucent one, or make the wall thinner.",
-            ),
-            wrong: false,
-          },
-        ]
-      : []),
+    ...(dark ? [{ text: t(...dark), wrong: false }] : []),
   ];
 }
 
@@ -1914,7 +1871,7 @@ const look = () => {
   );
   ({ raised } = placed);
   shine();
-  looks.offerLight(built.lamp !== undefined);
+  looks.sync();
   showViews();
 };
 /** Whether the pot alone would be the same view as all together. */
@@ -1942,6 +1899,8 @@ const looks = lookButtons(dress, {
   canvas: box("view"),
   keys: "digits",
   look: (from) => viewer?.look(from),
+  say: toast,
+  onBeds: () => view === "parts",
   zoom: viewer && {
     closer: (times) => viewer?.closer(times),
     whole: () => viewer?.whole(),
@@ -1951,36 +1910,28 @@ const looks = lookButtons(dress, {
     show: (plain) => {
       if (viewer) viewer.plain = plain;
     },
-    why: () => (lit ? t("Turn the light off to see this.") : undefined),
   },
   light: {
     storedAs: "Potsblitz.lit",
     first: true,
+    // Until something is built, there is a light only if the design has one.
+    there: () => (built ? built.lamp !== undefined : state.now.light),
     show: (on) => {
       lit = on;
       shine();
     },
     why: () => {
       if (!viewer) return "";
-      if (viewer.lightFault !== undefined) return t(viewer.lightFault);
-      if (view === "parts") return t("On the print bed the light is off.");
-      return viewer.cut ? t("Cut open it is shown without light.") : undefined;
+      return viewer.lightFault === undefined ? undefined : t(viewer.lightFault);
     },
   },
   cut: {
     open: (open) => {
       if (viewer) viewer.cut = open ? [0, -1, 0, 0] : undefined;
     },
-    why: () =>
-      view === "parts"
-        ? t("On the print bed nothing is cut open.")
-        : state.now.solid
-          ? t("In vase mode there is no hollow.")
-          : undefined,
+    why: () => (state.now.solid ? t("In vase mode there is no hollow.") : undefined),
   },
 });
-// Until something is built, there is a light only if the design has one.
-looks.offerLight(state.now.light);
 /** How large the squares are that the pot stands on, in mm. */
 const SQUARE = 10;
 const scale = page.scaleLine(t, () => SQUARE, long);

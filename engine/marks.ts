@@ -5,6 +5,7 @@ import { flatsOf } from "../kit/print/flats.ts";
 import { pathOf, type Art } from "../kit/print/outline.ts";
 import { isKeptPicture, tracedOnce, usualPicture, type Pixels } from "../kit/print/picture.ts";
 import { FONTS, textArt } from "../kit/print/text.ts";
+import { choicesIn, numbersIn, oneOf, record, textIn, yes } from "../kit/work/read.ts";
 import type { Design } from "./design.ts";
 import type { Closed } from "./openings.ts";
 import { standsOut, surface } from "./surface.ts";
@@ -71,27 +72,25 @@ const LARGEST_PICTURE = 4_000_000;
 
 /** A mark from anywhere: what is missing or cannot be is as in `usual`. */
 export function toMark(from: unknown, usual: Mark, picture: boolean): Mark {
-  const raw = (typeof from === "object" && from !== null ? from : {}) as Record<string, unknown>;
-  const out = { ...usual };
-  if (typeof raw.what === "string") {
-    if (!picture) out.what = raw.what.slice(0, LONGEST_TEXT);
-    // Never an address that something would be loaded from.
-    else if (isKeptPicture(raw.what, LARGEST_PICTURE)) out.what = raw.what;
-  }
-  for (const [name, [min, max]] of Object.entries(MARK_LIMITS)) {
-    const key = name as MarkNumber;
-    const v = raw[key];
-    if (typeof v !== "number" || !Number.isFinite(v)) continue;
-    const inside = Math.min(max, Math.max(min, v));
-    out[key] = key === "colours" || key === "times" ? Math.round(inside) : inside;
-  }
-  out.font = FONTS.find((f) => f.value === raw.font)?.value ?? usual.font;
-  out.convert = CONVERTS.find((c) => c === raw.convert) ?? usual.convert;
-  out.look = LOOKS.find((l) => l === raw.look) ?? usual.look;
+  const raw = record(from);
+  const out = {
+    ...usual,
+    ...numbersIn(raw, MARK_LIMITS, usual, ["colours", "times"]),
+    font: oneOf(
+      FONTS.map((f) => f.value),
+      raw.font,
+      usual.font,
+    ),
+    ...choicesIn(raw, { convert: CONVERTS, look: LOOKS }, usual),
+    invert: yes(raw.invert, usual.invert),
+  };
+  if (!picture) out.what = textIn(raw.what, LONGEST_TEXT, usual.what);
+  // Never an address that something would be loaded from.
+  else if (typeof raw.what === "string" && isKeptPicture(raw.what, LARGEST_PICTURE))
+    out.what = raw.what;
   // Before there was a choice they were the picture's own.
   if (typeof raw.convert === "string")
-    out.colourFrom = COLOURS_FROM.find((c) => c === raw.colourFrom) ?? "picture";
-  if (typeof raw.invert === "boolean") out.invert = raw.invert;
+    out.colourFrom = oneOf(COLOURS_FROM, raw.colourFrom, "picture");
   return out;
 }
 

@@ -7,9 +7,10 @@ import { LAYER, laidFor, SHELL } from "../engine/takes.ts";
 import { bedsOf, stand } from "../kit/print/plates.ts";
 import { PURGED } from "../kit/print/estimate.ts";
 import { byLayer, layerColours, type Laid } from "../kit/print/spool.ts";
-import type { Triangles } from "../kit/print/stl.ts";
+import { endsOf, type Triangles } from "../kit/print/stl.ts";
 import { moved, rounded, type Ready } from "../kit/view/ready.ts";
 import type { Shown } from "../kit/view/solids.ts";
+import { shift } from "../kit/view/space.ts";
 import type { BedOfDesign } from "../kit/work/bed.ts";
 
 export const VIEWS = ["together", "pot", "parts"] as const;
@@ -26,8 +27,6 @@ export type Seen = Omit<Part, "fits"> &
 
 // A pattern has so many edges that they would hide it.
 const ready = (solid: Triangles): Ready => ({ ...rounded(solid), edges: new Float32Array() });
-const lowest = ({ positions }: Triangles) =>
-  positions.reduce((low, v, i) => (i % 3 === 2 && v < low ? v : low), Infinity);
 /** Takes a while: for the worker. */
 export const forView = (part: Part, d: Design): Seen => ({
   ...part,
@@ -37,7 +36,7 @@ export const forView = (part: Part, d: Design): Seen => ({
     shell: SHELL,
     vase: d.solid && part.name === "pot",
   }),
-  from: Math.round(lowest(part) / LAYER),
+  from: Math.round(endsOf([part]).low[2] / LAYER),
   fits: "positions" in part.fits ? ready(part.fits) : part.fits,
 });
 
@@ -53,21 +52,15 @@ const shownAs = (
   edges,
   ...paint,
 });
-const by = ([x, y, z]: readonly [number, number, number]) => [
-  ...[1, 0, 0, 0],
-  ...[0, 1, 0, 0],
-  ...[0, 0, 1, 0],
-  ...[x, y, z, 1],
-];
 
 /** Whether nothing else is printed than the pot, in however many filaments. */
 export const isPotAlone = (parts: readonly Pick<Part, "inPot">[]): boolean =>
   parts.every((p, i) => i === 0 || p.inPot);
 /** All of it moved up or down until it stands on the ground, and how far. */
 const grounded = (solids: readonly Shown[]): { solids: Shown[]; raised: number } => {
-  const raised = -Math.min(...solids.map((solid) => lowest(solid)));
+  const raised = -endsOf(solids).low[2];
   return {
-    solids: solids.map((solid) => ({ ...solid, ...moved<Ready>(solid, by([0, 0, raised])) })),
+    solids: solids.map((solid) => ({ ...solid, ...moved<Ready>(solid, shift(0, 0, raised)) })),
     raised,
   };
 };
@@ -100,7 +93,7 @@ export function arranged(
   if (view === "together") {
     const solids = parts.map((part) => {
       if (!("positions" in part.fits))
-        return shownAs(colourOf(part), moved<Ready>(part, by(part.fits)));
+        return shownAs(colourOf(part), moved<Ready>(part, shift(...part.fits)));
       const grew = GREW[part.name];
       return { ...shownAs(colourOf(part), part.fits), ...(grew ? { grew } : {}) };
     });
