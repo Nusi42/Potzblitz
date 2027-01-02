@@ -150,5 +150,6 @@
   "Drop a design or a picture": "Перетащите сюда проект или картинку",
   "Choose a picture…": "Выбрать картинку…",
   "Remove": "Убрать",
-  "Picture": "Картинка"
+  "Picture": "Картинка",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: выбирайте «Импорт», а не «Загрузить проект», иначе филаменты потеряются."
 }

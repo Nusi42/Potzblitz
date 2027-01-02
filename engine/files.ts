@@ -75,6 +75,13 @@ export const onBeds = <P extends Flat>(
       .flatMap((item) => (groups[item.thing] ?? []).map((part) => parts.indexOf(part))),
   );
 
+/** How many filaments the file of a print bed has, of several the one with the most. */
+export function filamentsIn(parts: readonly Flat[], bed: PrintBed, d: Design): number {
+  const { of } = worn(parts, d);
+  const beds = onBeds(parts, laidOut(parts, bed, d));
+  return Math.max(...beds.map((on) => new Set(on.map((i) => of[i])).size));
+}
+
 /** What each part is called in a file; those by themselves with a number where several are alike. */
 function titles(parts: readonly Part[]): string[] {
   const names = parts.map((p) => p.called ?? p.name);

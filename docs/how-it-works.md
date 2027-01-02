@@ -250,7 +250,9 @@ the rule in `kit/docs/working-rules.md`: `tests/saved/` holds files as each vers
 
 Bambu Studio reads the parts, their names and the numbers of their filaments; from the command
 line it took its own colours instead of those in the file. That is why a part's name says its
-colour. A file with a coloured picture also looked right in its window. **Other
+colour. A file with a coloured picture also looked right in its window. Its "Load project"
+leaves a file of several filaments with one, as was seen with the same writer in another
+program; "Import" keeps them, and the page says so once such a file is saved. **Other
 slicers have not been tried yet.**
 
 The printer and its bed (`UserBed` of the kit) belong to the user, not to a design: they are kept apart

@@ -150,5 +150,6 @@
   "Drop a design or a picture": "একটি নকশা বা ছবি ছাড়ুন",
   "Choose a picture…": "ছবি বাছুন…",
   "Remove": "সরান",
-  "Picture": "ছবি"
+  "Picture": "ছবি",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: “Load project” নয়, “Import” ব্যবহার করুন, নইলে ফিলামেন্টগুলো হারিয়ে যাবে।"
 }

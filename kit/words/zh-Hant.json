@@ -150,5 +150,6 @@
   "Drop a design or a picture": "拖放設計或圖片",
   "Choose a picture…": "選擇圖片…",
   "Remove": "移除",
-  "Picture": "圖片"
+  "Picture": "圖片",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio：請使用「匯入」，不要用「載入專案」，否則會遺失線材設定。"
 }

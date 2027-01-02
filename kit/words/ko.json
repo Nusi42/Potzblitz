@@ -150,5 +150,6 @@
   "Drop a design or a picture": "디자인이나 그림을 놓으세요",
   "Choose a picture…": "그림 고르기…",
   "Remove": "제거",
-  "Picture": "그림"
+  "Picture": "그림",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio에서는 “프로젝트 불러오기”가 아니라 “가져오기”를 사용하세요. 그러지 않으면 필라멘트 지정이 사라집니다."
 }

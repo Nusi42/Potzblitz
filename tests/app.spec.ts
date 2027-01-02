@@ -801,6 +801,18 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await open(page);
   await diameter(page).fill("70");
   await diameter(page).press("Enter");
+  // With several filaments in a file, Bambu Studio has to import it.
+  const importing = page.getByText(/^Bambu Studio: use Import/);
+  const exported = async () => {
+    await ready(page);
+    await Promise.all([
+      page.waitForEvent("download", { timeout: 15_000 }),
+      page.getByRole("button", { name: "Export" }).click(),
+    ]);
+    await expect(page.getByRole("button", { name: "Export" })).toBeEnabled();
+  };
+  await exported();
+  await expect(importing).toHaveCount(0);
   await page.getByRole("combobox", { name: "Water", exact: true }).selectOption("saucer");
   await page
     .getByRole("radiogroup", { name: "Saucer", exact: true })
@@ -809,11 +821,16 @@ test("a print bed for each filament is chosen in the menu, and kept", async ({ p
   await ready(page);
   await expect(facts(page)).toHaveText(/Parts: 2/);
   await expect(facts(page)).not.toHaveText(/print beds/);
+  await expect(importing).toHaveCount(0);
+  await exported();
+  await expect(importing).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("switch", { name: "A print bed for each filament" }).check();
   await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
   await page.reload();
   await expect(facts(page)).toHaveText(/Parts: 2 · on 2 print beds/);
+  await exported();
+  await expect(importing).toHaveCount(0);
 });
 
 test("a pattern is drawn with the brush, repeated diagonally, and taken back", async ({ page }) => {

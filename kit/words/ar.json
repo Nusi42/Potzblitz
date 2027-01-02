@@ -150,5 +150,6 @@
   "Drop a design or a picture": "أفلت تصميمًا أو صورة",
   "Choose a picture…": "اختر صورة…",
   "Remove": "إزالة",
-  "Picture": "صورة"
+  "Picture": "صورة",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "في Bambu Studio استخدم “Import” وليس “Load project”، وإلا ضاعت الخيوط."
 }

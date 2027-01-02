@@ -150,5 +150,6 @@
   "Drop a design or a picture": "Pusťte sem návrh nebo obrázek",
   "Choose a picture…": "Vybrat obrázek…",
   "Remove": "Odebrat",
-  "Picture": "Obrázek"
+  "Picture": "Obrázek",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: použijte „Importovat“, ne „Načíst projekt“, jinak se filamenty ztratí."
 }

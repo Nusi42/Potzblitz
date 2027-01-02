@@ -150,5 +150,6 @@
   "Drop a design or a picture": "Thả một thiết kế hoặc hình ảnh",
   "Choose a picture…": "Chọn ảnh…",
   "Remove": "Bỏ",
-  "Picture": "Ảnh"
+  "Picture": "Ảnh",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: dùng “Nhập”, không dùng “Tải dự án”, nếu không sẽ mất các sợi nhựa đã gán."
 }

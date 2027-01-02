@@ -1528,15 +1528,20 @@ const files = exportArea(byTag("footer"), {
   act,
   run: async (format: Format) => {
     const design = state.now;
-    await written({ do: "save", design, name: fileName(), format, bed: bed.now() });
+    return written({ do: "save", design, name: fileName(), format, bed: bed.now() });
   },
+  say: toast,
   first: folding.button,
 });
 /** Has a file made, and saves it. */
-async function written(q: Extract<Request, { do: "save" | "fit" }>): Promise<void> {
+async function written<K extends "save" | "fit">(
+  q: Extract<Request, { do: K }>,
+): Promise<Answers[K]> {
   const done = busy(t("Building the parts…"));
   try {
-    saveFile(await writer.ask(q));
+    const file = await writer.ask(q);
+    saveFile(file);
+    return file;
   } finally {
     done();
   }

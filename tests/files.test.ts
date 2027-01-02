@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { build } from "../engine/build.ts";
 import { toDesign } from "../engine/design.ts";
 import { worn } from "../engine/filaments.ts";
-import { fileOf, laidOut } from "../engine/files.ts";
+import { filamentsIn, fileOf, laidOut } from "../engine/files.ts";
 import { freshKernel } from "../engine/testing.ts";
 import type { Pixels } from "../kit/print/picture.ts";
 import { unzip } from "../kit/print/zip.ts";
@@ -161,6 +161,8 @@ test("each filament has a print bed of its own, if asked for", async () => {
     laidOut(parts, { ...bed(400), oneFilament }, design).layout.plates;
   assert.equal(plates(false), 1);
   assert.equal(plates(true), 2);
+  const most = (oneFilament: boolean) => filamentsIn(parts, { ...bed(400), oneFilament }, d);
+  assert.deepEqual([most(false), most(true)], [2, 1]);
   // Pot and saucer in the same one stay together.
   assert.equal(plates(true, toDesign({ ...d, wears: {} })), 1);
   const file = await fileOf("3mf", "Test", parts, { ...bed(400), oneFilament: true }, d);

@@ -134,7 +134,8 @@ Legs to turn in, three to five strengthened holes for cords, or a flat back with
 - **How much it carries** when it hangs or stands on legs, in PLA, PETG or ASA: likely safe up to here, may break from
   there. That is a cautious calculation and not a promise; never hang a pot above people
 - **Export** as a 3MF for each print bed with every part in its filament, or as STL or OBJ; if you change the
-  filament by hand, each one gets a print bed of its own
+  filament by hand, each one gets a print bed of its own. In Bambu Studio open a 3MF of several filaments with
+  "Import": "Load project" loses them
 - **23 languages**, millimetres or inches, light and dark, undo for everything
 
 Joined pots, trays, the reservoir, its float, the hidden tray, holes for cords and legs were tried in small test prints, in PLA on one printer; all other parts fit by calculation only. Begin with a small one, and

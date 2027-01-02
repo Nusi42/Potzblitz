@@ -27,7 +27,10 @@ export interface Exporting<F extends string> {
   name: { get: () => string; put: (name: string) => void; usual: () => string };
   /** Runs what a button asks for, and says what went wrong. */
   act: (work: () => Promise<void>) => void;
-  run: (format: F) => Promise<void>;
+  /** Saves it. `filaments`: how many the file has, and of several files the one with the most. */
+  run: (format: F) => Promise<{ filaments: number }>;
+  /** The short message of the page, see `announcer`. */
+  say: (text: string, lasting: "lasting") => void;
   /** A button at the beginning: that of `foldable`, which folds the settings away. */
   first: HTMLElement | undefined;
 }
@@ -67,7 +70,14 @@ export function exportArea<F extends string>(footer: HTMLElement, o: Exporting<F
       o.act(async () => {
         save.disabled = true;
         try {
-          await o.run(chosen(list.value) ?? usual.value);
+          const format = chosen(list.value) ?? usual.value;
+          const { filaments } = await o.run(format);
+          // It takes such a file for a project of its own, and forgets which part is of which.
+          if (filaments > 1 && format.toLowerCase() === "3mf")
+            o.say(
+              t("Bambu Studio: use Import, not “Load project”, or the filaments are lost."),
+              "lasting",
+            );
         } finally {
           save.disabled = false;
         }

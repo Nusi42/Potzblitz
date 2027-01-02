@@ -150,5 +150,6 @@
   "Drop a design or a picture": "Перетягніть сюди проєкт або зображення",
   "Choose a picture…": "Вибрати зображення…",
   "Remove": "Прибрати",
-  "Picture": "Зображення"
+  "Picture": "Зображення",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: вибирайте «Імпорт», а не «Завантажити проєкт», інакше філаменти загубляться."
 }

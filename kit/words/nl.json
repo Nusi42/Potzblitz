@@ -150,5 +150,6 @@
   "Drop a design or a picture": "Zet een ontwerp of afbeelding neer",
   "Choose a picture…": "Afbeelding kiezen…",
   "Remove": "Verwijderen",
-  "Picture": "Afbeelding"
+  "Picture": "Afbeelding",
+  "Bambu Studio: use Import, not “Load project”, or the filaments are lost.": "Bambu Studio: gebruik ‘Importeren’, niet ‘Project laden’, anders gaan de filamenten verloren."
 }

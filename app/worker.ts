@@ -5,7 +5,7 @@ import { CATALOGUE } from "../engine/catalogue.ts";
 import { arched, onFeet, onStump, settled, type Design } from "../engine/design.ts";
 import { fitTest } from "../engine/fittest.ts";
 import { flatOf, type Flat } from "../engine/marks.ts";
-import { fileOf, inPlace, type Format, type PrintBed } from "../engine/files.ts";
+import { filamentsIn, fileOf, inPlace, type Format, type PrintBed } from "../engine/files.ts";
 import { grouped } from "../engine/group.ts";
 import { shell } from "../engine/shell.ts";
 import { taken, type Taken } from "../engine/takes.ts";
@@ -39,7 +39,7 @@ export type Shaped = Omit<Built, "parts"> & {
 };
 export interface Answers {
   build: Shaped;
-  save: ZipEntry;
+  save: ZipEntry & { filaments: number };
   fit: ZipEntry;
   thumbs: Painted[];
   looks: Painted[];
@@ -149,7 +149,8 @@ async function answer(q: Request): Promise<Answers[Request["do"]]> {
     }
     case "save": {
       const { parts } = await make(q.design, fine(q.design));
-      return fileOf(q.format, q.name, parts, q.bed, q.design);
+      const file = await fileOf(q.format, q.name, parts, q.bed, q.design);
+      return { ...file, filaments: filamentsIn(parts, q.bed, q.design) };
     }
     case "fit":
       return fileOf(q.format, q.name, fitTest(await kernel(), q.design), q.bed, q.design);
